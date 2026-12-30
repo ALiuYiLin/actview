@@ -9,7 +9,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { computed, reactive, shallowReactive, toRaw, isReactive, ref, watch, type Reactive, type ShallowReactive, type RefFactory, type ReactiveFactory, type ComputedFactory, type WatchFactory } from '@actview/reactivity'
+import { computed, reactive, shallowReactive, toRaw, isReactive, ref, watch, type Reactive, type ShallowReactive, type Ref, type ComputedRef, type ShallowReadonly, type RefFactory, type ReactiveFactory, type ComputedFactory, type WatchFactory } from '@actview/reactivity'
 
 interface User {
   name: string
@@ -48,18 +48,25 @@ describe('Reactive / ShallowReactive 类型', () => {
     expect(s.nonexistent).toBeUndefined()
   })
 
-  it('品牌是正向标记：raw 也兼容 Reactive 形参（?: true 不破坏 assignability）', () => {
+  it('品牌是正向标记：raw 也兼容 Reactive 形参（可选品牌不破坏 assignability）', () => {
     const raw: State = { user: { name: 'b', tags: [] }, n: 2 }
-    // 设计如此：这不是严格闸门，原始对象同样通过——
-    // 若未来需要硬闸门（禁 raw），应改用 unique symbol 品牌 + toRaw 逃生口
+    // 设计如此：这不是严格闸门，原始对象同样通过
     expect(requiresReactive(raw)).toBe('ok')
     expect(requiresReactive(reactive(raw))).toBe('ok')
 
-    // 标记键存在且为 true。可选性（true | undefined）仅在 strictNullChecks 下
-    // 可被 @ts-expect-error 反向断言；本仓库 tsconfig 未开 strict，
-    // undefined 从联合中坍缩，此处仅运行时断言。
     const s = reactive(raw)
-    expect(s['__v_isReactive']).toBe(true)
+    // 内部字符串标记只在运行时存在，不进入公开类型
+    expect((s as any)['__v_isReactive']).toBe(true)
+    // @ts-expect-error 内部标记不出现在 Reactive 的公开类型中
+    type _ReactiveMarker = Reactive<State>['__v_isReactive']
+    // @ts-expect-error Ref 的公开类型不包含内部标记
+    type _RefMarker = Ref<number>['__v_isRef']
+    // @ts-expect-error ComputedRef 的公开类型不包含内部标记
+    type _ComputedMarker = ComputedRef<number>['__v_isRef']
+    // @ts-expect-error ShallowReactive 的公开类型不包含内部标记
+    type _ShallowMarker = ShallowReactive<State>['__v_isShallow']
+    // @ts-expect-error ShallowReadonly 的公开类型不包含内部标记
+    type _ShallowReadonlyMarker = ShallowReadonly<State>['__v_isReadonly']
   })
 
   it('shallowReactive 同理：ShallowReactive<T> 且与 Reactive 相互结构兼容', () => {

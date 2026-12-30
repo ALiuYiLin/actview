@@ -24,7 +24,6 @@ export interface VNode<Type = VNodeTypes> {
  */
 export interface Ref<T = any> {
   value: T
-  readonly __v_isRef?: true
 }
 
 /**

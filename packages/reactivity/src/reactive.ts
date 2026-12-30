@@ -545,6 +545,10 @@ function readonlyProxy<T extends object>(obj: T): Readonly<T> {
   return createReactiveObject(obj, true, false) as Readonly<T>
 }
 
+declare const ReactiveMarker: unique symbol
+declare const ShallowMarker: unique symbol
+declare const ReadonlyMarker: unique symbol
+
 /**
  * 深度响应式代理（reactive() 的返回类型）。
  *
@@ -552,19 +556,18 @@ function readonlyProxy<T extends object>(obj: T): Readonly<T> {
  *  - 交叉 `T & {...}`（而非 interface extends T——裸类型参数不能作接口基类，
  *    TS2430）：向下游完全兼容原始对象用法（读属性/展开/toRefs 无感知），
  *    所有把返回值当 T 用的既有代码零改动；
- *  - `'__v_isReactive'?: true`：与运行时标记（IS_REACTIVE，见文件顶部常量）
- *    呼应的正向品牌。**可选**属性 => 原始对象仍可赋给 `Reactive<T>` 形参
- *    （不破坏 assignability），它表达的是「工厂产出了什么」而非严格闸门；
- *    字面量字符串作键是因为运行时常量 IS_REACTIVE 无法在类型空间引用；
- *    （注意：仅在 strictNullChecks 下 `undefined` 才保留在标记键的类型里。）
+ *  - 私有 unique symbol 品牌：与运行时标记（IS_REACTIVE，见文件顶部常量）
+ *    呼应的正向品牌。使用未导出的 symbol 避免字符串内部标记出现在
+ *    用户的自动补全中。**可选**属性 => 原始对象仍可赋给 `Reactive<T>` 形参
+ *    （不破坏 assignability），它表达的是「工厂产出了什么」而非严格闸门。
  */
 export type Reactive<T extends object> = T & {
-  readonly '__v_isReactive'?: true
+  readonly [ReactiveMarker]?: true
 }
 
 /** 浅层响应式代理（shallowReactive() 的返回类型）：仅第一层代理，嵌套保持原值 */
 export type ShallowReactive<T extends object> = T & {
-  readonly '__v_isShallow'?: true
+  readonly [ShallowMarker]?: true
 }
 
 /** 深度响应式：嵌套结构（对象/数组/集合）也响应式 */
@@ -584,8 +587,8 @@ export function readonly<T extends object>(obj: T): Readonly<T> {
 
 /** 浅只读代理（shallowReadonly() 的返回类型）：仅第一层只读，嵌套可写 */
 export type ShallowReadonly<T extends object> = T & {
-  readonly '__v_isShallow'?: true
-  readonly '__v_isReadonly'?: true
+  readonly [ShallowMarker]?: true
+  readonly [ReadonlyMarker]?: true
 }
 
 /** 浅只读：仅第一层只读，嵌套可写 */

@@ -1,7 +1,7 @@
 import { ReactiveEffect, track, trigger } from './reactive-system'
 import type { Ref } from './ref'
 
-/** computed 的公开类型：带 __v_isRef 标记的只读 Ref（与运行时实现一致） */
+/** computed 的公开类型：只读 Ref，不暴露运行时内部标记 */
 export interface ComputedRef<T = any> extends Ref<T> {
   readonly value: T
 }

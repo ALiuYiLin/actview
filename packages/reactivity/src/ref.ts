@@ -13,11 +13,10 @@ const IS_SHALLOW = '__v_isShallow'
 
 export interface Ref<T = any> {
   value: T
-  readonly __v_isRef: true
 }
 
 export function isRef(v: any): v is Ref {
-  return !!(v && (v as Ref).__v_isRef === true)
+  return !!(v && (v as any).__v_isRef === true)
 }
 
 /** 解包：ref 取 .value，非 ref 原样返回 */
