@@ -17,6 +17,5 @@ export {
   REACT_FRAGMENT_TYPE
 } from './jsxFactory.js'
 
-// types.ts 全部为类型定义——用 export *（tsup 多 entry 的 dts 构建
-// 对具名类型再导出 `export type {...} from` 解析失败，见 release 修复记录）
+// types.ts 全部为类型定义——用 export * 保持类型导出完整
 export * from './types.js'

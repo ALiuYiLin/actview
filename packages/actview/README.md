@@ -1,61 +1,58 @@
 # actview
 
-**ActView 框架统一入口（聚合包）** —— 从 `actview` 一个包拿到全部核心 API。
+**ActView 框架统一入口** —— 从 `actview` 一个包拿到全部公开 API。
 
-`actview` 是面向使用者的聚合包：re-export `@actview/core` 的全部公开 API 与类型，`import { createApp, reactive } from 'actview'` 即可开始开发，无需分别安装/引用 `@actview/core`。
-
-## 核心功能
-
-- 统一 re-export `@actview/core` 的运行时 API（响应式、组件、生命周期、内置组件、SSR）
-- 统一导出类型（`App` / `SetupContext` / `ComponentOptions`）
-
-> 不含 `@actview/router`（路由是独立包，按需安装，对齐 Vue 生态中 vue-router 的模型）。
+`actview` 是面向使用者的门面包：re-export `@actview/reactivity`、`@actview/render`、`@actview/components` 的公开 API 与类型，`import { createApp, reactive } from 'actview'` 即可开始开发。
 
 ## 安装
 
 ```bash
-pnpm add actview
+pnpm add actview @actview/jsx
+pnpm add -D @actview/compiler
 ```
 
 ## 快速开始
 
 ```tsx
-import { createApp, reactive, defineComponent, onMounted } from 'actview'
+import { createApp, reactive } from 'actview'
 
-const App = defineComponent({
-  setup() {
-    const state = reactive({ count: 0 })
-    onMounted(() => console.log('mounted'))
-    return () => <div onClick={() => state.count++}>{state.count}</div>
-  },
-})
+function App() {
+  const state = reactive({ count: 0 })
+  return (
+    <div>
+      <span>count: {state.count}</span>
+      <button onclick={() => state.count++}>+1</button>
+    </div>
+  )
+}
 
-createApp(<App />).mount('#app')
+createApp(App).mount('#app')
 ```
 
-## API（re-export 自 @actview/core）
+配置 `vite.config.ts`：
 
-| 分组 | 导出 |
+```ts
+import { defineConfig } from 'vite'
+import { actviewPlugin } from '@actview/compiler/vite'
+
+export default defineConfig({ plugins: [actviewPlugin()] })
+```
+
+`tsconfig.json` 设置 `"jsx": "react-jsx"`、`"jsxImportSource": "@actview/jsx"`。
+
+## API 来源
+
+| 来源 | 内容 |
 |---|---|
-| 应用 | `createApp` |
-| 组件 | `defineComponent` |
-| 响应式 | `reactive` / `shallowReactive` / `readonly` / `markRaw` / `ref` / `isRef` / `unref` / `toRef` / `toRefs` / `computed` / `watch` / `watchEffect` / `nextTick` |
-| 生命周期 | `onMounted` / `onUpdated` / `onBeforeUnmount` / `onUnmounted` |
-| 依赖注入 | `provide` / `useInjects` |
-| 内置组件 | `Teleport` / `Transition` / `KeepAlive` / `ErrorBoundary` / `Suspense` / `lazy` |
-| SSR / 其他 | `renderToString` / `getCurrentScope` |
-| 类型 | `App` / `SetupContext` / `ComponentOptions` |
-
-## 依赖关系
-
-- `@actview/core`（全部 API 来源）
-- `@actview/jsx`（类型契约；实际使用时还需在 `tsconfig` 配 `jsxImportSource: "@actview/jsx"`）
+| `@actview/reactivity` | `reactive` / `ref` / `computed` / `watch` / `effectScope` / `nextTick` 等 |
+| `@actview/render` | `createApp` / `defineComponent` / 生命周期 / `provide` / `createContext` / `renderToString` / `hydrate` 等 |
+| `@actview/components` | `Teleport` / `Transition` / `TransitionGroup` / `KeepAlive` / `ErrorBoundary` / `Suspense` / `lazy` |
 
 ## 开发
 
 ```bash
-pnpm build   # tsup 打包 dist（薄壳，仅 re-export）
-pnpm test    # 走根目录 vitest
+pnpm build   # Rollup 打包 dist
+pnpm test    # 根目录 vitest
 ```
 
 ## License

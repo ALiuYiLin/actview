@@ -58,7 +58,7 @@ pnpm changeset
 - 选 bump 类型：`patch`（bug 修复）/ `minor`（新功能）/ `major`（breaking）
 - 生成 `.changeset/<随机名>.md` 变更记录，**随代码一起提交**
 
-> 跨包协议变更（例如 plugin-scoped 依赖 core 运行时的 `scopedId` 翻译）：
+> 跨包协议变更（例如 components 与 render 之间的内置组件协议）：
 > 为**涉及的每个包**都勾选同一个变更集，保证它们同批发布。
 
 查看待发布的变更集：
@@ -88,18 +88,10 @@ pnpm changeset:status
 
 ## 一次性配置（首次启用前必须做）
 
-### 0. 版本已对齐（本次已完成）
+### 0. 当前包列表
 
-`master` 曾回退到 `940f89e`，本地版本一度低于 npm 上的 latest；直接发布会让 npm
-latest 回退到低版本。本仓库已完成对齐，之后由 changesets 正常递增：
-
-| 包 | 对齐后版本 | npm 原 latest |
-| --- | --- | --- |
-| `actview` | `4.0.0` | `3.2.1` |
-| `@actview/plugin-babel` | `2.2.1` | `2.2.0` |
-| `@actview/plugin-vite` | `1.3.1` | `1.3.0` |
-
-其余 8 个包本地版本与 npm latest 一致。
+仓库采用六包架构：`actview`、`@actview/jsx`、`@actview/compiler`、`@actview/reactivity`、
+`@actview/render`、`@actview/components`。版本变更统一由 changesets 管理。
 
 ### 1. 在 npmjs.com 配置 Trusted Publisher
 
@@ -113,11 +105,10 @@ latest 回退到低版本。本仓库已完成对齐，之后由 changesets 正�
 | Environment name | 留空 |
 | Allowed actions | 必须勾选 **`npm publish`** |
 
-需要逐个配置的包（11 个）：
+需要逐个配置的包（6 个）：
 
-`actview`、`@actview/core`、`@actview/devtools`、`@actview/hooks-react`、
-`@actview/jsx`、`@actview/router`、`@actview/store`、`@actview/testing`、
-`@actview/plugin-babel`、`@actview/plugin-scoped`、`@actview/plugin-vite`
+`actview`、`@actview/jsx`、`@actview/compiler`、`@actview/reactivity`、
+`@actview/render`、`@actview/components`
 
 > `Allowed actions` 必须包含 `npm publish`：2026-09-03 之后新建的配置默认只允许
 > `npm stage publish`（暂存发布需要人工 2FA 审批），而 Changesets 是直接发布，
@@ -152,17 +143,11 @@ GitHub 仓库 → Settings → Actions → General → 勾选
 > 仓库迁移到组织后，如果组织级 Actions 策略做了限制，还需要组织 Owner 在
 > **Org Settings → Actions → General → Workflow permissions** 里一并允许，否则同样报错。
 
-### 3. 当前发布状态（仓库迁移后）
+### 3. 当前发布状态
 
-最近一次发布（2026-11-07，发生在迁移到 `actview` 组织**之前**）：`actview@4.0.2`、
-`@actview/router@1.0.18`、`@actview/store@0.0.6`、`@actview/testing@0.1.3`、
-`@actview/hooks-react@1.1.3`、`@actview/devtools@0.0.6`。
-
-- 这些版本的 npm 元数据里 `repository` 仍是旧的 `ALiuYiLin/actview`（发布发生在迁移前）；
-  **下一次发布起**才会带上新的 `actview/actview` 地址。
-- 当前 `master` 上没有 pending changeset。
-- 迁移后第一次发布前，务必先按上面的新 owner 重建 Trusted Publisher，否则 `publish`
+- 重构后新增的包首次发布前，需要按上面的新 owner 配置 Trusted Publisher，否则 `publish`
   步骤会因 OIDC 校验失败而中止。
+- 当前 `master` 上没有 pending changeset。
 
 ## 发布流程（本地手动，备用）
 

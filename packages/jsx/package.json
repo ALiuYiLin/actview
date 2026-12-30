@@ -7,7 +7,7 @@
     "./jsx-dev-runtime": "./src/jsx-dev-runtime.ts"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node ../../scripts/build.mjs",
     "prepublishOnly": "pnpm build"
   },
   "version": "1.1.1",

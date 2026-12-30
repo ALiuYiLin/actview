@@ -1,5 +1,5 @@
 packages:
   - 'packages/*'
-  - 'plugins/*'
+  - 'playground/*'
 allowBuilds:
   esbuild: true

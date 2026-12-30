@@ -2,7 +2,7 @@
 
 **ActView 的 JSX 工厂与类型底座** —— 零依赖的 JSX 运行时与全局类型增强。
 
-`@actview/jsx` 是 monorepo 的最底层包：提供 `jsx`/`jsxs`/`jsxDEV` 等 JSX 工厂函数、`Fragment`、元素类型定义与全局 `JSX.IntrinsicElements` 类型增强。消费方通过 `tsconfig` 的 `jsxImportSource` 接入，编译产物与运行时 VNode 形状由 `Symbol.for('react.element')` 结构契约对接（`@actview/core` 不依赖本包，仅在类型层面结构兼容）。
+`@actview/jsx` 是 monorepo 的最底层包：提供 `jsx`/`jsxs`/`jsxDEV` 等 JSX 工厂函数、`Fragment`、元素类型定义与全局 `JSX.IntrinsicElements` 类型增强。消费方通过 `tsconfig` 的 `jsxImportSource` 接入，编译产物与运行时 VNode 形状由 `Symbol.for('react.element')` 结构契约对接。
 
 ## 核心功能
 
@@ -59,13 +59,13 @@ export function App() {
 ## 依赖关系
 
 - **运行时依赖**：无（零依赖底座）
-- **被依赖方**：`@actview/core`（仅类型契约，结构兼容）、`@actview/router`、`actview` 聚合包
+- **被依赖方**：`@actview/render`（VNode 类型契约）、`@actview/components`、`actview` 门面包
 
 ## 开发
 
 ```bash
-pnpm build   # tsup 打包 dist（多 entry：index / jsx-runtime / jsx-dev-runtime / global）
-pnpm test    # 走根目录 vitest（test/** 集成测试）
+pnpm build   # Rollup 打包 dist（多 entry：index / jsx-runtime / jsx-dev-runtime / global）
+pnpm test    # 走根目录 vitest（packages/jsx/test）
 ```
 
 ## License

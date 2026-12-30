@@ -4,8 +4,6 @@
 // ============================================================
 
 export {
-  createApp,
-  defineComponent,
   reactive,
   shallowReactive,
   readonly,
@@ -33,6 +31,35 @@ export {
   onWatcherCleanup,
   effectScope,
   onScopeDispose,
+  getCurrentScope,
+} from '@actview/reactivity'
+
+export type {
+  Ref,
+  ComputedRef,
+  WritableComputedRef,
+  ComputedOptions,
+  WatchSource,
+  WatchOptions,
+  Reactive,
+  ShallowReactive,
+  ShallowReadonly,
+  RefFactory,
+  ShallowRefFactory,
+  ReactiveFactory,
+  ShallowReactiveFactory,
+  ReadonlyFactory,
+  ShallowReadonlyFactory,
+  ComputedFactory,
+  ToRefFactory,
+  ToRefsFactory,
+  WatchFactory,
+  WatchEffectFactory,
+} from '@actview/reactivity'
+
+export {
+  createApp,
+  defineComponent,
   onBeforeMount,
   onMounted,
   onUpdated,
@@ -55,6 +82,16 @@ export {
   renderToString,
   renderToStringAsync,
   hydrate,
+} from '@actview/render'
+
+export type {
+  App,
+  SetupContext,
+  ComponentOptions,
+  Context,
+} from '@actview/render'
+
+export {
   Teleport,
   Transition,
   TransitionGroup,
@@ -62,32 +99,4 @@ export {
   ErrorBoundary,
   Suspense,
   lazy,
-  getCurrentScope
-} from '@actview/core'
-
-export type {
-  App,
-  SetupContext,
-  ComponentOptions,
-  Ref,
-  ComputedRef,
-  WritableComputedRef,
-  ComputedOptions,
-  WatchSource,
-  WatchOptions,
-  Context,
-  Reactive,
-  ShallowReactive,
-  ShallowReadonly,
-  RefFactory,
-  ShallowRefFactory,
-  ReactiveFactory,
-  ShallowReactiveFactory,
-  ReadonlyFactory,
-  ShallowReadonlyFactory,
-  ComputedFactory,
-  ToRefFactory,
-  ToRefsFactory,
-  WatchFactory,
-  WatchEffectFactory
-} from '@actview/core'
+} from '@actview/components'
