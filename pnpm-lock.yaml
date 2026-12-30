@@ -11,12 +11,6 @@ importers:
       '@actview/core':
         specifier: workspace:*
         version: link:packages/core
-      '@actview/devtools':
-        specifier: workspace:*
-        version: link:packages/devtools
-      '@actview/hooks-react':
-        specifier: workspace:*
-        version: link:packages/hooks-react
       '@actview/jsx':
         specifier: workspace:*
         version: link:packages/jsx
@@ -35,9 +29,6 @@ importers:
       '@actview/store':
         specifier: workspace:*
         version: link:packages/store
-      '@actview/testing':
-        specifier: workspace:*
-        version: link:packages/testing
       '@babel/core':
         specifier: ^8.0.1
         version: 8.0.1
@@ -83,18 +74,6 @@ importers:
 
   packages/core: {}
 
-  packages/devtools:
-    devDependencies:
-      '@actview/core':
-        specifier: workspace:^
-        version: link:../core
-
-  packages/hooks-react:
-    devDependencies:
-      '@actview/core':
-        specifier: workspace:^
-        version: link:../core
-
   packages/jsx: {}
 
   packages/router:
@@ -107,12 +86,6 @@ importers:
         version: link:../jsx
 
   packages/store:
-    devDependencies:
-      '@actview/core':
-        specifier: workspace:^
-        version: link:../core
-
-  packages/testing:
     devDependencies:
       '@actview/core':
         specifier: workspace:^
@@ -1355,6 +1328,10 @@ packages:
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
+
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
 
   source-map@0.7.6:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
@@ -2603,7 +2580,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.15
       picocolors: 1.1.1
-      source-map-js: 1.2.1
+      source-map-js: 1.3.0
 
   pretty-format@27.0.2:
     dependencies:
@@ -2666,6 +2643,8 @@ snapshots:
   sisteransi@1.0.5: {}
 
   source-map-js@1.2.1: {}
+
+  source-map-js@1.3.0: {}
 
   source-map@0.7.6: {}
 
