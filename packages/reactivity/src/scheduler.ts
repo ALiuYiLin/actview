@@ -8,6 +8,7 @@ import type { RenderEffect } from './renderEffect'
 //   - post 队列：watch flush:'post'；渲染提交后执行
 //   - 常驻 post 钩子：registerPostFlushHook（受控还原等）
 //   - 递归更新检测：单轮内同一 job 执行超限 → 告警并跳过
+//   - 异常隔离：单个 pre/job/post/post-hook 抛错只上报一次，不中断同轮调度
 // ============================================================
 
 /** 递归更新阈值（对齐 Vue RECURSION_LIMIT） */
@@ -19,6 +20,44 @@ const pendingPostFlushCbs: (() => void)[] = []
 const postFlushHooks: (() => void)[] = []
 let isFlushing = false
 let currentFlushPromise: Promise<void> | null = null
+
+/** 已由上层错误链处理/上报的错误：调度器不重复记录 */
+const handledErrors = new WeakSet<object>()
+
+/** 标记错误已由上层错误链处理（runtime-core 的 handleError 调用） */
+export function markErrorHandled(err: unknown) {
+  if (err && (typeof err === 'object' || typeof err === 'function')) {
+    handledErrors.add(err as object)
+  }
+}
+
+/** 错误是否已由上层错误链处理（调度器去重） */
+export function isErrorHandled(err: unknown): boolean {
+  return (
+    !!err &&
+    (typeof err === 'object' || typeof err === 'function') &&
+    handledErrors.has(err as object)
+  )
+}
+
+type SchedulerPhase = 'pre' | 'job' | 'post' | 'post-hook' | 'flush'
+
+function reportSchedulerError(err: unknown, phase: SchedulerPhase) {
+  if (isErrorHandled(err)) return
+  try {
+    console.error(`[actview] 调度器 ${phase} 任务执行失败:`, err)
+  } catch {
+    // 日志通道自身失败也不能中断调度
+  }
+}
+
+function runSafe(fn: () => void, phase: SchedulerPhase) {
+  try {
+    fn()
+  } catch (err) {
+    reportSchedulerError(err, phase)
+  }
+}
 
 /** 主队列：effect 更新入队（去重 + id 升序插入） */
 export function queueJob(effect: RenderEffect) {
@@ -33,7 +72,12 @@ export function queueJob(effect: RenderEffect) {
 
 function queueFlush() {
   if (!currentFlushPromise) {
-    currentFlushPromise = Promise.resolve().then(flushJobs)
+    currentFlushPromise = Promise.resolve()
+      .then(flushJobs)
+      .catch((err) => {
+        // 兜底：调度器内部异常也不允许形成未处理拒绝
+        reportSchedulerError(err, 'flush')
+      })
   }
 }
 
@@ -81,31 +125,38 @@ function flushJobs() {
         const cbs = preFlushQueue.splice(0)
         for (const cb of cbs) {
           if (checkRecursive(seen, cb)) continue
-          cb()
+          runSafe(cb, 'pre')
         }
       }
       const job = jobQueue.shift()
       if (!job || !job.active) continue
       if (checkRecursive(seen, job)) continue
-      job.run()
+      runSafe(() => job.run(), 'job')
     }
   } finally {
     isFlushing = false
     currentFlushPromise = null
-    // post 队列：渲染提交后（一次性）
-    if (pendingPostFlushCbs.length) {
-      const cbs = pendingPostFlushCbs.splice(0)
-      for (const cb of cbs) {
-        if (checkRecursive(seen, cb)) continue
-        cb()
+    try {
+      flushPostFlushCbs(seen)
+    } finally {
+      // 执行中重新入队的任务 → 下一轮微任务继续（避免深栈递归）
+      if (jobQueue.length || preFlushQueue.length || pendingPostFlushCbs.length) {
+        queueFlush()
       }
     }
-    // 常驻钩子（受控还原等）
-    for (const hook of postFlushHooks) hook()
-    // 执行中重新入队的任务 → 下一轮微任务继续（避免深栈递归）
-    if (jobQueue.length || preFlushQueue.length || pendingPostFlushCbs.length) {
-      queueFlush()
-    }
+  }
+}
+
+function flushPostFlushCbs(seen: Map<any, number>) {
+  // post 队列：渲染提交后（一次性）
+  const cbs = pendingPostFlushCbs.splice(0)
+  for (const cb of cbs) {
+    if (checkRecursive(seen, cb)) continue
+    runSafe(cb, 'post')
+  }
+  // 常驻钩子（受控还原等）
+  for (const hook of postFlushHooks) {
+    runSafe(hook, 'post-hook')
   }
 }
 

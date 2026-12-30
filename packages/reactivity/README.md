@@ -50,6 +50,7 @@ JSX / render 函数不在模板编译器范围内，**props 和 children 不会�
 ## ActView 适配层（非 Vue 公共 API）
 
 - 组件调度队列：`queueJob` / `queuePreFlushCb` / `queuePostFlushCb` / `registerPostFlushHook` / `nextTick`
+- 调度异常隔离：pre / job / post / post-hook 回调逐个捕获并上报；上层错误链已处理的错误通过 `markErrorHandled` / `isErrorHandled` 去重，回调错误不会让 `nextTick` 拒绝
 - `runEffect` / `RenderEffect`：为组件 render effect 保留 `id` / `active` / `stop()` 契约，并映射 Vue 的 `ALLOW_RECURSE` 与调试钩子
 - `watch` 包装：在 Vue watch 基础上提供 `flush: 'pre' | 'post' | 'sync'`（默认 `pre`）与 `watchEffect`
 

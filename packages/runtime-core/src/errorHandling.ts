@@ -1,4 +1,5 @@
 import type { ComponentInstance } from './mountComponent'
+import { markErrorHandled } from '@actview/reactivity'
 
 export type ErrorType = string
 
@@ -31,7 +32,8 @@ export function callWithAsyncErrorHandling(
   const res = callWithErrorHandling(fn, instance, type, args)
   if (res && typeof res.then === 'function') {
     res.catch((err: any) => {
-      handleError(err, instance, type)
+      // 异步拒绝已进入错误链：不再二次抛出，避免产生新的未处理拒绝
+      handleError(err, instance, type, false)
     })
   }
   return res
@@ -42,11 +44,13 @@ export function callWithAsyncErrorHandling(
  *   - onErrorCaptured 从【父组件】开始向上查找（Vue 语义：组件不能捕获自己的错误）
  *   - ErrorBoundary（errorRef）继续使用 ActView 的边界组件协议
  *   - 无捕获时沿用 ActView 的“渲染错误向上抛出”策略
+ *   - rethrow=false 时仅供异步拒绝路径使用：已上报/捕获后不再二次抛出
  */
 export function handleError(
   err: unknown,
   instance: ComponentInstance | null | undefined,
   type: ErrorType = 'render',
+  rethrow = true,
 ): void {
   const info = !type || type === 'render' ? 'render' : `hook:${type}`
 
@@ -57,7 +61,10 @@ export function handleError(
     if (hooks && hooks.length) {
       for (const hook of hooks) {
         const result = hook(err, instance, info)
-        if (result === false) return
+        if (result === false) {
+          markErrorHandled(err)
+          return
+        }
       }
     }
     cur = cur.parent
@@ -76,10 +83,12 @@ export function handleError(
   if (boundary && (boundary as any).errorRef?.value == null) {
     ;(boundary as any).errorRef.value = err
     boundary.update?.()
+    markErrorHandled(err)
   } else {
     const label =
       info === 'render' ? '组件渲染错误' : `组件 ${info} 错误`
     console.error(`[actview] ${label}:`, err)
-    throw err
+    markErrorHandled(err)
+    if (rethrow) throw err
   }
 }

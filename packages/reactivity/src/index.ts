@@ -120,6 +120,8 @@ export {
   queuePostFlushCb,
   registerPostFlushHook,
   nextTick,
+  markErrorHandled,
+  isErrorHandled,
 } from './scheduler'
 export {
   runEffect,
