@@ -2,17 +2,22 @@
 // 受控表单 — 受控标记、渲染提交后的统一还原、input/select 赋值
 // ============================================================
 
-import { registerPostFlushHook } from '@actview/reactivity'
+import { registerPostFlushHook } from '@actview/reactivity/internal'
+import type { InternalElement } from './internal-types'
 
 /** 受控元素注册表：渲染提交后统一还原（对齐 React commit 阶段 updateInput——
  *  覆盖自动填充/脚本改 DOM 等非事件场景；事件后检查见 patchEvent，两者互补） */
-const controlledEls = new Set<Element>()
+const controlledEls = new Set<InternalElement>()
 
 /**
  * 登记/更新受控标记（value/checked 由渲染值驱动）。
  * null/undefined = 非受控：删除标记，无其他受控键时移出还原表。
  */
-export function trackControlled(el: any, key: string, value: any) {
+export function trackControlled(
+  el: InternalElement,
+  key: 'value' | 'checked',
+  value: any,
+) {
   const controlled = (el.__avControlled ??= {})
   if (value == null) {
     delete controlled[key]
@@ -27,25 +32,31 @@ export function trackControlled(el: any, key: string, value: any) {
 }
 
 /** 卸载时移出还原表（幂等） */
-export function untrackControlled(el: any) {
-  controlledEls.delete(el)
+export function untrackControlled(el: Element) {
+  controlledEls.delete(el as InternalElement)
 }
 
-export function restoreControlledState(el: any) {
+export function restoreControlledState(el: InternalElement) {
   const controlled = el.__avControlled
   if (!controlled) return
-  if ('checked' in controlled && el.checked !== controlled.checked) {
-    el.checked = controlled.checked
+  if ('checked' in controlled) {
+    const input = el as HTMLInputElement
+    if (input.checked !== controlled.checked) {
+      input.checked = controlled.checked
+    }
   }
   if ('value' in controlled) {
     if (el.tagName === 'SELECT') {
       // select：直接按受控值重设 selected（el.value 对 multiple 语义不完整；
       // 重设 selected 不触发 change，幂等）
-      setSelectValue(el, controlled.value)
-    } else if (el.value !== String(controlled.value)) {
-      // toString 归一后再比较（value={5} 时 el.value("5") === "5" 不拉回，
-      // 消除 number/boolean 造成的多余 DOM 写与光标重置）
-      setInputValue(el, controlled.value)
+      setSelectValue(el as HTMLSelectElement, controlled.value)
+    } else {
+      const input = el as HTMLInputElement
+      if (input.value !== String(controlled.value)) {
+        // toString 归一后再比较（value={5} 时 el.value("5") === "5" 不拉回，
+        // 消除 number/boolean 造成的多余 DOM 写与光标重置）
+        setInputValue(input, controlled.value)
+      }
     }
   }
 }

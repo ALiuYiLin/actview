@@ -67,7 +67,7 @@ describe('场景 22：renderToString 构建期静态序列化', () => {
   it('空值/布尔/void 元素语义对齐 setProp', () => {
     const html = renderToString(
       <div>
-        <input type="text" value="a" disabled={true} readonly={false} placeholder={null} />
+        <input type="text" value="a" disabled={true} readonly={false} placeholder={null as any} />
         <br />
         <img src="/x.png" alt="" />
         <span hidden={true}>x</span>

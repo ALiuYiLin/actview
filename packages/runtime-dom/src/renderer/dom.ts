@@ -1,4 +1,5 @@
-import { getBuiltin, isComponentVNode } from '@actview/runtime-core'
+import { getBuiltin, isComponentVNode } from '@actview/runtime-core/internal'
+import type { InternalVNode } from '@actview/runtime-core/internal'
 
 // ============================================================
 // DOM 主机操作 — SVG 元素创建、ref 回调、vnode ↔ DOM 定位
@@ -46,7 +47,10 @@ export function applyRef(ref: any, value: any) {
  * vnode 列表，文本节点 el 持久化，可精确定位）。用于 keyed diff 插入/移动：
  * Fragment 根组件可能贡献多个 DOM 节点，需全部插入。
  */
-export function collectDomEls(vnode: any, out: Node[] = []): Node[] {
+export function collectDomEls(
+  vnode: InternalVNode | null,
+  out: Node[] = [],
+): Node[] {
   if (vnode == null) return out
   if (vnode.el != null) {
     out.push(vnode.el)
@@ -65,7 +69,7 @@ export function collectDomEls(vnode: any, out: Node[] = []): Node[] {
 }
 
 /** 取 vnode 子树中第一个真实 DOM 元素（锚点计算用） */
-export function firstDomEl(vnode: any): Node | null {
+export function firstDomEl(vnode: InternalVNode | null): Node | null {
   const els = collectDomEls(vnode)
   return els.length > 0 ? els[0] : null
 }
@@ -79,7 +83,7 @@ export function firstDomEl(vnode: any): Node | null {
  *     对齐 Vue #9071/#9313）
  * 用于「替换/挂载锚点」：新节点应插到旧子树之后（保持兄弟顺序）。
  */
-export function getNextHostNode(vnode: any): Node | null {
+export function getNextHostNode(vnode: InternalVNode | null): Node | null {
   if (vnode == null) return null
   if (getBuiltin(vnode.type)?.passthroughHost) return null
   if (isComponentVNode(vnode)) {

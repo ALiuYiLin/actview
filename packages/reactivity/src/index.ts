@@ -114,21 +114,7 @@ export {
 } from './watch'
 
 // ActView 组件调度与渲染 effect 适配层（非 Vue 公共 API）
-export {
-  queueJob,
-  queuePreFlushCb,
-  queuePostFlushCb,
-  registerPostFlushHook,
-  nextTick,
-  markErrorHandled,
-  isErrorHandled,
-} from './scheduler'
-export {
-  runEffect,
-  RenderEffect,
-  type RenderEffectOptions,
-  type RunEffectOptions,
-} from './renderEffect'
+export { nextTick } from './scheduler'
 
 // ---- ActView 兼容类型别名（供门面与既有代码使用） ----
 export type ShallowReadonly<T> = Readonly<T>

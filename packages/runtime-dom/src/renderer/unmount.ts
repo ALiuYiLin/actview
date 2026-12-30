@@ -4,7 +4,8 @@ import {
   isComponentVNode,
   normalizeChildren,
   toVNode,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
+import type { InternalVNode } from '@actview/runtime-core/internal'
 import { collectDomEls, applyRef } from './dom'
 import { untrackControlled } from './forms'
 import { playTransitionLeave } from '../transition'
@@ -19,8 +20,8 @@ import { playTransitionLeave } from '../transition'
  * 列表（含文本包装）；缺失时（如手动构造的 vnode）从 props.children 归一化兜底。
  * 组件 vnode 不在此处理（其 subTree 由 unmount 组件分支递归）。
  */
-export function unmountChildren(vnode: any) {
-  const children = vnode.__avChildren?.length
+export function unmountChildren(vnode: InternalVNode) {
+  const children: (InternalVNode | null)[] = vnode.__avChildren?.length
     ? vnode.__avChildren
     : normalizeChildren(vnode.props?.children).map(toVNode)
   for (const child of children) {
@@ -28,7 +29,11 @@ export function unmountChildren(vnode: any) {
   }
 }
 
-export function unmount(vnode: any, container?: Element, index?: number) {
+export function unmount(
+  vnode: InternalVNode | null,
+  container?: Element,
+  index?: number,
+) {
   if (vnode == null) return
   // keep-alive 缓存：DOM 移入隐藏容器、实例保留（不销毁、不停 effect），
   // 重新激活时从缓存恢复；失活触发 deactivated；超出 max 淘汰最旧
@@ -36,7 +41,7 @@ export function unmount(vnode: any, container?: Element, index?: number) {
   if (keepAlive) {
     const { cache, storage, key, max } = keepAlive
     const el = vnode.component?.subTree?.el ?? vnode.el
-    if (el && el.parentNode) storage.appendChild(el)
+    if (el && el.parentNode) (storage as Element).appendChild(el)
     cache.set(key, vnode)
     queuePostHooks(vnode.component?.deactivated)
     // max LRU 淘汰：超出上限时卸载最旧缓存项
@@ -56,7 +61,7 @@ export function unmount(vnode: any, container?: Element, index?: number) {
   // TransitionGroup：列表项删除动画 —— 播放 leave 后延迟卸载
   const transitionGroup = vnode.__transitionGroup
   if (transitionGroup) {
-    const el = vnode.component?.subTree?.el ?? vnode.el
+    const el = (vnode.component?.subTree?.el ?? vnode.el) as Element | null
     if (el && el.parentNode) {
       playTransitionLeave(el, transitionGroup, () => {
         if (el.parentNode) el.parentNode.removeChild(el)
@@ -82,7 +87,7 @@ export function unmount(vnode: any, container?: Element, index?: number) {
     // 原生元素 / Fragment / 文本：递归 children——嵌套在元素/Fragment 里的
     // 组件同样要触发 onUnmounted。此前只递归组件 subTree 一层，会漏掉更深层
     // 组件（例如 Teleport 到 body 的浮层内容无法执行清理）。
-    if (vnode.el) untrackControlled(vnode.el) // 受控元素移出还原表（幂等）
+    if (vnode.el) untrackControlled(vnode.el as Element) // 受控元素移出还原表（幂等）
     unmountChildren(vnode)
   }
   // 移除 vnode 子树的所有真实 DOM：组件 render 返回 Fragment 时组件 vnode.el

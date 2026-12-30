@@ -1,8 +1,13 @@
 import {
   defineComponent,
   getCurrentInstance,
-  getSuspenseContext,
 } from '@actview/runtime-core'
+import { getSuspenseContext } from '@actview/runtime-core/internal'
+import type {
+  InternalComponentInstance,
+  InternalVNode,
+  SuspenseContext,
+} from '@actview/runtime-core/internal'
 import { ref } from '@actview/reactivity'
 
 // ============================================================
@@ -26,9 +31,9 @@ const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
 const Text = Symbol.for('actview.text')
 
 export const Suspense = defineComponent(function (props: any) {
-  const self = getCurrentInstance()!
+  const self = getCurrentInstance() as InternalComponentInstance
   const pending = ref(false)
-  ;(self as any).suspenseCtx = {
+  self.suspenseCtx = {
     register() {
       pending.value = true
     },
@@ -66,7 +71,7 @@ export const Suspense = defineComponent(function (props: any) {
   }
 })
 
-function createVNode(type: any): any {
+function createVNode(type: any): InternalVNode {
   return {
     $$typeof: ACTVIEW_ELEMENT_TYPE,
     type,
@@ -86,7 +91,7 @@ export function lazy(loader: () => Promise<any>) {
   let started = false
   const loaded = ref(false)
 
-  const start = (ctx: any) => {
+  const start = (ctx: SuspenseContext | null) => {
     if (started) return
     started = true
     ctx?.register()
@@ -105,7 +110,11 @@ export function lazy(loader: () => Promise<any>) {
 
   return defineComponent(function () {
     // 向最近的 Suspense 注册（无 Suspense 时 ctx 为 null，加载完成后直接渲染）
-    start(getSuspenseContext(getCurrentInstance()))
+    start(
+      getSuspenseContext(
+        getCurrentInstance() as InternalComponentInstance | null,
+      ),
+    )
 
     return () => {
       if (loadError) throw loadError

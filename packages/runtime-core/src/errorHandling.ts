@@ -1,5 +1,6 @@
-import type { ComponentInstance } from './mountComponent'
-import { markErrorHandled } from '@actview/reactivity'
+import type { ComponentInstance } from './instance-types'
+import type { InternalComponentInstance } from './internal-types'
+import { markErrorHandled } from '@actview/reactivity/internal'
 
 export type ErrorType = string
 
@@ -53,9 +54,10 @@ export function handleError(
   rethrow = true,
 ): void {
   const info = !type || type === 'render' ? 'render' : `hook:${type}`
+  const internal = instance as InternalComponentInstance | null | undefined
 
   // errorCaptured：从错误组件的父节点开始向上传播
-  let cur = instance?.parent ?? null
+  let cur = internal?.parent ?? null
   while (cur) {
     const hooks = cur.errorCaptured
     if (hooks && hooks.length) {
@@ -71,17 +73,18 @@ export function handleError(
   }
 
   // ErrorBoundary：同样不捕获组件自身的错误
-  let boundary: ComponentInstance | null = null
-  let candidate = instance?.parent ?? null
+  let boundary: InternalComponentInstance | null = null
+  let candidate = internal?.parent ?? null
   while (candidate) {
-    if ((candidate as any).errorRef) {
+    if (candidate.errorRef) {
       boundary = candidate
       break
     }
     candidate = candidate.parent
   }
-  if (boundary && (boundary as any).errorRef?.value == null) {
-    ;(boundary as any).errorRef.value = err
+  const errorRef = boundary?.errorRef
+  if (boundary && errorRef && errorRef.value == null) {
+    errorRef.value = err
     boundary.update?.()
     markErrorHandled(err)
   } else {

@@ -57,7 +57,7 @@ export function isComponentVNode(vnode: any): boolean {
 }
 
 /** 将文本/数字子节点包装为文本 VNode，其余原样返回 */
-export function toVNode(child: any): any {
+export function toVNode(child: any): VNode | null {
   if (child == null || typeof child === 'boolean') return null
   if (typeof child === 'string' || typeof child === 'number') {
     return createTextVNode(String(child))
@@ -65,7 +65,7 @@ export function toVNode(child: any): any {
   return child
 }
 
-export function normalizeChildren(children: any): any[] {
+export function normalizeChildren(children: any): VNodeChild[] {
   if (children == null || children === false || children === true) return []
   // 扁平化嵌套数组：JSX children 可以是 `[el, arr.map(...)]`（数组含数组），
   // 不扁平化会把子数组当成单个 child → 渲染出 <undefined> 元素

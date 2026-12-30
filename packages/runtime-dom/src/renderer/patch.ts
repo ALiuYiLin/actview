@@ -13,7 +13,11 @@ import {
   isComponentVNode,
   resolveDynamicVNode,
   getBuiltin,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
+import type {
+  InternalVNode,
+  InternalComponentInstance,
+} from '@actview/runtime-core/internal'
 import { createElement, applyRef, collectDomEls, getNextHostNode } from './dom'
 import { patchProps } from './props'
 import { setSelectValue, setInputValue } from './forms'
@@ -29,11 +33,11 @@ import { unmount } from './unmount'
  * 由组件 update() 传入自身实例，沿挂载链传递到子组件 mountComponent。
  */
 export function patch(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode | null,
+  newVnode: InternalVNode | null,
   container: Element,
   index?: number,
-  parent?: any,
+  parent?: InternalComponentInstance | null,
   anchor?: Node | null
 ) {
   newVnode = resolveDynamicVNode(newVnode)
@@ -69,19 +73,20 @@ export function patch(
   }
 }
 
-export function render(vnode: any, container: Element) {
+export function render(vnode: InternalVNode, container: Element) {
   patch(null, vnode, container)
 }
 
 /** ref 对应的绑定值：组件 → 实例，原生元素 → DOM；其它 VNode 暂不支持 ref */
-function resolveRefValue(vnode: any): any {
+function resolveRefValue(vnode: InternalVNode | null): any {
+  if (vnode == null) return null
   if (isComponentVNode(vnode)) return vnode.component ?? null
   if (typeof vnode.type === 'string') return vnode.el ?? null
   return null
 }
 
 /** 同一 VNode 更新时同步 ref：切换时旧 ref 置 null，新 ref 绑定新值 */
-function updateRef(oldVnode: any, newVnode: any) {
+function updateRef(oldVnode: InternalVNode, newVnode: InternalVNode) {
   const oldValue = resolveRefValue(oldVnode)
   const newValue = resolveRefValue(newVnode)
   // Text / Fragment / 内置组件暂不支持模板引用：不触发用户回调
@@ -102,9 +107,9 @@ function updateRef(oldVnode: any, newVnode: any) {
 }
 
 export function mountVNode(
-  vnode: any,
+  vnode: InternalVNode | null,
   container: Element | null,
-  parent?: any,
+  parent?: InternalComponentInstance | null,
   anchor?: Node | null
 ): any {
   vnode = resolveDynamicVNode(vnode)
@@ -150,11 +155,12 @@ export function mountVNode(
   // 文本
   if (vnode.type === Text) {
     // 空文本不创建节点（避免残留空文本节点），下次非空时在 patch 中创建
-    if (vnode.props.text === '') {
+    const text = vnode.props?.text ?? ''
+    if (text === '') {
       vnode.el = null
       return null
     }
-    const el = document.createTextNode(vnode.props.text)
+    const el = document.createTextNode(text)
     vnode.el = el
     if (anchor) container?.insertBefore(el, anchor)
     else container?.appendChild(el)
@@ -204,11 +210,11 @@ export function mountVNode(
 // ------------------------------------------------------------
 
 function patchVNode(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode,
+  newVnode: InternalVNode,
   container: Element,
   index?: number,
-  parent?: any,
+  parent?: InternalComponentInstance | null,
   anchor?: Node | null
 ) {
   // 内置组件：按注册协议更新
@@ -226,7 +232,8 @@ function patchVNode(
   // 优先用旧 vnode 的 el（vnode 级缓存），否则按索引从 container.childNodes 恢复
   if (newVnode.type === Text) {
     // 空文本：移除旧节点（若存在）并置 el=null，下次非空时重建 —— 不残留空文本节点
-    if (newVnode.props.text === '') {
+    const text = newVnode.props?.text ?? ''
+    if (text === '') {
       if (oldVnode.el && oldVnode.el.parentNode) {
         oldVnode.el.parentNode.removeChild(oldVnode.el)
       }
@@ -236,7 +243,7 @@ function patchVNode(
     let el = oldVnode.el
     if (!el) {
       // 上次是空文本（已移除）或新增：创建文本节点，插入到 index 位置（childNodes[index] 前）
-      el = document.createTextNode(newVnode.props.text)
+      el = document.createTextNode(text)
       newVnode.el = el
       const anchor =
         index != null ? (container.childNodes[index] ?? null) : null
@@ -244,8 +251,8 @@ function patchVNode(
     } else {
       newVnode.el = el
     }
-    if (el.textContent !== newVnode.props.text) {
-      el.textContent = newVnode.props.text
+    if (el.textContent !== text) {
+      el.textContent = text
     }
     return
   }
@@ -288,10 +295,10 @@ function patchVNode(
  *  子组件 update() 作为双保险（jobQueue Set 去重，不会双渲染），
  *  完成精确更新（不再整组件卸载重挂）。 */
 function patchComponent(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode,
+  newVnode: InternalVNode,
   container: Element,
-  parent?: any
+  parent?: InternalComponentInstance | null
 ) {
   // keep-alive 缓存复用：newVnode 已带自己的实例（缓存实例）→ 优先使用；
   // 普通组件更新：newVnode 无实例 → 沿用旧 vnode 的实例
@@ -327,11 +334,11 @@ function isSameProps(a: any, b: any): boolean {
 // ------------------------------------------------------------
 
 function replace(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode,
+  newVnode: InternalVNode,
   container: Element,
   index?: number,
-  parent?: any,
+  parent?: InternalComponentInstance | null,
   anchor?: Node | null
 ) {
   // 锚点 = 旧子树结束后的下一个兄弟（getNextHostNode 按类型递归：

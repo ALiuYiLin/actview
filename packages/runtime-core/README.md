@@ -4,12 +4,19 @@
 
 - `defineComponent`、组件实例与生命周期钩子
 - `provide` / `useInjects`、`createContext`
-- `useProp` / `useProps`、`updateProps`
-- 组件挂载与响应式 render effect（`mountComponent`）
-- 内置组件注册协议（`registerBuiltin` / `getBuiltin`）
-- 平台无关的 VNode 工具（`Fragment` / `Text` / `toVNode` / `normalizeChildren` 等）
+- `getCurrentInstance`、`useId`、`useProp` / `useProps`
+- 公共 VNode 类型与创建工具（`Fragment` / `Text` / `createTextVNode` / `createFragmentVNode`）
 
 不包含任何 DOM 操作；DOM 实现见 `@actview/runtime-dom`，SSR 见 `@actview/server-renderer`。
+
+## 内部入口
+
+兄弟包使用的底层能力与内部类型通过 `@actview/runtime-core/internal` 提供（不保证稳定）：
+
+- 组件挂载与更新：`mountComponent` / `updateProps` / `queuePostHooks`
+- 内置组件协议：`registerBuiltin` / `getBuiltin` / `BuiltinHandler`
+- VNode 内部工具：`toVNode` / `normalizeChildren` / `resolveDynamicVNode` / `getChildren`
+- 内部类型：`RendererDeps` / `InternalVNode` / `InternalComponentInstance` 等
 
 ## 当前边界
 

@@ -1,5 +1,6 @@
 import { nextTick } from '@actview/reactivity'
 import { restoreControlledState } from './forms'
+import type { EventInvoker, InternalElement } from './internal-types'
 
 // ------------------------------------------------------------
 // 事件系统：addEventListener + capture + invoker 统一解绑（参考 Vue 3 patchEvent）
@@ -7,11 +8,6 @@ import { restoreControlledState } from './forms'
 //   - 同一元素同一事件的 handler 更新时只换 invoker.value，不重新 addEventListener
 //   - handler 为 null/undefined 时解绑并移除 invoker
 // ------------------------------------------------------------
-
-interface Invoker extends Function {
-  value: any
-  attached: number
-}
 
 /** 事件 props 名 → 事件名 + 修饰符：onClick → click；onClickCapture → click + capture；onScrollPassive → scroll + passive */
 function parseEventKey(
@@ -36,7 +32,7 @@ function parseEventKey(
   return { eventName: name.toLowerCase(), capture, passive }
 }
 
-export function patchEvent(el: any, key: string, value: any) {
+export function patchEvent(el: InternalElement, key: string, value: any) {
   const parsed = parseEventKey(key)
   if (!parsed) return
   let { eventName, capture, passive } = parsed
@@ -49,7 +45,7 @@ export function patchEvent(el: any, key: string, value: any) {
   ) {
     eventName = 'input'
   }
-  const vei = (el._vei ??= {}) as Record<string, Invoker>
+  const vei = (el._vei ??= {})
   let invoker = vei[key]
 
   if (value) {
@@ -59,7 +55,7 @@ export function patchEvent(el: any, key: string, value: any) {
       return
     }
     invoker = vei[key] = ((e: Event) => {
-      invoker.value(e)
+      invoker?.value?.(e)
       // React 受控还原（value tracker 语义）：受控元素（渲染时带 value/checked
       // prop）事件后，DOM 被用户交互改动会拉回渲染时的受控值。
       //
@@ -81,7 +77,7 @@ export function patchEvent(el: any, key: string, value: any) {
       ) {
         nextTick(() => restoreControlledState(el))
       }
-    }) as unknown as Invoker
+    }) as EventInvoker
     invoker.value = value
     invoker.attached = Date.now()
     el.addEventListener(eventName, invoker, { capture, passive })

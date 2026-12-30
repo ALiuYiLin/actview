@@ -1,8 +1,8 @@
 // ============================================================
 // @actview/runtime-dom
-//   DOM 平台运行时：DOM renderer、createApp、hydrate、
-//   DOM 属性/样式/事件处理。re-export @actview/runtime-core，
-//   与 Vue 的 @vue/runtime-dom 入口形态一致。
+//   DOM 平台运行时公共入口：createApp、hydrate，并 re-export
+//   @actview/runtime-core 的公共 API（入口形态对齐 @vue/runtime-dom）。
+//   底层 renderer / hydrate / transition 能力见 ./internal。
 // ============================================================
 
 // 对齐 Vue runtime-dom：把 DOM 类型加入 reactivity 的 Ref 解包豁免，
@@ -16,7 +16,5 @@ declare module '@actview/reactivity' {
 }
 
 export * from '@actview/runtime-core'
-export * from './renderer'
-export * from './createApp'
-export * from './hydrate'
-export * from './transition'
+export { createApp, type App } from './createApp'
+export { hydrate } from './hydrate'

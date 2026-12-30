@@ -12,17 +12,23 @@
 
 import {
   defineComponent,
+} from '@actview/runtime-core'
+import {
   getChildren,
   registerBuiltin,
   toVNode,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
+import type {
+  InternalVNode,
+  InternalComponentInstance,
+} from '@actview/runtime-core/internal'
 import {
   hydrateChildren,
   hydrateRoot,
   patchChildren,
   registerTransitionLeave,
   unmountChildren,
-} from '@actview/runtime-dom'
+} from '@actview/runtime-dom/internal'
 
 // ------------------------------------------------------------
 // Teleport：把 children 渲染到指定容器（to 选择器/元素/null=内联）
@@ -45,7 +51,11 @@ export function resolveTeleportTarget(
 }
 
 /** 挂载 Teleport：children 挂到目标容器，记录挂载节点以便卸载/迁移 */
-export function mountTeleport(vnode: any, container: Element | null, parent?: any) {
+export function mountTeleport(
+  vnode: InternalVNode,
+  container: Element | null,
+  parent?: InternalComponentInstance | null,
+) {
   const target = resolveTeleportTarget(vnode.props?.to, container)
   vnode.el = null
   if (!target) {
@@ -58,10 +68,10 @@ export function mountTeleport(vnode: any, container: Element | null, parent?: an
 
 /** 更新 Teleport：to 变化 =》 迁移 DOM；children 变化 =》 目标容器上 patch */
 export function patchTeleport(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode,
+  newVnode: InternalVNode,
   container: Element | null,
-  parent?: any
+  parent?: InternalComponentInstance | null
 ) {
   const oldTarget = resolveTeleportTarget(oldVnode.props?.to, container)
   const newTarget = resolveTeleportTarget(newVnode.props?.to, container)
@@ -84,7 +94,7 @@ export function patchTeleport(
 }
 
 /** 卸载 Teleport：从目标容器移除挂载的 DOM */
-export function unmountTeleport(vnode: any) {
+export function unmountTeleport(vnode: InternalVNode) {
   const nodes = vnode.__avChildren ?? []
   for (const n of nodes) {
     if (n && n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el)
@@ -210,7 +220,11 @@ function leaveAll(
 /**
  * 挂载 Transition：挂载单子节点；appear 才播放进入动画（Vue 语义）
  */
-export function mountTransition(vnode: any, container: Element | null, parent?: any) {
+export function mountTransition(
+  vnode: InternalVNode,
+  container: Element | null,
+  parent?: InternalComponentInstance | null,
+) {
   const children = normalizeSingle(getChildren(vnode))
   vnode.el = null
   if (!children) return null
@@ -227,10 +241,10 @@ export function mountTransition(vnode: any, container: Element | null, parent?: 
  * mode="out-in"：旧节点离开动画完成后新节点再进入。
  */
 export function patchTransition(
-  oldVnode: any,
-  newVnode: any,
+  oldVnode: InternalVNode,
+  newVnode: InternalVNode,
   container: Element | null,
-  parent?: any
+  parent?: InternalComponentInstance | null
 ) {
   const props = newVnode.props
   const oldChildren = oldVnode.__avChildren ?? []
@@ -265,7 +279,7 @@ export function patchTransition(
 }
 
 /** 卸载 Transition（组件树整体拆除）：直接卸载子节点，无动画 */
-export function unmountTransition(vnode: any) {
+export function unmountTransition(vnode: InternalVNode) {
   const nodes = vnode.__avChildren ?? []
   for (const n of nodes) {
     if (n && n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el)
@@ -308,9 +322,9 @@ function patchChildrenSafe(
   oldChildren: any,
   newChildren: any,
   container: Element | null,
-  oldVnode?: any,
-  parent?: any
-): any[] {
+  oldVnode?: InternalVNode,
+  parent?: InternalComponentInstance | null
+): (InternalVNode | null)[] {
   if (!container) return []
   return patchChildren(oldChildren, newChildren, container, oldVnode, parent)
 }
@@ -326,13 +340,13 @@ const Fragment = Symbol.for('actview.fragment')
 export const TransitionGroup = defineComponent(function (props: any) {
   return () => {
     const children = props.children
-    const list = Array.isArray(children)
+    const list: (InternalVNode | null)[] = Array.isArray(children)
       ? children
       : children != null && children !== false && children !== true
         ? [children]
         : []
     for (const c of list) {
-      if (c && typeof c === 'object') {
+      if (c) {
         c.__transitionGroup = { name: props.name }
       }
     }
@@ -352,10 +366,10 @@ export const TransitionGroup = defineComponent(function (props: any) {
 
 /** Transition 水合：单子节点子树配对（SSR 已输出其渲染结果），跳过 appear 动画 */
 function hydrateTransition(
-  vnode: any,
+  vnode: InternalVNode,
   container: Element,
   cursor: any,
-  parent: any
+  parent: InternalComponentInstance | null
 ): any {
   const children = getChildren(vnode)
   const child = Array.isArray(children) ? children[0] : children
@@ -377,10 +391,10 @@ function collectEls(list: any[], out: Node[]) {
 
 /** Teleport 水合：SSR 内联输出 → 当前位置配对后移动 DOM 到目标 */
 function hydrateTeleport(
-  vnode: any,
+  vnode: InternalVNode,
   container: Element,
   cursor: any,
-  parent: any
+  parent: InternalComponentInstance | null
 ): any {
   vnode.el = null
   const out = hydrateChildren(getChildren(vnode), container, cursor, parent)
@@ -409,15 +423,15 @@ function toChildrenArray(children: any): any[] {
 }
 
 function serializeBuiltinChildren(
-  vnode: any,
-  serialize: (node: any) => string
+  vnode: InternalVNode,
+  serialize: (node: InternalVNode) => string
 ): string {
   return toChildrenArray(getChildren(vnode)).map(serialize).join('')
 }
 
 function serializeBuiltinChildrenAsync(
-  vnode: any,
-  serialize: (node: any) => Promise<string>
+  vnode: InternalVNode,
+  serialize: (node: InternalVNode) => Promise<string>
 ): Promise<string> {
   return Promise.all(
     toChildrenArray(getChildren(vnode)).map(serialize)
@@ -427,7 +441,7 @@ function serializeBuiltinChildrenAsync(
 registerBuiltin('teleport', {
   mount: mountTeleport,
   patch: patchTeleport,
-  unmount(vnode: any) {
+  unmount(vnode: InternalVNode) {
     unmountChildren(vnode)
     unmountTeleport(vnode)
   },
@@ -440,7 +454,7 @@ registerBuiltin('teleport', {
 registerBuiltin('transition', {
   mount: mountTransition,
   patch: patchTransition,
-  unmount(vnode: any) {
+  unmount(vnode: InternalVNode) {
     unmountChildren(vnode)
     unmountTransition(vnode)
   },

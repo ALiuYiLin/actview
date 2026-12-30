@@ -2,9 +2,15 @@ import {
   defineComponent,
   getCurrentInstance,
   onBeforeUnmount,
+} from '@actview/runtime-core'
+import {
   queuePostHooks,
   updateProps,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
+import type {
+  InternalComponentInstance,
+  InternalVNode,
+} from '@actview/runtime-core/internal'
 
 // ============================================================
 // KeepAlive — 缓存组件实例与 DOM，切换时不销毁不重建
@@ -46,9 +52,9 @@ function getComponentName(child: any): string {
 }
 
 export const KeepAlive = defineComponent(function (props: any) {
-  const cache = new Map<any, any>()
+  const cache = new Map<unknown, InternalVNode>()
   const storage = document.createElement('div')
-  const self = getCurrentInstance() as any
+  const self = getCurrentInstance() as InternalComponentInstance
 
   onBeforeUnmount(() => {
     cache.forEach((vnode) => vnode.component?.unmount?.())
@@ -56,7 +62,7 @@ export const KeepAlive = defineComponent(function (props: any) {
   })
 
   return () => {
-    const child = props.children
+    const child = props.children as InternalVNode | null | undefined
     if (child && typeof child === 'object') {
       const realType =
         child.type === 'component' ? (child.props?.is ?? 'div') : child.type
@@ -69,17 +75,17 @@ export const KeepAlive = defineComponent(function (props: any) {
 
       if (cache.has(key)) {
         // 命中缓存：LRU 移到末尾 + 恢复 DOM + 复用实例 + 触发 activated
-        const cached = cache.get(key)
+        const cached = cache.get(key)!
         cache.delete(key)
         cache.set(key, cached)
-        const instance = cached.component
+        const instance = cached.component!
         cached.props = { ...(child.props || {}) }
         updateProps(instance.props, child.props)
-        const el = instance?.subTree?.el ?? cached.el
+        const el = instance.subTree?.el ?? cached.el
         if (el && self.container && el.parentNode !== self.container) {
           self.container.appendChild(el) // 从隐藏容器移回挂载容器
         }
-        instance?.update?.()
+        instance.update()
         queuePostHooks(instance.activated)
         // 重新打标记：本次复用结束后，下次卸载仍需走缓存分支
         cached.__keepAlive = { cache, storage, key, max: props.max }

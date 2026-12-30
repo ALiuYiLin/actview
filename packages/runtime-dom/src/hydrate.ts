@@ -33,7 +33,11 @@ import {
   Fragment,
   Text,
   getBuiltin,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
+import type {
+  InternalVNode,
+  InternalComponentInstance,
+} from '@actview/runtime-core/internal'
 
 /** 游标：指向容器内下一个待消费的 DOM 节点 */
 export interface HydrateCursor {
@@ -41,7 +45,7 @@ export interface HydrateCursor {
 }
 
 /** 客户端水合入口：容器已有 SSR 输出的 DOM */
-export function hydrate(vnode: any, container: Element) {
+export function hydrate(vnode: InternalVNode, container: Element) {
   resetComponentUid()
   const cursor: HydrateCursor = { node: container.firstChild as ChildNode | null }
   hydrateRoot(vnode, container, cursor, null)
@@ -68,10 +72,10 @@ function warnMismatch(msg: string) {
  * 按 vnode 类型与 cursor 指向的 DOM 配对，返回 vnode.el（或 null）。
  */
 export function hydrateRoot(
-  vnode: any,
+  vnode: InternalVNode | InternalVNode[] | null,
   container: Element,
   cursor: HydrateCursor,
-  parent: any
+  parent: InternalComponentInstance | null
 ): any {
   if (vnode == null || typeof vnode === 'boolean') return null
   if (Array.isArray(vnode)) {
@@ -119,16 +123,17 @@ export function hydrateRoot(
 
 /** 元素水合：校验 tagName，匹配则复用（事件绑定 + 属性修正 + children 递归） */
 function hydrateElement(
-  vnode: any,
+  vnode: InternalVNode,
   container: Element,
   cursor: HydrateCursor,
-  parent: any
+  parent: InternalComponentInstance | null
 ): any {
   const dom = cursor.node
-  if (!dom || dom.nodeType !== 1 || (dom as Element).tagName.toLowerCase() !== vnode.type) {
+  const tag = vnode.type as string
+  if (!dom || dom.nodeType !== 1 || (dom as Element).tagName.toLowerCase() !== tag) {
     // 不匹配：客户端优先，原位重建（后续兄弟配对不受影响）
     warnMismatch(
-      `期望 <${vnode.type}>，实际 ${dom ? dom.nodeName : '无节点'}`
+      `期望 <${tag}>，实际 ${dom ? dom.nodeName : '无节点'}`
     )
     const next = dom?.nextSibling ?? null
     if (dom) dom.remove()
@@ -163,28 +168,33 @@ function hydrateElement(
 }
 
 /** 文本水合：空文本不消费；非文本/缺失 → 原位重建；内容不一致 → 客户端覆盖 */
-function hydrateText(vnode: any, container: Element, cursor: HydrateCursor): any {
-  if (vnode.props.text === '') {
+function hydrateText(
+  vnode: InternalVNode,
+  container: Element,
+  cursor: HydrateCursor,
+): any {
+  const text = vnode.props?.text ?? ''
+  if (text === '') {
     vnode.el = null
     return null
   }
   const dom = cursor.node
   if (!dom || dom.nodeType !== 3) {
-    warnMismatch(`期望文本「${vnode.props.text}」`)
+    warnMismatch(`期望文本「${text}」`)
     const next = dom?.nextSibling ?? null
     if (dom) dom.remove()
     cursor.node = next
-    const el = document.createTextNode(vnode.props.text)
+    const el = document.createTextNode(text)
     if (next) container.insertBefore(el, next)
     else container.appendChild(el)
     vnode.el = el
     return el
   }
-  if (dom.textContent !== vnode.props.text) {
+  if (dom.textContent !== text) {
     warnMismatch(
-      `文本不一致：SSR「${dom.textContent}」vs 客户端「${vnode.props.text}」`
+      `文本不一致：SSR「${dom.textContent}」vs 客户端「${text}」`
     )
-    dom.textContent = vnode.props.text
+    dom.textContent = text
   }
   vnode.el = dom
   cursor.node = dom.nextSibling
@@ -198,10 +208,10 @@ export function hydrateChildren(
   children: any,
   container: Element,
   cursor: HydrateCursor,
-  parent: any
-): any[] {
+  parent: InternalComponentInstance | null
+): (InternalVNode | null)[] {
   const list = normalizeChildren(children)
-  const out: any[] = []
+  const out: (InternalVNode | null)[] = []
   for (const child of list) {
     const vnode = toVNode(child)
     hydrateRoot(vnode, container, cursor, parent)

@@ -2,6 +2,7 @@ import { normalizeClass, normalizeStyleValue, resolveAttr } from '@actview/share
 import { SVG_NS } from './dom'
 import { patchEvent } from './events'
 import { trackControlled, setSelectValue, setInputValue } from './forms'
+import type { InternalElement } from './internal-types'
 
 // ============================================================
 // DOM 属性 — patchProps / setProp（class/style/表单/aria/data）
@@ -10,7 +11,7 @@ import { trackControlled, setSelectValue, setInputValue } from './forms'
 export function patchProps(
   oldProps: any,
   newProps: any,
-  el: Element,
+  el: InternalElement,
   opts?: { skipControlled?: boolean },
 ) {
   oldProps = oldProps || {}
@@ -52,7 +53,7 @@ export function patchProps(
   }
 }
 
-function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
+function setProp(el: InternalElement, key: string, value: any, skipControlled?: boolean) {
   // 事件：addEventListener + capture + invoker 统一解绑（参考 Vue 3 patchEvent）
   if (key.startsWith('on')) {
     patchEvent(el, key, value)
@@ -81,7 +82,8 @@ function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
     return
   }
   if (key === 'style') {
-    if (typeof value === 'string') el.style.cssText = value
+    const style = (el as HTMLElement).style
+    if (typeof value === 'string') style.cssText = value
     else if (value) {
       // CSS 变量（--*）走 setProperty（Object.assign 对 CSSStyleDeclaration
       // 的自定义属性键无效）；其余 camelCase 键直接赋值。
@@ -92,12 +94,12 @@ function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
       for (const k in value) {
         const v = normalizeStyleValue(k, value[k])
         if (v == null) {
-          if (k.startsWith('--')) el.style.removeProperty(k)
-          else el.style[k] = ''
+          if (k.startsWith('--')) style.removeProperty(k)
+          else (style as any)[k] = ''
           continue
         }
-        if (k.startsWith('--')) el.style.setProperty(k, v)
-        else el.style[k] = v
+        if (k.startsWith('--')) style.setProperty(k, v)
+        else (style as any)[k] = v
       }
     } else el.removeAttribute('style')
     return
@@ -128,7 +130,7 @@ function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
           if (value == null) el.removeAttribute('value')
           else el.setAttribute('value', String(value))
         } else {
-          el[key] = value
+          ;(el as any)[key] = value
         }
         return
       }
@@ -143,13 +145,13 @@ function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
       // 移除（C11——只 removeAttribute 不重置 property 会让 checked 状态
       // 残留）。value/default* 保持原语义（property 不动，仅清属性）。
       if (key === 'checked' || key === 'disabled' || key === 'readonly') {
-        el[key] = false
+        ;(el as any)[key] = false
       }
       el.removeAttribute(key)
     } else if (key === 'value') {
       if (el.tagName === 'SELECT') {
         // select 受控值：value → option selected（multiple 支持数组）
-        setSelectValue(el, value)
+        setSelectValue(el as HTMLSelectElement, value)
       } else {
         // 受控 input：赋值可能重置光标到末尾，更新前后记录并恢复
         setInputValue(el, value)
@@ -167,7 +169,7 @@ function setProp(el: any, key: string, value: any, skipControlled?: boolean) {
       // ⚠️ 注意：checked 的 attribute 会同步 defaultChecked（form reset
       // 语义），此为对齐 SSR/golden 的刻意取舍。
       // default* 不设 attribute（对齐 React：会渲染成无效的 defaultvalue 属性）
-      el[key] = value
+      ;(el as any)[key] = value
       if (key !== 'defaultValue' && key !== 'defaultChecked') {
         el.setAttribute(key, '')
       }

@@ -7,13 +7,35 @@
 //   协议保持平台无关：宿主节点类型使用 any，具体操作由各平台实现。
 // ============================================================
 
+import type {
+  InternalVNode,
+  InternalComponentInstance,
+} from './internal-types'
+
 export interface BuiltinHandler {
-  mount(vnode: any, container: any, parent?: any): any
-  patch(oldVnode: any, newVnode: any, container: any, parent?: any): void
-  unmount(vnode: any, container?: any, index?: number): void
-  hydrate?(vnode: any, container: any, cursor: any, parent: any): any
-  serialize?(vnode: any, serialize: (node: any) => string): string
-  serializeAsync?(vnode: any, serialize: (node: any) => Promise<string>): Promise<string>
+  mount(
+    vnode: InternalVNode,
+    container: any,
+    parent?: InternalComponentInstance | null,
+  ): any
+  patch(
+    oldVnode: InternalVNode | null,
+    newVnode: InternalVNode,
+    container: any,
+    parent?: InternalComponentInstance | null,
+  ): void
+  unmount(vnode: InternalVNode, container?: any, index?: number): void
+  hydrate?(
+    vnode: InternalVNode,
+    container: any,
+    cursor: any,
+    parent: InternalComponentInstance | null,
+  ): any
+  serialize?(vnode: InternalVNode, serialize: (node: InternalVNode) => string): string
+  serializeAsync?(
+    vnode: InternalVNode,
+    serialize: (node: InternalVNode) => Promise<string>,
+  ): Promise<string>
   /** 为 true 时，该内置组件不参与父容器的 nextSibling 锚点搜索（Teleport） */
   passthroughHost?: boolean
 }

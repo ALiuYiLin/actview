@@ -20,9 +20,8 @@ import {
   onUnmounted,
   onErrorCaptured,
   onServerPrefetch,
-  render,
-  unmount,
 } from '@actview/runtime-dom'
+import { render, unmount } from '@actview/runtime-dom/internal'
 import { renderToString } from '@actview/server-renderer'
 import { reactive, nextTick, onScopeDispose } from '@actview/reactivity'
 

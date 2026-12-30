@@ -1,4 +1,8 @@
-import { normalizeChildren, toVNode } from '@actview/runtime-core'
+import { normalizeChildren, toVNode } from '@actview/runtime-core/internal'
+import type {
+  InternalVNode,
+  InternalComponentInstance,
+} from '@actview/runtime-core/internal'
 import { collectDomEls, firstDomEl } from './dom'
 
 // ============================================================
@@ -7,20 +11,20 @@ import { collectDomEls, firstDomEl } from './dom'
 
 export interface ChildrenDeps {
   patch: (
-    oldVnode: any,
-    newVnode: any,
+    oldVnode: InternalVNode | null,
+    newVnode: InternalVNode | null,
     container: Element,
     index?: number,
-    parent?: any,
+    parent?: InternalComponentInstance | null,
     anchor?: Node | null,
   ) => void
   mountVNode: (
-    vnode: any,
+    vnode: InternalVNode | null,
     container: Element | null,
-    parent?: any,
+    parent?: InternalComponentInstance | null,
     anchor?: Node | null,
   ) => any
-  unmount: (vnode: any, container?: Element, index?: number) => void
+  unmount: (vnode: InternalVNode, container?: Element, index?: number) => void
 }
 
 export function createChildren(deps: ChildrenDeps) {
@@ -28,13 +32,13 @@ export function createChildren(deps: ChildrenDeps) {
     oldChildren: any,
     newChildren: any,
     container: Element,
-    oldVnode?: any,
-    parent?: any,
+    oldVnode?: InternalVNode,
+    parent?: InternalComponentInstance | null,
     anchor?: Node | null
-  ): any[] {
+  ): (InternalVNode | null)[] {
     // 旧 vnode 列表：优先用上次 diff 缓存的 vnode（带 el，文本节点可精确定位），
     // 否则对旧 children 重新包装（首次/异常兜底）
-    const oldList =
+    const oldList: (InternalVNode | null)[] =
       oldVnode?.__avChildren ?? normalizeChildren(oldChildren).map(toVNode)
 
     // 引用相同短路：children 数组未重建（编译期 hoist 的静态 children），
@@ -43,7 +47,8 @@ export function createChildren(deps: ChildrenDeps) {
       return oldVnode.__avChildren
     }
 
-    const newList = normalizeChildren(newChildren).map(toVNode)
+    const newList: (InternalVNode | null)[] =
+      normalizeChildren(newChildren).map(toVNode)
 
     // 新列表中出现 key → 走 keyed diff；否则保持同索引 diff
     if (newList.some((v) => v && v.key != null)) {
@@ -96,7 +101,7 @@ export function createChildren(deps: ChildrenDeps) {
    * 校验不通过继续向后找；i 之后无可用 DOM → append 末尾。
    */
   function sameIndexAnchor(
-    oldList: any[],
+    oldList: (InternalVNode | null)[],
     i: number,
     container: Element,
   ): Node | null {
@@ -119,10 +124,10 @@ export function createChildren(deps: ChildrenDeps) {
   // ------------------------------------------------------------
 
   function patchKeyedChildren(
-    oldList: any[],
-    newList: any[],
+    oldList: (InternalVNode | null)[],
+    newList: (InternalVNode | null)[],
     container: Element,
-    parent?: any,
+    parent?: InternalComponentInstance | null,
     anchor?: Node | null
   ) {
     const oldKeyToIndex = new Map<any, number>()

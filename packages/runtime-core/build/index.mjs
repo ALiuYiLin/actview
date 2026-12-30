@@ -11,7 +11,8 @@ const repoRoot = path.resolve(pkgRoot, '../..')
 const dist = path.join(pkgRoot, 'dist')
 
 const entries = {
-  "index": "src/index.ts"
+  "index": "src/index.ts",
+  "internal": "src/internal.ts"
 }
 
 const external = (id) =>
@@ -97,4 +98,3 @@ try {
 }
 
 console.log('[build] runtime-core done')
-

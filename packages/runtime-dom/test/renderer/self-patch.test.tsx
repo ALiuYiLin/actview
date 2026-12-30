@@ -10,8 +10,8 @@ import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, provide,
 import { renderToString } from '@actview/server-renderer'
 import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
 import { jsx } from '@actview/jsx'
-import { patch } from '@actview/runtime-dom'
-import { runEffect } from '@actview/reactivity'
+import { patch } from '@actview/runtime-dom/internal'
+import { runEffect } from '@actview/reactivity/internal'
 
 /** 创建带 id 的宿主元素并挂载组件 */
 function mount(containerId: string, component: any) {

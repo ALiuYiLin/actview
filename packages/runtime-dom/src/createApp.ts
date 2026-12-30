@@ -4,6 +4,7 @@
 
 import { render } from './renderer'
 import { hydrate } from './hydrate'
+import type { InternalVNode } from '@actview/runtime-core/internal'
 
 export interface App {
   mount(container: string): void
@@ -12,10 +13,10 @@ export interface App {
 }
 
 /** 根组件 VNode：type 为组件（{ __setup }），props 为空 */
-function buildRootVNode(rootComponent: unknown) {
+function buildRootVNode(rootComponent: unknown): InternalVNode {
   return {
     $$typeof: Symbol.for('actview.element'),
-    type: rootComponent,
+    type: rootComponent as InternalVNode['type'],
     key: null,
     ref: null,
     props: {}

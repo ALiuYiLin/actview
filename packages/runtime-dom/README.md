@@ -7,7 +7,8 @@ ActView 的 DOM 平台运行时：
 - Transition 的 DOM 动画桥接（`registerTransitionLeave`）
 - ref 语义：元素 ref → DOM 元素，组件 ref → 组件实例（Vue 语义；ref 不进入 props）
 
-入口会 re-export `@actview/runtime-core`，使用方式对齐 Vue 的 `@vue/runtime-dom`。
+公共入口会 re-export `@actview/runtime-core`，使用方式对齐 Vue 的 `@vue/runtime-dom`。
+底层 renderer / hydrate / transition 能力通过 `@actview/runtime-dom/internal` 提供（不保证稳定）。
 
 ## 依赖
 

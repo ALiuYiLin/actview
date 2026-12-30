@@ -7,7 +7,8 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { render, unmount, defineComponent, onUnmounted } from '@actview/runtime-dom'
+import { defineComponent, onUnmounted } from '@actview/runtime-dom'
+import { render, unmount } from '@actview/runtime-dom/internal'
 import { Teleport } from '@actview/components'
 import { nextTick } from '@actview/reactivity'
 

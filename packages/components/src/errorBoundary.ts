@@ -1,4 +1,5 @@
 import { defineComponent, getCurrentInstance } from '@actview/runtime-core'
+import type { InternalComponentInstance } from '@actview/runtime-core/internal'
 import { ref } from '@actview/reactivity'
 
 // ============================================================
@@ -14,9 +15,9 @@ import { ref } from '@actview/reactivity'
 // ============================================================
 
 export const ErrorBoundary = defineComponent(function (props: any) {
-  const self = getCurrentInstance()!
-  const error = ref<any>(null)
-  ;(self as any).errorRef = error
+  const self = getCurrentInstance() as InternalComponentInstance
+  const error = ref<unknown>(null)
+  self.errorRef = error
 
   return () => {
     if (error.value != null) {

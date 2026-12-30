@@ -10,12 +10,10 @@ import {
   queuePreFlushCb,
   queuePostFlushCb,
   registerPostFlushHook,
-  nextTick,
   markErrorHandled,
   isErrorHandled,
-  reactive,
-  watch,
-} from '@actview/reactivity'
+} from '@actview/reactivity/internal'
+import { nextTick, reactive, watch } from '@actview/reactivity'
 
 // 常驻 post hook 是全局注册的：用可控开关测试抛错隔离
 const hookState = { throwFirst: false, calls: [] as string[] }

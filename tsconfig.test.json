@@ -8,12 +8,8 @@
   // ============================================================
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    // 测试代码类型不严谨（未使用 import、implicit any、Ref vs 值等）属
-    // 既有状态：显式关闭 strict 系与未使用检查，让 tsc -p tsconfig.test.json
-    // 与编辑器只对 test 文件做基础检查（app 的 tsconfig.json 不受影响）
-    "strict": false,
-    "noImplicitAny": false,
-    "strictNullChecks": false,
+    // 历史测试中仍有未使用 import / 参数，暂不开启未使用检查；
+    // strict 系继承 tsconfig.base.json 的 strict: true。
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },

@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, readonly, shallowReactive, markRaw, ref, nextTick } from '@actview/reactivity'
 import { createApp } from 'actview'
-import { runEffect } from '@actview/reactivity'
+import { runEffect } from '@actview/reactivity/internal'
 
 /** 创建带 id 的宿主元素并挂载组件——拆分自 verify.test.tsx L15-21 */
 function mount(containerId: string, component: any) {

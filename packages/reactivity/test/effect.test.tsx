@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { reactive } from '@actview/reactivity'
 import { createApp } from 'actview'
-import { runEffect } from '@actview/reactivity'
+import { runEffect } from '@actview/reactivity/internal'
 
 /** 收集元素文本（含文本节点）—— 拆分自 verify.test.tsx L24-28 */
 function collectText(el: any): string {

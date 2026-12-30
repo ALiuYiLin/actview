@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { reactive } from '@actview/reactivity'
-import { runEffect } from '@actview/reactivity'
+import { runEffect } from '@actview/reactivity/internal'
 
 // ------------------------------------------------------------
 // 以下 it 块拷贝自 p0.test.tsx — P0: 集合响应式代理（L53-161, 10 用例）

@@ -5,7 +5,7 @@ import {
   setInSSRSetupState,
   getBuiltin,
   Fragment,
-} from '@actview/runtime-core'
+} from '@actview/runtime-core/internal'
 import {
   normalizeClass,
   normalizeStyleValue,

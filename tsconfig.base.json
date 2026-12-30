@@ -11,6 +11,7 @@
     "lib": ["ES2023", "DOM"],
     "types": ["vite/client", "node"],
     "skipLibCheck": true,
+    "strict": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
@@ -29,8 +30,11 @@
       "@actview/jsx": ["./packages/jsx/src/index.ts"],
       "@actview/jsx/*": ["./packages/jsx/src/*"],
       "@actview/reactivity": ["./packages/reactivity/src/index.ts"],
+      "@actview/reactivity/internal": ["./packages/reactivity/src/internal.ts"],
       "@actview/runtime-core": ["./packages/runtime-core/src/index.ts"],
+      "@actview/runtime-core/internal": ["./packages/runtime-core/src/internal.ts"],
       "@actview/runtime-dom": ["./packages/runtime-dom/src/index.ts"],
+      "@actview/runtime-dom/internal": ["./packages/runtime-dom/src/internal.ts"],
       "@actview/server-renderer": ["./packages/server-renderer/src/index.ts"],
       "@actview/components": ["./packages/components/src/index.ts"],
       "@actview/components/*": ["./packages/components/src/*"],
