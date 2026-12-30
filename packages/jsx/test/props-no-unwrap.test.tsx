@@ -25,4 +25,17 @@ describe('JSX props 原样传递 ref', () => {
     const vnode: any = jsxs('div', { children: [text] } as any)
     expect(vnode.props.children[0]).toBe(text)
   })
+
+  it('ref 从 props 分离到 VNode 顶层（Vue 语义）', () => {
+    const r: any = { value: null }
+    const a: any = jsx('div', { ref: r, id: 'a' } as any)
+    expect(a.ref).toBe(r)
+    expect('ref' in a.props).toBe(false)
+    expect(a.props.id).toBe('a')
+
+    const b: any = createElement('div', { ref: r, id: 'b' })
+    expect(b.ref).toBe(r)
+    expect('ref' in b.props).toBe(false)
+    expect(b.props.id).toBe('b')
+  })
 })

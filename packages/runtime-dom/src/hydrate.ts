@@ -147,7 +147,7 @@ function hydrateElement(
   // DOM——SSR 输出已是受控值，覆盖会丢失用户在 hydrate 前的输入
   // （React trackHydrated 语义）
   patchProps(null, vnode.props, el, { skipControlled: true })
-  applyRef(vnode.props?.ref, el)
+  applyRef(vnode.ref, el)
   // children 水合（dangerouslySetInnerHTML：SSR 已注入，跳过）
   const hasDanger = vnode.props?.dangerouslySetInnerHTML != null
   if (hasDanger) {

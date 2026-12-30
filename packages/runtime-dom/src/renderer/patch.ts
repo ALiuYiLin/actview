@@ -55,11 +55,15 @@ export function patch(
   // type 与 key 都相同 → 走更新；否则整体替换
   if (oldVnode.type === newVnode.type && oldVnode.key === newVnode.key) {
     patchVNode(oldVnode, newVnode, container, index, parent, anchor)
+    // ref 在 patch 之后同步：组件实例 / DOM 已经就绪
+    updateRef(oldVnode, newVnode)
   } else if (newVnode.component?.isActive?.()) {
     // keep-alive 缓存命中：旧组件先卸载（走缓存分支，DOM 移入隐藏容器），
     // 再复用缓存实例更新；实例已失效（如 Suspense 的 fallback 替换后）则重建
     unmount(oldVnode, container, index)
     patchComponent(oldVnode, newVnode, container, parent)
+    // unmount 已清旧 ref；缓存实例复用后为新 ref 重新绑定组件实例
+    if (newVnode.ref) applyRef(newVnode.ref, newVnode.component)
   } else {
     replace(oldVnode, newVnode, container, index, parent, anchor)
   }
@@ -67,6 +71,34 @@ export function patch(
 
 export function render(vnode: any, container: Element) {
   patch(null, vnode, container)
+}
+
+/** ref 对应的绑定值：组件 → 实例，原生元素 → DOM；其它 VNode 暂不支持 ref */
+function resolveRefValue(vnode: any): any {
+  if (isComponentVNode(vnode)) return vnode.component ?? null
+  if (typeof vnode.type === 'string') return vnode.el ?? null
+  return null
+}
+
+/** 同一 VNode 更新时同步 ref：切换时旧 ref 置 null，新 ref 绑定新值 */
+function updateRef(oldVnode: any, newVnode: any) {
+  const oldValue = resolveRefValue(oldVnode)
+  const newValue = resolveRefValue(newVnode)
+  // Text / Fragment / 内置组件暂不支持模板引用：不触发用户回调
+  if (oldValue == null && newValue == null) return
+
+  const oldRef = oldVnode.ref
+  const newRef = newVnode.ref
+  if (oldRef === newRef) {
+    // 同一个 ref 对象，但组件实例 / DOM 节点被替换时也要重新绑定
+    if (newRef && newValue != null && newValue !== oldValue) {
+      applyRef(newRef, newValue)
+    }
+    return
+  }
+  if (oldRef && oldValue != null) applyRef(oldRef, null)
+  if (!newRef || newValue == null) return
+  applyRef(newRef, newValue)
 }
 
 export function mountVNode(
@@ -162,8 +194,8 @@ export function mountVNode(
   if (isSelect && vnode.props?.value != null) {
     setSelectValue(el as HTMLSelectElement, vnode.props.value)
   }
-  // 模板引用：ref 指向挂载后的 DOM
-  applyRef(vnode.props?.ref, el)
+  // 模板引用：元素 ref 指向挂载后的 DOM
+  applyRef(vnode.ref, el)
   return el
 }
 

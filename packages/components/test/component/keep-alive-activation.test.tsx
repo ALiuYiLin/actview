@@ -47,4 +47,41 @@ describe('KeepAlive activated / deactivated', () => {
     expect(log.filter((v) => v === 'a:activated')).toHaveLength(2)
     expect(log).toContain('b:deactivated')
   })
+
+  it('组件 ref 指向实例：失活置 null，重新激活仍指向缓存实例', async () => {
+    const state = reactive({ view: 'a' })
+    const calls: any[] = []
+    const refCb = (v: any) => calls.push(v)
+    function A() {
+      return <div>A</div>
+    }
+    function B() {
+      return <div>B</div>
+    }
+    function App() {
+      return (
+        <KeepAlive>
+          <component is={state.view === 'a' ? A : B} ref={refCb} />
+        </KeepAlive>
+      )
+    }
+
+    mount(App)
+    await nextTick()
+    const aInstance = calls[calls.length - 1]
+    expect(aInstance).toBeTruthy()
+    expect(typeof aInstance.update).toBe('function')
+
+    state.view = 'b'
+    await nextTick()
+    // 失活先置 null，再绑定新激活组件的实例
+    expect(calls).toContain(null)
+    const bInstance = calls[calls.length - 1]
+    expect(bInstance).toBeTruthy()
+    expect(bInstance).not.toBe(aInstance)
+
+    state.view = 'a'
+    await nextTick()
+    expect(calls[calls.length - 1]).toBe(aInstance)
+  })
 })

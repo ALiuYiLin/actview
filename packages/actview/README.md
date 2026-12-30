@@ -46,7 +46,7 @@ export default defineConfig({ plugins: [actviewPlugin()] })
 |---|---|
 | `@actview/reactivity` | Vue 3.5 响应式内核（`reactive` / `ref` / `computed` / `watch` / `effect` / `proxyRefs` / `customRef` 等）+ ActView 调度（`nextTick` / `watchEffect`） |
 | `@actview/runtime-core` | `defineComponent` / 生命周期 / `provide` / `createContext` / `useProps` 等 |
-| `@actview/runtime-dom` | `createApp` / `hydrate` / `useRootElement` |
+| `@actview/runtime-dom` | `createApp` / `hydrate` |
 | `@actview/server-renderer` | `renderToString` / `renderToStringAsync` |
 | `@actview/components` | `Teleport` / `Transition` / `TransitionGroup` / `KeepAlive` / `ErrorBoundary` / `Suspense` / `lazy` |
 

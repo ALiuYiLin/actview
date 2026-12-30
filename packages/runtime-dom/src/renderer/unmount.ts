@@ -49,6 +49,8 @@ export function unmount(vnode: any, container?: Element, index?: number) {
       }
     }
     delete vnode.__keepAlive
+    // 失活后组件不在树中：模板 ref 置 null（重新激活时由 patch 重新绑定实例）
+    applyRef(vnode.ref, null)
     return
   }
   // TransitionGroup：列表项删除动画 —— 播放 leave 后延迟卸载
@@ -63,6 +65,8 @@ export function unmount(vnode: any, container?: Element, index?: number) {
     } else {
       vnode.component?.unmount?.()
     }
+    // 延迟卸载期间组件已离开树：ref 立即置 null
+    applyRef(vnode.ref, null)
     return
   }
   // 内置组件：按注册协议卸载
@@ -94,5 +98,5 @@ export function unmount(vnode: any, container?: Element, index?: number) {
     }
   }
   // 模板引用：卸载时置 null
-  applyRef(vnode.props?.ref, null)
+  applyRef(vnode.ref, null)
 }

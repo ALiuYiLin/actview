@@ -7,10 +7,9 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, defineComponent, useRootElement } from 'actview'
+import { createApp } from 'actview'
 
 function Headless(props: any) {
-  const rootRef = useRootElement()
   // 多分支早退依赖每次渲染新鲜的 props 解构 / 用户 render 回调立即调用 →
   // 小写分发函数保持逐渲染求值；链末尾默认 <div> 是真实 JSX 分支，
   // 三元才被插件整体包进 render（新约定）
@@ -22,13 +21,20 @@ function Headless(props: any) {
       'aria-orientation': orientation,
       ...elementProps,
     }
-    return render({ ...merged, ...state, ref: rootRef })
+    return render({ ...merged, ...state })
   }
   const renderAsVNode = () => {
     // VNode 形态：复用 type + 合并 props（等价 cloneElement）；
-    // key 透传；ref 不强制覆盖（用户自己的 ref 保留）
+    // key/ref 都在 VNode 顶层：key 透传，render 自己的 ref 也透传
     const Tag = props.render.type as any
-    return <Tag key={props.render.key} {...props.render.props} {...computeMerged()} />
+    return (
+      <Tag
+        key={props.render.key}
+        ref={props.render.ref}
+        {...props.render.props}
+        {...computeMerged()}
+      />
+    )
   }
   const computeMerged = () => {
     const { orientation = 'horizontal', ...elementProps } = props

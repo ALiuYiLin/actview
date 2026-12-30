@@ -1,11 +1,11 @@
 // ============================================================
-// 模板引用（props.ref）验收测试（拆分自 test/template-ref.test.tsx 整文件 +
+// 模板引用（VNode ref）验收测试（拆分自 test/template-ref.test.tsx 整文件 +
 //   test/verify.test.tsx 场景 15 中 ref it）
 // 运行：pnpm exec vitest run test/component/template-ref.test.tsx
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { ref } from '@actview/reactivity'
+import { reactive, ref } from '@actview/reactivity'
 import { createApp, defineComponent } from '@actview/runtime-dom'
 
 // ---------- helpers（来自 test/template-ref.test.tsx）----------
@@ -33,7 +33,7 @@ function mountId(containerId: string, component: any) {
 // ============================================================
 // test/template-ref.test.tsx 整文件
 // ============================================================
-describe('模板引用（props.ref）', () => {
+describe('模板引用（VNode ref）', () => {
   it('ref(null) Vue 风格：挂载后 .value 指向 DOM', () => {
     const inputRef = ref<HTMLElement | null>(null)
     function App() {
@@ -152,6 +152,114 @@ describe('模板引用（props.ref）', () => {
       { tag: 'button', connected: true },
       { tag: 'span', connected: true },
     ])
+  })
+
+  it('更新期切换元素 ref：旧 ref 置 null、新 ref 指向同一元素', async () => {
+    const first = ref<HTMLElement | null>(null)
+    const second = ref<HTMLElement | null>(null)
+    const toggle = ref(false)
+    function App() {
+      return <input ref={toggle.value ? second : first} />
+    }
+    const host = mount(App)
+    const input = host.querySelector('input')!
+    expect(first.value).toBe(input)
+    expect(second.value).toBeNull()
+
+    toggle.value = true
+    await flush()
+    expect(first.value).toBeNull()
+    expect(second.value).toBe(input)
+  })
+
+  it('更新期切换回调 ref：旧回调收到 null，新回调收到元素', async () => {
+    const calls: Array<[string, any]> = []
+    const toggle = ref(false)
+    function App() {
+      return (
+        <input
+          ref={
+            toggle.value
+              ? (n: any) => calls.push(['new', n])
+              : (n: any) => calls.push(['old', n])
+          }
+        />
+      )
+    }
+    const host = mount(App)
+    const input = host.querySelector('input')!
+    expect(calls).toEqual([['old', input]])
+
+    toggle.value = true
+    await flush()
+    expect(calls).toEqual([
+      ['old', input],
+      ['old', null],
+      ['new', input],
+    ])
+  })
+
+  it('更新期切换组件 ref：实例复用，旧 ref 置 null、新 ref 指向同一实例', async () => {
+    const first = ref<any>(null)
+    const second = ref<any>(null)
+    const toggle = ref(false)
+    const Child = defineComponent(function () {
+      return () => <span class="child-ref" />
+    })
+    function App() {
+      return <Child ref={toggle.value ? second : first} />
+    }
+    const host = mount(App)
+    const instance = first.value
+    expect(instance).not.toBeNull()
+    expect(second.value).toBeNull()
+
+    toggle.value = true
+    await flush()
+    expect(first.value).toBeNull()
+    expect(second.value).toBe(instance)
+    expect(host.querySelector('.child-ref')).not.toBeNull()
+  })
+
+  it('组件根在元素与组件间切换：组件 ref 仍是同一实例', async () => {
+    const state = reactive({ alt: false })
+    const compRef = ref<any>(null)
+    const Inner = defineComponent(function () {
+      return () => <button class="inner-root" />
+    })
+    const Toggle = defineComponent(function () {
+      return () => (state.alt ? <Inner /> : <button class="solo-root" />)
+    })
+    function App() {
+      return <Toggle ref={compRef} />
+    }
+    const host = mount(App)
+    const instance = compRef.value
+    expect(instance).not.toBeNull()
+    expect(host.querySelector('.solo-root')).not.toBeNull()
+
+    state.alt = true
+    await flush()
+    expect(host.querySelector('.inner-root')).not.toBeNull()
+    expect(compRef.value).toBe(instance)
+  })
+
+  it('组件卸载：组件 ref 置 null', async () => {
+    const state = ref(true)
+    const compRef = ref<any>(null)
+    const Child = defineComponent(function () {
+      return () => <span class="unmount-child" />
+    })
+    function App() {
+      return <div>{state.value ? <Child ref={compRef} /> : null}</div>
+    }
+    mount(App)
+    expect(compRef.value).not.toBeNull()
+    expect(typeof compRef.value.update).toBe('function')
+
+    state.value = false
+    await flush()
+    expect(compRef.value).toBeNull()
   })
 })
 

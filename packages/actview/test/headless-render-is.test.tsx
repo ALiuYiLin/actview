@@ -6,11 +6,10 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, defineComponent, ref } from 'actview'
+import { createApp } from 'actview'
 
 // 方案 B：render = string | ComponentType | function，string/组件用 <component is> 统一
 function Headless(props: any) {
-  const rootRef = ref<any>(null)
   // 多分支早退依赖每次渲染新鲜的 props 解构 / 用户 render 回调立即调用 →
   // 小写分发函数保持逐渲染求值；链结构中保留真实 JSX 分支满足插件判定（新约定）
   const renderAsFunction = () => {
@@ -21,7 +20,7 @@ function Headless(props: any) {
       'aria-orientation': orientation,
       ...elementProps,
     }
-    return render({ ...merged, ...state, ref: rootRef })
+    return render({ ...merged, ...state })
   }
   const computeMerged = () => {
     const { orientation = 'horizontal', ...elementProps } = props
@@ -35,8 +34,8 @@ function Headless(props: any) {
     ? renderAsFunction()
     : props.render
       ? // string（'span'）或组件 —— <component is> 统一，is 由 PD-24 剥离
-        <component is={props.render} ref={rootRef} {...computeMerged()} />
-      : <div ref={rootRef} {...computeMerged()} />
+        <component is={props.render} {...computeMerged()} />
+      : <div {...computeMerged()} />
 }
 
 function mount(app: any) {

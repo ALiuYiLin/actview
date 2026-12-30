@@ -151,11 +151,10 @@ export function mountComponent(
   // 手动 instance.update() 保留为双保险（jobQueue Set 去重，不双渲染）。
   const rawProps = { ...(vnode.props || {}) }
   const props = shallowReactive(rawProps)
-  // 保留 props.ref：React 19 风格 ref-as-prop——函数式组件（defineComponent）可
-  // 从 props 解构 ref 并手动转发到底层元素（等价 React.forwardRef）。
-  // 同时 mountComponent 仍执行 applyRef(props.ref, instance)（Vue 语义兜底），
-  // 组件内部转发回调会在子树渲染时覆盖为真实 DOM。
+  // key/ref 是 VNode 保留字段，不进入组件 props（Vue 语义：元素 ref → DOM，
+  // 组件 ref → 组件实例；组件内部不能通过 props.ref 转发模板引用）。
   delete props.key
+  delete props.ref
 
   const instance: ComponentInstance = {
     setup: setup,
@@ -188,9 +187,6 @@ export function mountComponent(
     renderTriggered: []
   }
   vnode.component = instance
-
-  // 组件模板引用：ref 指向组件实例
-  deps.applyRef(vnode.props?.ref, instance)
 
   // setup 执行期间挂载 currentInstance 上下文（reset 闭包，对齐 Vue）：
   // 组件内调用 onMounted / onUpdated / onBeforeUnmount / provide 坉注册到本实例。
@@ -337,6 +333,10 @@ export function mountComponent(
   }
 
   instance.isActive = () => effect.active
+
+  // 组件 ref 指向实例（Vue 语义）：首帧渲染完成后设置，避免把 setup 尚未完成
+  // 的实例提前暴露给父组件；与元素 ref 一样，回调时整条祖先链已连接。
+  deps.applyRef(vnode.ref, instance)
 
   instance.unmount = () => {
     try {

@@ -118,7 +118,7 @@ export {
   createContext,
 } from '@actview/runtime-core'
 
-export { createApp, useRootElement, hydrate } from '@actview/runtime-dom'
+export { createApp, hydrate } from '@actview/runtime-dom'
 
 export { renderToString, renderToStringAsync } from '@actview/server-renderer'
 

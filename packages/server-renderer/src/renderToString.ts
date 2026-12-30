@@ -131,6 +131,9 @@ function serializeNode(
   if (isComponent) {
     const setup = (type as any).__setup
     const ssrProps = { ...(props ?? {}) }
+    // key/ref 是 VNode 保留字段，不进入组件 props（与运行时 mountComponent 一致）
+    delete ssrProps.key
+    delete ssrProps.ref
     // 静态生成上下文：setup 里调用 onMounted 等生命周期钩子时必须有
     // currentInstance（否则警告「只能在组件 setup 中调用」并丢弃）。
     // 用轻量 instance（带钩子空数组即可注册），钩子注册后**不 flush**
@@ -300,6 +303,9 @@ async function serializeNodeAsync(
   if (isComponent) {
     const setup = (type as any).__setup
     const ssrProps = { ...(props ?? {}) }
+    // key/ref 是 VNode 保留字段，不进入组件 props（与运行时 mountComponent 一致）
+    delete ssrProps.key
+    delete ssrProps.ref
     const ssrInstance = {
       id: ++idState.uid,
       props: ssrProps,

@@ -6,13 +6,9 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, defineComponent, reactive, useRootElement } from 'actview'
+import { createApp, defineComponent, reactive } from 'actview'
 
 export const Separator = defineComponent(function (componentProps: any) {
-  // ref 契约恒为根 DOM：useRootElement 封装 subTree.el 推导 + 生命周期同步
-  // （组件 VNode 时也指向组件根 DOM 而非实例；实例用 getCurrentInstance）
-  const rootRef = useRootElement()
-
   return () => {
     const { render, orientation = 'horizontal', ...elementProps } = componentProps
 
@@ -26,14 +22,14 @@ export const Separator = defineComponent(function (componentProps: any) {
 
     if (render) {
       if (typeof render === 'function') {
-        // render prop：单 props 对象（元素 props + state + ref 全合并）
-        return render({ ...merged, ...state, ref: rootRef })
+        // render prop：单 props 对象（元素 props + state 全合并）
+        return render({ ...merged, ...state })
       }
       // VNode 实例：复用 type + 合并 props（等价 cloneElement）。
-      // key 透传（VNode.key 在字段不在 props）；merged 覆盖 render.props；
-      // ref 不强制覆盖——用户自己的 ref 保留，rootRef 由 subTree.el 推导
+      // key/ref 都在 VNode 顶层：key 透传，render 自己的 ref 也透传
+      // （merged 覆盖 render.props；模板引用不再进入组件 props）
       const Tag = render.type as any
-      return <Tag key={render.key} {...render.props} {...merged} />
+      return <Tag key={render.key} ref={render.ref} {...render.props} {...merged} />
     }
     return <div {...merged} />
   }

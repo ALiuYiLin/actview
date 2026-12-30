@@ -1,6 +1,6 @@
 // ============================================================
 // @actview/runtime-dom
-//   DOM 平台运行时：DOM renderer、createApp、hydrate、useRootElement、
+//   DOM 平台运行时：DOM renderer、createApp、hydrate、
 //   DOM 属性/样式/事件处理。re-export @actview/runtime-core，
 //   与 Vue 的 @vue/runtime-dom 入口形态一致。
 // ============================================================
@@ -19,5 +19,4 @@ export * from '@actview/runtime-core'
 export * from './renderer'
 export * from './createApp'
 export * from './hydrate'
-export * from './useRootElement'
 export * from './transition'

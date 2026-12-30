@@ -4,8 +4,8 @@ ActView 的 DOM 平台运行时：
 
 - DOM renderer（patch / diff / 事件 / 属性 / 样式 / 受控表单）
 - `createApp`、`hydrate`
-- `useRootElement`
 - Transition 的 DOM 动画桥接（`registerTransitionLeave`）
+- ref 语义：元素 ref → DOM 元素，组件 ref → 组件实例（Vue 语义；ref 不进入 props）
 
 入口会 re-export `@actview/runtime-core`，使用方式对齐 Vue 的 `@vue/runtime-dom`。
 

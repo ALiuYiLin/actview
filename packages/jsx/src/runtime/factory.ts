@@ -12,13 +12,16 @@ import type {
   ComponentFunction
 } from '../types/index.js'
 
-/** 创建 VNode（返回 any：运行时附加字段可由扩展写入） */
-function createVNode(type: any, key: any, props: any): any {
+/**
+ * 创建 VNode（返回 any：运行时附加字段可由扩展写入）。
+ * key / ref 是保留字段：key 用于协调，ref 存 VNode 顶层（不进入 props）。
+ */
+function createVNode(type: any, key: any, props: any, ref: any = null): any {
   return {
     $$typeof: ACTVIEW_ELEMENT_TYPE,
     type,
     key,
-    ref: null,
+    ref,
     props
   }
 }
@@ -28,6 +31,7 @@ function createVNode(type: any, key: any, props: any): any {
 //   组件（用户函数 / defineComponent 产物）→ 通过调用签名推导 props（含事件类型）
 //   Fragment（symbol）→ 仅 children
 //   Ref 不再自动解包：props/children 原样传入，与 Vue render 函数语义一致
+//   ref 单独抽出到 VNode 顶层：元素 ref → DOM，组件 ref → 组件实例
 function jsxImpl<K extends keyof JSX.IntrinsicElements>(
   type: K,
   config: JSX.IntrinsicElements[K] & { children?: VNodeChildren },
@@ -47,6 +51,7 @@ function jsxImpl(
 /** jsx / jsxs / jsxDEV 统一逻辑：分离 key，生成 VNode */
 function jsxImpl(type: any, config: any, maybeKey?: any) {
   let key: any = null
+  let ref: any = null
 
   if (maybeKey !== undefined) {
     key = '' + maybeKey
@@ -55,16 +60,21 @@ function jsxImpl(type: any, config: any, maybeKey?: any) {
   }
 
   let props: any
-  if (config && 'key' in config) {
+  if (config && ('key' in config || 'ref' in config)) {
     props = {}
     for (const k in config) {
-      if (k !== 'key') props[k] = config[k]
+      if (k === 'key') continue
+      if (k === 'ref') {
+        ref = config[k] ?? null
+        continue
+      }
+      props[k] = config[k]
     }
   } else {
     props = config || {}
   }
 
-  return createVNode(type, key, props)
+  return createVNode(type, key, props, ref)
 }
 
 // 自动 JSX 转换目标
@@ -88,12 +98,14 @@ export const jsxDEV = jsxDEVImpl
 export function createElement(type: any, config: any, ...children: any[]) {
   const props = config ? { ...config } : {}
   const key = props.key ?? null
+  const ref = props.ref ?? null
   delete props.key
+  delete props.ref
 
   if (children.length === 1) props.children = children[0]
   else if (children.length > 1) props.children = children
 
-  return createVNode(type, key, props)
+  return createVNode(type, key, props, ref)
 }
 
 /** 校验是否为 VNode */

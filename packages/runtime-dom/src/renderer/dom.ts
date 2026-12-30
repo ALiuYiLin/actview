@@ -30,7 +30,10 @@ export function createElement(tag: string): Element {
     : document.createElement(tag)
 }
 
-/** 模板引用：vnode.props.ref（函数或 { value }）在挂载/卸载时回调 */
+/**
+ * 模板引用：vnode.ref（函数或 { value }）在挂载/更新/卸载时回调。
+ * 元素 ref → DOM；组件 ref → 组件实例（由 mountComponent 调用）。
+ */
 export function applyRef(ref: any, value: any) {
   if (!ref) return
   if (typeof ref === 'function') ref(value)

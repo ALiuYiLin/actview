@@ -99,6 +99,24 @@ describe('场景 22：renderToString 构建期静态序列化', () => {
     expect(html).toBe('<p class="greet">Hi, actview</p>')
   })
 
+  it('组件 props 不含 key/ref（与运行时 mountComponent 一致）', () => {
+    let captured: any = null
+    function Probe(props: any) {
+      captured = { ...props }
+      return <div />
+    }
+    renderToString({
+      $$typeof: Symbol.for('actview.element'),
+      type: Probe,
+      key: 'k',
+      ref: null,
+      props: { id: 'x', key: 'k', ref: () => {} },
+    } as any)
+    expect(captured.id).toBe('x')
+    expect('key' in captured).toBe(false)
+    expect('ref' in captured).toBe(false)
+  })
+
   it('children 数组 + 嵌套结构', () => {
     const html = renderToString(
       <ul>

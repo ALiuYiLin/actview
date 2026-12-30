@@ -348,7 +348,7 @@ describe('场景 27：props 全量 + 显式透传', () => {
     expect(clicked).toBe(1)
   })
 
-  it('key 不进 props、ref 进 props（React 19 ref-as-prop）', () => {
+  it('key/ref 不进 props（Vue 语义：组件 ref = 实例）', () => {
     let captured: any
     let refVal: any = null
     function Item(props: any) {
@@ -359,13 +359,13 @@ describe('场景 27：props 全量 + 显式透传', () => {
       return <Item key="k1" ref={(el: any) => (refVal = el)}>文本</Item>
     }
     const host = mountId('#s27g', App)
-    // key 是协调键，永不进 props（React/Vue 一致，babel 编译抽成 _jsx 第三参）
+    // key/ref 都是 VNode 保留字段，不进入 props
     expect(captured.key).toBeUndefined()
-    // ref 进 props（React 19 ref-as-prop：函数组件可直接解构 props.ref 转发到元素，
-    // 无需 forwardRef）；同时 applyRef 仍以组件实例调用（Vue 语义兜底）
-    expect(captured.ref).toBeTypeOf('function')
+    expect(captured.ref).toBeUndefined()
     expect(host.querySelector('.item')!.textContent).toBe('文本')
-    expect(refVal).not.toBeNull()
+    // 组件 ref 指向组件实例，而非 DOM
+    expect(typeof refVal.update).toBe('function')
+    expect(refVal.subTree?.el).toBe(host.querySelector('.item'))
   })
 
   it('props 更新：父组件 props 变化触发子组件重渲染', async () => {
