@@ -2,12 +2,10 @@ import type { EffectScope } from '@actview/reactivity'
 import type { VNode } from './vnode'
 
 /**
- * 组件实例基础类型（getCurrentInstance 的返回类型）。
- * 仅描述组件运行时的稳定字段；ErrorBoundary/Suspense 等组件注册的内部字段
- * 见 internal-types.ts 的 InternalComponentInstance。
+ * 组件 setup 阶段共享状态（客户端组件实例与 SSR 伪实例共用）。
+ * 不含客户端专属的 render effect / update / unmount / 容器等字段。
  */
-export interface ComponentInstance {
-  setup: (props: any) => () => any
+export interface ComponentSetupState {
   /** 实例唯一 id（DevTools 用；SSR 遍历序与客户端一致 → useId 两端相同） */
   id: number
   /** useId 实例级调用计数（无全局共享状态，并发/多根安全） */
@@ -20,18 +18,8 @@ export interface ComponentInstance {
   parent: ComponentInstance | null
   /** 注入表：未调用 provide 时共享父引用（零拷贝）；首次 provide 时 copy-on-write */
   injects: Record<PropertyKey, any>
-  render: () => any
-  subTree: VNode | null
-  update: () => void
-  unmount: () => void
-  /** 是否已完成首次挂载（区分 mounted / updated） */
-  isMounted: boolean
-  /** 挂载容器（keep-alive 恢复 DOM 时使用） */
-  container: any
-  /** 实例 effect 是否仍存活（被卸载后 false；缓存复用判断用） */
-  isActive: () => boolean
-  /** 组件 effect scope：setup 期间的 watch/computed/render effect 注册于此，卸载时统一停止 */
-  scope: EffectScope
+  /** 组件 effect scope；SSR setup 状态为 null */
+  scope: EffectScope | null
   /** 生命周期钩子数组（setup 执行期间注册） */
   beforeMount: (() => void)[]
   mounted: (() => void)[]
@@ -45,4 +33,25 @@ export interface ComponentInstance {
   serverPrefetch: (() => Promise<any> | any)[]
   renderTracked: ((e: any) => void)[]
   renderTriggered: ((e: any) => void)[]
+}
+
+/**
+ * 客户端组件实例基础类型（getCurrentInstance 的返回类型）。
+ * ErrorBoundary/Suspense 等组件注册的内部字段见 internal-types.ts 的
+ * InternalComponentInstance。
+ */
+export interface ComponentInstance extends ComponentSetupState {
+  setup: (props: any) => () => any
+  render: () => any
+  subTree: VNode | null
+  update: () => void
+  unmount: () => void
+  /** 是否已完成首次挂载（区分 mounted / updated） */
+  isMounted: boolean
+  /** 挂载容器（keep-alive 恢复 DOM 时使用） */
+  container: any
+  /** 实例 effect 是否仍存活（被卸载后 false；缓存复用判断用） */
+  isActive: () => boolean
+  /** 客户端组件 scope：setup 期间的 watch/computed/render effect 注册于此，卸载时统一停止 */
+  scope: EffectScope
 }

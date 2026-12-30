@@ -1,10 +1,13 @@
 import type { VNode, VNodeChild } from '@actview/runtime-core'
+import type { ComponentSetupState } from '@actview/runtime-core/internal'
 import {
-  setCurrentInstance,
-  setCurrentRenderingInstance,
-  setInSSRSetupState,
+  createComponentProps,
+  createComponentSetupState,
+  runComponentSetup,
+  runComponentRender,
   getBuiltin,
-  Fragment,
+  isComponentVNode,
+  resolveVNodeKind,
 } from '@actview/runtime-core/internal'
 import {
   normalizeClass,
@@ -47,9 +50,33 @@ const VOID_ELEMENTS = new Set([
 
 /** SSR 渲染上下文 id 状态：每次 renderToString 调用新建（无模块级共享 →
  *  并发请求安全）。uid 按树遍历序分配（与客户端 mountComponent 遍历序一致，
- *  hydrate 前重置 uid → 两端 useId 相同）；seq 是实例级（ssrInstance.__idSeq）。 */
+ *  hydrate 前重置 uid → 两端 useId 相同）；seq 是实例级（组件 setup 状态 __idSeq）。 */
 interface SsrIdState {
   uid: number
+}
+
+/** 同步 / 异步 SSR 共用的组件准备：props 过滤 + 伪实例状态 + setup 执行 */
+function prepareSsrComponent(
+  type: any,
+  props: Record<string, any> | null | undefined,
+  parentInjects: Record<PropertyKey, any> | undefined,
+  idState: SsrIdState,
+): { state: ComponentSetupState; render: any } {
+  const setup = typeof type === 'function' ? type : (type as any).__setup
+  const name =
+    (typeof type === 'function' ? type.name : (type as any)?.name) ||
+    'Anonymous'
+  const ssrProps = createComponentProps(props)
+  const state = createComponentSetupState({
+    id: ++idState.uid,
+    name,
+    props: ssrProps,
+    parent: null,
+    injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
+    scope: null,
+  })
+  const render = runComponentSetup(state, setup, ssrProps, { ssr: true })
+  return { state, render }
 }
 
 /** HTML 文本/属性转义 */
@@ -104,95 +131,56 @@ function serializeNode(
   if (!isVNode(node)) return ''
 
   const { type, props } = node
+  const kind = resolveVNodeKind(node)
 
   // Fragment：拼接子节点
-  if (type === Fragment) {
+  if (kind === 'fragment') {
     return toChildrenArray(props?.children)
       .map((n) => serializeNode(n, parentInjects, idState))
       .join('')
   }
+  if (kind === 'text') {
+    return escapeHtml(String(node.props?.text ?? ''))
+  }
 
   // 内置组件：按注册协议序列化
-  const builtin = getBuiltin(type)
-  if (builtin?.serialize) {
-    return builtin.serialize(node, (n) =>
-      serializeNode(n, parentInjects, idState)
-    )
+  if (kind === 'builtin') {
+    const builtin = getBuiltin(type)
+    if (builtin?.serialize) {
+      return builtin.serialize(node, (n) =>
+        serializeNode(n, parentInjects, idState)
+      )
+    }
+    if (!isComponentVNode(node)) return ''
   }
 
   // 组件：__setup(props) 拿 render =》 render() 递归（构建期静态，无响应式上下文）
   //   type 形态：Babel 转换 =》 defineComponent 产物（对象 { __setup }）；
   //   也兼容函数形态（__setup 属性或直接调用）
   const isComponent =
-    typeof type === 'function' ||
-    (typeof type === 'object' &&
-      type != null &&
-      typeof (type as any).__setup === 'function')
+    kind === 'component' || (kind === 'builtin' && isComponentVNode(node))
   if (isComponent) {
-    const setup = (type as any).__setup
-    const ssrProps = { ...(props ?? {}) }
-    // key/ref 是 VNode 保留字段，不进入组件 props（与运行时 mountComponent 一致）
-    delete ssrProps.key
-    delete ssrProps.ref
-    // 静态生成上下文：setup 里调用 onMounted 等生命周期钩子时必须有
-    // currentInstance（否则警告「只能在组件 setup 中调用」并丢弃）。
-    // 用轻量 instance（带钩子空数组即可注册），钩子注册后**不 flush**
-    // （SSR/静态生成语义：setup + render，不执行 DOM 钩子，与 Vue SSR 一致）。
-    // injects 继承父注入表引用（对齐运行时：子组件共享父表，provide 时 COW），
-    // 使 provide/useInjects/createContext 在 SSR 下穿透可用。
-    const ssrInstance = {
-      id: ++idState.uid,
-      props: ssrProps,
-      beforeMount: [] as (() => void)[],
-      mounted: [] as (() => void)[],
-      beforeUpdate: [] as (() => void)[],
-      updated: [] as (() => void)[],
-      beforeUnmount: [] as (() => void)[],
-      unmounted: [] as (() => void)[],
-      activated: [] as (() => void)[],
-      deactivated: [] as (() => void)[],
-      errorCaptured: [] as ((err: any, instance: any, info: string) => boolean | void)[],
-      serverPrefetch: [] as (() => Promise<any> | any)[],
-      renderTracked: [] as ((e: any) => void)[],
-      renderTriggered: [] as ((e: any) => void)[],
-      scope: null,
-      parent: null,
-      injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
-      __idSeq: { value: 0 },
-    }
-    // setup 窗口：普通生命周期 hook 在 SSR setup 中不注册
-    const resetSetupInstance = setCurrentInstance(ssrInstance as any)
-    setInSSRSetupState(true)
-    let render: any
-    try {
-      // setup(props, ctx)：ctx.injects 指向 ssrInstance 的注入表（继承父表引用）
-      const ctx = { injects: ssrInstance.injects }
-      render =
-        typeof setup === 'function'
-          ? setup(ssrProps, ctx)
-          : type(ssrProps)
-    } finally {
-      setInSSRSetupState(false)
-      resetSetupInstance()
-    }
+    const { state, render } = prepareSsrComponent(
+      type,
+      props,
+      parentInjects,
+      idState,
+    )
     // onServerPrefetch：SSR 阶段同步执行预取钩子（异步 Promise 无法等待，尽力而为）
-    for (const hook of ssrInstance.serverPrefetch) hook()
+    for (const hook of state.serverPrefetch) hook()
     // render 求值窗口（对齐运行时渲染期实例上下文）：
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
-    const resetRenderingInstance = setCurrentRenderingInstance(ssrInstance as any)
-    try {
+    return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNode(render(), ssrInstance.injects, idState)
+        return serializeNode(render(), state.injects, idState)
       }
       // setup 直接返回 vnode（兼容简写）
-      return serializeNode(render, ssrInstance.injects, idState)
-    } finally {
-      resetRenderingInstance()
-    }
+      return serializeNode(render, state.injects, idState)
+    })
   }
 
   // 原生标签
-  if (typeof type !== 'string') return ''
+  if (kind !== 'element') return ''
   const tag = type as string
   const attrs = serializeAttrs(props, tag)
   const children = toChildrenArray(props?.children)
@@ -277,8 +265,9 @@ async function serializeNodeAsync(
   if (!isVNode(node)) return ''
 
   const { type, props } = node
+  const kind = resolveVNodeKind(node)
 
-  if (type === Fragment) {
+  if (kind === 'fragment') {
     const parts = await Promise.all(
       toChildrenArray(props?.children).map((n) =>
         serializeNodeAsync(n, parentInjects, idState)
@@ -286,76 +275,43 @@ async function serializeNodeAsync(
     )
     return parts.join('')
   }
+  if (kind === 'text') {
+    return escapeHtml(String(node.props?.text ?? ''))
+  }
 
   // 内置组件：按注册协议序列化
-  const builtin = getBuiltin(type)
-  if (builtin?.serializeAsync) {
-    return builtin.serializeAsync(node, (n) =>
-      serializeNodeAsync(n, parentInjects, idState)
-    )
+  if (kind === 'builtin') {
+    const builtin = getBuiltin(type)
+    if (builtin?.serializeAsync) {
+      return builtin.serializeAsync(node, (n) =>
+        serializeNodeAsync(n, parentInjects, idState)
+      )
+    }
+    if (!isComponentVNode(node)) return ''
   }
 
   const isComponent =
-    typeof type === 'function' ||
-    (typeof type === 'object' &&
-      type != null &&
-      typeof (type as any).__setup === 'function')
+    kind === 'component' || (kind === 'builtin' && isComponentVNode(node))
   if (isComponent) {
-    const setup = (type as any).__setup
-    const ssrProps = { ...(props ?? {}) }
-    // key/ref 是 VNode 保留字段，不进入组件 props（与运行时 mountComponent 一致）
-    delete ssrProps.key
-    delete ssrProps.ref
-    const ssrInstance = {
-      id: ++idState.uid,
-      props: ssrProps,
-      beforeMount: [] as (() => void)[],
-      mounted: [] as (() => void)[],
-      beforeUpdate: [] as (() => void)[],
-      updated: [] as (() => void)[],
-      beforeUnmount: [] as (() => void)[],
-      unmounted: [] as (() => void)[],
-      activated: [] as (() => void)[],
-      deactivated: [] as (() => void)[],
-      errorCaptured: [] as ((err: any, instance: any, info: string) => boolean | void)[],
-      serverPrefetch: [] as (() => Promise<any> | any)[],
-      renderTracked: [] as ((e: any) => void)[],
-      renderTriggered: [] as ((e: any) => void)[],
-      scope: null,
-      parent: null,
-      injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
-      __idSeq: { value: 0 },
-    }
-    // setup 窗口：普通生命周期 hook 在 SSR setup 中不注册
-    const resetSetupInstance = setCurrentInstance(ssrInstance as any)
-    setInSSRSetupState(true)
-    let render: any
-    try {
-      const ctx = { injects: ssrInstance.injects }
-      render =
-        typeof setup === 'function'
-          ? setup(ssrProps, ctx)
-          : type(ssrProps)
-    } finally {
-      setInSSRSetupState(false)
-      resetSetupInstance()
-    }
+    const { state, render } = prepareSsrComponent(
+      type,
+      props,
+      parentInjects,
+      idState,
+    )
     // 异步数据预取：await 全部 serverPrefetch（同步返回值同样支持）
-    await Promise.all(ssrInstance.serverPrefetch.map((hook) => hook()))
+    await Promise.all(state.serverPrefetch.map((hook) => hook()))
     // render 求值窗口（对齐运行时渲染期实例上下文）：
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
-    const resetRenderingInstance = setCurrentRenderingInstance(ssrInstance as any)
-    try {
+    return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNodeAsync(render(), ssrInstance.injects, idState)
+        return serializeNodeAsync(render(), state.injects, idState)
       }
-      return serializeNodeAsync(render, ssrInstance.injects, idState)
-    } finally {
-      resetRenderingInstance()
-    }
+      return serializeNodeAsync(render, state.injects, idState)
+    })
   }
 
-  if (typeof type !== 'string') return ''
+  if (kind !== 'element') return ''
   const tag = type as string
   const attrs = serializeAttrs(props, tag)
   const children = await Promise.all(

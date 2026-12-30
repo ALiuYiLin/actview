@@ -9,6 +9,17 @@
 
 不包含任何 DOM 操作；DOM 实现见 `@actview/runtime-dom`，SSR 见 `@actview/server-renderer`。
 
+## 共享组件执行
+
+客户端 `mountComponent` 与 SSR 共用 `componentSetup`：
+
+- `createComponentProps`：key/ref 过滤后的 props
+- `createComponentSetupState`：组件 setup 状态与生命周期 hook 数组
+- `runComponentSetup`：currentInstance / SSR setup 状态管理
+- `runComponentRender`：currentRenderingInstance 窗口
+
+客户端在此基础上追加 EffectScope、render effect、调度与卸载逻辑；SSR 只执行 setup + render + serverPrefetch。
+
 ## 内部入口
 
 兄弟包使用的底层能力与内部类型通过 `@actview/runtime-core/internal` 提供（不保证稳定）：

@@ -8,21 +8,23 @@ import {
   mountComponent,
   updateProps,
   queuePostHooks,
-  Fragment,
-  Text,
   isComponentVNode,
   resolveDynamicVNode,
   getBuiltin,
+  resolveVNodeKind,
 } from '@actview/runtime-core/internal'
 import type {
   InternalVNode,
   InternalComponentInstance,
+  RendererDeps,
 } from '@actview/runtime-core/internal'
 import { createElement, applyRef, collectDomEls, getNextHostNode } from './dom'
 import { patchProps } from './props'
 import { setSelectValue, setInputValue } from './forms'
 import { createChildren } from './children'
 import { unmount } from './unmount'
+import type { HydrateContext } from './internal-types'
+import { hydrateTextNode, matchHydrateElement } from './hydrate-strategy'
 
 // ------------------------------------------------------------
 // patch 入口
@@ -110,38 +112,67 @@ export function mountVNode(
   vnode: InternalVNode | null,
   container: Element | null,
   parent?: InternalComponentInstance | null,
-  anchor?: Node | null
+  anchor?: Node | null,
+  ctx?: HydrateContext,
 ): any {
   vnode = resolveDynamicVNode(vnode)
   if (vnode == null || typeof vnode === 'boolean') return null
 
-  // 内置组件：按 components 注册的协议分发
-  const builtin = getBuiltin(vnode.type)
-  if (builtin) return builtin.mount(vnode, container, parent)
+  const kind = resolveVNodeKind(vnode)
 
-  // 组件
-  if (isComponentVNode(vnode)) {
+  // 内置组件：按 components 注册的协议分发
+  if (kind === 'builtin') {
+    const builtin = getBuiltin(vnode.type)!
+    if (ctx) {
+      if (builtin.hydrate) {
+        return builtin.hydrate(vnode, container as Element, ctx.cursor, parent ?? null)
+      }
+      if (!isComponentVNode(vnode)) return null
+    } else {
+      return builtin.mount(vnode, container, parent)
+    }
+  }
+
+  // 组件（含 hydrate 模式下缺少 hydrate 协议、但仍是组件形状的内置类型）
+  if (
+    kind === 'component' ||
+    (kind === 'builtin' && ctx && isComponentVNode(vnode))
+  ) {
     // 注入渲染依赖（patch/applyRef）→ 组件挂载不反向 import 本模块。
     // anchor：组件首次渲染 subtree 的插入位置；getNextHostNode：组件更新
     // 时 subtree 挂载/重挂的锚点重算（对齐 Vue）
-    mountComponent(vnode, container, parent, {
+    const deps: RendererDeps = {
       patch,
       applyRef,
       anchor,
       getNextHostNode,
       unmount,
-    })
+    }
+    if (ctx) {
+      deps.hydrate = { cursor: ctx.cursor, container }
+      deps.hydrateVNode = (v, c, _cursor, p) => ctx.hydrateNode(v, c, p)
+    }
+    mountComponent(vnode, container, parent, deps)
     // KeepAlive 内首次挂载：activated 同样走 post-render 队列（对齐 Vue）
-    if (vnode.__keepAlive && vnode.component) {
+    if (!ctx && vnode.__keepAlive && vnode.component) {
       queuePostHooks(vnode.component.activated)
     }
     return vnode.el
   }
+
   // Fragment：自身无 DOM，children 直接挂父容器（挂载锚点 = 传入 anchor，
   // 即 Fragment 应插入的位置——父 diff 上下文提供；不引入额外锚点节点，
   // 避免打破 childNodes[index] 定位假设）
-  if (vnode.type === Fragment) {
+  if (kind === 'fragment') {
     vnode.el = null
+    if (ctx) {
+      vnode.__avChildren = ctx.hydrateChildren(
+        vnode.props?.children,
+        container as Element,
+        parent ?? null,
+      )
+      return vnode.__avChildren
+    }
     vnode.__avChildren = patchChildren(
       null,
       vnode.props?.children,
@@ -153,12 +184,15 @@ export function mountVNode(
     return null
   }
   // 文本
-  if (vnode.type === Text) {
+  if (kind === 'text') {
     // 空文本不创建节点（避免残留空文本节点），下次非空时在 patch 中创建
     const text = vnode.props?.text ?? ''
     if (text === '') {
       vnode.el = null
       return null
+    }
+    if (ctx) {
+      return hydrateTextNode(vnode, text, container as Element, ctx.cursor)
     }
     const el = document.createTextNode(text)
     vnode.el = el
@@ -166,7 +200,31 @@ export function mountVNode(
     else container?.appendChild(el)
     return el
   }
-  // 原生元素
+
+  // 未知 VNode 类型：水合时与旧 hydrateRoot 保持一致返回 null
+  if (kind === 'unknown' && ctx) return null
+
+  // 原生元素：水合模式先尝试复用 cursor 指向的节点
+  if (ctx) {
+    const hydrated = matchHydrateElement(vnode, ctx.cursor)
+    if (hydrated) {
+      // 属性/ref 已由 matchHydrateElement 处理；children 使用元素内部游标
+      const hasDanger = vnode.props?.dangerouslySetInnerHTML != null
+      vnode.__avChildren = hasDanger
+        ? []
+        : ctx.hydrateElementChildren(
+            hydrated,
+            vnode.props?.children,
+            parent ?? null,
+          )
+      ctx.cursor.node = hydrated.nextSibling
+      return hydrated
+    }
+    // mismatch：当前节点已移除、cursor 已推进；以 cursor 为锚点按客户端重建
+    anchor = ctx.cursor.node
+  }
+
+  // 原生元素（普通挂载 / 水合 mismatch 重建）
   const el = createElement(vnode.type as string)
   vnode.el = el
   patchProps(null, vnode.props, el)
@@ -217,20 +275,20 @@ function patchVNode(
   parent?: InternalComponentInstance | null,
   anchor?: Node | null
 ) {
+  const kind = resolveVNodeKind(newVnode)
   // 内置组件：按注册协议更新
-  const builtin = getBuiltin(newVnode.type)
-  if (builtin) {
-    builtin.patch(oldVnode, newVnode, container, parent)
+  if (kind === 'builtin') {
+    getBuiltin(newVnode.type)!.patch(oldVnode, newVnode, container, parent)
     return
   }
   // 组件
-  if (isComponentVNode(newVnode)) {
+  if (kind === 'component') {
     patchComponent(oldVnode, newVnode, container, parent)
     return
   }
   // 文本：每次 render 生成的文本 VNode 是新的（无 el），
   // 优先用旧 vnode 的 el（vnode 级缓存），否则按索引从 container.childNodes 恢复
-  if (newVnode.type === Text) {
+  if (kind === 'text') {
     // 空文本：移除旧节点（若存在）并置 el=null，下次非空时重建 —— 不残留空文本节点
     const text = newVnode.props?.text ?? ''
     if (text === '') {
@@ -257,7 +315,7 @@ function patchVNode(
     return
   }
   // Fragment
-  if (newVnode.type === Fragment) {
+  if (kind === 'fragment') {
     newVnode.el = oldVnode.el
     newVnode.__avChildren = patchChildren(
       oldVnode.props?.children,

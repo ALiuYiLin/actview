@@ -12,6 +12,13 @@ export {
 } from './mountComponent'
 export { updateProps } from './props'
 export {
+  createComponentProps,
+  createComponentSetupState,
+  runComponentSetup,
+  runComponentRender,
+} from './componentSetup'
+export type { ComponentSetupState } from './instance-types'
+export {
   setCurrentInstance,
   setCurrentRenderingInstance,
   setInSSRSetupState,
@@ -41,6 +48,7 @@ export {
   resolveDynamicVNode,
   getChildren,
 } from './vnode'
+export { resolveVNodeKind, type VNodeKind } from './vnodeKind'
 export type {
   InternalVNode,
   InternalComponentInstance,

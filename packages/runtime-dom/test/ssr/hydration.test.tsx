@@ -333,4 +333,23 @@ describe('P1：builtin / Suspense / 并发', () => {
     spy.mockRestore()
     expect(host2.querySelector('.app .stay')).toBeTruthy() // 留在原位
   })
+
+  it('场景 13：Fragment 根水合——多个根节点按游标复用', async () => {
+    function App() {
+      return (
+        <>
+          <span class="fa">A</span>
+          <span class="fb">B</span>
+        </>
+      )
+    }
+    const host = makeHost()
+    host.innerHTML = renderToString(<App />)
+    const a = host.querySelector('.fa')
+    const b = host.querySelector('.fb')
+    createApp(App).hydrate('#' + host.id)
+    expect(host.querySelector('.fa')).toBe(a)
+    expect(host.querySelector('.fb')).toBe(b)
+    await flush()
+  })
 })

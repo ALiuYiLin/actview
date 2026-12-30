@@ -8,7 +8,7 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { createApp, onMounted } from '@actview/runtime-dom'
+import { createApp, onMounted, createTextVNode } from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
 import PageComponent, { __pageData } from '../fixtures/actview-page.js'
 
@@ -97,6 +97,10 @@ describe('场景 22：renderToString 构建期静态序列化', () => {
     }
     const html = renderToString(<Greet name="actview" />)
     expect(html).toBe('<p class="greet">Hi, actview</p>')
+  })
+
+  it('Text VNode 序列化为转义文本', () => {
+    expect(renderToString(createTextVNode('<x>'))).toBe('&lt;x&gt;')
   })
 
   it('组件 props 不含 key/ref（与运行时 mountComponent 一致）', () => {

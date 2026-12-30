@@ -12,12 +12,17 @@
 import { shallowReactive, pauseTracking, resetTracking, EffectScope } from '@actview/reactivity'
 import { runEffect, queueJob } from '@actview/reactivity/internal'
 import {
-  setCurrentInstance,
   setCurrentRenderingInstance,
   getCurrentInstance,
   queuePostHooks,
 } from './lifecycle'
 import { handleError } from './errorHandling'
+import {
+  createComponentProps,
+  createComponentSetupState,
+  runComponentSetup,
+  runComponentRender,
+} from './componentSetup'
 import type {
   InternalVNode,
   InternalComponentInstance,
@@ -127,21 +132,22 @@ export function mountComponent(
   // computed(() => props.x) / watch(() => props.x) 可追踪 props 变化；
   // 父组件 patchComponent → updateProps 写代理触发依赖，自动重算重渲染。
   // 手动 instance.update() 保留为双保险（jobQueue Set 去重，不双渲染）。
-  const rawProps = { ...(vnode.props || {}) }
-  const props = shallowReactive(rawProps)
-  // key/ref 是 VNode 保留字段，不进入组件 props（Vue 语义：元素 ref → DOM，
-  // 组件 ref → 组件实例；组件内部不能通过 props.ref 转发模板引用）。
-  delete props.key
-  delete props.ref
-
-  const instance: InternalComponentInstance = {
-    setup: setup,
+  const props = shallowReactive(createComponentProps(vnode.props))
+  const base = createComponentSetupState({
     id: ++uid,
-    __idSeq: { value: 0 },
     name: options.name || 'Anonymous',
     props,
     parent: parentInstance ?? null,
     injects: parentInstance?.injects ?? {},
+    // 组件 scope 独立（对齐 Vue：component instance scope 为 detached）
+    scope: new EffectScope(true),
+  })
+  const instance: InternalComponentInstance = {
+    ...base,
+    parent: parentInstance ?? null,
+    props,
+    scope: base.scope as EffectScope,
+    setup: setup,
     render: null as unknown as () => any,
     subTree: null,
     update: () => {},
@@ -149,44 +155,11 @@ export function mountComponent(
     isMounted: false,
     container: container as any,
     isActive: () => false,
-    // 组件 scope 独立（对齐 Vue：component instance scope 为 detached）
-    scope: new EffectScope(true),
-    beforeMount: [],
-    mounted: [],
-    beforeUpdate: [],
-    updated: [],
-    beforeUnmount: [],
-    unmounted: [],
-    activated: [],
-    deactivated: [],
-    errorCaptured: [],
-    serverPrefetch: [],
-    renderTracked: [],
-    renderTriggered: []
   }
   vnode.component = instance
 
-  // setup 执行期间挂载 currentInstance 上下文（reset 闭包，对齐 Vue）：
-  // 组件内调用 onMounted / onUpdated / onBeforeUnmount / provide 坉注册到本实例。
-  // pauseTracking：setup 在父组件渲染 effect 上下文中同步执行（挂载发生在父渲染
-  // 期间），若 setup 内直接读响应式 props（如快照 const），会把父 effect 污染性
-  // 地订阅到本组件 props（写入 → 父重渲染 → 自激循环）。computed/watch 的惰性
-  // 求值在各自 effect.run() 内强制恢复追踪，不受影响（对齐 invokeHooks 语义）。
-  const resetSetupInstance = setCurrentInstance(instance)
-  pauseTracking()
-  let setupResult: any
-  try {
-    setupResult = setup(props, {
-      // live getter：provide 拷贝后 ctx.injects 实时指向最新注入表
-      // （若传快照引用，组件自己 provide 后再读 ctx.injects 会拿到旧表）
-      get injects() {
-        return instance.injects
-      }
-    })
-  } finally {
-    resetTracking()
-    resetSetupInstance()
-  }
+  // setup 执行窗口（currentInstance / pauseTracking / ctx.injects）由共享 helper 管理
+  const setupResult = runComponentSetup(instance, setup, props)
 
   if (setupResult && typeof setupResult.then === 'function') {
     // 异步 setup（返回 Promise<render>）：向最近 Suspense 注册，占位渲染 null
@@ -225,7 +198,7 @@ export function mountComponent(
         invokeHooks(instance.beforeUpdate)
       }
       try {
-        const newSubTree = instance.render()
+        const newSubTree = runComponentRender(instance, () => instance.render())
         // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
         // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
         // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
