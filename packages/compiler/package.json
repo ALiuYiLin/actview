@@ -22,7 +22,7 @@
     "vite": "^6.4.3"
   },
   "scripts": {
-    "build": "node ../../scripts/build.mjs",
+    "build": "node build/index.mjs",
     "prepublishOnly": "pnpm build"
   },
   "publishConfig": {

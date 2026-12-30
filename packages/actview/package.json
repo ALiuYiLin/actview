@@ -12,7 +12,7 @@
     "@actview/render": "workspace:^"
   },
   "scripts": {
-    "build": "node ../../scripts/build.mjs",
+    "build": "node build/index.mjs",
     "prepublishOnly": "pnpm build"
   },
   "files": [

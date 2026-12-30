@@ -100,7 +100,7 @@ createApp(Counter).mount('#app')
 ```bash
 pnpm install
 pnpm dev:csr        # playground/csr 开发页
-pnpm build:packages # Rollup 构建六个包
+pnpm build:packages # Gulp 编排各包 Rollup 构建
 pnpm build:csr      # 构建 playground
 pnpm test           # 回归测试（vitest + happy-dom）
 ```
