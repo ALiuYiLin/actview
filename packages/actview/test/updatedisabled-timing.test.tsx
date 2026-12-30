@@ -66,6 +66,7 @@ describe('updateDisabled 触发时机', () => {
     }
     const host = mount(App)
     const btn = () => host.querySelector('.a-btn') as HTMLButtonElement
+    await new Promise((r) => setTimeout(r, 0))
     expect(btn().disabled).toBe(false) // 挂载即修复
 
     // 模拟后续渲染又带上 disabled，然后 render 读取的值变化 → 重渲染 → onUpdated 再修复
@@ -92,6 +93,7 @@ describe('updateDisabled 触发时机', () => {
     }
     const host = mount(App)
     const btn = () => host.querySelector('.b-btn') as HTMLButtonElement
+    await new Promise((r) => setTimeout(r, 0))
     expect(btn().disabled).toBe(true) // disabled=false → 不修复，保留 DOM disabled
 
     // 纯 ref 变化：render 不读 → 不重渲染 → onUpdated 不会跑 → watch 兜底

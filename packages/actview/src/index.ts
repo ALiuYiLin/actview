@@ -99,6 +99,7 @@ export {
   defineComponent,
   onBeforeMount,
   onMounted,
+  onBeforeUpdate,
   onUpdated,
   onBeforeUnmount,
   onUnmounted,

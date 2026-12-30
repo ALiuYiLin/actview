@@ -22,6 +22,7 @@ import {
   patchProps,
   applyRef,
   patch,
+  unmount,
 } from './renderer'
 import {
   mountComponent,
@@ -105,6 +106,7 @@ export function hydrateRoot(
     mountComponent(vnode, container, parent, {
       patch,
       applyRef,
+      unmount,
       hydrate: { cursor, container },
       hydrateVNode: hydrateRoot,
     })

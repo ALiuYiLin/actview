@@ -10,7 +10,13 @@
 // ============================================================
 
 import { shallowReactive, runEffect, queueJob, pauseTracking, resetTracking, EffectScope } from '@actview/reactivity'
-import { setCurrentInstance, getCurrentInstance } from './lifecycle'
+import {
+  setCurrentInstance,
+  setCurrentRenderingInstance,
+  getCurrentInstance,
+  queuePostHooks,
+} from './lifecycle'
+import { handleError } from './errorHandling'
 import type { VNode } from './vnode'
 
 let uid = 0
@@ -48,6 +54,8 @@ export interface RendererDeps {
   hydrate?: { cursor: any; container: any }
   /** 子树水合入口（由 hydrate 模块注入，避免 mountComponent ↔ hydrate 循环依赖） */
   hydrateVNode?: (vnode: any, container: any, cursor: any, parent: any) => any
+  /** 子树卸载入口（由 renderer 注入，保证 unmounted 在子树卸载之后入队） */
+  unmount?: (vnode: any, container?: any, index?: number) => void
 }
 
 /**
@@ -97,49 +105,16 @@ export interface ComponentInstance {
   /** 生命周期钩子数组（setup 执行期间注册） */
   beforeMount: (() => void)[]
   mounted: (() => void)[]
+  beforeUpdate: (() => void)[]
   updated: (() => void)[]
   beforeUnmount: (() => void)[]
   unmounted: (() => void)[]
   activated: (() => void)[]
   deactivated: (() => void)[]
-  errorCaptured: ((err: any) => boolean | void)[]
+  errorCaptured: ((err: any, instance: any, info: string) => boolean | void)[]
   serverPrefetch: (() => Promise<any> | any)[]
   renderTracked: ((e: any) => void)[]
   renderTriggered: ((e: any) => void)[]
-}
-
-/** 沿组件树向上处理渲染错误：先走 onErrorCaptured，再交给 ErrorBoundary */
-export function handleError(instance: ComponentInstance, err: any) {
-  let cur: ComponentInstance | null = instance
-  while (cur) {
-    const hooks = cur.errorCaptured
-    if (hooks && hooks.length) {
-      for (const hook of hooks) {
-        const result = hook(err)
-        if (result === false) return // 已处理，停止向上传播
-      }
-    }
-    cur = cur.parent
-  }
-  let boundary: any = null
-  let candidate: ComponentInstance | null = instance
-  while (candidate) {
-    if ((candidate as any).errorRef) {
-      boundary = candidate
-      break
-    }
-    candidate = candidate.parent
-  }
-  if (boundary && boundary.errorRef?.value == null) {
-    boundary.errorRef.value = err
-    boundary.update?.()
-  } else {
-    console.error('[actview] 组件渲染错误:', err)
-    // React 语义：无 ErrorBoundary 处理时渲染错误向上抛出（对齐 React 18
-    // 根渲染错误抛给挂载调用者；Vue 默认吞掉，但 Base UI 移植测试依赖
-    // render 的 Promise reject 才能捕获 setup/render 抛错）
-    throw err
-  }
 }
 
 /** 沿组件实例链向上查找最近的 Suspense 上下文（由 Suspense 组件设置 suspenseCtx） */
@@ -197,9 +172,11 @@ export function mountComponent(
     isMounted: false,
     container: container as any,
     isActive: () => false,
-    scope: new EffectScope(),
+    // 组件 scope 独立（对齐 Vue：component instance scope 为 detached）
+    scope: new EffectScope(true),
     beforeMount: [],
     mounted: [],
+    beforeUpdate: [],
     updated: [],
     beforeUnmount: [],
     unmounted: [],
@@ -215,17 +192,13 @@ export function mountComponent(
   // 组件模板引用：ref 指向组件实例
   deps.applyRef(vnode.props?.ref, instance)
 
-  // setup 执行期间挂载 currentInstance 上下文（栈式管理，对齐 Vue）：
+  // setup 执行期间挂载 currentInstance 上下文（reset 闭包，对齐 Vue）：
   // 组件内调用 onMounted / onUpdated / onBeforeUnmount / provide 坉注册到本实例。
-  // 窗口退出必须还原【进入前的值】而非硬置 null——挂载常同步嵌套在父组件渲染
-  // 中途发生：硬置 null 会把父的上下文清掉，父继续渲染后续子树/接线时
-  // getCurrentInstance() 失效（历史缺陷）。prev-restore 后与调用栈天然成对。
   // pauseTracking：setup 在父组件渲染 effect 上下文中同步执行（挂载发生在父渲染
   // 期间），若 setup 内直接读响应式 props（如快照 const），会把父 effect 污染性
   // 地订阅到本组件 props（写入 → 父重渲染 → 自激循环）。computed/watch 的惰性
   // 求值在各自 effect.run() 内强制恢复追踪，不受影响（对齐 invokeHooks 语义）。
-  const prevInstance = getCurrentInstance()
-  setCurrentInstance(instance)
+  const resetSetupInstance = setCurrentInstance(instance)
   pauseTracking()
   let setupResult: any
   try {
@@ -238,7 +211,7 @@ export function mountComponent(
     })
   } finally {
     resetTracking()
-    setCurrentInstance(prevInstance)
+    resetSetupInstance()
   }
 
   if (setupResult && typeof setupResult.then === 'function') {
@@ -271,67 +244,73 @@ export function mountComponent(
   // 当前实例、退出还原 prev——渲染期内 getCurrentInstance() 可用（后续功能如
   // 运行时插槽出口等的基础）；首次挂载与重渲染共用本闭包（runEffect 首跑即过）。
   const update = () => {
-    const prevRenderInstance = getCurrentInstance()
-    setCurrentInstance(instance)
+    const resetRenderingInstance = setCurrentRenderingInstance(instance)
     try {
-      const newSubTree = instance.render()
-      // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
-      // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
-      // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
-      const normalizedSubTree = Array.isArray(newSubTree)
-        ? {
-            $$typeof: Symbol.for('react.element'),
-            type: Symbol.for('react.fragment'),
-            key: null,
-            ref: null,
-            props: {children: newSubTree},
-          }
-        : newSubTree
-      const oldSubTree = instance.subTree
-      instance.subTree = normalizedSubTree
-      // 子树 children 的父实例 = 本组件实例（子组件 provide/inject 继承来源）
-      // 水合首帧：不新建 DOM，与既有 DOM 配对（游标推进）；后续更新走正常 patch
-      if (deps.hydrateVNode && !instance.isMounted) {
-        deps.hydrateVNode(
-          normalizedSubTree,
-          deps.hydrate!.container,
-          deps.hydrate!.cursor,
-          instance
-        )
-      } else {
-        // 组件子树挂载锚点（对齐 Vue 组件更新 :1544-1554）：
-        //  - 首次渲染（oldSubTree == null，含 lazy 占位——占位是文本节点
-        //    非 null）：用挂载锚点 deps.anchor（外层传入）
-        //  - 更新（oldSubTree 非 null）：getNextHostNode(oldSubTree) 每次重算
-        //    （子树结束后的兄弟——替换/变位场景锚点正确）
-        const anchor =
-          oldSubTree == null
-            ? deps.anchor ?? null
-            : deps.getNextHostNode
-              ? deps.getNextHostNode(oldSubTree)
-              : null
-        deps.patch(
-          oldSubTree,
-          normalizedSubTree,
-      container as any,
-          undefined,
-          instance,
-          anchor
-        )
-      }
-      // 刷新组件 VNode 的 el（子树根可能因条件渲染而改变）
-      vnode.el = instance.subTree ? instance.subTree.el : null
-      // 钩子：首次渲染后进入 mounted 态，之后每次重渲染触发 updated
+      // beforeUpdate：更新渲染之前（首次挂载不触发）
       if (instance.isMounted) {
-        invokeHooks(instance.updated)
-      } else {
-        instance.isMounted = true
+        invokeHooks(instance.beforeUpdate)
       }
-    } catch (err) {
-      // 渲染错误：沿组件树走 onErrorCaptured，再交给 ErrorBoundary
-      handleError(instance, err)
+      try {
+        const newSubTree = instance.render()
+        // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
+        // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
+        // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
+        const normalizedSubTree = Array.isArray(newSubTree)
+          ? {
+              $$typeof: Symbol.for('react.element'),
+              type: Symbol.for('react.fragment'),
+              key: null,
+              ref: null,
+              props: {children: newSubTree},
+            }
+          : newSubTree
+        const oldSubTree = instance.subTree
+        instance.subTree = normalizedSubTree
+        // 子树 children 的父实例 = 本组件实例（子组件 provide/inject 继承来源）
+        // 水合首帧：不新建 DOM，与既有 DOM 配对（游标推进）；后续更新走正常 patch
+        if (deps.hydrateVNode && !instance.isMounted) {
+          deps.hydrateVNode(
+            normalizedSubTree,
+            deps.hydrate!.container,
+            deps.hydrate!.cursor,
+            instance
+          )
+        } else {
+          // 组件子树挂载锚点（对齐 Vue 组件更新 :1544-1554）：
+          //  - 首次渲染（oldSubTree == null，含 lazy 占位——占位是文本节点
+          //    非 null）：用挂载锚点 deps.anchor（外层传入）
+          //  - 更新（oldSubTree 非 null）：getNextHostNode(oldSubTree) 每次重算
+          //    （子树结束后的兄弟——替换/变位场景锚点正确）
+          const anchor =
+            oldSubTree == null
+              ? deps.anchor ?? null
+              : deps.getNextHostNode
+                ? deps.getNextHostNode(oldSubTree)
+                : null
+          deps.patch(
+            oldSubTree,
+            normalizedSubTree,
+            container as any,
+            undefined,
+            instance,
+            anchor
+          )
+        }
+        // 刷新组件 VNode 的 el（子树根可能因条件渲染而改变）
+        vnode.el = instance.subTree ? instance.subTree.el : null
+        // 钩子：首次渲染后进入 mounted 态，之后每次重渲染触发 updated
+        if (instance.isMounted) {
+          queuePostHooks(instance.updated)
+        } else {
+          instance.isMounted = true
+          queuePostHooks(instance.mounted)
+        }
+      } catch (err) {
+        // 渲染错误：沿组件树走 onErrorCaptured，再交给 ErrorBoundary
+        handleError(err, instance, 'render')
+      }
     } finally {
-      setCurrentInstance(prevRenderInstance)
+      resetRenderingInstance()
     }
   }
 
@@ -347,12 +326,8 @@ export function mountComponent(
     runEffect(update, { scheduler: queueJob, instance, allowRecurse: true })
   )!
 
-  // 首次渲染已完成（DOM 已挂载）→ 触发 onMounted
-  // 同步挂载顺序：子树先挂载完成 → 子 mounted 先于父组件触发。
-  // 与 Vue 3 一致（Vue 的 mounted 经 post-flush 队列，子先入队先执行；
-  //  父先子后的是 beforeMount——官方断言见 vue3 runtime-core
-  //  __tests__/apiLifecycle.spec.ts：child onMounted → root onMounted）
-  invokeHooks(instance.mounted)
+  // onMounted 已在上面的首次 update 中进入 post-render 队列：
+  // 子树先挂载 → 子 mounted 先入队 → 子先于父执行（对齐 Vue post-flush 语义）
 
   // props 更新路径（父组件 patchComponent 手动调度）同样入队，
   // 获得 cleanup + 正确 activeEffect 上下文 + 批处理语义；
@@ -364,12 +339,23 @@ export function mountComponent(
   instance.isActive = () => effect.active
 
   instance.unmount = () => {
-    invokeHooks(instance.beforeUnmount)
-    // 停止组件作用域内全部 effect（render effect + setup 期间的 watch/computed）
-    instance.scope.stop()
-    effect.stop() // 兜底（scope.stop 已含 render effect，幂等）
-    // unmounted：卸载完成后触发（Vue 3 语义：在 beforeUnmount 之后）
-    invokeHooks(instance.unmounted)
+    try {
+      invokeHooks(instance.beforeUnmount)
+    } finally {
+      // 即使 beforeUnmount 抛错，也必须停止 effect、卸载子树并排入 unmounted
+      instance.scope.stop()
+      effect.stop() // 兜底（scope.stop 已含 render effect，幂等）
+      try {
+        const subTree = instance.subTree
+        if (subTree && subTree !== vnode) {
+          // 由 renderer 注入；组件子树必须在父 unmounted 之前卸载
+          deps.unmount?.(subTree)
+        }
+      } finally {
+        // unmounted：卸载完成后进入 post-render 队列（Vue 3 语义）
+        queuePostHooks(instance.unmounted)
+      }
+    }
   }
 
   // 组件 VNode 的 el 指向其子树根节点

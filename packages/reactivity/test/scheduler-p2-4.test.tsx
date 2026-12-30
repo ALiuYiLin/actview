@@ -89,7 +89,9 @@ describe('P2-4：watch 双层队列时序', () => {
     log.length = 0
     state.n = 5
     await flush()
-    expect(log).toEqual(['app-updated', 'watch-post:5'])
+    // 两者都进入 post-flush 队列；watch-post 在 trigger 时先入队，
+    // 组件 updated hook 在组件 job 执行后入队。
+    expect(log).toEqual(['watch-post:5', 'app-updated'])
   })
 
   it('多次触发去重：同轮仅执行一次', async () => {

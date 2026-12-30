@@ -6,6 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { createApp, defineComponent, reactive, useRootElement } from 'actview'
+import { nextTick } from '@actview/reactivity'
 
 // Toggle →（group 分支）→ CompositeItem（组件）→ button
 function CompositeItem(props: any) {
@@ -39,7 +40,7 @@ function mount(app: any) {
 }
 
 describe('useRootElement 组件根取值', () => {
-  it('根是组件（CompositeItem→button）：rootRef = 最终根 DOM（不是组件实例）', () => {
+  it('根是组件（CompositeItem→button）：rootRef = 最终根 DOM（不是组件实例）', async () => {
     let rootRef: any = null
     function App() {
       return (
@@ -49,13 +50,14 @@ describe('useRootElement 组件根取值', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     const btn = host.querySelector('.real-btn')!
     expect(btn.textContent).toBe('label')
     expect(rootRef.value).toBe(btn) // 关键：指向 button DOM，而非 CompositeItem 实例
     expect(rootRef.value?.tagName).toBe('BUTTON')
   })
 
-  it('根是元素（button）：rootRef = 自身 DOM', () => {
+  it('根是元素（button）：rootRef = 自身 DOM', async () => {
     let rootRef: any = null
     function App() {
       return (
@@ -65,6 +67,7 @@ describe('useRootElement 组件根取值', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     expect(rootRef.value).toBe(host.querySelector('.solo-btn'))
   })
 
@@ -79,6 +82,7 @@ describe('useRootElement 组件根取值', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     expect(rootRef.value?.classList.contains('real-btn')).toBe(true)
     state.g = false
     await new Promise((r) => setTimeout(r, 0))

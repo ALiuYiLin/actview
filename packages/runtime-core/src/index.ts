@@ -14,10 +14,13 @@ export {
 export {
   getCurrentInstance,
   setCurrentInstance,
+  setCurrentRenderingInstance,
+  setInSSRSetupState,
   resetIdState,
   useId,
   onBeforeMount,
   onMounted,
+  onBeforeUpdate,
   onUpdated,
   onBeforeUnmount,
   onUnmounted,
@@ -29,6 +32,10 @@ export {
   onRenderTriggered,
   provide,
   useInjects,
+  injectHook,
+  queuePostHooks,
+  type LifecycleHookType,
+  type ErrorCapturedHook,
 } from './lifecycle'
 export { createContext, type Context } from './context'
 export { useProp, useProps } from './useProps'
@@ -37,11 +44,16 @@ export {
   mountComponent,
   resetComponentUid,
   invokeHooks,
-  handleError,
   getSuspenseContext,
   type RendererDeps,
   type ComponentInstance,
 } from './mountComponent'
+export {
+  handleError,
+  callWithErrorHandling,
+  callWithAsyncErrorHandling,
+  type ErrorType,
+} from './errorHandling'
 export {
   registerBuiltin,
   getBuiltin,

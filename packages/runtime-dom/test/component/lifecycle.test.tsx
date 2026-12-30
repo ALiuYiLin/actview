@@ -41,7 +41,7 @@ function mountId(containerId: string, component: any) {
 // test/runtime-enhance.test.tsx — 生命周期补全
 // ============================================================
 describe('生命周期补全', () => {
-  it('onBeforeMount 在 onMounted 之前触发', () => {
+  it('onBeforeMount 在 onMounted 之前触发', async () => {
     const order: string[] = []
     function App() {
       onBeforeMount(() => order.push('beforeMount'))
@@ -49,6 +49,7 @@ describe('生命周期补全', () => {
       return <div class="x">ok</div>
     }
     mount(App)
+    await nextTick()
     expect(order).toEqual(['beforeMount', 'mounted'])
   })
 
@@ -119,6 +120,7 @@ describe('场景 12：生命周期钩子', () => {
       return <div>{state.show ? <Child /> : null}</div>
     }
     const host = mountId('#s12', App)
+    await nextTick()
 
     expect(log).toEqual(['mounted']) // 首次挂载只触发 mounted
 

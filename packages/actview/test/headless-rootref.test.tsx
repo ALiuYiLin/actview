@@ -7,6 +7,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { createApp, defineComponent, useRootElement } from 'actview'
+import { nextTick } from '@actview/reactivity'
 
 // 方案：rootRef 由 useRootElement 推导（subTree.el + 生命周期同步）→
 // 无论默认元素 / VNode 元素 / 组件 VNode，ref 恒为根 DOM
@@ -65,7 +66,7 @@ describe('rootRef = subTree.el（ref 契约恒为 DOM）', () => {
     expect(got.value).toBe(el) // 用户展开 {...p} 时 ref 落到自己的元素上
   })
 
-  it('render 函数返回组件：rootRef 指向组件根 DOM（关键）', () => {
+  it('render 函数返回组件：rootRef 指向组件根 DOM（关键）', async () => {
     let got: any = null
     function Custom(props: any) {
       return <div class="custom-root">{props.msg}</div>
@@ -82,6 +83,7 @@ describe('rootRef = subTree.el（ref 契约恒为 DOM）', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     const el = host.querySelector('.custom-root')!
     expect(el.textContent).toBe('hi')
     // 组件 VNode 的 subTree.el → Custom 的根 DOM（不是实例）
@@ -89,7 +91,7 @@ describe('rootRef = subTree.el（ref 契约恒为 DOM）', () => {
     expect(got.value?.tagName).toBe('DIV')
   })
 
-  it('render 是 VNode 实例（<Custom/>）：rootRef 同样指向根 DOM', () => {
+  it('render 是 VNode 实例（<Custom/>）：rootRef 同样指向根 DOM', async () => {
     let got: any = null
     function Custom(props: any) {
       return <section class="sec-root">{props.msg}</section>
@@ -106,6 +108,7 @@ describe('rootRef = subTree.el（ref 契约恒为 DOM）', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     expect(host.querySelector('.sec-root')!.textContent).toBe('x')
     expect(got.value?.tagName).toBe('SECTION')
   })

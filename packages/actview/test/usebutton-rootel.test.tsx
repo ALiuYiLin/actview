@@ -10,6 +10,8 @@ import { describe, it, expect } from 'vitest'
 import {
   createApp,
   defineComponent,
+  onMounted,
+  onUpdated,
   reactive,
   useRootElement
 } from 'actview'
@@ -43,14 +45,14 @@ function TriggerToggle(props: any) {
     composite: true, // 假设在 composite 上下文中
   }))
 
-  // render 期同步一次（等同 useRootElement 的 onUpdated；此处验证值）
+  // 与 Vue 语义一致：mounted/updated 进入 post-render 队列后再同步
   const sync = () => {
     if (isButtonElement(elementRef.value) && elementRef.value.disabled) {
       updateDisabled()
     }
   }
-  queueMicrotask(sync)
-  updateDisabled()
+  onMounted(sync)
+  onUpdated(sync)
 
   return <button disabled class="trigger-btn">{props.children}</button>
 }

@@ -1,7 +1,8 @@
 import type { VNode, VNodeChild } from '@actview/runtime-core'
 import {
   setCurrentInstance,
-  getCurrentInstance,
+  setCurrentRenderingInstance,
+  setInSSRSetupState,
   getBuiltin,
   Fragment,
 } from '@actview/runtime-core'
@@ -141,12 +142,13 @@ function serializeNode(
       props: ssrProps,
       beforeMount: [] as (() => void)[],
       mounted: [] as (() => void)[],
+      beforeUpdate: [] as (() => void)[],
       updated: [] as (() => void)[],
       beforeUnmount: [] as (() => void)[],
       unmounted: [] as (() => void)[],
       activated: [] as (() => void)[],
       deactivated: [] as (() => void)[],
-      errorCaptured: [] as ((err: any) => boolean | void)[],
+      errorCaptured: [] as ((err: any, instance: any, info: string) => boolean | void)[],
       serverPrefetch: [] as (() => Promise<any> | any)[],
       renderTracked: [] as ((e: any) => void)[],
       renderTriggered: [] as ((e: any) => void)[],
@@ -155,10 +157,9 @@ function serializeNode(
       injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
       __idSeq: { value: 0 },
     }
-    // 栈式实例窗口：setup 窗口退出还原 prev（不用硬置 null——SSR 序列化嵌套
-    // 在组件递归中，父窗口同样需要保全）
-    const prevInstance = getCurrentInstance() as any
-    setCurrentInstance(ssrInstance as any)
+    // setup 窗口：普通生命周期 hook 在 SSR setup 中不注册
+    const resetSetupInstance = setCurrentInstance(ssrInstance as any)
+    setInSSRSetupState(true)
     let render: any
     try {
       // setup(props, ctx)：ctx.injects 指向 ssrInstance 的注入表（继承父表引用）
@@ -168,13 +169,14 @@ function serializeNode(
           ? setup(ssrProps, ctx)
           : type(ssrProps)
     } finally {
-      setCurrentInstance(prevInstance)
+      setInSSRSetupState(false)
+      resetSetupInstance()
     }
     // onServerPrefetch：SSR 阶段同步执行预取钩子（异步 Promise 无法等待，尽力而为）
     for (const hook of ssrInstance.serverPrefetch) hook()
     // render 求值窗口（对齐运行时渲染期实例上下文）：
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
-    setCurrentInstance(ssrInstance as any)
+    const resetRenderingInstance = setCurrentRenderingInstance(ssrInstance as any)
     try {
       if (typeof render === 'function') {
         return serializeNode(render(), ssrInstance.injects, idState)
@@ -182,7 +184,7 @@ function serializeNode(
       // setup 直接返回 vnode（兼容简写）
       return serializeNode(render, ssrInstance.injects, idState)
     } finally {
-      setCurrentInstance(prevInstance)
+      resetRenderingInstance()
     }
   }
 
@@ -303,12 +305,13 @@ async function serializeNodeAsync(
       props: ssrProps,
       beforeMount: [] as (() => void)[],
       mounted: [] as (() => void)[],
+      beforeUpdate: [] as (() => void)[],
       updated: [] as (() => void)[],
       beforeUnmount: [] as (() => void)[],
       unmounted: [] as (() => void)[],
       activated: [] as (() => void)[],
       deactivated: [] as (() => void)[],
-      errorCaptured: [] as ((err: any) => boolean | void)[],
+      errorCaptured: [] as ((err: any, instance: any, info: string) => boolean | void)[],
       serverPrefetch: [] as (() => Promise<any> | any)[],
       renderTracked: [] as ((e: any) => void)[],
       renderTriggered: [] as ((e: any) => void)[],
@@ -317,10 +320,9 @@ async function serializeNodeAsync(
       injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
       __idSeq: { value: 0 },
     }
-    // 栈式实例窗口：setup 窗口退出还原 prev（不用硬置 null——SSR 序列化嵌套
-    // 在组件递归中，父窗口同样需要保全）
-    const prevInstance = getCurrentInstance() as any
-    setCurrentInstance(ssrInstance as any)
+    // setup 窗口：普通生命周期 hook 在 SSR setup 中不注册
+    const resetSetupInstance = setCurrentInstance(ssrInstance as any)
+    setInSSRSetupState(true)
     let render: any
     try {
       const ctx = { injects: ssrInstance.injects }
@@ -329,20 +331,21 @@ async function serializeNodeAsync(
           ? setup(ssrProps, ctx)
           : type(ssrProps)
     } finally {
-      setCurrentInstance(prevInstance)
+      setInSSRSetupState(false)
+      resetSetupInstance()
     }
     // 异步数据预取：await 全部 serverPrefetch（同步返回值同样支持）
     await Promise.all(ssrInstance.serverPrefetch.map((hook) => hook()))
     // render 求值窗口（对齐运行时渲染期实例上下文）：
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
-    setCurrentInstance(ssrInstance as any)
+    const resetRenderingInstance = setCurrentRenderingInstance(ssrInstance as any)
     try {
       if (typeof render === 'function') {
         return serializeNodeAsync(render(), ssrInstance.injects, idState)
       }
       return serializeNodeAsync(render, ssrInstance.injects, idState)
     } finally {
-      setCurrentInstance(prevInstance)
+      resetRenderingInstance()
     }
   }
 

@@ -159,6 +159,7 @@ describe('场景 14：插槽与动态组件', () => {
       )
     }
     const host = mountId('#s14c', App)
+    await nextTick()
     expect(collectText(host)).toContain('CompA(0)')
     expect(aMounted).toBe(1)
     const aDiv = host.children[0].children[0] // A 的根 DOM

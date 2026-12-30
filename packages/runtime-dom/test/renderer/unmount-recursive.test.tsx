@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, unmount, defineComponent, onUnmounted } from '@actview/runtime-dom'
 import { Teleport } from '@actview/components'
+import { nextTick } from '@actview/reactivity'
 
 function mountApp(component: any) {
   const host = document.createElement('div')
@@ -26,7 +27,7 @@ function mountApp(component: any) {
 }
 
 describe('unmount 递归（组件生命周期）', () => {
-  it('组件嵌套在原生元素里：根卸载触发其 onUnmounted', () => {
+  it('组件嵌套在原生元素里：根卸载触发其 onUnmounted', async () => {
     let unmounted = 0
     const Inner = defineComponent(function () {
       onUnmounted(() => {
@@ -44,12 +45,13 @@ describe('unmount 递归（组件生命周期）', () => {
     const { host, vnode } = mountApp(App)
     expect(host.querySelector('#inner')).toBeTruthy()
     unmount(vnode, host)
+    await nextTick()
     expect(unmounted).toBe(1) // 复现：当前只递归一层 → 0
     expect(host.querySelector('#outer')).toBeNull() // DOM 仍应移除
     host.remove()
   })
 
-  it('组件嵌套在 Fragment 里：根卸载触发其 onUnmounted', () => {
+  it('组件嵌套在 Fragment 里：根卸载触发其 onUnmounted', async () => {
     let unmounted = 0
     const Inner = defineComponent(function () {
       onUnmounted(() => {
@@ -68,12 +70,13 @@ describe('unmount 递归（组件生命周期）', () => {
     const { host, vnode } = mountApp(App)
     expect(host.querySelector('#inner')).toBeTruthy()
     unmount(vnode, host)
+    await nextTick()
     expect(unmounted).toBe(1)
     expect(host.childNodes.length).toBe(0)
     host.remove()
   })
 
-  it('组件嵌套在多层原生元素里：深层 onUnmounted 也触发', () => {
+  it('组件嵌套在多层原生元素里：深层 onUnmounted 也触发', async () => {
     let unmounted = 0
     const Inner = defineComponent(function () {
       onUnmounted(() => {
@@ -93,12 +96,13 @@ describe('unmount 递归（组件生命周期）', () => {
     const { host, vnode } = mountApp(App)
     expect(host.querySelector('#inner')).toBeTruthy()
     unmount(vnode, host)
+    await nextTick()
     expect(unmounted).toBe(1)
     expect(host.querySelector('#l1')).toBeNull()
     host.remove()
   })
 
-  it('组件在 Teleport 里：根卸载触发其 onUnmounted 并移除目标容器内容', () => {
+  it('组件在 Teleport 里：根卸载触发其 onUnmounted 并移除目标容器内容', async () => {
     let unmounted = 0
     const target = document.createElement('div')
     target.id = 'tp-target'
@@ -119,13 +123,14 @@ describe('unmount 递归（组件生命周期）', () => {
     const { host, vnode } = mountApp(App)
     expect(target.querySelector('#inner')).toBeTruthy()
     unmount(vnode, host)
+    await nextTick()
     expect(unmounted).toBe(1) // 复现：unmountTeleport 不递归组件 → 0
     expect(target.querySelector('#inner')).toBeNull()
     target.remove()
     host.remove()
   })
 
-  it('onUnmounted 只触发一次（递归不双跑）', () => {
+  it('onUnmounted 只触发一次（递归不双跑）', async () => {
     let unmounted = 0
     const Inner = defineComponent(function () {
       onUnmounted(() => {
@@ -144,6 +149,7 @@ describe('unmount 递归（组件生命周期）', () => {
     })
     const { host, vnode } = mountApp(App)
     unmount(vnode, host)
+    await nextTick()
     expect(unmounted).toBe(1) // 递归各层只触发一次
     host.remove()
   })

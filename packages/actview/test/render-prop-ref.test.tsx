@@ -8,6 +8,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { createApp, defineComponent, reactive, useRootElement } from 'actview'
+import { nextTick } from '@actview/reactivity'
 
 function Headless(props: any) {
   const rootRef = useRootElement()
@@ -38,7 +39,7 @@ function mount(app: any) {
 }
 
 describe('render prop 的 subTree.el 捕获', () => {
-  it('用户不展开 ref（单根）→ subTree.el 自动捕获', () => {
+  it('用户不展开 ref（单根）→ subTree.el 自动捕获', async () => {
     let rootRef: any = null
     function App() {
       return (
@@ -49,6 +50,7 @@ describe('render prop 的 subTree.el 捕获', () => {
       )
     }
     const host = mount(App)
+    await nextTick()
     const el = host.querySelector('.user-el')!
     expect(rootRef.value).toBe(el) // 无需显式挂 ref，subTree.el 已捕获
   })

@@ -1,26 +1,68 @@
+import { pauseTracking, resetTracking, queuePostFlushCb } from '@actview/reactivity'
 import type { ComponentInstance } from './mountComponent'
+import { callWithAsyncErrorHandling } from './errorHandling'
 
 // ============================================================
-// 生命周期钩子 — 模块级 currentInstance 上下文
-//   只能在组件 setup 中调用（setup 执行期间 currentInstance 指向该组件实例）
-//   setCurrentInstance 同时激活/恢复组件的 effect scope：
-//   setup 期间创建的 watch/computed 注册进组件 scope，卸载时自动停止
+// 生命周期钩子 — setup / hook 与 render 使用独立上下文
+//
+//   currentInstance          ：setup / 生命周期 hook 执行期间
+//   currentRenderingInstance ：组件 render 执行期间
+//   getCurrentInstance()     ：返回两者之一（对齐 Vue）
+//
+//   生命周期 API 只使用 currentInstance，因此在 render 中调用
+//   onMounted() 不会注册（并会告警），避免每次渲染重复 push hook。
 // ============================================================
 
 let currentInstance: ComponentInstance | null = null
+let currentRenderingInstance: ComponentInstance | null = null
 
 export function getCurrentInstance(): ComponentInstance | null {
-  return currentInstance
+  return currentInstance || currentRenderingInstance
+}
+
+/**
+ * 设置 setup / hook 上下文的当前实例，返回恢复函数。
+ * 同时切换组件 EffectScope：setup 和 hook 期间创建的 effect
+ * 注册到所属组件 scope，卸载时统一停止。
+ */
+export function setCurrentInstance(
+  instance: ComponentInstance | null,
+): () => void {
+  const prev = currentInstance
+  if (prev) prev.scope?.off()
+  currentInstance = instance
+  if (instance) instance.scope?.on()
+  return () => {
+    if (instance) instance.scope?.off()
+    currentInstance = prev
+    if (prev) prev.scope?.on()
+  }
+}
+
+/** 设置组件 render 上下文的当前实例，返回恢复函数 */
+export function setCurrentRenderingInstance(
+  instance: ComponentInstance | null,
+): () => void {
+  const prev = currentRenderingInstance
+  currentRenderingInstance = instance
+  return () => {
+    currentRenderingInstance = prev
+  }
+}
+
+// SSR setup 期间普通生命周期 hook 不注册（只允许 onServerPrefetch），
+// 与 Vue 行为一致；由 server-renderer 在调用 setup 前后切换该状态。
+export let isInSSRComponentSetup = false
+
+export function setInSSRSetupState(state: boolean) {
+  isInSSRComponentSetup = state
 }
 
 // ============================================================
 // useId — 生成稳定的唯一 id（React useId 的可用场景）
-//   客户端：基于组件实例自增 id（mountComponent uid；setup 只执行一次 →
-//   每次重渲染间 id 稳定）+ 实例级调用计数（__idSeq，同组件多次调用不冲突）。
-//   SSR：renderToString 分配遍历序 ssrInstance.id + 实例级 __idSeq ——
-//   与客户端 hydrate（uid 重置后遍历序）一致 → 服务端/客户端 id 相同。
-//   实例级计数（非全局）→ 并发请求/多根均无共享状态，天然安全。
-//   setup 外调用：回退全局计数（静态序列化兜底）。
+//   客户端：基于组件实例自增 id + 实例级调用计数。
+//   SSR：renderToString 分配遍历序 ssrInstance.id + 实例级 __idSeq，
+//        与客户端 hydrate 遍历序一致 → 两端 id 相同。
 // ============================================================
 
 let useIdSeq = 0
@@ -39,97 +81,114 @@ export function useId(): string {
   return `actview-id-${base}-${seq}`
 }
 
-export function setCurrentInstance(instance: ComponentInstance | null) {
-  // 离开上一个实例：恢复其 scope 的上游
-  if (currentInstance) currentInstance.scope?.off()
-  currentInstance = instance
-  // 进入新实例：激活其 scope
-  instance?.scope?.on()
-}
+// ============================================================
+// Hook 注册与包装（对齐 Vue injectHook）
+//   - 暂停依赖收集：hook 内的响应式读写不污染渲染 effect
+//   - 设置 currentInstance：hook 内 getCurrentInstance()/useId()/
+//     onScopeDispose() 等都指向 hook 所属组件
+//   - callWithAsyncErrorHandling：同步异常和 Promise reject 都进入错误处理
+// ============================================================
 
-type HookType =
-  | 'mounted'
-  | 'updated'
+export type LifecycleHookType =
   | 'beforeMount'
+  | 'mounted'
+  | 'beforeUpdate'
+  | 'updated'
   | 'beforeUnmount'
   | 'unmounted'
   | 'activated'
   | 'deactivated'
+  | 'errorCaptured'
+  | 'serverPrefetch'
+  | 'renderTracked'
+  | 'renderTriggered'
 
-export function onBeforeMount(fn: () => void) {
-  registerHook('beforeMount', fn)
+export type ErrorCapturedHook = (
+  err: unknown,
+  instance: ComponentInstance | null,
+  info: string,
+) => boolean | void
+
+type Hook = (...args: any[]) => any
+type HookTarget = ComponentInstance | null | undefined
+
+export function injectHook(
+  type: LifecycleHookType,
+  hook: Hook,
+  target: HookTarget = currentInstance,
+  prepend = false,
+): Function | undefined {
+  if (target) {
+    if (typeof hook !== 'function') {
+      console.warn(`[actview] ${type} 钩子必须是一个函数`)
+      return
+    }
+    const hooks = ((target as any)[type] || ((target as any)[type] = [])) as Hook[]
+    const wrappedHook = (...args: any[]) => {
+      pauseTracking()
+      const reset = setCurrentInstance(target)
+      try {
+        return callWithAsyncErrorHandling(hook, target, type, args)
+      } finally {
+        reset()
+        resetTracking()
+      }
+    }
+    if (prepend) hooks.unshift(wrappedHook)
+    else hooks.push(wrappedHook)
+    return wrappedHook
+  }
+
+  console.warn(`[actview] ${type} 钩子只能在组件 setup 中调用`)
 }
 
-export function onMounted(fn: () => void) {
-  registerHook('mounted', fn)
+function createHook(type: LifecycleHookType) {
+  return (hook: Hook, target?: HookTarget) => {
+    // SSR setup 中普通生命周期 hook 是 no-op（serverPrefetch 除外）
+    if (isInSSRComponentSetup && type !== 'serverPrefetch') return
+    injectHook(type, hook, target === undefined ? currentInstance : target)
+  }
 }
 
-export function onUpdated(fn: () => void) {
-  registerHook('updated', fn)
-}
-
-export function onBeforeUnmount(fn: () => void) {
-  registerHook('beforeUnmount', fn)
-}
-
-/** 卸载完成后触发（beforeUnmount 之后、组件 effect 停止之后；Vue 3 语义） */
-export function onUnmounted(fn: () => void) {
-  registerHook('unmounted', fn)
-}
+export const onBeforeMount = createHook('beforeMount')
+export const onMounted = createHook('mounted')
+export const onBeforeUpdate = createHook('beforeUpdate')
+export const onUpdated = createHook('updated')
+export const onBeforeUnmount = createHook('beforeUnmount')
+export const onUnmounted = createHook('unmounted')
+export const onServerPrefetch = createHook('serverPrefetch')
+export const onRenderTracked = createHook('renderTracked')
+export const onRenderTriggered = createHook('renderTriggered')
 
 /** KeepAlive 缓存组件被激活时触发（首次挂载后、每次从缓存恢复时） */
-export function onActivated(fn: () => void) {
-  registerHook('activated', fn)
+export function onActivated(hook: Hook, target?: HookTarget) {
+  injectHook('activated', hook, target === undefined ? currentInstance : target)
 }
 
 /** KeepAlive 缓存组件被移入缓存（失活）时触发 */
-export function onDeactivated(fn: () => void) {
-  registerHook('deactivated', fn)
+export function onDeactivated(hook: Hook, target?: HookTarget) {
+  injectHook('deactivated', hook, target === undefined ? currentInstance : target)
 }
 
-/** 捕获子组件渲染错误：返回 false 阻止向上传播（对齐 Vue 3 语义） */
-export function onErrorCaptured(fn: (err: any) => boolean | void) {
-  if (!currentInstance) {
-    console.warn('[actview] onErrorCaptured 只能在组件 setup 中调用')
-    return
-  }
-  currentInstance.errorCaptured.push(fn)
+/** 捕获子组件错误：返回 false 阻止向上传播（对齐 Vue 语义） */
+export function onErrorCaptured(hook: ErrorCapturedHook, target?: HookTarget) {
+  injectHook('errorCaptured', hook as Hook, target === undefined ? currentInstance : target)
 }
 
-/** SSR 预取：renderToString 阶段执行（异步数据预取），客户端不执行 */
-export function onServerPrefetch(fn: () => Promise<any> | any) {
-  if (!currentInstance) {
-    console.warn('[actview] onServerPrefetch 只能在组件 setup 中调用')
-    return
+/**
+ * 将 hook 数组放入 post-render 队列（当前渲染 flush 提交后执行）。
+ * 用于 mounted / updated / unmounted / activated / deactivated。
+ */
+export function queuePostHooks(hooks: Function[] | undefined | null) {
+  if (!hooks || !hooks.length) return
+  for (const hook of hooks) {
+    queuePostFlushCb(hook as () => void)
   }
-  currentInstance.serverPrefetch.push(fn)
 }
 
-/** 调试：render effect 依赖收集时触发 */
-export function onRenderTracked(fn: (e: any) => void) {
-  if (!currentInstance) {
-    console.warn('[actview] onRenderTracked 只能在组件 setup 中调用')
-    return
-  }
-  currentInstance.renderTracked.push(fn)
-}
-
-/** 调试：render effect 被依赖触发重跑时触发 */
-export function onRenderTriggered(fn: (e: any) => void) {
-  if (!currentInstance) {
-    console.warn('[actview] onRenderTriggered 只能在组件 setup 中调用')
-    return
-  }
-  currentInstance.renderTriggered.push(fn)
-}
-
-function registerHook(type: HookType, fn: () => void) {
-  if (!currentInstance) {
-    console.warn('[actview] 生命周期钩子只能在组件 setup 中调用')
-    return
-  }
-  ;(currentInstance[type] as (() => void)[]).push(fn)
-}
+// ============================================================
+// provide / inject（setup 专属；render 期间 currentInstance 为空）
+// ============================================================
 
 /**
  * 提供注入值（顶层 API，需在组件 setup 中调用——与生命周期钩子一致）。
@@ -138,7 +197,7 @@ function registerHook(type: HookType, fn: () => void) {
  * copy-on-write 浅拷贝成自己的副本，之后 O(1) 写入。
  */
 export function provide(key: PropertyKey, value: any) {
-  const instance = getCurrentInstance()
+  const instance = currentInstance
   if (!instance) {
     console.warn('[actview] provide 只能在组件 setup 中调用')
     return
@@ -156,7 +215,7 @@ export function provide(key: PropertyKey, value: any) {
  * 只能在组件 setup 中调用；响应式需求提供/注入 ref 值。
  */
 export function useInjects(key?: PropertyKey): any {
-  const instance = getCurrentInstance()
+  const instance = currentInstance
   if (!instance) {
     console.warn('[actview] useInjects 只能在组件 setup 中调用')
     return key ? undefined : {}

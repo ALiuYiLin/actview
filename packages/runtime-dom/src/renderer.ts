@@ -6,8 +6,8 @@
 
 import {
   mountComponent,
-  invokeHooks,
   updateProps,
+  queuePostHooks,
   Fragment,
   Text,
   isComponentVNode,
@@ -133,7 +133,12 @@ export function mountVNode(
       applyRef,
       anchor,
       getNextHostNode,
+      unmount,
     })
+    // KeepAlive 内首次挂载：activated 同样走 post-render 队列（对齐 Vue）
+    if (vnode.__keepAlive && vnode.component) {
+      queuePostHooks(vnode.component.activated)
+    }
     return vnode.el
   }
   // Fragment：自身无 DOM，children 直接挂父容器（挂载锚点 = 传入 anchor，
@@ -302,7 +307,7 @@ function patchComponent(
   const instance = newVnode.component ?? oldVnode.component
   if (!instance) {
     // 异常情况：旧节点没有实例，直接重挂
-    mountComponent(newVnode, container, parent, { patch, applyRef })
+    mountComponent(newVnode, container, parent, { patch, applyRef, unmount })
     return
   }
 
@@ -1037,7 +1042,7 @@ export function unmount(vnode: any, container?: Element, index?: number) {
     const el = vnode.component?.subTree?.el ?? vnode.el
     if (el && el.parentNode) storage.appendChild(el)
     cache.set(key, vnode)
-    invokeHooks(vnode.component?.deactivated)
+    queuePostHooks(vnode.component?.deactivated)
     // max LRU 淘汰：超出上限时卸载最旧缓存项
     if (max != null) {
       while (cache.size > max) {
@@ -1073,14 +1078,6 @@ export function unmount(vnode: any, container?: Element, index?: number) {
   // 组件：先停止其更新 effect，防止响应式变化操作已移除的 DOM
   if (isComponentVNode(vnode)) {
     vnode.component?.unmount?.()
-    // 递归卸载子树：停止子组件 effect 并触发其生命周期钩子（onUnmounted 等），
-    // 否则嵌套组件（例如浮动层的 document 监听、focus trap 等）无法执行清理，
-    // 导致跨测试/跨实例的监听泄漏。子 DOM 由下方 collectDomEls 统一移除
-    // （幂等：已移除的元素 parentNode 为 null 会跳过）。
-    const subTree = vnode.component?.subTree
-    if (subTree && subTree !== vnode) {
-      unmount(subTree, container, index)
-    }
   } else {
     // 原生元素 / Fragment / 文本：递归 children——嵌套在元素/Fragment 里的
     // 组件同样要触发 onUnmounted。此前只递归组件 subTree 一层，会漏掉更深层

@@ -1,8 +1,8 @@
 import {
   defineComponent,
   getCurrentInstance,
-  invokeHooks,
   onBeforeUnmount,
+  queuePostHooks,
   updateProps,
 } from '@actview/runtime-core'
 
@@ -80,7 +80,7 @@ export const KeepAlive = defineComponent(function (props: any) {
           self.container.appendChild(el) // 从隐藏容器移回挂载容器
         }
         instance?.update?.()
-        invokeHooks(instance.activated)
+        queuePostHooks(instance.activated)
         // 重新打标记：本次复用结束后，下次卸载仍需走缓存分支
         cached.__keepAlive = { cache, storage, key, max: props.max }
         return cached
