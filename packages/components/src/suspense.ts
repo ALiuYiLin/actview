@@ -21,9 +21,9 @@ import { ref } from '@actview/reactivity'
 //   4. loader 拒绝：lazy render 抛错 → 交给 ErrorBoundary 处理
 // ============================================================
 
-const Fragment = Symbol.for('react.fragment')
-const REACT_ELEMENT_TYPE = Symbol.for('react.element')
-const Text = Symbol.for('react.text')
+const Fragment = Symbol.for('actview.fragment')
+const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
+const Text = Symbol.for('actview.text')
 
 export const Suspense = defineComponent(function (props: any) {
   const self = getCurrentInstance()!
@@ -43,14 +43,14 @@ export const Suspense = defineComponent(function (props: any) {
     const children = props.children
     if (children == null) return pending.value ? (props.fallback ?? null) : null
     return {
-      $$typeof: REACT_ELEMENT_TYPE,
+      $$typeof: ACTVIEW_ELEMENT_TYPE,
       type: Fragment,
       key: null,
       ref: null,
       props: {
         children: [
           {
-            $$typeof: REACT_ELEMENT_TYPE,
+            $$typeof: ACTVIEW_ELEMENT_TYPE,
             type: 'div',
             key: null,
             ref: null,
@@ -68,7 +68,7 @@ export const Suspense = defineComponent(function (props: any) {
 
 function createVNode(type: any): any {
   return {
-    $$typeof: REACT_ELEMENT_TYPE,
+    $$typeof: ACTVIEW_ELEMENT_TYPE,
     type,
     key: null,
     ref: null,
@@ -115,7 +115,7 @@ export function lazy(loader: () => Promise<any>) {
       // 有稳定节点可定位。此前渲染 null 无 DOM：加载完成 subtree null→实节点
       // 挂载只能靠补丁式 nextSiblingVnode，且 SSR 输出为空、hydrate 无配对。
       return {
-        $$typeof: REACT_ELEMENT_TYPE,
+        $$typeof: ACTVIEW_ELEMENT_TYPE,
         type: Text,
         key: null,
         ref: null,

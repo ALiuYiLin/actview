@@ -202,7 +202,7 @@ describe('Vue lifecycle semantics', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const vnode = {
-      $$typeof: Symbol.for('react.element'),
+      $$typeof: Symbol.for('actview.element'),
       type: Parent,
       key: null,
       ref: null,
@@ -262,7 +262,7 @@ describe('Vue lifecycle semantics', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const vnode = {
-      $$typeof: Symbol.for('react.element'),
+      $$typeof: Symbol.for('actview.element'),
       type: Parent,
       key: null,
       ref: null,

@@ -92,8 +92,8 @@ describe('迁移：reactive 对象', () => {
     expect(observed).toBe(obj) // 非可扩展对象不代理
   })
 
-  it('should not observe objects with __v_skip', () => {
-    const obj = reactive({ __v_skip: true, foo: 1 })
+  it('should not observe objects with __av_skip', () => {
+    const obj = reactive({ __av_skip: true, foo: 1 })
     const observed = reactive(obj)
     expect(observed).toBe(obj)
   })

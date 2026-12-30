@@ -257,8 +257,8 @@ export function mountComponent(
         // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
         const normalizedSubTree = Array.isArray(newSubTree)
           ? {
-              $$typeof: Symbol.for('react.element'),
-              type: Symbol.for('react.fragment'),
+              $$typeof: Symbol.for('actview.element'),
+              type: Symbol.for('actview.fragment'),
               key: null,
               ref: null,
               props: {children: newSubTree},

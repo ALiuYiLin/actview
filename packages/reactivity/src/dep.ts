@@ -96,7 +96,7 @@ export class Dep {
   /**
    * @internal
    */
-  readonly __v_skip = true
+  readonly __av_skip = true
   // TODO isolatedDeclarations ReactiveFlags.SKIP
 
   constructor(public computed?: ComputedRefImpl | undefined) {

@@ -56,17 +56,17 @@ describe('Reactive / ShallowReactive 类型', () => {
 
     const s = reactive(raw)
     // 内部字符串标记只在运行时存在，不进入公开类型
-    expect((s as any)['__v_isReactive']).toBe(true)
+    expect((s as any)['__av_isReactive']).toBe(true)
     // @ts-expect-error 内部标记不出现在 Reactive 的公开类型中
-    type _ReactiveMarker = Reactive<State>['__v_isReactive']
+    type _ReactiveMarker = Reactive<State>['__av_isReactive']
     // @ts-expect-error Ref 的公开类型不包含内部标记
-    type _RefMarker = Ref<number>['__v_isRef']
+    type _RefMarker = Ref<number>['__av_isRef']
     // @ts-expect-error ComputedRef 的公开类型不包含内部标记
-    type _ComputedMarker = ComputedRef<number>['__v_isRef']
+    type _ComputedMarker = ComputedRef<number>['__av_isRef']
     // @ts-expect-error ShallowReactive 的公开类型不包含内部标记
-    type _ShallowMarker = ShallowReactive<State>['__v_isShallow']
+    type _ShallowMarker = ShallowReactive<State>['__av_isShallow']
     // @ts-expect-error ShallowReadonly 的公开类型不包含内部标记
-    type _ShallowReadonlyMarker = ShallowReadonly<State>['__v_isReadonly']
+    type _ShallowReadonlyMarker = ShallowReadonly<State>['__av_isReadonly']
   })
 
   it('shallowReactive 同理：ShallowReactive<T> 且与 Reactive 相互结构兼容', () => {

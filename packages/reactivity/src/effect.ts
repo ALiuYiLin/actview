@@ -181,7 +181,7 @@ export class ReactiveEffect<T = any>
       if (__DEV__ && activeSub !== this) {
         warn(
           'Active effect was not restored correctly - ' +
-            'this is likely a Vue internal bug.',
+          'this is likely an ActView internal bug.',
         )
       }
       cleanupDeps(this)

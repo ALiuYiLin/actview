@@ -3,8 +3,8 @@
 // jsx(type, config, key) → VNode 对象
 // ============================================================
 
-export const REACT_ELEMENT_TYPE = Symbol.for('react.element')
-export const REACT_FRAGMENT_TYPE = Symbol.for('react.fragment')
+export const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
+export const ACTVIEW_FRAGMENT_TYPE = Symbol.for('actview.fragment')
 
 import type {
   VNode,
@@ -15,7 +15,7 @@ import type {
 /** 创建 VNode（返回 any：运行时附加字段可由扩展写入） */
 function createVNode(type: any, key: any, props: any): any {
   return {
-    $$typeof: REACT_ELEMENT_TYPE,
+    $$typeof: ACTVIEW_ELEMENT_TYPE,
     type,
     key,
     ref: null,
@@ -98,8 +98,8 @@ export function createElement(type: any, config: any, ...children: any[]) {
 
 /** 校验是否为 VNode */
 export function isValidElement(obj: any) {
-  return !!obj && obj.$$typeof === REACT_ELEMENT_TYPE
+  return !!obj && obj.$$typeof === ACTVIEW_ELEMENT_TYPE
 }
 
 /** Fragment 标记 */
-export const Fragment = REACT_FRAGMENT_TYPE
+export const Fragment = ACTVIEW_FRAGMENT_TYPE

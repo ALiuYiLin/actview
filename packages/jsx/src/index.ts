@@ -13,8 +13,8 @@ export {
   createElement,
   isValidElement,
   Fragment,
-  REACT_ELEMENT_TYPE,
-  REACT_FRAGMENT_TYPE
+  ACTVIEW_ELEMENT_TYPE,
+  ACTVIEW_FRAGMENT_TYPE
 } from './runtime/factory.js'
 
 // types/ 汇总公共类型（内部组件类型不从公共入口导出）

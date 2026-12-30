@@ -293,8 +293,8 @@ function toVNodeSafe(child: any): any {
   if (child != null && typeof child === 'object' && child.$$typeof) return child
   if (typeof child === 'string' || typeof child === 'number') {
     return {
-      $$typeof: Symbol.for('react.element'),
-      type: Symbol.for('react.text'),
+      $$typeof: Symbol.for('actview.element'),
+      type: Symbol.for('actview.text'),
       key: null,
       ref: null,
       props: { text: String(child) }
@@ -321,7 +321,7 @@ function patchChildrenSafe(
 //   标记后播放 leave 动画再延迟移除 DOM（列表项删除动画）。
 // ------------------------------------------------------------
 
-const Fragment = Symbol.for('react.fragment')
+const Fragment = Symbol.for('actview.fragment')
 
 export const TransitionGroup = defineComponent(function (props: any) {
   return () => {
@@ -337,7 +337,7 @@ export const TransitionGroup = defineComponent(function (props: any) {
       }
     }
     return {
-      $$typeof: Symbol.for('react.element'),
+      $$typeof: Symbol.for('actview.element'),
       type: Fragment,
       key: null,
       ref: null,

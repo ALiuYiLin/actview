@@ -14,7 +14,7 @@ export interface App {
 /** 根组件 VNode：type 为组件（{ __setup }），props 为空 */
 function buildRootVNode(rootComponent: unknown) {
   return {
-    $$typeof: Symbol.for('react.element'),
+    $$typeof: Symbol.for('actview.element'),
     type: rootComponent,
     key: null,
     ref: null,

@@ -3,7 +3,15 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { Fragment, isValidElement, jsx, jsxs, jsxDEV } from '@actview/jsx'
+import {
+  ACTVIEW_ELEMENT_TYPE,
+  ACTVIEW_FRAGMENT_TYPE,
+  Fragment,
+  isValidElement,
+  jsx,
+  jsxs,
+  jsxDEV,
+} from '@actview/jsx'
 import {
   Fragment as DevFragment,
   jsxDEV as devJsxDEV,
@@ -13,6 +21,9 @@ describe('JSX automatic runtime 契约', () => {
   it('jsx / jsxs 创建 VNode，处理 children 与 key', () => {
     const single = jsx('div', { id: 'x', children: 'hi' })
     expect(single.type).toBe('div')
+    expect(single.$$typeof).toBe(ACTVIEW_ELEMENT_TYPE)
+    expect(ACTVIEW_ELEMENT_TYPE).toBe(Symbol.for('actview.element'))
+    expect(ACTVIEW_FRAGMENT_TYPE).toBe(Symbol.for('actview.fragment'))
     expect(single.props).toEqual({ id: 'x', children: 'hi' })
     expect(isValidElement(single)).toBe(true)
 
@@ -51,5 +62,6 @@ describe('JSX automatic runtime 契约', () => {
 
     const frag = jsx(Fragment, { children: 'frag' })
     expect(frag.type).toBe(Fragment)
+    expect(Fragment).toBe(ACTVIEW_FRAGMENT_TYPE)
   })
 })

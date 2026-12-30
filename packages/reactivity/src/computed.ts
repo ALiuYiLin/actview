@@ -37,8 +37,8 @@ export interface WritableComputedOptions<T, S = T> {
 }
 
 /**
- * @private exported by @vue/reactivity for Vue core use, but not exported from
- * the main vue package
+ * @private exported by @actview/reactivity for ActView core use, but not
+ * exported from the main actview package
  */
 export class ComputedRefImpl<T = any> implements Subscriber {
   /**
@@ -52,12 +52,12 @@ export class ComputedRefImpl<T = any> implements Subscriber {
   /**
    * @internal
    */
-  readonly __v_isRef = true
+  readonly __av_isRef = true
   // TODO isolatedDeclarations ReactiveFlags.IS_REF
   /**
    * @internal
    */
-  readonly __v_isReadonly: boolean
+  readonly __av_isReadonly: boolean
   // TODO isolatedDeclarations ReactiveFlags.IS_READONLY
   // A computed is also a subscriber that tracks other deps
   /**

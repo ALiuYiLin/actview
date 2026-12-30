@@ -41,7 +41,7 @@ export class EffectScope {
    */
   private index: number | undefined
 
-  readonly __v_skip = true
+  readonly __av_skip = true
   // TODO isolatedDeclarations ReactiveFlags.SKIP
 
   constructor(public detached = false) {

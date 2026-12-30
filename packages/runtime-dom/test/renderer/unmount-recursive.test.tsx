@@ -16,7 +16,7 @@ function mountApp(component: any) {
   host.id = 'ur-host-' + Math.random().toString(36).slice(2)
   document.body.appendChild(host)
   const vnode = {
-    $$typeof: Symbol.for('react.element'),
+    $$typeof: Symbol.for('actview.element'),
     type: component,
     key: null,
     ref: null,

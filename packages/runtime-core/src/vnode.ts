@@ -17,16 +17,16 @@ export type VNodeChildren = VNodeChild | VNodeChild[]
 /** 组件 setup 返回的 render 函数类型 */
 export type LazyVNode = () => VNode
 
-const REACT_ELEMENT_TYPE = Symbol.for('react.element')
+const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
 
 /** Fragment 标记（与 @actview/jsx/jsx-runtime 使用同一 Symbol.for 键） */
-export const Fragment = Symbol.for('react.fragment')
+export const Fragment = Symbol.for('actview.fragment')
 /** 文本 VNode 标记 */
-export const Text = Symbol.for('react.text')
+export const Text = Symbol.for('actview.text')
 
 export function createTextVNode(text: string) {
   return {
-    $$typeof: REACT_ELEMENT_TYPE,
+    $$typeof: ACTVIEW_ELEMENT_TYPE,
     type: Text,
     key: null,
     ref: null,
@@ -37,7 +37,7 @@ export function createTextVNode(text: string) {
 /** 创建一个无自身宿主节点的 Fragment VNode */
 export function createFragmentVNode(children: any) {
   return {
-    $$typeof: REACT_ELEMENT_TYPE,
+    $$typeof: ACTVIEW_ELEMENT_TYPE,
     type: Fragment,
     key: null,
     ref: null,

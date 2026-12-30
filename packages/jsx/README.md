@@ -2,13 +2,13 @@
 
 **ActView 的 JSX 工厂与类型底座** —— 零依赖的 JSX 运行时与全局类型增强。
 
-`@actview/jsx` 是 monorepo 的最底层包：提供 `jsx`/`jsxs`/`jsxDEV` 等 JSX 工厂函数、`Fragment`、元素类型定义与全局 `JSX.IntrinsicElements` 类型增强。消费方通过 `tsconfig` 的 `jsxImportSource` 接入，编译产物与运行时 VNode 形状由 `Symbol.for('react.element')` 结构契约对接。
+`@actview/jsx` 是 monorepo 的最底层包：提供 `jsx`/`jsxs`/`jsxDEV` 等 JSX 工厂函数、`Fragment`、元素类型定义与全局 `JSX.IntrinsicElements` 类型增强。消费方通过 `tsconfig` 的 `jsxImportSource` 接入，编译产物与运行时 VNode 形状由 `Symbol.for('actview.element')` 结构契约对接。
 
 ## 核心功能
 
 - **JSX 工厂**：`jsx` / `jsxs` / `jsxDEV` / `createElement` —— Babel/tsc 编译 JSX 时调用的运行时函数
 - **`Fragment`**：多根节点片段（`<Fragment>` / `<>...</>`）
-- **元素常量**：`REACT_ELEMENT_TYPE` / `REACT_FRAGMENT_TYPE`（`Symbol.for` 全局注册表，跨包共享）
+- **元素常量**：`ACTVIEW_ELEMENT_TYPE` / `ACTVIEW_FRAGMENT_TYPE`（`Symbol.for` 全局注册表，跨包共享）
 - **子路径入口**：`@actview/jsx/jsx-runtime`、`@actview/jsx/jsx-dev-runtime`（`jsxImportSource` 的自动运行时）
 - **全局类型增强**：`JSX.IntrinsicElements`（`HtmlProps`/`InputProps` 等），消费方 import 本包即全局生效
 
@@ -53,7 +53,7 @@ export function App() {
 | `createElement(type, props, ...children)` | 手动创建元素（`h` 风格） |
 | `isValidElement(obj)` | 判断是否为合法元素（含 `$$typeof`） |
 | `Fragment` | 片段符号 |
-| `REACT_ELEMENT_TYPE` / `REACT_FRAGMENT_TYPE` | 元素类型符号 |
+| `ACTVIEW_ELEMENT_TYPE` / `ACTVIEW_FRAGMENT_TYPE` | 元素类型符号 |
 | 类型：`VNode` / `VNodeTypes` / `VNodeKey` / `VNodeChild` / `VNodeChildren` / `ComponentFunction` / `PropsOf` / `LazyVNode` / `HtmlProps` / `InputProps` / `FormEvent` | 元素、组件与属性类型 |
 
 > 内部实现类型（`ComponentObject` / `ComponentType` / `ComponentTag`）仅保留在 jsx 包内部，不从公共入口或子路径导出；用户写组件只需要普通函数类型 `ComponentFunction`。`JSX.ElementType` 直接等于 `VNodeTypes`。
