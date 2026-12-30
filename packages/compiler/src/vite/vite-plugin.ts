@@ -1,10 +1,15 @@
 // ============================================================
 // Vite 插件
-// .tsx/.ts 文件在 esbuild 之前过一遍 Babel，做 defineComponent 转换
-// 编译核心与宿主壳位于 @actview/compiler
+// .tsx/.ts/.js 文件在 esbuild 之前过一遍 Babel：
+//   1. defineComponentPlugin：ActView 组件包装
+//   2. 官方 JSX transform：JSX → @actview/jsx 自动运行时
 // ============================================================
 
-import { createBabelTransform, defineComponentPlugin } from '../babel/index.ts'
+import {
+  createActviewJsxPlugin,
+  createBabelTransform,
+  defineComponentPlugin,
+} from '../babel/index.ts'
 import type { BabelTransformOptions } from '../babel/index.ts'
 
 export interface ActviewPluginOptions {
@@ -14,17 +19,31 @@ export interface ActviewPluginOptions {
    * optimizeDeps.exclude，让路径脱离 node_modules 段即可正常转换。
    */
   babel?: BabelTransformOptions
+  /** 是否使用 jsxDEV 开发运行时；默认由 Vite serve / mode 自动判断 */
+  development?: boolean
 }
 
 export function actviewPlugin(options: ActviewPluginOptions = {}) {
-  // 只创建一次 Babel 转换器（内部缓存 ConfigItem，Babel 8 同步版本）
-  const transform = createBabelTransform(
-    [defineComponentPlugin],
-    options.babel,
-  )
+  let transform: ReturnType<typeof createBabelTransform> | null = null
+
+  const createTransform = (development: boolean) =>
+    createBabelTransform(
+      [defineComponentPlugin, createActviewJsxPlugin({ development })],
+      options.babel,
+    )
+
+  const getTransform = () =>
+    (transform ??= createTransform(options.development ?? false))
+
   return {
     name: 'actview-transform',
     enforce: 'pre' as const,
+    configResolved(config: any) {
+      const development =
+        options.development ??
+        (config.command === 'serve' || config.mode === 'development')
+      transform = createTransform(development)
+    },
     async transform(code: string, id: string) {
       // rolldown-vite dev 的模块 id 带 ?t= 时间戳 query（HMR），剥掉再判断扩展名，
       // 否则 `id.endsWith('.tsx')` 永不匹配、Babel 转换不执行 → 组件以裸函数
@@ -44,7 +63,7 @@ export function actviewPlugin(options: ActviewPluginOptions = {}) {
         return null
       }
 
-      const result = transform(code, id)
+      const result = getTransform()(code, id)
       if (!result) return null
       return {
         code: result.code,

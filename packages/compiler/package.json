@@ -49,5 +49,9 @@
     "type": "git",
     "url": "git+https://github.com/actview/actview.git",
     "directory": "packages/compiler"
+  },
+  "dependencies": {
+    "@babel/plugin-transform-react-jsx": "^8.1.5",
+    "@babel/plugin-transform-react-jsx-development": "^8.1.5"
   }
 }

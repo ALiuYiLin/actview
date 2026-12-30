@@ -172,7 +172,7 @@ function serializeNode(
     // onServerPrefetch：SSR 阶段同步执行预取钩子（异步 Promise 无法等待，尽力而为）
     for (const hook of ssrInstance.serverPrefetch) hook()
     // render 求值窗口（对齐运行时渲染期实例上下文）：
-    // 字面 <slot>/getCurrentInstance 等运行时取例能力在 SSR 下同样成立
+    // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     setCurrentInstance(ssrInstance as any)
     try {
       if (typeof render === 'function') {
@@ -333,7 +333,7 @@ async function serializeNodeAsync(
     // 异步数据预取：await 全部 serverPrefetch（同步返回值同样支持）
     await Promise.all(ssrInstance.serverPrefetch.map((hook) => hook()))
     // render 求值窗口（对齐运行时渲染期实例上下文）：
-    // 字面 <slot>/getCurrentInstance 等运行时取例能力在 SSR 下同样成立
+    // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     setCurrentInstance(ssrInstance as any)
     try {
       if (typeof render === 'function') {

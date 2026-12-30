@@ -35,7 +35,7 @@ function isRef(v: any): boolean {
  * track 被吞 → 渲染函数失去响应性。
  *
  * 排除 ref 键：ref 是模板引用语义（renderer applyRef 写 .value），不能解包。
- * key/v-memo 已在调用方提取，不会出现在 props 中。
+ * key 已在调用方提取，不会出现在 props 中。
  *
  * 惰性拷贝：props 无 ref 时返回原对象（零拷贝，React 每次渲染新建 props 的
  * 开销量级内多一次 O(n) 扫描）。
@@ -54,7 +54,7 @@ function unwrapProps(props: any): any {
   return out ?? props
 }
 
-/** 创建 VNode（返回 any：运行时附加字段 __patchFlag/__memoValue 等由编译产物/扩展写入） */
+/** 创建 VNode（返回 any：运行时附加字段可由扩展写入） */
 function createVNode(type: any, key: any, props: any): any {
   return {
     $$typeof: REACT_ELEMENT_TYPE,
@@ -107,26 +107,25 @@ function jsxImpl(type: any, config: any, maybeKey?: any) {
     props = config || {}
   }
 
-  // v-memo 特殊键：esbuild automatic 产物中 v-memo 是 props 键（render 时已求值，
-  // 响应式追踪 ✓）→ 提取为 __memoValue（不进 props、不透传），patch 时短路整棵子树
-  let memoValue: any
-  if (props && props['v-memo'] !== undefined) {
-    memoValue = props['v-memo']
-    delete props['v-memo']
-  }
-
-  const vnode = createVNode(type, key, unwrapProps(props))
-  if (memoValue !== undefined) {
-    vnode.__memoDeps = () => memoValue // 短路判断标记（值已求值）
-    vnode.__memoValue = memoValue
-  }
-  return vnode
+  return createVNode(type, key, unwrapProps(props))
 }
 
 // 自动 JSX 转换目标
 export const jsx = jsxImpl
 export const jsxs = jsxImpl
-export const jsxDEV = jsxImpl
+
+/** 开发运行时：兼容自动运行时的 jsxDEV(type, props, key, isStaticChildren, source, self) */
+function jsxDEVImpl(
+  type: any,
+  config: any,
+  maybeKey?: any,
+  _isStaticChildren?: boolean,
+  _source?: any,
+  _self?: any
+): VNode {
+  return jsxImpl(type, config, maybeKey)
+}
+export const jsxDEV = jsxDEVImpl
 
 /** 经典 createElement(type, props, ...children) */
 export function createElement(type: any, config: any, ...children: any[]) {

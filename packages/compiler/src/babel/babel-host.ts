@@ -15,10 +15,10 @@
 // ============================================================
 
 import * as babel from '@babel/core'
-import type { PluginObject, PluginItem } from '@babel/core'
+import type { PluginItem } from '@babel/core'
 
-/** Babel 插件工厂形态（() => { visitor }），createConfigItemSync 的标准输入 */
-export type BabelPlugin = () => PluginObject
+/** Babel 插件工厂形态（(api, options?, dirname?) => plugin），createConfigItemSync 的标准输入 */
+export type BabelPlugin = (api: any, options?: any, dirname?: string) => any
 
 /** transformSync 统一产物（result.map 类型为 BabelSourceMap | null | undefined） */
 export interface BabelHostResult {

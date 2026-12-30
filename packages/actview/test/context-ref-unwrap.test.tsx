@@ -8,7 +8,7 @@
 //   ✅ value={rawRef(count)} —— rawRef 绕过解包,ref 本体直达注入表,
 //      消费端 .value 活读;且 Host 不再被卷入（无接力,渲染计数不涨）
 //   ✅ value={{ count }} —— 对象携带（顶层解包不深入对象）,同样活
-// 对照研究（旧接力行为）:git 历史 feat/slot 分支之前的 context-ref-unwrap 版本。
+// 对照研究（旧接力行为）: git 历史中的旧版 context-ref-unwrap 实现。
 // 运行：pnpm exec vitest run test/context-ref-unwrap.test.tsx
 // ============================================================
 

@@ -251,16 +251,6 @@ export function mountVNode(
 // 更新
 // ------------------------------------------------------------
 
-/** v-memo deps 比较：长度一致 + 逐项 Object.is（值比较，非引用比较） */
-function sameMemoDeps(a: any, b: any): boolean {
-  if (a === b) return true
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
-  for (let i = 0; i < a.length; i++) {
-    if (!Object.is(a[i], b[i])) return false
-  }
-  return true
-}
-
 function patchVNode(
   oldVnode: any,
   newVnode: any,
@@ -269,20 +259,6 @@ function patchVNode(
   parent?: any,
   anchor?: Node | null
 ) {
-  // v-memo（esbuild 产物经 jsxFactory 提取）：deps 与上次相同 → 整棵子树短路，
-  // 不 diff / 不碰 DOM。DOM 归属（el/__avChildren）从旧 vnode 继承。
-  if (newVnode.__memoDeps) {
-    if (
-      oldVnode &&
-      oldVnode.__memoValue !== undefined &&
-      sameMemoDeps(newVnode.__memoValue, oldVnode.__memoValue)
-    ) {
-      newVnode.el = oldVnode.el
-      newVnode.__avChildren = oldVnode.__avChildren
-      return
-    }
-  }
-
   // 内置组件：按注册协议更新
   const builtin = getBuiltin(newVnode.type)
   if (builtin) {

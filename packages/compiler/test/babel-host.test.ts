@@ -12,7 +12,7 @@ import {
   isExcludedTransform,
   transformWithBabel,
 } from '../src/babel/babel-host'
-import defineComponentPlugin from '../src/babel/babel-plugin'
+import { defineComponentPlugin } from '../src/babel/index'
 
 const item = createBabelItem(defineComponentPlugin)
 

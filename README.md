@@ -7,7 +7,7 @@
 - ⚡ **响应式状态**：`reactive` / `ref` / `computed` / `watch` / `watchEffect`，数组方法、`for...in` 全部响应式
 - 🧩 **JSX 编写组件**：类 React 的组件写法，搭配 Vue 风格的组合式 API
 - 🔄 **高效更新**：虚拟 DOM + keyed diff（LIS 最小移动）+ 调度批处理（`nextTick`）
-- 🛠 **完整组件能力**：生命周期钩子、插槽（默认/作用域/具名）、`KeepAlive`、动态组件、`ErrorBoundary`、`Suspense`、`Teleport`、`Transition`
+- 🛠 **完整组件能力**：生命周期钩子、`children` / render props、`KeepAlive`、动态组件、`ErrorBoundary`、`Suspense`、`Teleport`、`Transition`
 - 🧱 **清晰分层**：`actview` 统一入口 + `jsx` / `compiler` / `reactivity` / `render` / `components` 五包各司其职
 - 📄 **构建期能力**：`renderToString`（VNode → HTML 静态序列化）
 
@@ -111,7 +111,7 @@ ActView 已加入 [js-framework-benchmark](https://github.com/krausest/js-framew
 
 以下为本地实测数据（Chrome + puppeteer 驱动，3 次迭代取均值，单位 ms），**非官方结果**，仅供参考；官方结果以 [results page](https://krausest.github.io/js-framework-benchmark/index.html) 为准。
 
-> 本次数据对应框架当前实现：P0 运行时短路（patchProps 值比较 / props 引用 / children 引用短路）+ v-memo 指令（行级显式依赖短路）。
+> 本次数据对应框架当前实现：P0 运行时短路（patchProps 值比较 / props 引用 / children 引用短路）。
 
 ### CPU 基准（total 均值）
 

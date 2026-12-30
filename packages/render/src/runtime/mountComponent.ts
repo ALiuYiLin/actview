@@ -275,7 +275,7 @@ export function mountComponent(
     setCurrentInstance(instance)
     try {
       const newSubTree = instance.render()
-      // 组件渲染返回数组（多 children / slot 数组，如 <Provider>{props.children}</Provider>
+      // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
       // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
       // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
       const normalizedSubTree = Array.isArray(newSubTree)
