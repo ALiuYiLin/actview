@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { nextTick } from '@actview/reactivity'
-import { createApp, defineComponent } from '@actview/render'
+import { createApp, defineComponent } from '@actview/runtime-dom'
 import { Suspense, lazy } from '@actview/components'
 
 // ---------- helpers（来自 test/runtime-enhance.test.tsx）----------

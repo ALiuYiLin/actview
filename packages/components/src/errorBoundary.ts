@@ -1,4 +1,4 @@
-import { defineComponent, getCurrentInstance } from '@actview/render'
+import { defineComponent, getCurrentInstance } from '@actview/runtime-core'
 import { ref } from '@actview/reactivity'
 
 // ============================================================

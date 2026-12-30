@@ -7,7 +7,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, nextTick } from '@actview/reactivity'
-import { createApp } from '@actview/render'
+import { createApp } from '@actview/runtime-dom'
 import { Transition, TransitionGroup } from '@actview/components'
 
 // ---------- helpers（来自 test/runtime-enhance.test.tsx）----------

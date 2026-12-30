@@ -7,20 +7,22 @@
 //   满足 isComponentVNode 的组件判定，但 renderer 在组件分支之前优先
 //   走 __builtin 内置分支）
 //
-// 本模块建立在 @actview/render 之上，通过内置组件协议注册到 render。
+// 本模块建立在 @actview/runtime-core 的协议与 @actview/runtime-dom 的 DOM 能力之上。
 // ============================================================
 
 import {
   defineComponent,
   getChildren,
+  registerBuiltin,
+  toVNode,
+} from '@actview/runtime-core'
+import {
   hydrateChildren,
   hydrateRoot,
   patchChildren,
-  registerBuiltin,
   registerTransitionLeave,
-  toVNode,
   unmountChildren,
-} from '@actview/render'
+} from '@actview/runtime-dom'
 
 // ------------------------------------------------------------
 // Teleport：把 children 渲染到指定容器（to 选择器/元素/null=内联）

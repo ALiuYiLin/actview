@@ -6,7 +6,9 @@
     "packages/jsx/src",
     "packages/components",
     "packages/reactivity",
-    "packages/render",
+    "packages/runtime-core",
+    "packages/runtime-dom",
+    "packages/server-renderer",
     "packages/compiler"
   ],
   "exclude": ["packages/*/test", "packages/*/dist"]

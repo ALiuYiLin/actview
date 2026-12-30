@@ -6,7 +6,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
 import { reactive } from '@actview/reactivity'
-import { createApp } from '@actview/render'
+import { createApp } from '@actview/runtime-dom'
 import { Teleport } from '@actview/components'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))

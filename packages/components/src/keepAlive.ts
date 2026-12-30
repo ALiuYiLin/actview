@@ -4,7 +4,7 @@ import {
   invokeHooks,
   onBeforeUnmount,
   updateProps,
-} from '@actview/render'
+} from '@actview/runtime-core'
 
 // ============================================================
 // KeepAlive — 缓存组件实例与 DOM，切换时不销毁不重建

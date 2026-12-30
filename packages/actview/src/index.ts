@@ -96,7 +96,6 @@ export type {
 } from '@actview/reactivity'
 
 export {
-  createApp,
   defineComponent,
   onBeforeMount,
   onMounted,
@@ -112,22 +111,25 @@ export {
   provide,
   useInjects,
   useId,
-  useRootElement,
   useProp,
   useProps,
   getCurrentInstance,
   createContext,
-  renderToString,
-  renderToStringAsync,
-  hydrate,
-} from '@actview/render'
+} from '@actview/runtime-core'
+
+export { createApp, useRootElement, hydrate } from '@actview/runtime-dom'
+
+export { renderToString, renderToStringAsync } from '@actview/server-renderer'
 
 export type {
   App,
+} from '@actview/runtime-dom'
+
+export type {
   SetupContext,
   ComponentOptions,
   Context,
-} from '@actview/render'
+} from '@actview/runtime-core'
 
 export {
   Teleport,

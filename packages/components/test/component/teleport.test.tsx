@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { reactive, nextTick } from '@actview/reactivity'
-import { createApp } from '@actview/render'
+import { createApp } from '@actview/runtime-dom'
 import { Teleport } from '@actview/components'
 
 /** 创建带 id 的宿主元素并挂载组件 */

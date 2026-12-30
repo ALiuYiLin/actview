@@ -14,7 +14,9 @@ export default defineConfig(({ command }) => ({
     exclude: [
       'actview',
       '@actview/reactivity',
-      '@actview/render',
+      '@actview/runtime-core',
+      '@actview/runtime-dom',
+      '@actview/server-renderer',
       '@actview/components',
       '@actview/jsx',
       '@actview/shared',

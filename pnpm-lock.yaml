@@ -20,9 +20,15 @@ importers:
       '@actview/reactivity':
         specifier: workspace:*
         version: link:packages/reactivity
-      '@actview/render':
+      '@actview/runtime-core':
         specifier: workspace:*
-        version: link:packages/render
+        version: link:packages/runtime-core
+      '@actview/runtime-dom':
+        specifier: workspace:*
+        version: link:packages/runtime-dom
+      '@actview/server-renderer':
+        specifier: workspace:*
+        version: link:packages/server-renderer
       '@actview/shared':
         specifier: workspace:*
         version: link:packages/shared
@@ -86,9 +92,15 @@ importers:
       '@actview/reactivity':
         specifier: workspace:^
         version: link:../reactivity
-      '@actview/render':
+      '@actview/runtime-core':
         specifier: workspace:^
-        version: link:../render
+        version: link:../runtime-core
+      '@actview/runtime-dom':
+        specifier: workspace:^
+        version: link:../runtime-dom
+      '@actview/server-renderer':
+        specifier: workspace:^
+        version: link:../server-renderer
 
   packages/compiler:
     dependencies:
@@ -114,9 +126,12 @@ importers:
       '@actview/reactivity':
         specifier: workspace:^
         version: link:../reactivity
-      '@actview/render':
+      '@actview/runtime-core':
         specifier: workspace:^
-        version: link:../render
+        version: link:../runtime-core
+      '@actview/runtime-dom':
+        specifier: workspace:^
+        version: link:../runtime-dom
 
   packages/jsx: {}
 
@@ -126,7 +141,7 @@ importers:
         specifier: workspace:^
         version: link:../shared
 
-  packages/render:
+  packages/runtime-core:
     dependencies:
       '@actview/jsx':
         specifier: workspace:^
@@ -134,6 +149,27 @@ importers:
       '@actview/reactivity':
         specifier: workspace:^
         version: link:../reactivity
+
+  packages/runtime-dom:
+    dependencies:
+      '@actview/reactivity':
+        specifier: workspace:^
+        version: link:../reactivity
+      '@actview/runtime-core':
+        specifier: workspace:^
+        version: link:../runtime-core
+      '@actview/shared':
+        specifier: workspace:^
+        version: link:../shared
+
+  packages/server-renderer:
+    dependencies:
+      '@actview/runtime-core':
+        specifier: workspace:^
+        version: link:../runtime-core
+      '@actview/shared':
+        specifier: workspace:^
+        version: link:../shared
 
   packages/shared: {}
 

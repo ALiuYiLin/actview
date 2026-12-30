@@ -1,0 +1,94 @@
+// ============================================================
+// vnode.ts — VNode 类型与平台无关的读取/创建工具
+// VNode 类型直接复用 @actview/jsx（jsx 保持零依赖底座）。
+// ============================================================
+
+import type { VNode } from '@actview/jsx'
+
+export type {
+  VNode,
+  VNodeTypes,
+  VNodeKey,
+  PropsOf,
+} from '@actview/jsx'
+
+export type VNodeChild = VNode | string | number | boolean | null | undefined
+export type VNodeChildren = VNodeChild | VNodeChild[]
+/** 组件 setup 返回的 render 函数类型 */
+export type LazyVNode = () => VNode
+
+const REACT_ELEMENT_TYPE = Symbol.for('react.element')
+
+/** Fragment 标记（与 @actview/jsx/jsx-runtime 使用同一 Symbol.for 键） */
+export const Fragment = Symbol.for('react.fragment')
+/** 文本 VNode 标记 */
+export const Text = Symbol.for('react.text')
+
+export function createTextVNode(text: string) {
+  return {
+    $$typeof: REACT_ELEMENT_TYPE,
+    type: Text,
+    key: null,
+    ref: null,
+    props: { text },
+  }
+}
+
+/** 创建一个无自身宿主节点的 Fragment VNode */
+export function createFragmentVNode(children: any) {
+  return {
+    $$typeof: REACT_ELEMENT_TYPE,
+    type: Fragment,
+    key: null,
+    ref: null,
+    props: { children },
+  }
+}
+
+/** 组件 VNode：type 是 { __setup } 对象，或裸函数（未经 Babel 转换——运行时兜底） */
+export function isComponentVNode(vnode: any): boolean {
+  return (
+    vnode != null &&
+    typeof vnode === 'object' &&
+    vnode.type != null &&
+    (typeof vnode.type === 'function' ||
+      (typeof vnode.type === 'object' && '__setup' in vnode.type))
+  )
+}
+
+/** 将文本/数字子节点包装为文本 VNode，其余原样返回 */
+export function toVNode(child: any): any {
+  if (child == null || typeof child === 'boolean') return null
+  if (typeof child === 'string' || typeof child === 'number') {
+    return createTextVNode(String(child))
+  }
+  return child
+}
+
+export function normalizeChildren(children: any): any[] {
+  if (children == null || children === false || children === true) return []
+  // 扁平化嵌套数组：JSX children 可以是 `[el, arr.map(...)]`（数组含数组），
+  // 不扁平化会把子数组当成单个 child → 渲染出 <undefined> 元素
+  return Array.isArray(children) ? children.flat(Infinity) : [children]
+}
+
+/** 动态组件：type === 'component'（`<component is={...} />`）时解析 props.is 为真实类型 */
+export function resolveDynamicVNode(vnode: any): any {
+  if (vnode && vnode.type === 'component') {
+    const is = vnode.props?.is
+    vnode.type =
+      is && typeof is === 'object' ? is : typeof is === 'string' ? is : 'div'
+    // 剥离 is 元键：避免残留进目标组件 props（对齐 React 动态组件语义）。
+    // keepAlive 在 render 期（本函数之前）读 props.is，每次渲染新 vnode，先读后删安全
+    if (vnode.props) delete vnode.props.is
+  }
+  return vnode
+}
+
+/** 读取 VNode children：优先 __children（babel 编译产物，children 与静态 props 分离），
+ * 否则回退 props.children（手写 _jsx / esbuild 产物 / 运行时包装）。 */
+export function getChildren(vnode: any): any {
+  return vnode && vnode.__children !== undefined
+    ? vnode.__children
+    : vnode?.props?.children
+}

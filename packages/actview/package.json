@@ -9,7 +9,9 @@
     "@actview/components": "workspace:^",
     "@actview/jsx": "workspace:^",
     "@actview/reactivity": "workspace:^",
-    "@actview/render": "workspace:^"
+    "@actview/runtime-core": "workspace:^",
+    "@actview/runtime-dom": "workspace:^",
+    "@actview/server-renderer": "workspace:^"
   },
   "scripts": {
     "build": "node build/index.mjs",

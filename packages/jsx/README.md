@@ -71,7 +71,7 @@ JSX 工厂不做 props / children 的 ref 自动解包（对齐 Vue render 函�
 ## 依赖关系
 
 - **运行时依赖**：无（零依赖底座）
-- **被依赖方**：`@actview/render`（VNode 类型契约）、`@actview/components`、`actview` 门面包
+- **被依赖方**：`@actview/runtime-core`（VNode 类型契约）、`@actview/runtime-dom`、`@actview/server-renderer`、`@actview/components`、`actview` 门面包
 
 ## 开发
 

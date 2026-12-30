@@ -19,7 +19,6 @@
   },
   "include": [
     "packages/*/test",
-    "packages/reactivity/src/env.d.ts",
-    "packages/render/src/env.d.ts"
+    "packages/reactivity/src/env.d.ts"
   ]
 }

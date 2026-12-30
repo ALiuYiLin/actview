@@ -527,7 +527,7 @@ function propertyToRef(
 /**
  * This is a special exported interface for other packages to declare
  * additional types that should bail out for ref unwrapping. For example
- * \@actview/render can declare it like so in its d.ts:
+ * \@actview/runtime-dom can declare it like so in its d.ts:
  *
  * ``` ts
  * declare module '@actview/reactivity' {

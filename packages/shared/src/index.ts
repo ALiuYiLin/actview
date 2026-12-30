@@ -101,3 +101,7 @@ export function makeMap(str: string): (key: string) => boolean {
 }
 
 export type IfAny<T, Y, N> = 0 extends 1 & T ? Y : N
+
+// ---- HTML/DOM 属性规范化（客户端与 SSR 共享） ----
+export * from './attr-map'
+export * from './attr-utils'

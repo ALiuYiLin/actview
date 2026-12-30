@@ -2,7 +2,7 @@ import {
   defineComponent,
   getCurrentInstance,
   getSuspenseContext,
-} from '@actview/render'
+} from '@actview/runtime-core'
 import { ref } from '@actview/reactivity'
 
 // ============================================================

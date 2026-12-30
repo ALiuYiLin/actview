@@ -7,7 +7,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, nextTick } from '@actview/reactivity'
-import { createApp, onMounted, onBeforeUnmount, onActivated, onDeactivated } from '@actview/render'
+import { createApp, onMounted, onBeforeUnmount, onActivated, onDeactivated } from '@actview/runtime-dom'
 import { KeepAlive } from '@actview/components'
 
 // ---------- helpers（来自 test/runtime-enhance.test.tsx）----------

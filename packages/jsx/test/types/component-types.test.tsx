@@ -11,7 +11,7 @@ import type { ComponentFunction, VNodeTypes } from '@actview/jsx'
 import type { ComponentType } from '@actview/jsx'
 // @ts-expect-error 内部类型不再提供 @actview/jsx/internal 子路径
 import type { ComponentObject } from '@actview/jsx/internal'
-import { defineComponent } from '@actview/render'
+import { defineComponent } from '@actview/runtime-core'
 
 function User(props: { msg: string }) {
   return <span>{props.msg}</span>

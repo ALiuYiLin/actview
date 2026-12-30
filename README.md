@@ -91,7 +91,9 @@ createApp(Counter).mount('#app')
 | `@actview/jsx` | JSX 工厂与类型定义 |
 | `@actview/compiler` | 编译器（Babel 转换 + `./vite` 子路径适配） |
 | `@actview/reactivity` | 响应式系统（Vue 3.5 内核移植 + ActView 调度适配） |
-| `@actview/render` | VNode、组件运行时、DOM 渲染器与 SSR / 水合 |
+| `@actview/runtime-core` | 平台无关组件运行时（组件/生命周期/上下文/挂载/VNode 工具） |
+| `@actview/runtime-dom` | DOM 运行时（renderer / createApp / hydrate / 属性与事件） |
+| `@actview/server-renderer` | SSR 序列化（renderToString / renderToStringAsync） |
 | `@actview/components` | 内置组件（Teleport / Transition / KeepAlive / ErrorBoundary / Suspense / lazy） |
 
 ## 开发与贡献
