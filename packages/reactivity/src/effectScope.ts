@@ -198,7 +198,7 @@ export class EffectScope {
  * corresponding {@link https://github.com/vuejs/rfcs/blob/master/active-rfcs/0041-reactivity-effect-scope.md | RFC}.
  *
  * @param detached - Can be used to create a "detached" effect scope.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#effectscope}
+ * @see TODO
  */
 export function effectScope(detached?: boolean): EffectScope {
   return new EffectScope(detached)
@@ -207,7 +207,7 @@ export function effectScope(detached?: boolean): EffectScope {
 /**
  * Returns the current active effect scope if there is one.
  *
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#getcurrentscope}
+ * @see TODO
  */
 export function getCurrentScope(): EffectScope | undefined {
   return activeEffectScope
@@ -218,7 +218,7 @@ export function getCurrentScope(): EffectScope | undefined {
  * callback will be invoked when the associated effect scope is stopped.
  *
  * @param fn - The callback function to attach to the scope's cleanup.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#onscopedispose}
+ * @see TODO
  */
 export function onScopeDispose(fn: () => void, failSilently = false): void {
   if (activeEffectScope) {

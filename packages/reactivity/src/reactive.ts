@@ -80,7 +80,7 @@ export type Reactive<T> = UnwrapNestedRefs<T> &
  * ```
  *
  * @param target - The source object.
- * @see {@link https://vuejs.org/api/reactivity-core.html#reactive}
+ * @see TODO
  */
 export function reactive<T extends object>(target: T): Reactive<T>
 /*@__NO_SIDE_EFFECTS__*/
@@ -137,7 +137,7 @@ export type ShallowReactive<T> = T & ShallowReactiveBrand
  * ```
  *
  * @param target - The source object.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#shallowreactive}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function shallowReactive<T extends object>(
@@ -203,7 +203,7 @@ export type DeepReadonly<T> = T extends Builtin
  * ```
  *
  * @param target - The source object.
- * @see {@link https://vuejs.org/api/reactivity-core.html#readonly}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function readonly<T extends object>(
@@ -246,7 +246,7 @@ export function readonly<T extends object>(
  * ```
  *
  * @param target - The source object.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#shallowreadonly}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function shallowReadonly<T extends object>(target: T): Readonly<T> {
@@ -321,7 +321,7 @@ function createReactiveObject(
  * ```
  *
  * @param value - The value to check.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#isreactive}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function isReactive(value: unknown): boolean {
@@ -340,7 +340,7 @@ export function isReactive(value: unknown): boolean {
  * both considered readonly, as is a computed ref without a set function.
  *
  * @param value - The value to check.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#isreadonly}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function isReadonly(value: unknown): boolean {
@@ -357,7 +357,7 @@ export function isShallow(value: unknown): boolean {
  * {@link readonly}, {@link shallowReactive} or {@link shallowReadonly}.
  *
  * @param value - The value to check.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#isproxy}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function isProxy(value: any): boolean {
@@ -385,7 +385,7 @@ export function isProxy(value: any): boolean {
  * ```
  *
  * @param observed - The object for which the "raw" value is requested.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#toraw}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function toRaw<T>(observed: T): T {
@@ -415,7 +415,7 @@ export type Raw<T> = T & { [RawSymbol]?: true }
  * state graph.
  *
  * @param value - The object to be marked as "raw".
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#markraw}
+ * @see TODO
  */
 export function markRaw<T extends object>(value: T): Raw<T> {
   if (!hasOwn(value, ReactiveFlags.SKIP) && Object.isExtensible(value)) {

@@ -41,7 +41,7 @@ export interface Ref<T = any, S = T> {
  * Checks if a value is a ref object.
  *
  * @param r - The value to inspect.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#isref}
+ * @see TODO
  */
 export function isRef<T>(r: Ref<T> | unknown): r is Ref<T>
 /*@__NO_SIDE_EFFECTS__*/
@@ -54,7 +54,7 @@ export function isRef(r: any): r is Ref {
  * has a single property `.value` that points to the inner value.
  *
  * @param value - The object to wrap in the ref.
- * @see {@link https://vuejs.org/api/reactivity-core.html#ref}
+ * @see TODO
  */
 export function ref<T>(
   value: T,
@@ -86,7 +86,7 @@ export type ShallowRef<T = any, S = T> = Ref<T, S> & {
  * ```
  *
  * @param value - The "inner value" for the shallow ref.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#shallowref}
+ * @see TODO
  */
 export function shallowRef<T>(
   value: T,
@@ -187,7 +187,7 @@ class RefImpl<T = any> {
  * ```
  *
  * @param ref - The ref whose tied effects shall be executed.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#triggerref}
+ * @see TODO
  */
 export function triggerRef(ref: Ref): void {
   // ref may be an instance of ObjectRefImpl
@@ -227,7 +227,7 @@ export type MaybeRefOrGetter<T = any> = MaybeRef<T> | ComputedRef<T> | (() => T)
  * ```
  *
  * @param ref - Ref or plain value to be converted into the plain value.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#unref}
+ * @see TODO
  */
 export function unref<T>(ref: MaybeRef<T> | ComputedRef<T>): T {
   return isRef(ref) ? ref.value : ref
@@ -247,7 +247,7 @@ export function unref<T>(ref: MaybeRef<T> | ComputedRef<T>): T {
  * ```
  *
  * @param source - A getter, an existing ref, or a non-function value.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#tovalue}
+ * @see TODO
  */
 export function toValue<T>(source: MaybeRefOrGetter<T>): T {
   return isFunction(source) ? source() : unref(source)
@@ -324,7 +324,7 @@ class CustomRefImpl<T, S = T> {
  * and updates triggering.
  *
  * @param factory - The function that receives the `track` and `trigger` callbacks.
- * @see {@link https://vuejs.org/api/reactivity-advanced.html#customref}
+ * @see TODO
  */
 export function customRef<T, S = T>(
   factory: CustomRefFactory<T, S>,
@@ -358,7 +358,7 @@ type ToRefValue<T extends object, K extends ToRefKey<T>> = K extends keyof T
  * original object. Each individual ref is created using {@link toRef}.
  *
  * @param object - Reactive object to be made into an object of linked refs.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#torefs}
+ * @see TODO
  */
 /*@__NO_SIDE_EFFECTS__*/
 export function toRefs<T extends object>(object: T): ToRefs<T> {
@@ -481,7 +481,7 @@ export type ToRef<T> = IfAny<T, Ref<T>, [T] extends [Ref] ? T : Ref<T>>
  * @param source - A getter, an existing ref, a non-function value, or a
  *                 reactive object to create a property ref from.
  * @param [key] - (optional) Name of the property in the reactive object.
- * @see {@link https://vuejs.org/api/reactivity-utilities.html#toref}
+ * @see TODO
  */
 export function toRef<T>(
   value: T,

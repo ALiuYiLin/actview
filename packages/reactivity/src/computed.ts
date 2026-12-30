@@ -177,8 +177,8 @@ export class ComputedRefImpl<T = any> implements Subscriber {
  * ```
  *
  * @param getter - Function that produces the next value.
- * @param debugOptions - For debugging. See {@link https://vuejs.org/guide/extras/reactivity-in-depth.html#computed-debugging}.
- * @see {@link https://vuejs.org/api/reactivity-core.html#computed}
+ * @param debugOptions - For debugging. See TODO.
+ * @see TODO
  */
 export function computed<T>(
   getter: ComputedGetter<T>,
