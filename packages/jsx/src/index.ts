@@ -15,7 +15,7 @@ export {
   Fragment,
   REACT_ELEMENT_TYPE,
   REACT_FRAGMENT_TYPE
-} from './jsxFactory.js'
+} from './runtime/factory.js'
 
-// types.ts 全部为类型定义——用 export * 保持类型导出完整
-export * from './types.js'
+// types/ 汇总公共类型（内部组件类型不从公共入口导出）
+export * from './types/index.js'

@@ -5,6 +5,12 @@
 // 无 props/attrs 分离、无自动透传（用户显式 {...props} 选择继承）。
 // ============================================================
 
+/** 编译产物在运行时的内部形状（render 自己持有，不依赖 jsx 的内部导出） */
+export interface ComponentObject<P = any> {
+  readonly __setup: (props: P, ctx?: any) => any
+  readonly name?: string
+}
+
 /** setup 上下文：注入表（provide/inject） */
 export interface SetupContext {
   /** 注入表：继承自最近提供方（未使用 provide 的组件共享父引用，零拷贝）。
@@ -19,10 +25,13 @@ export interface ComponentOptions<Props = Record<string, any>> {
   name?: string
 }
 
-type ComponentOptionsResult<Props> = {
-  __setup: (props: Props, ctx: SetupContext) => any
-  name?: string
-} & ((props: Props & Record<string, any>) => any)
+type ComponentOptionsResult<Props> = ComponentObject<Props> & ((props: Props & Record<string, any>) => any)
+
+/** 函数形态 setup 的 props：取第一个参数；无参数 setup 允许任意 props */
+type SetupProps<Setup extends (...args: any[]) => any> =
+  Parameters<Setup> extends []
+    ? Record<string, any>
+    : Parameters<Setup>[0]
 
 /**
  * defineComponent(options)：对象形态（setup(props, ctx)）。
@@ -40,10 +49,7 @@ export function defineComponent<Props = Record<string, any>>(
 export function defineComponent<Setup extends (...args: any[]) => any>(
   setup: Setup,
   name?: string
-): {
-  __setup: Setup
-  name?: string
-} & ((...args: Parameters<Setup>) => ReturnType<Setup>)
+): ComponentObject<SetupProps<Setup>> & ((props: SetupProps<Setup>) => any)
 
 export function defineComponent(opt: any, name?: string) {
   if (typeof opt === 'function') {

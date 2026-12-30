@@ -47,16 +47,15 @@ import type {
   ParamHTMLAttributes,
   MapHTMLAttributes,
   MenuHTMLAttributes,
-  ComponentType,
   MaybeRefProps,
   MaybeRefAttrs
-} from './types.js'
+} from './types/index.js'
 
 declare global {
   namespace JSX {
     type Element = VNode
-    /** 组件对象（defineComponent 产物 { __setup }）也可作为 JSX 元素 */
-    type ElementType = VNodeTypes | ComponentType
+    /** JSX 标签：字符串 / Fragment（symbol）/ 用户函数组件 / 编译产物（内部视图） */
+    type ElementType = VNodeTypes
     type ArrayElement = VNode[]
     type Child = VNode | string | number | boolean | null | undefined
     type Children = Child | Child[]

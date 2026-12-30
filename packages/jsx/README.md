@@ -54,7 +54,9 @@ export function App() {
 | `isValidElement(obj)` | 判断是否为合法元素（含 `$$typeof`） |
 | `Fragment` | 片段符号 |
 | `REACT_ELEMENT_TYPE` / `REACT_FRAGMENT_TYPE` | 元素类型符号 |
-| 类型：`VNode` / `VNodeTypes` / `VNodeKey` / `VNodeChild` / `VNodeChildren` / `ComponentType` / `PropsOf` / `LazyVNode` / `HtmlProps` / `InputProps` / `FormEvent` | 元素、组件与属性类型 |
+| 类型：`VNode` / `VNodeTypes` / `VNodeKey` / `VNodeChild` / `VNodeChildren` / `ComponentFunction` / `PropsOf` / `LazyVNode` / `HtmlProps` / `InputProps` / `FormEvent` | 元素、组件与属性类型 |
+
+> 内部实现类型（`ComponentObject` / `ComponentType` / `ComponentTag`）仅保留在 jsx 包内部，不从公共入口或子路径导出；用户写组件只需要普通函数类型 `ComponentFunction`。`JSX.ElementType` 直接等于 `VNodeTypes`。
 
 ## 依赖关系
 

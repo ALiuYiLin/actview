@@ -9,9 +9,9 @@ export const REACT_FRAGMENT_TYPE = Symbol.for('react.fragment')
 import type {
   VNode,
   VNodeChildren,
-  ComponentType,
+  ComponentFunction,
   MaybeRefProps
-} from './types.js'
+} from '../types/index.js'
 
 // 内联 isRef（与 core reactivity/ref.ts 同一判定：__v_isRef 标记），
 // jsx 包保持零依赖底座，不能 import core。
@@ -67,7 +67,7 @@ function createVNode(type: any, key: any, props: any): any {
 
 // 类型签名（JSX 检查）：
 //   字符串标签 → JSX.IntrinsicElements（div → HtmlProps，input → InputProps）
-//   组件（defineComponent 产物）→ PropsOf 推导 props（含事件类型）
+//   组件（用户函数 / defineComponent 产物）→ 通过调用签名推导 props（含事件类型）
 //   Fragment（symbol）→ 仅 children
 //   IntrinsicElements 的元素属性已 MaybeRef 化（MaybeRefAttrs，见 global.ts）；
 //   组件 config 经 MaybeRefProps 映射——均接受 Ref 形态（运行时 unwrapProps 顶层解包）
@@ -77,7 +77,7 @@ function jsxImpl<K extends keyof JSX.IntrinsicElements>(
   maybeKey?: any
 ): VNode
 function jsxImpl<P>(
-  type: ComponentType<P>,
+  type: ComponentFunction<P>,
   config: MaybeRefProps<P> & { children?: VNodeChildren },
   maybeKey?: any
 ): VNode

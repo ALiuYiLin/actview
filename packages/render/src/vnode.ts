@@ -9,7 +9,6 @@ export type {
   VNode,
   VNodeTypes,
   VNodeKey,
-  ComponentType,
   PropsOf,
 } from '@actview/jsx'
 

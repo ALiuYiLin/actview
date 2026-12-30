@@ -13,8 +13,8 @@ const packages = [
     dir: 'jsx',
     entries: {
       index: 'src/index.ts',
-      'jsx-runtime': 'src/jsx-runtime.ts',
-      'jsx-dev-runtime': 'src/jsx-dev-runtime.ts',
+      'runtime/jsx-runtime': 'src/runtime/jsx-runtime.ts',
+      'runtime/jsx-dev-runtime': 'src/runtime/jsx-dev-runtime.ts',
       global: 'src/global.ts',
     },
   },
