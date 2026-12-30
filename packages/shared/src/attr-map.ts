@@ -6,7 +6,8 @@
 //   所以翻译放在这个共享映射表里，由运行时 setProp 与 SSR serializeAttrs
 //   的兜底分支统一查表。
 // 仅收录「需要改名」的属性；class/className、value/checked、aria-/data-、
-// 事件（on*）、dangerouslySetInnerHTML 等由各自分支单独处理（见 renderer.ts）。
+// 事件（on*）、dangerouslySetInnerHTML 等由各自分支单独处理
+// （见 @actview/runtime-dom 的 renderer/props.ts）。
 // 参考 React DOM 的 properties.js / HTMLDOMPropertyConfig。
 // ============================================================
 
