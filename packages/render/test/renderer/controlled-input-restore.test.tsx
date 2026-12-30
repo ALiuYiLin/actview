@@ -65,7 +65,7 @@ describe('受控 input 逐字符输入（还原时序）', () => {
         <input
           class="t"
           value={state.text}
-          oninput={(e: any) => { state.text = e.target.value }}
+          onInput={(e: any) => { state.text = e.target.value }}
         />
       )
     }
@@ -88,7 +88,7 @@ describe('受控 input 逐字符输入（还原时序）', () => {
         <input
           class="t"
           value={state.text}
-          oninput={(e: any) => { state.text = e.target.value }}
+          onInput={(e: any) => { state.text = e.target.value }}
         />
       )
     }
@@ -111,7 +111,7 @@ describe('受控 input 逐字符输入（还原时序）', () => {
         <input
           class="t"
           value={state.text}
-          oninput={(e: any) => { state.text = e.target.value }}
+          onInput={(e: any) => { state.text = e.target.value }}
         />
       )
     }

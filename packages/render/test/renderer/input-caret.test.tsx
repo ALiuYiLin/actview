@@ -36,7 +36,7 @@ describe('场景 9：受控 input 光标保位', () => {
     function InputApp() {
       return (
         <div class="input-app">
-          <input value={state.text} oninput={(e) => { state.text = e.target.value }} />
+          <input value={state.text} onInput={(e) => { state.text = e.target.value }} />
         </div>
       )
     }

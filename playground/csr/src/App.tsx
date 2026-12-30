@@ -7,7 +7,7 @@ export function App() {
     <main class="playground">
       <h1>ActView Playground</h1>
       <p class="subtitle">六包架构 · CSR 最小运行入口</p>
-      <button onclick={() => state.count++}>count: {state.count}</button>
+      <button onClick={() => state.count++}>count: {state.count}</button>
     </main>
   )
 }

@@ -338,7 +338,7 @@ describe('场景 27：props 全量 + 显式透传', () => {
   it('事件 props：父组件传回调，子组件显式绑定', () => {
     let clicked = 0
     function Wrap(props: any) {
-      return <button class="wrap" onclick={props.onClick}>W</button>
+      return <button class="wrap" onClick={props.onClick}>W</button>
     }
     function App() {
       return <Wrap onClick={() => clicked++} />

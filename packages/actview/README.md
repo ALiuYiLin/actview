@@ -21,7 +21,7 @@ function App() {
   return (
     <div>
       <span>count: {state.count}</span>
-      <button onclick={() => state.count++}>+1</button>
+      <button onClick={() => state.count++}>+1</button>
     </div>
   )
 }

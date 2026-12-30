@@ -786,7 +786,7 @@ function parseEventKey(
     capture = true
     name = name.slice(0, -7)
   }
-  // DOM 标准事件名均为小写（onMouseDown → mousedown）；oninput 本就小写
+  // DOM 标准事件名均为小写（onMouseDown → mousedown）
   return { eventName: name.toLowerCase(), capture, passive }
 }
 

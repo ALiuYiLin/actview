@@ -54,7 +54,7 @@ describe('acceptance: markdownToActView 产物 → renderToString 静态生成',
 describe('场景 22：renderToString 构建期静态序列化', () => {
   it('原生标签 + 属性（class/style/布尔/事件跳过）+ 文本转义', () => {
     const html = renderToString(
-      <div class="card" style={{ color: 'red', fontSize: '12px' }} onclick={() => {}} data-id="1">
+      <div class="card" style={{ color: 'red', fontSize: '12px' }} onClick={() => {}} data-id="1">
         hello <b>&</b>
       </div>,
     )

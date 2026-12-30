@@ -203,8 +203,8 @@ describe('P2-3：radio 受控组', () => {
     function App() {
       return (
         <div>
-          <input type="radio" name="g" checked={sel.v === 'a'} onchange={(e: any) => (sel.v = 'a')} />
-          <input type="radio" name="g" checked={sel.v === 'b'} onchange={(e: any) => (sel.v = 'b')} />
+          <input type="radio" name="g" checked={sel.v === 'a'} onChange={(e: any) => (sel.v = 'a')} />
+          <input type="radio" name="g" checked={sel.v === 'b'} onChange={(e: any) => (sel.v = 'b')} />
         </div>
       )
     }

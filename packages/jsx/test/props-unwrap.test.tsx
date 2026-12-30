@@ -149,7 +149,7 @@ describe('JSX props 解包（渲染链路）', () => {
     function App() {
       const n = ref(1) // setup 阶段声明
       return (
-        <button class="btn" onclick={() => (n.value = n.value + 1)}>
+        <button class="btn" onClick={() => (n.value = n.value + 1)}>
           <Child n={n} />
         </button>
       )

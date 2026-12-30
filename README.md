@@ -50,7 +50,7 @@ function App() {
   return (
     <div>
       <span>hello: {state.count}</span>
-      <button onclick={() => state.count++}>+1</button>
+      <button onClick={() => state.count++}>+1</button>
     </div>
   )
 }
@@ -69,7 +69,7 @@ function Counter() {
   return (
     <div>
       <p>count: {count.value}（double: {double.value}）</p>
-      <button onclick={() => count.value++}>+1</button>
+      <button onClick={() => count.value++}>+1</button>
     </div>
   )
 }
