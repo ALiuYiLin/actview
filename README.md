@@ -87,9 +87,10 @@ createApp(Counter).mount('#app')
 | 包 | 说明 |
 |---|---|
 | `actview` | 统一入口（`createApp` / `reactive` / `ref` / ...） |
+| `@actview/shared` | 跨包通用工具（[Vue `@vue/shared`](https://github.com/vuejs/core) 子集移植） |
 | `@actview/jsx` | JSX 工厂与类型定义 |
 | `@actview/compiler` | 编译器（Babel 转换 + `./vite` 子路径适配） |
-| `@actview/reactivity` | 响应式系统（reactive / ref / computed / watch / 调度） |
+| `@actview/reactivity` | 响应式系统（Vue 3.5 内核移植 + ActView 调度适配） |
 | `@actview/render` | VNode、组件运行时、DOM 渲染器与 SSR / 水合 |
 | `@actview/components` | 内置组件（Teleport / Transition / KeepAlive / ErrorBoundary / Suspense / lazy） |
 
@@ -152,4 +153,4 @@ cd webdriver-ts && npm run results   # 结果表：http://localhost:8080/webdriv
 
 ## License
 
-MIT
+MIT。部分响应式与共享工具源码移植自 Vue.js（MIT），版权与许可证全文见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

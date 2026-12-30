@@ -57,6 +57,9 @@ const jsBundle = await rollup({
       target: 'es2023',
       jsx: 'automatic',
       jsxImportSource: '@actview/jsx',
+      define: {
+        __DEV__: 'false',
+      },
     }),
   ],
 })
@@ -97,4 +100,3 @@ try {
 }
 
 console.log('[build] reactivity done')
-

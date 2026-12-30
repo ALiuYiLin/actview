@@ -2,14 +2,14 @@
 // createContext — 存值语义（store-as-is）验收
 //   <Ctx.Provider value>（经典）/ <Ctx value>（React 19 风格）/ ctx.use()
 //   契约：provide 原样存储,不包 ref/不 watch——响应式由传入的
-//         reactive 对象 / 装ref容器 / rawRef 携带,消费端读取即收集依赖。
-//   覆盖：提供值/默认值 / 响应式传播（reactive 通道）/ ref 通道（rawRef）/
+//         reactive 对象 / ref 本体 / 装 ref 的对象携带,消费端读取即收集依赖。
+//   覆盖：提供值/默认值 / 响应式传播（reactive 通道）/ ref 通道（直接传 ref）/
 //         对象携带 ref / 就近覆盖 / 键隔离 / React 19 风格 / SSR
 // 运行：pnpm exec vitest run test/component/context.test.tsx
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { rawRef, reactive, ref } from '@actview/reactivity'
+import { reactive, ref } from '@actview/reactivity'
 import { createApp, createContext, renderToString } from '@actview/render'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
@@ -67,7 +67,7 @@ describe('createContext（store-as-is）', () => {
     expect(host.querySelector('.v')!.textContent).toBe('dark')
   })
 
-  it('响应式通道②：对象携带 ref（顶层解包豁免——容器原样入表）', async () => {
+  it('响应式通道②：对象携带 ref（容器原样入表）', async () => {
     const CountCtx = createContext<{ count: ReturnType<typeof ref<number>> } | undefined>(undefined)
     const count = ref(0)
     function Consumer() {
@@ -75,7 +75,7 @@ describe('createContext（store-as-is）', () => {
       return <span class="v">{bag.count.value}</span>
     }
     function App() {
-      // 顶层解包只处理「值本身就是 ref」的属性;装进对象的 ref 原样入表
+      // 对象原样入表，ref 由消费端读取 .value
       return <CountCtx.Provider value={{ count }}><Consumer /></CountCtx.Provider>
     }
     const host = mount(App)
@@ -86,7 +86,7 @@ describe('createContext（store-as-is）', () => {
     expect(host.querySelector('.v')!.textContent).toBe('7')
   })
 
-  it('响应式通道③：rawRef 直传 ref 本体 → 消费端 .value 活读', async () => {
+  it('响应式通道③：直接传 ref 本体 → 消费端 .value 活读', async () => {
     const CountCtx = createContext<ReturnType<typeof ref<number>> | undefined>(undefined)
     const count = ref(0)
     function Consumer() {
@@ -94,8 +94,8 @@ describe('createContext（store-as-is）', () => {
       return <span class="v">{r.value}</span>
     }
     function App() {
-      // rawRef:绕过 jsxFactory 顶层解包,ref 本体直达注入表
-      return <CountCtx.Provider value={rawRef(count)}><Consumer /></CountCtx.Provider>
+      // JSX 不再自动解包，ref 本体直达注入表
+      return <CountCtx.Provider value={count}><Consumer /></CountCtx.Provider>
     }
     const host = mount(App)
     expect(host.querySelector('.v')!.textContent).toBe('0')

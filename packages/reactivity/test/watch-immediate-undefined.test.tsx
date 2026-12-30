@@ -30,7 +30,8 @@ describe('watch immediate 首次值为 undefined（Vue 3 哨兵语义）', () =>
     const b = ref(1)
     const calls: Array<[any, any]> = []
     watch([a, b], (n, o) => calls.push([n, o]), { immediate: true })
-    expect(calls).toEqual([[[undefined, 1], [undefined, undefined]]])
+    // Vue 3.5：多源首次回调的 oldValue 为 []（INITIAL_WATCHER_VALUE 哨兵）
+    expect(calls).toEqual([[[undefined, 1], []]])
   })
 
   it('D（对照）：首次值为 null → 应触发（null !== undefined）', () => {

@@ -2,7 +2,8 @@
 // babel-host.ts — 共享 Babel 宿主壳（Vite 插件复用）
 // 把「ConfigItem 预编译 + transformSync 调用参数」从各 Vite 宿主插件中抽出：
 //   - vite：静态插件（defineComponentPlugin）→ createBabelTransform 模块级调用一次
-// 统一参数：parserOpts(jsx+typescript) / retainLines / sourceMaps
+// 统一参数：.ts 优先纯 TypeScript 解析（避免 <T> 泛型箭头被当作 JSX），
+// 其余扩展名启用 jsx；retainLines / sourceMaps
 //   babelrc:false / configFile:false —— ActView 编译完全由本插件决定，
 //   不受宿主项目 babel 配置文件干扰（vite 场景 babel 配置本就不参与转换）。
 //
@@ -70,15 +71,7 @@ export function transformWithBabel(
   options?: BabelTransformOptions,
 ): BabelHostResult | null {
   if (isExcludedTransform(filename, options)) return null
-  const result = babel.transformSync(code, {
-    filename,
-    plugins: [pluginItem],
-    parserOpts: { plugins: ['jsx', 'typescript'] },
-    retainLines: true,
-    sourceMaps: true,
-    babelrc: false,
-    configFile: false,
-  })
+  const result = transformSyncWithTsFirstFallback(code, filename, [pluginItem])
   if (!result) return null
   return { code: result.code || code, map: result.map }
 }
@@ -94,16 +87,52 @@ export function createBabelTransform(
   const items = (Array.isArray(plugin) ? plugin : [plugin]).map((p) => createBabelItem(p))
   return (code: string, filename: string): BabelHostResult | null => {
     if (isExcludedTransform(filename, options)) return null
-    const result = babel.transformSync(code, {
-      filename,
-      plugins: items,
-      parserOpts: { plugins: ['jsx', 'typescript'] },
-      retainLines: true,
-      sourceMaps: true,
-      babelrc: false,
-      configFile: false,
-    })
+    const result = transformSyncWithTsFirstFallback(code, filename, items)
     if (!result) return null
     return { code: result.code || code, map: result.map }
   }
+}
+
+/**
+ * .ts 文件存在语法歧义：`<T>(x: T) => x` 在同时启用 jsx 插件时会被当作 JSX。
+ * 因此 .ts 先用纯 TypeScript 解析；若失败（例如 .ts 中写了 JSX）再回退到
+ * jsx + typescript。.tsx/.jsx/.js 仍直接启用 jsx。
+ */
+function transformSyncWithTsFirstFallback(
+  code: string,
+  filename: string,
+  plugins: PluginItem[],
+): ReturnType<typeof babel.transformSync> {
+  const cleanFilename = filename.split('?')[0]
+  const baseOptions = {
+    filename: cleanFilename,
+    plugins,
+    retainLines: true,
+    sourceMaps: true,
+    babelrc: false,
+    configFile: false,
+  } as const
+  const isTsFile = /\.ts$/i.test(cleanFilename)
+  const jsxPlugins = ['jsx', 'typescript'] as const
+  const tsOnlyPlugins = ['typescript'] as const
+
+  if (isTsFile) {
+    try {
+      return babel.transformSync(code, {
+        ...baseOptions,
+        parserOpts: { plugins: [...tsOnlyPlugins] },
+      })
+    } catch {
+      // .ts 中实际写了 JSX 时回退
+      return babel.transformSync(code, {
+        ...baseOptions,
+        parserOpts: { plugins: [...jsxPlugins] },
+      })
+    }
+  }
+
+  return babel.transformSync(code, {
+    ...baseOptions,
+    parserOpts: { plugins: [...jsxPlugins] },
+  })
 }

@@ -1,19 +1,17 @@
 // ============================================================
 // <Provider value={ref…}> 的传递通道 —— store-as-is 契约下的 ref 研究
 //
-// 背景：createContext 已改 store-as-is（原样存储）。旧版「内部 ref + watch
-// 同步 props.value」的接力机制已移除——本文验证新契约下 ref 的正确传递通道:
-//   ⚠️ value={count}（顶层 ref）会被 jsxFactory 的 unwrapProps 解包成值快照
-//      → 注入的是数字,不具响应性（jsxFactory 通用行为,非 context 特有）
-//   ✅ value={rawRef(count)} —— rawRef 绕过解包,ref 本体直达注入表,
-//      消费端 .value 活读;且 Host 不再被卷入（无接力,渲染计数不涨）
-//   ✅ value={{ count }} —— 对象携带（顶层解包不深入对象）,同样活
+// 背景：createContext 为 store-as-is（原样存储）；JSX 不再自动解包 ref
+// （对齐 Vue render 函数语义）——本文验证 ref 的直接传递通道:
+//   ✅ value={count} —— ref 本体直达注入表，消费端 .value 活读；
+//      Host 不读取 count，渲染计数不涨
+//   ✅ value={{ count }} —— 对象携带，同样活
 // 对照研究（旧接力行为）: git 历史中的旧版 context-ref-unwrap 实现。
 // 运行：pnpm exec vitest run test/context-ref-unwrap.test.tsx
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, ref, rawRef, createContext, type Ref } from 'actview'
+import { createApp, ref, createContext, type Ref } from 'actview'
 
 const NumCtx = createContext<Ref<number> | undefined>(undefined)
 const ObjCtx = createContext<Ref<{ k: { n: number } }> | undefined>(undefined)
@@ -36,13 +34,13 @@ function NumConsumer() {
 }
 
 describe('Provider value 传 ref 的通道（store-as-is）', () => {
-  it('T1: rawRef 直传 → 消费端 .value 活读,Host 渲染计数不涨（零接力）', async () => {
+  it('T1: ref 直传 → 消费端 .value 活读,Host 渲染计数不涨（零接力）', async () => {
     const count = ref(0)
     let hostRenders = 0
 
     function Host() {
       return (
-        <NumCtx.Provider value={rawRef(count)}>
+        <NumCtx.Provider value={count}>
           {/* Host render 不读 count → 不被追踪 */}
           {(() => {
             hostRenders++
@@ -87,7 +85,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     expect(host.querySelector('.probe')!.textContent).toBe('99')
   })
 
-  it('T3: rawRef 携带对象 → 深层属性更新直达消费方（Host 不重渲染）', async () => {
+  it('T3: ref 携带对象 → 深层属性更新直达消费方（Host 不重渲染）', async () => {
     const state = ref({ k: { n: 1 } })
     let hostRenders = 0
 
@@ -97,7 +95,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     }
     function Host() {
       return (
-        <ObjCtx.Provider value={rawRef(state)}>
+        <ObjCtx.Provider value={state}>
           {(() => {
             hostRenders++
             return ''
@@ -118,7 +116,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     expect(hostRenders).toBe(rendersBefore) // Host 不参与
   })
 
-  it('T4: rawRef 对象整体替换 → 消费方拿到新对象', async () => {
+  it('T4: ref 对象整体替换 → 消费方拿到新对象', async () => {
     const state = ref({ k: { n: 1 } })
 
     function ObjConsumer() {
@@ -127,7 +125,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     }
     function Host() {
       return (
-        <ObjCtx.Provider value={rawRef(state)}>
+        <ObjCtx.Provider value={state}>
           <ObjConsumer />
         </ObjCtx.Provider>
       )
@@ -153,7 +151,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     }
     function Host() {
       return (
-        <ObjCtx.Provider value={rawRef(state)}>
+        <ObjCtx.Provider value={state}>
           <ObjConsumer />
         </ObjCtx.Provider>
       )

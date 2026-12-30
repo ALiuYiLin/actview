@@ -341,9 +341,11 @@ export function mountComponent(
   // runEffect 立即执行首次挂载（同步渲染）；之后响应式变化经 scheduler
   // 入微任务队列去重批量更新（调度批处理）
   // render effect 注册进组件 scope，随组件卸载自动停止
+  // 新建 scope 必然处于 active 状态；EffectScope.run 的返回类型带 undefined
+  // （Vue 语义：inactive scope 不执行 fn），这里断言非空。
   const effect = instance.scope.run(() =>
-    runEffect(update, { scheduler: queueJob, instance })
-  )
+    runEffect(update, { scheduler: queueJob, instance, allowRecurse: true })
+  )!
 
   // 首次渲染已完成（DOM 已挂载）→ 触发 onMounted
   // 同步挂载顺序：子树先挂载完成 → 子 mounted 先于父组件触发。

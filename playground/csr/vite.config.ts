@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite'
 import { actviewPlugin } from '@actview/compiler/vite'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [actviewPlugin()],
+  define: {
+    __DEV__: command === 'serve' ? 'true' : 'false',
+  },
   esbuild: {
     jsx: 'automatic',
     jsxImportSource: '@actview/jsx',
@@ -14,6 +17,7 @@ export default defineConfig({
       '@actview/render',
       '@actview/components',
       '@actview/jsx',
+      '@actview/shared',
     ],
   },
-})
+}))

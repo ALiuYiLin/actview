@@ -25,6 +25,7 @@
 
     /* Path aliases — resolves workspace packages */
     "paths": {
+      "@actview/shared": ["./packages/shared/src/index.ts"],
       "@actview/jsx": ["./packages/jsx/src/index.ts"],
       "@actview/jsx/*": ["./packages/jsx/src/*"],
       "@actview/reactivity": ["./packages/reactivity/src/index.ts"],
@@ -40,7 +41,6 @@
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   }
 }

@@ -50,8 +50,8 @@ export function actviewPlugin(options: ActviewPluginOptions = {}) {
       // 进入 ActView 运行时（只认 { __setup } VNode）→ createElement('function ...')
       const cleanId = id.split('?')[0]
       // 也处理 .js（tsc 编译产物，JSX 已降级为 _jsx() 调用）与 .ts
-      // （esbuild/oxc 默认不解析 .ts 里的 JSX，含 JSX 的 .ts 需经本插件；
-      // 无 JSX 的 .ts 经 babel 原样再生，语义不变）。
+      // （.ts 按 TypeScript 解析，避免 <T> 泛型箭头被误判为 JSX；
+      //  JSX 语法请写在 .tsx 中）。
       // node_modules 下的文件由宿主壳硬排除（不转换，依赖已由 esbuild
       // 预构建）；源码分发库包需要现场编译时，在 vite config 里 alias 到
       // 包源码 + optimizeDeps.exclude，使路径脱离 node_modules 段。
@@ -63,7 +63,7 @@ export function actviewPlugin(options: ActviewPluginOptions = {}) {
         return null
       }
 
-      const result = getTransform()(code, id)
+      const result = getTransform()(code, cleanId)
       if (!result) return null
       return {
         code: result.code,

@@ -19,10 +19,13 @@ import { defineComponentPlugin, createActviewJsxPlugin } from '@actview/compiler
 
 const result = transformSync(code, {
   filename: 'App.tsx',
-  plugins: [defineComponentPlugin, createActviewJsxPlugin()],
-  parserOpts: { plugins: ['jsx', 'typescript'] },
+plugins: [defineComponentPlugin, createActviewJsxPlugin()],
+parserOpts: { plugins: ['jsx', 'typescript'] },
 })
 ```
+
+> `.ts` 文件请只用 `typescript` parser（避免 `<T>` 泛型箭头被 JSX parser 误判）；
+> `createBabelTransform` 已自动处理这一规则。
 
 Vite 项目通常只需要：
 

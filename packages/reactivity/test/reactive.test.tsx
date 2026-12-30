@@ -98,10 +98,12 @@ describe('迁移：reactive 对象', () => {
     expect(observed).toBe(obj)
   })
 
-  it('should keep ref unwrapped when read via proxy (Vue 3: 不自动解包 ref)', () => {
+  it('should unwrap refs when read via reactive proxy (Vue 3 semantics)', () => {
     const r = ref(1)
     const observed = reactive<{ n?: unknown }>({ n: r })
-    expect(observed.n).toBe(r) // 我们不自动解包（与 Vue 3 的嵌套 ref 解包不同，见语义差异）
+    expect(observed.n).toBe(1)
+    observed.n = 2
+    expect(r.value).toBe(2)
   })
 })
 

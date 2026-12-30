@@ -58,6 +58,16 @@ export function App() {
 
 > 内部实现类型（`ComponentObject` / `ComponentType` / `ComponentTag`）仅保留在 jsx 包内部，不从公共入口或子路径导出；用户写组件只需要普通函数类型 `ComponentFunction`。`JSX.ElementType` 直接等于 `VNodeTypes`。
 
+## Ref 语义
+
+JSX 工厂不做 props / children 的 ref 自动解包（对齐 Vue render 函数语义）：
+
+- `<Child n={count} />` 原样传递 ref 本体，子组件通过 `props.n.value` / `unref(props.n)` 读取
+- `<Child n={count.value} />` 在父组件渲染期取最新值，同样保持响应式
+- children 不再接受顶层 ref；需要文本请显式写 `{text.value}`
+
+`rawRef` / `unrefs` / `MaybeRefProps` / `MaybeRefAttrs` 已移除。
+
 ## 依赖关系
 
 - **运行时依赖**：无（零依赖底座）

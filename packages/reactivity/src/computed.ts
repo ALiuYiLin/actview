@@ -1,88 +1,215 @@
-import { ReactiveEffect, track, trigger } from './reactive-system'
+import { isFunction } from '@actview/shared'
+import {
+  type DebuggerEvent,
+  type DebuggerOptions,
+  EffectFlags,
+  type Subscriber,
+  activeSub,
+  batch,
+  refreshComputed,
+} from './effect'
 import type { Ref } from './ref'
+import { warn } from './warning'
+import { Dep, type Link, globalVersion } from './dep'
+import { ReactiveFlags, TrackOpTypes } from './constants'
 
-/** computed 的公开类型：只读 Ref，不暴露运行时内部标记 */
-export interface ComputedRef<T = any> extends Ref<T> {
+declare const ComputedRefSymbol: unique symbol
+declare const WritableComputedRefSymbol: unique symbol
+
+interface BaseComputedRef<T, S = T> extends Ref<T, S> {
+  [ComputedRefSymbol]: true
+}
+
+export interface ComputedRef<T = any> extends BaseComputedRef<T> {
   readonly value: T
 }
 
-/** 可写 computed（`computed({ get, set })`）返回类型：value 可写 */
-export interface WritableComputedRef<T = any> extends Ref<T> {
-  value: T
+export interface WritableComputedRef<T, S = T> extends BaseComputedRef<T, S> {
+  [WritableComputedRefSymbol]: true
 }
 
-/** computed 选项形态：{ get, set } */
-export interface ComputedOptions<T = any> {
-  get: () => T
-  set?: (value: T) => void
+export type ComputedGetter<T> = (oldValue?: T) => T
+export type ComputedSetter<T> = (newValue: T) => void
+
+export interface WritableComputedOptions<T, S = T> {
+  get: ComputedGetter<T>
+  set: ComputedSetter<S>
 }
 
-// ============================================================
-// computed — 基于 effect + 脏标记的惰性计算值
-//   - 惰性：读取 value 才求值（脏标记 _dirty 控制）
-//   - 缓存：依赖不变时多次读取直接返回上次结果
-//   - 链式响应：依赖变化 =》 置脏 + trigger 外层读取者（computed 本身
-//     也是依赖源，读取它的 effect 会被收集进 value 的依赖）
-//   - 可写：`computed({ get, set })` 时 setter 赋值触发；只读 computed
-//     赋值 console.warn（对齐 Vue 3）
-// ============================================================
-
-export class ComputedRefImpl<T> {
+/**
+ * @private exported by @vue/reactivity for Vue core use, but not exported from
+ * the main vue package
+ */
+export class ComputedRefImpl<T = any> implements Subscriber {
+  /**
+   * @internal
+   */
+  _value: any = undefined
+  /**
+   * @internal
+   */
+  readonly dep: Dep = new Dep(this)
+  /**
+   * @internal
+   */
   readonly __v_isRef = true
-  private _value!: T
-  private _dirty = true
-  readonly effect: ReactiveEffect
-  private readonly getter: () => T
-  private readonly setter?: (value: T) => void
+  // TODO isolatedDeclarations ReactiveFlags.IS_REF
+  /**
+   * @internal
+   */
+  readonly __v_isReadonly: boolean
+  // TODO isolatedDeclarations ReactiveFlags.IS_READONLY
+  // A computed is also a subscriber that tracks other deps
+  /**
+   * @internal
+   */
+  deps?: Link = undefined
+  /**
+   * @internal
+   */
+  depsTail?: Link = undefined
+  /**
+   * @internal
+   */
+  flags: EffectFlags = EffectFlags.DIRTY
+  /**
+   * @internal
+   */
+  globalVersion: number = globalVersion - 1
+  /**
+   * @internal
+   */
+  isSSR: boolean
+  /**
+   * @internal
+   */
+  next?: Subscriber = undefined
 
-  constructor(getter: () => T, setter?: (value: T) => void) {
-    this.getter = getter
-    this.setter = setter
-    this.effect = new ReactiveEffect(
-      () => {
-        // 求值时 activeEffect = 本 computed 的 effect：
-        // getter 里读到的响应式源会收集到本 effect
-        this._value = this.getter()
-      },
-      () => {
-        // 依赖变化：置脏并通知所有读取过本 computed 的 effect（如组件渲染）
-        if (!this._dirty) {
-          this._dirty = true
-          trigger(this, 'value')
-        }
-      }
-    )
+  // dev only
+  onTrack?: (event: DebuggerEvent) => void
+  // dev only
+  onTrigger?: (event: DebuggerEvent) => void
+
+  /**
+   * Dev only
+   * @internal
+   */
+  _warnRecursive?: boolean
+
+  constructor(
+    public fn: ComputedGetter<T>,
+    private readonly setter: ComputedSetter<T> | undefined,
+    isSSR: boolean,
+  ) {
+    this[ReactiveFlags.IS_READONLY] = !setter
+    this.isSSR = isSSR
+  }
+
+  /**
+   * @internal
+   */
+  notify(): true | void {
+    this.flags |= EffectFlags.DIRTY
+    if (
+      !(this.flags & EffectFlags.NOTIFIED) &&
+      // avoid infinite self recursion
+      activeSub !== this
+    ) {
+      batch(this, true)
+      return true
+    } else if (__DEV__) {
+      // TODO warn
+    }
   }
 
   get value(): T {
-    if (this._dirty) {
-      this._dirty = false
-      this.effect.run()
+    const link = __DEV__
+      ? this.dep.track({
+          target: this,
+          type: TrackOpTypes.GET,
+          key: 'value',
+        })
+      : this.dep.track()
+    refreshComputed(this)
+    // sync version after evaluation
+    if (link) {
+      link.version = this.dep.version
     }
-    // 外层 effect 读取时收集依赖（computed 作为依赖源）
-    track(this, 'value')
     return this._value
   }
 
-  set value(newValue: T) {
+  set value(newValue) {
     if (this.setter) {
       this.setter(newValue)
-    } else {
-      console.warn('[actview] computed 是只读的（缺少 setter），赋值被忽略')
+    } else if (__DEV__) {
+      warn('Write operation failed: computed value is readonly')
     }
   }
 }
 
-/** 只读 computed：getter 函数形态 */
-export function computed<T>(getter: () => T): ComputedRef<T>
-/** 可写 computed：{ get, set } 选项形态（set 缺省时退化为只读 + warn） */
-export function computed<T>(options: ComputedOptions<T>): WritableComputedRef<T>
+/**
+ * Takes a getter function and returns a readonly reactive ref object for the
+ * returned value from the getter. It can also take an object with get and set
+ * functions to create a writable ref object.
+ *
+ * @example
+ * ```js
+ * // Creating a readonly computed ref:
+ * const count = ref(1)
+ * const plusOne = computed(() => count.value + 1)
+ *
+ * console.log(plusOne.value) // 2
+ * plusOne.value++ // error
+ * ```
+ *
+ * ```js
+ * // Creating a writable computed ref:
+ * const count = ref(1)
+ * const plusOne = computed({
+ *   get: () => count.value + 1,
+ *   set: (val) => {
+ *     count.value = val - 1
+ *   }
+ * })
+ *
+ * plusOne.value = 1
+ * console.log(count.value) // 0
+ * ```
+ *
+ * @param getter - Function that produces the next value.
+ * @param debugOptions - For debugging. See {@link https://vuejs.org/guide/extras/reactivity-in-depth.html#computed-debugging}.
+ * @see {@link https://vuejs.org/api/reactivity-core.html#computed}
+ */
 export function computed<T>(
-  getterOrOptions: (() => T) | ComputedOptions<T>
-): ComputedRef<T> | WritableComputedRef<T> {
-  if (typeof getterOrOptions === 'function') {
-    return new ComputedRefImpl<T>(getterOrOptions)
+  getter: ComputedGetter<T>,
+  debugOptions?: DebuggerOptions,
+): ComputedRef<T>
+export function computed<T, S = T>(
+  options: WritableComputedOptions<T, S>,
+  debugOptions?: DebuggerOptions,
+): WritableComputedRef<T, S>
+/*@__NO_SIDE_EFFECTS__*/
+export function computed<T>(
+  getterOrOptions: ComputedGetter<T> | WritableComputedOptions<T>,
+  debugOptions?: DebuggerOptions,
+  isSSR = false,
+) {
+  let getter: ComputedGetter<T>
+  let setter: ComputedSetter<T> | undefined
+
+  if (isFunction(getterOrOptions)) {
+    getter = getterOrOptions
+  } else {
+    getter = getterOrOptions.get
+    setter = getterOrOptions.set
   }
-  const { get, set } = getterOrOptions
-  return new ComputedRefImpl<T>(get, set)
+
+  const cRef = new ComputedRefImpl(getter, setter, isSSR)
+
+  if (__DEV__ && debugOptions && !isSSR) {
+    cRef.onTrack = debugOptions.onTrack
+    cRef.onTrigger = debugOptions.onTrigger
+  }
+
+  return cRef as any
 }

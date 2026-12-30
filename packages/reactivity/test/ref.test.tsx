@@ -5,12 +5,12 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, ref, shallowRef, triggerRef, shallowReadonly, computed, isRef, isReactive, toRef, toRefs, toValue, unrefs } from '@actview/reactivity'
+import { reactive, ref, shallowRef, triggerRef, shallowReadonly, computed, isRef, isReactive, toRef, toRefs, toValue, proxyRefs } from '@actview/reactivity'
 import { runEffect } from '@actview/reactivity'
 
 // ------------------------------------------------------------
 // 以下 it 块拷贝自 verify.test.tsx — 场景 22：toRef / toRefs（L1258-1340）
-// 仅包含 4 个 ref 相关的 it：toRef、toRefs、toRef 对已是 ref 的属性、unrefs
+// 仅包含 ref 相关的 it：toRef、toRefs、proxyRefs 等
 // ------------------------------------------------------------
 describe('场景 22：toRef / toRefs（ref 部分）', () => {
   it('toRef 属性读写响应式', () => {
@@ -43,25 +43,41 @@ describe('场景 22：toRef / toRefs（ref 部分）', () => {
     e.stop()
   })
 
-  it('toRef 对已是 ref 的属性原样返回', () => {
+  it('toRef 支持 ref 源 / getter 源 / defaultValue 重载', () => {
     const r = ref(1)
-    const state = reactive<{ n: typeof r }>({ n: r })
-    expect(toRef(state, 'n')).toBe(r)
+    expect(toRef(r)).toBe(r)
+
+    const state = reactive({ n: 1 })
+    const g = toRef(() => state.n)
+    expect(g.value).toBe(1)
+    state.n = 2
+    expect(g.value).toBe(2)
+
+    const plain: { n?: number } = {}
+    const withDefault = toRef(plain, 'n', 0)
+    expect(withDefault.value).toBe(0)
+    withDefault.value = 5
+    expect(plain.n).toBe(5)
   })
 
-  it('unrefs 批量解包：ref 取 .value，非 ref 原样返回（仅一层）', () => {
-    const state = reactive({ disabled: true, id: 'b1' })
-    const { disabled, id } = toRefs(state)
-    const plain = unrefs({ disabled, id, fixed: 'x' })
-    expect(plain).toEqual({ disabled: true, id: 'b1', fixed: 'x' })
-    expect(isRef(plain.disabled)).toBe(false) // 已解包为值
+  it('proxyRefs 顶层解包 ref，写入自动写回', () => {
+    const disabled = ref(true)
+    const id = ref('b1')
+    const proxy = proxyRefs({ disabled, id, fixed: 'x' })
+    expect(proxy.disabled).toBe(true)
+    expect(proxy.id).toBe('b1')
+    expect(proxy.fixed).toBe('x')
+    expect(isRef(proxy.id)).toBe(false)
 
-    // 解包结果随源变化（在响应式上下文读取时追踪）
+    proxy.disabled = false
+    expect(disabled.value).toBe(false)
+
+    // 读取时建立依赖追踪
     let dummy: any
-    const e = runEffect(() => (dummy = unrefs({ disabled }).disabled))
-    expect(dummy).toBe(true)
-    state.disabled = false
+    const e = runEffect(() => (dummy = proxy.disabled))
     expect(dummy).toBe(false)
+    disabled.value = true
+    expect(dummy).toBe(true)
     e.stop()
   })
 })
@@ -91,7 +107,7 @@ describe('P0: shallowRef / triggerRef / shallowReadonly', () => {
   it('shallowReadonly 仅第一层只读', () => {
     const obj = shallowReadonly({ a: 1, nested: { b: 2 } })
     expect(obj.a).toBe(1)
-    obj.a = 2 // 第一层只读：赋值被拦截
+    ;(obj as any).a = 2 // 第一层只读：赋值被拦截
     expect(obj.a).toBe(1)
     obj.nested.b = 3 // 嵌套可写（浅只读）
     expect(obj.nested.b).toBe(3)

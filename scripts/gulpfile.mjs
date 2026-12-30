@@ -7,7 +7,15 @@ const { series } = gulp
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // 依赖顺序：叶子包在前，门面包 actview 最后
-const packageDirs = ['jsx', 'reactivity', 'render', 'components', 'compiler', 'actview']
+const packageDirs = [
+  'shared',
+  'jsx',
+  'reactivity',
+  'render',
+  'components',
+  'compiler',
+  'actview',
+]
 
 const makeTask = (dir) => {
   const task = (done) => {

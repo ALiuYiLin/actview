@@ -44,7 +44,7 @@ export default defineConfig({ plugins: [actviewPlugin()] })
 
 | 来源 | 内容 |
 |---|---|
-| `@actview/reactivity` | `reactive` / `ref` / `computed` / `watch` / `effectScope` / `nextTick` 等 |
+| `@actview/reactivity` | Vue 3.5 响应式内核（`reactive` / `ref` / `computed` / `watch` / `effect` / `proxyRefs` / `customRef` 等）+ ActView 调度（`nextTick` / `watchEffect`） |
 | `@actview/render` | `createApp` / `defineComponent` / 生命周期 / `provide` / `createContext` / `renderToString` / `hydrate` 等 |
 | `@actview/components` | `Teleport` / `Transition` / `TransitionGroup` / `KeepAlive` / `ErrorBoundary` / `Suspense` / `lazy` |
 
@@ -57,4 +57,4 @@ pnpm test    # 根目录 vitest
 
 ## License
 
-MIT
+MIT。部分源码移植自 Vue.js（MIT），版权与许可证全文见根目录 `THIRD_PARTY_NOTICES.md`。

@@ -23,6 +23,9 @@ importers:
       '@actview/render':
         specifier: workspace:*
         version: link:packages/render
+      '@actview/shared':
+        specifier: workspace:*
+        version: link:packages/shared
       '@babel/core':
         specifier: ^8.0.1
         version: 8.0.1
@@ -117,7 +120,11 @@ importers:
 
   packages/jsx: {}
 
-  packages/reactivity: {}
+  packages/reactivity:
+    dependencies:
+      '@actview/shared':
+        specifier: workspace:^
+        version: link:../shared
 
   packages/render:
     dependencies:
@@ -127,6 +134,8 @@ importers:
       '@actview/reactivity':
         specifier: workspace:^
         version: link:../reactivity
+
+  packages/shared: {}
 
   playground/csr:
     dependencies:

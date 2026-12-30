@@ -16,10 +16,8 @@
 //   - 想要响应式？把【响应式的东西】传进来并在树中保持引用稳定:
 //       · reactive 对象        <Ctx.Provider value={state} />
 //       · ref 装在对象/数组里   <Ctx.Provider value={{ count }} />
-//       · ref 本体直传          <Ctx.Provider value={rawRef(count)} />
-//         （⚠️ value={count} 会被 jsxFactory 的顶层 ref 解包变成值快照——
-//          这是 jsxFactory 的通用行为,与 context 无关;要传 ref 本体用
-//          rawRef 或对象携带）
+//       · ref 本体直传          <Ctx.Provider value={count} />
+//         （JSX 不自动解包 ref，原样传递，对齐 Vue render 函数语义）
 //   - 消费端在 render（JSX）里读取这些响应式数据 → 依赖自动收集 →
 //     数据变化自动触发更新。框架在此层【零包装、零监听】。
 //   - 就近覆盖:内层 Provider 覆盖外层（injects 链 + copy-on-write）。
@@ -73,7 +71,7 @@ export function createContext(defaultValue: any): Context<any> {
   const key: symbol = Symbol('actview-context')
 
   // Provider 组件：setup 期把 value 【原样】存入注入表（零包装）。
-  // 动态值请传响应式引用（reactive 对象 / 装ref的容器 / rawRef）——
+  // 动态值请传响应式引用（reactive 对象 / ref 本体 / 装 ref 的容器）——
   // 消费端读取时自动收集依赖,数据变化自动触发更新。
   // （不要在此处 watch props.value 回写注入表：注入表在子组件 setup 时
   //   被 copy-on-write 快照,回写既不完整也不必要——见文件头契约说明）

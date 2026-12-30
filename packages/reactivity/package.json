@@ -9,6 +9,9 @@
     "build": "node build/index.mjs",
     "prepublishOnly": "pnpm build"
   },
+  "dependencies": {
+    "@actview/shared": "workspace:^"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {

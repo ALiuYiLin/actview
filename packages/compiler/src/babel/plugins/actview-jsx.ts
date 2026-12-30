@@ -12,8 +12,8 @@ export interface ActviewJsxPluginOptions {
  */
 export function createActviewJsxPlugin(options: ActviewJsxPluginOptions = {}) {
   const transform = options.development ? transformJsxDev : transformJsx
-  return (api: any, _options?: any, dirname?: string) =>
-    (transform as any)(
+  return (api: any, _options?: any, dirname?: string) => {
+    const plugin = (transform as any)(
       api,
       {
         runtime: 'automatic',
@@ -21,4 +21,20 @@ export function createActviewJsxPlugin(options: ActviewJsxPluginOptions = {}) {
       },
       dirname,
     )
+    // 官方 JSX transform 会在 manipulateOptions 中无条件追加 'jsx' parser 插件；
+    // .ts 文件里 `<T>(x: T) => x` 这类泛型箭头会被误判为 JSX。
+    // 这里针对 .ts 移除 jsx parser 插件（TS 本身不允许 .ts 中出现 JSX 语法）。
+    const originalManipulateOptions = plugin.manipulateOptions
+    plugin.manipulateOptions = (opts: any, parserOpts: any) => {
+      originalManipulateOptions?.(opts, parserOpts)
+      const filename: string = opts?.filename ?? ''
+      if (/\.ts$/i.test(filename.split('?')[0])) {
+        parserOpts.plugins = parserOpts.plugins.filter(
+          (p: any) =>
+            p !== 'jsx' && !(Array.isArray(p) && p[0] === 'jsx'),
+        )
+      }
+    }
+    return plugin
+  }
 }

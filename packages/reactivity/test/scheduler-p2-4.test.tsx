@@ -107,20 +107,37 @@ describe('P2-4：watch 双层队列时序', () => {
 // 递归更新检测
 // ------------------------------------------------------------
 describe('P2-4：递归更新检测', () => {
-  it('effect 不断修改自身依赖：超阈值告警并跳过（不死循环）', async () => {
+  it('effect 修改自身依赖不自我重入（Vue RUNNING 抑制）', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const state = reactive({ n: 0 })
-    // scheduler 参数即 effect 本身（trigger 调用 scheduler(effect)），
-    // 无需闭包自引用（避免首次同步 run 时 TDZ）
-    const effect = runEffect(
+    runEffect(
       () => {
         state.n++
       },
       { scheduler: (eff) => queueJob(eff) },
     )
     await flush()
+    expect(warn).not.toHaveBeenCalled()
+    expect(state.n).toBe(1)
+    warn.mockRestore()
+  })
+
+  it('队列递归检测：同一 job 单轮 flush 内反复入队超限后告警并跳过', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let runs = 0
+    const fakeJob: any = {
+      id: 1,
+      active: true,
+      instance: undefined,
+      run() {
+        runs++
+        queueJob(fakeJob)
+      },
+    }
+    queueJob(fakeJob)
+    await flush()
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('递归更新检测'))
-    expect(state.n).toBeLessThanOrEqual(103) // 首 run + ~100 次后跳过
+    expect(runs).toBeLessThanOrEqual(100)
     warn.mockRestore()
   })
 })

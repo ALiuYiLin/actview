@@ -5,7 +5,7 @@
 // 本文锁定语义边界,防止未来无意间「复活」快照同步:
 //   - 传【值快照】（不稳定引用,如 value={state.theme}）: 注入的是 setup 期
 //     快照——后续数据变化【不会】传播到已挂载消费方（这是契约,不是 bug;
-//     动态值请传 reactive 对象/rawRef/装 ref 的容器）
+//     动态值请传 reactive 对象 / ref 本体 / 装 ref 的容器）
 //   - 传【响应式引用】: 完全等价 Vue provide(inject) ——消费端读 .value/
 //     深层属性即建立追踪
 // 历史背景:旧实现的内部 ref+watch 同步曾引入真实缺陷
@@ -14,7 +14,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, rawRef, reactive, ref, createContext } from 'actview'
+import { createApp, reactive, ref, createContext } from 'actview'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
