@@ -96,37 +96,6 @@ export function isUnitlessNumber(name: string): boolean {
   return UNITLESS.has(name)
 }
 
-/** 布尔属性：值为 true 时输出空属性（disabled/checked/readonly/required…） */
-export const BOOLEAN_ATTRS = new Set([
-  'disabled',
-  'checked',
-  'readonly',
-  'required',
-  'multiple',
-  'selected',
-  'hidden',
-  'autofocus',
-  'novalidate',
-  'defer',
-  'async',
-])
-
-/**
- * enumerated 属性：值与布尔不同，true→'true'、false→'false' 字符串
- * （contenteditable="" 虽仍可编辑，但值形态与 React/Vue 不一致，
- * 且 false 应显式输出 'false' 而非移除）。
- */
-export const ENUMERATED_ATTRS = new Set([
-  'contenteditable',
-  'draggable',
-  'spellcheck',
-])
-
-/** 是否为 enumerated 属性 */
-export function isEnumeratedAttr(name: string): boolean {
-  return ENUMERATED_ATTRS.has(name)
-}
-
 /**
  * style 值规范化：null/undefined/false 跳过（React 语义，不输出）；
  * 非 0 数字 + 非 unitless + 非 CSS 变量 → 补 px；0 → '0'；其余原样字符串。
