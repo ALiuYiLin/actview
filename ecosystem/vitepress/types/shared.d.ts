@@ -263,6 +263,12 @@ export interface MarkdownEnv {
    */
   sfcBlocks?: MarkdownSfcBlocks
   /**
+   * Raw ActView JSX captured from `<...>` elements, fragments and
+   * `:::actview` blocks. Filled by the Markdown JSX region layer and consumed
+   * by the page compiler.
+   */
+  jsxStore?: { html: string }[]
+  /**
    * The title that extracted by `@mdit-vue/plugin-title`
    */
   title?: string

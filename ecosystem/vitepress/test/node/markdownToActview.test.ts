@@ -33,4 +33,33 @@ describe('node/markdownToActview', () => {
     expect(code).not.toContain('sfcBlocks')
     expect(code).not.toContain('@vitejs/plugin-vue')
   })
+
+  test('decodes the full HTML entity table and unknown components safely', () => {
+    const page: MarkdownPageResult = {
+      html: [
+        '<p title="A &copy; B">A &copy; B &mdash; C &nbsp; D</p>',
+        '<Unknown />'
+      ].join(''),
+      pageData: {
+        relativePath: 'index.md',
+        filePath: 'index.md',
+        title: 'Title',
+        description: '',
+        headers: [],
+        frontmatter: {}
+      },
+      deadLinks: [],
+      includes: [],
+      env: {} as MarkdownPageResult['env']
+    }
+
+    const { code } = markdownToActview(page)
+
+    expect(code).toContain('©')
+    expect(code).toContain('—')
+    expect(code).toContain('A © B')
+    expect(code).not.toContain('&copy;')
+    expect(code).toContain('{"<Unknown></Unknown>"}')
+    expect(code).toContain('unknown component <Unknown>')
+  })
 })

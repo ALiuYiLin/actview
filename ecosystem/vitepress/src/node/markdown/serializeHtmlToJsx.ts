@@ -1,175 +1,368 @@
 // 编译期把 markdown-it 产出的静态 HTML 转成 ActView JSX 子节点。
 //
-// 本阶段没有 Markdown 内的动态组件，因此所有文本都作为字符串 child 输出，
-// 所有 HTML 标签都转为普通 DOM 标签。HTML 注释被丢弃，事件/绑定类属性不会
-// 进入生成的组件（Markdown 不执行动态代码）。
+// 与 React 参考实现共享同一套解析/容错结构:
+//   - 完整 HTML 实体解码;
+//   - 树形解析、隐式结束标签容错与 <pre> 空白保留;
+//   - script 解析出的组件名集合决定大写标签是否可作为组件引用;
+//   - 未知大写组件降级为转义文本并产生 warning;
+//   - data-vp-jsx 哨兵还原作者显式写的 JSX 原文。
+//
+// ActView 直接接受 class、字符串 style 与 HTML 属性名,因此不移植 React 的
+// className/style 对象映射。正文文本一律输出为字符串 child,Markdown 中的
+// {…} 仍是字面量;只有显式组件标签 / Fragment / :::actview 才进入 raw JSX。
 
-const VOID_TAGS = new Set([
-  'area',
-  'base',
-  'br',
-  'col',
-  'embed',
-  'hr',
-  'img',
-  'input',
-  'link',
-  'meta',
-  'param',
-  'source',
-  'track',
-  'wbr'
-])
+import { decodeEntities } from './entities'
+import { VOID_HTML_TAGS as VOID_TAGS } from './jsx/scan'
+import { DATA_VP_JSX_ATTR, parseJsxPlaceholder } from './placeholders'
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  apos: "'",
-  gt: '>',
-  lt: '<',
-  nbsp: '\u00a0',
-  quot: '"'
+interface JsxNode {
+  tag: string
+  attrs: [string, string | boolean][]
+  children: (JsxNode | string)[]
 }
 
-function decodeEntities(value: string): string {
-  return value.replace(
-    /&(#x[\da-f]+|#\d+|[a-z][\w-]*);/gi,
-    (whole, code: string) => {
-      if (code[0] === '#') {
-        const point =
-          code[1] === 'x' || code[1] === 'X'
-            ? Number.parseInt(code.slice(2), 16)
-            : Number.parseInt(code.slice(1), 10)
-        if (Number.isFinite(point) && point > 0 && point <= 0x10ffff) {
-          return String.fromCodePoint(point)
+/** 具名组件导出名的判定(首字母大写 + 标识符字符) */
+const COMPONENT_TAG_RE = /^[A-Z][A-Za-z0-9_$]*$/
+
+/**
+ * 从 script 块内容收集可解析为组件引用的顶层标识符。
+ * 规则:行首(允许 export 前缀,不允许缩进)的 function/const/let/var/class、
+ * export { A as B }、import { A as B } / import A from / import * as A。
+ */
+export function extractComponentNames(code: string): Set<string> {
+  const names = new Set<string>()
+  const add = (n: string | undefined) => {
+    if (n && /^[A-Z]/.test(n)) names.add(n)
+  }
+  const declRe =
+    /^(?:export\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm
+  for (const m of code.matchAll(declRe)) add(m[1])
+  for (const m of code.matchAll(/export\s*\{([^}]+)\}/g)) {
+    for (const part of m[1].split(',')) {
+      const seg = part.trim().split(/\s+as\s+/)
+      add(seg[seg.length - 1]?.trim())
+    }
+  }
+  for (const m of code.matchAll(/import\s*\{([^}]+)\}\s*from/g)) {
+    for (const part of m[1].split(',')) {
+      const seg = part.trim().split(/\s+as\s+/)
+      add(seg[seg.length - 1]?.trim())
+    }
+  }
+  for (const m of code.matchAll(
+    /import\s+(\*?\s*as\s+)?([A-Za-z_$][\w$]*)\s*from/g
+  )) {
+    add(m[2])
+  }
+  return names
+}
+
+/** 解析开始标签:返回标签名(保留原大小写)、属性、自闭合与下一位置 */
+function parseOpenTag(
+  html: string,
+  start: number
+): {
+  tag: string
+  attrs: [string, string | boolean][]
+  selfClosing: boolean
+  next: number
+} | null {
+  const len = html.length
+  let i = start + 1
+  let j = i
+  while (j < len && !/[\s/>]/.test(html[j])) j++
+  const tag = html.slice(i, j)
+  if (!/^[a-zA-Z][\w:-]*$/.test(tag)) return null
+  i = j
+
+  const attrs: [string, string | boolean][] = []
+  let selfClosing = false
+
+  while (i < len) {
+    while (i < len && /\s/.test(html[i])) i++
+    if (i >= len) break
+    const c = html[i]
+    if (c === '>') {
+      i++
+      break
+    }
+    if (c === '/') {
+      if (html[i + 1] === '>') {
+        selfClosing = true
+        i += 2
+        break
+      }
+      i++
+      continue
+    }
+    let k = i
+    while (k < len && !/[\s=/>]/.test(html[k])) k++
+    const name = html.slice(i, k)
+    i = k
+    while (i < len && /\s/.test(html[i])) i++
+    let value: string | boolean = true
+    if (html[i] === '=') {
+      i++
+      while (i < len && /\s/.test(html[i])) i++
+      const q = html[i]
+      if (q === '"' || q === "'") {
+        const close = html.indexOf(q, i + 1)
+        if (close === -1) {
+          value = html.slice(i + 1)
+          i = len
+        } else {
+          value = html.slice(i + 1, close)
+          i = close + 1
         }
-        return whole
+      } else {
+        let v = i
+        while (v < len && !/[\s>]/.test(html[v])) v++
+        value = html.slice(i, v)
+        i = v
       }
-      return NAMED_ENTITIES[code.toLowerCase()] ?? whole
     }
-  )
+    if (name) attrs.push([name, value])
+  }
+
+  return { tag, attrs, selfClosing, next: i }
 }
 
-function findTagEnd(html: string, start: number): number {
-  let quote: string | null = null
-  for (let i = start + 1; i < html.length; i++) {
-    const char = html[i]
-    if (quote) {
-      if (char === quote) quote = null
-    } else if (char === '"' || char === "'") {
-      quote = char
-    } else if (char === '>') {
-      return i
+/** raw JSX 中引用的未知大写组件(排除字符串/注释之外的简单启发式) */
+const RAW_COMPONENT_RE = /(?<![\w$])<([A-Z][A-Za-z0-9_$]*)(?=[\s/>])/g
+
+function unknownRawComponents(
+  raw: string,
+  componentNames: ReadonlySet<string>
+): string[] {
+  const unknown = new Set<string>()
+  for (const m of raw.matchAll(RAW_COMPONENT_RE)) {
+    if (!componentNames.has(m[1])) unknown.add(m[1])
+  }
+  return [...unknown]
+}
+
+/** block 区域携带的源行注释只在渲染 fallback 时去掉 */
+function stripRawLineComment(raw: string): string {
+  return raw.replace(/^\s*\{\/\* JSX md:\d+ \*\/\}\r?\n/, '')
+}
+
+export interface SerializeHtmlToJsxResult {
+  code: string
+  warnings: string[]
+}
+
+/**
+ * 把 markdown-it 渲染出的 HTML 序列化为 ActView JSX 片段。
+ *
+ * 顶层固定包一层 <div>(与当前页面根节点契约一致)。HTML 中的普通文本始终
+ * 作为字符串 child;仅 data-vp-jsx 哨兵还原的 raw JSX 保留表达式与组件。
+ */
+export function serializeHtmlToJsx(
+  html: string,
+  componentNames: ReadonlySet<string> = new Set(),
+  expressions: Record<string, { html?: string }> = {},
+  indent = '  '
+): SerializeHtmlToJsxResult {
+  const root: JsxNode = { tag: '', attrs: [], children: [] }
+  const stack: JsxNode[] = [root]
+  let i = 0
+  let textBuf = ''
+  const warnings: string[] = []
+
+  const flushText = () => {
+    if (!textBuf) return
+    const parent = stack[stack.length - 1]
+    // <pre> 内部文本原样保留(含空白),其余纯空白文本丢弃
+    const inPre = stack.some((n) => n.tag === 'pre')
+    if (inPre || textBuf.trim() !== '') {
+      const last = parent.children[parent.children.length - 1]
+      if (typeof last === 'string') {
+        parent.children[parent.children.length - 1] = last + textBuf
+      } else {
+        parent.children.push(textBuf)
+      }
+    }
+    textBuf = ''
+  }
+
+  while (i < html.length) {
+    const ch = html[i]
+    if (ch !== '<') {
+      textBuf += ch
+      i++
+      continue
+    }
+    // 注释 / DOCTYPE / 处理指令
+    if (html.startsWith('<!--', i)) {
+      flushText()
+      const end = html.indexOf('-->', i + 4)
+      i = end === -1 ? html.length : end + 3
+      continue
+    }
+    if (html.startsWith('<!', i) || html.startsWith('<?', i)) {
+      flushText()
+      const end = html.indexOf('>', i)
+      i = end === -1 ? html.length : end + 1
+      continue
+    }
+    // 结束标签
+    if (html.startsWith('</', i)) {
+      flushText()
+      const end = html.indexOf('>', i)
+      if (end === -1) break
+      const tag = html
+        .slice(i + 2, end)
+        .trim()
+        .split(/\s+/)[0]
+        .toLowerCase()
+      for (let j = stack.length - 1; j > 0; j--) {
+        if (stack[j].tag.toLowerCase() === tag) {
+          stack.length = j
+          break
+        }
+      }
+      i = end + 1
+      continue
+    }
+    // 开始标签
+    flushText()
+    const parsed = parseOpenTag(html, i)
+    if (!parsed) {
+      textBuf += '<'
+      i++
+      continue
+    }
+    const { tag, attrs, selfClosing, next } = parsed
+    const node: JsxNode = { tag, attrs, children: [] }
+    stack[stack.length - 1].children.push(node)
+    if (!selfClosing && !VOID_TAGS.has(tag.toLowerCase())) stack.push(node)
+    i = next
+  }
+  flushText()
+
+  const lines: string[] = []
+
+  const renderText = (raw: string, pad: string): string => {
+    const decoded = decodeEntities(raw)
+    if (!decoded) return ''
+    return `${pad}{${JSON.stringify(decoded)}}`
+  }
+  const renderChildren = (children: (JsxNode | string)[], depth: number) => {
+    for (const child of children) {
+      if (typeof child === 'string') {
+        const l = renderText(child, indent.repeat(depth))
+        if (l) lines.push(l)
+        continue
+      }
+      renderNode(child, depth)
     }
   }
-  return -1
-}
+  const renderNode = (node: JsxNode, depth: number) => {
+    const pad = indent.repeat(depth)
+    const rawTag = node.tag
 
-function parseAttributes(source: string, tag: string): string {
-  let output = ''
-  const attrRE =
-    /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
-  let match: RegExpExecArray | null
-  while ((match = attrRE.exec(source))) {
-    const name = match[1]
-    const lower = name.toLowerCase()
+    // JSX 区域哨兵:还原为作者显式写的原文(不进 <p>)。只认本进程 nonce
+    // 发出的哨兵,作者手写的同名 raw HTML 不会被误展开。
+    const sentinel = node.attrs.find(
+      ([k]) => k.toLowerCase() === DATA_VP_JSX_ATTR
+    )
+    if (sentinel) {
+      const index = parseJsxPlaceholder(sentinel[1])
+      const raw = index != null ? expressions[`${index}`]?.html : undefined
+      if (raw != null) {
+        // 未导入的大写组件会让生成的 JSX 引用未定义变量。此时把整个 raw
+        // 区域降级为文本并给出 warning,保证站点仍可构建和展示源码。
+        const unknown = unknownRawComponents(raw, componentNames)
+        if (unknown.length) {
+          warnings.push(
+            `unknown component${unknown.length > 1 ? 's' : ''} ${unknown
+              .map((n) => `<${n}>`)
+              .join(', ')} in raw JSX; rendered as text`
+          )
+          const text = stripRawLineComment(raw)
+          lines.push(`${pad}{${JSON.stringify(text)}}`)
+          return
+        }
+        for (const rl of raw.split('\n')) {
+          lines.push(rl ? `${pad}${rl}` : pad)
+        }
+        return
+      }
+    }
+
+    // 大写开头但不在 script imports/声明集合:JSX 中大写标签必然是组件
+    // 引用,原样输出会 ReferenceError → 降级为转义文本。
+    if (COMPONENT_TAG_RE.test(rawTag) && !componentNames.has(rawTag)) {
+      warnings.push(
+        `unknown component <${rawTag}> (not in <script> imports/declarations); rendered as text`
+      )
+      const inner = node.children
+        .map((c) =>
+          typeof c === 'string' ? decodeEntities(c) : `<${c.tag}>…</${c.tag}>`
+        )
+        .join('')
+      lines.push(`${pad}{${JSON.stringify(`<${rawTag}>${inner}</${rawTag}>`)}}`)
+      return
+    }
+
+    const attrParts: string[] = []
+    for (const [k, v] of node.attrs) {
+      // 机器 HTML 的字符串事件不是可执行函数;raw JSX 的事件属性不经过这里。
+      if (typeof v === 'string' && /^on[a-z]/i.test(k)) {
+        warnings.push(
+          `dropped string event attribute ${k}="…" (use explicit JSX in :::actview for events)`
+        )
+        continue
+      }
+      if (/^[:@]/.test(k)) {
+        warnings.push(
+          `dropped binding attribute "${k}" (use explicit JSX props in :::actview or components)`
+        )
+        continue
+      }
+      const lower = k.toLowerCase()
+      if (lower.startsWith('v-')) {
+        warnings.push(
+          `dropped directive attribute "${k}" (not applicable to ActView JSX)`
+        )
+        continue
+      }
+      if (v === true) {
+        attrParts.push(k)
+        continue
+      }
+      const value = decodeEntities(String(v))
+      attrParts.push(`${k}={${JSON.stringify(value)}}`)
+    }
+
+    const attrStr = attrParts.length ? ` ${attrParts.join(' ')}` : ''
+    if (node.children.length === 0) {
+      lines.push(`${pad}<${rawTag}${attrStr} />`)
+      return
+    }
     if (
-      lower.startsWith('on') ||
-      lower.startsWith('v-') ||
-      name.startsWith(':') ||
-      name.startsWith('@')
+      node.children.length === 1 &&
+      typeof node.children[0] === 'string' &&
+      !node.children[0].includes('\n')
     ) {
-      continue
-    }
-    const raw =
-      match[2] !== undefined
-        ? match[2]
-        : match[3] !== undefined
-          ? match[3]
-          : match[4]
-    if (raw === undefined) {
-      output += ` ${name}`
-    } else {
-      output += ` ${name}={${JSON.stringify(decodeEntities(raw))}}`
-    }
-  }
-  return output
-}
-
-export function serializeHtmlToJsx(html: string): string {
-  const output: string[] = []
-  const stack: string[] = []
-  let index = 0
-
-  while (index < html.length) {
-    if (html[index] !== '<') {
-      const next = html.indexOf('<', index)
-      const end = next === -1 ? html.length : next
-      const text = decodeEntities(html.slice(index, end))
-      if (text) output.push(`{${JSON.stringify(text)}}`)
-      index = end
-      continue
-    }
-
-    if (html.startsWith('<!--', index)) {
-      const end = html.indexOf('-->', index + 4)
-      if (end === -1) {
-        throw new Error('unterminated HTML comment in Markdown output')
-      }
-      index = end + 3
-      continue
-    }
-
-    if (html.startsWith('<!', index) || html.startsWith('<?', index)) {
-      const end = findTagEnd(html, index)
-      if (end === -1) throw new Error('unterminated HTML declaration')
-      index = end + 1
-      continue
-    }
-
-    if (html.startsWith('</', index)) {
-      const end = findTagEnd(html, index)
-      if (end === -1) throw new Error('unterminated HTML closing tag')
-      const tag = html.slice(index + 2, end).trim()
-      const open = stack.pop()
-      if (open !== tag) {
-        throw new Error(
-          `unbalanced Markdown HTML: expected </${open ?? '?'}>, got </${tag}>`
+      const decoded = decodeEntities(node.children[0])
+      if (decoded.trim() === '') {
+        lines.push(`${pad}<${rawTag}${attrStr} />`)
+      } else {
+        lines.push(
+          `${pad}<${rawTag}${attrStr}>{${JSON.stringify(decoded)}}</${rawTag}>`
         )
       }
-      output.push(`</${tag}>`)
-      index = end + 1
-      continue
+      return
     }
-
-    const end = findTagEnd(html, index)
-    if (end === -1) throw new Error('unterminated HTML opening tag')
-    const raw = html.slice(index + 1, end)
-    const selfClosing = raw.trimEnd().endsWith('/')
-    const body = selfClosing ? raw.trimEnd().slice(0, -1) : raw
-    const tagMatch = /^([A-Za-z][\w:-]*)/.exec(body.trimStart())
-    if (!tagMatch) {
-      throw new Error(`unsupported HTML tag in Markdown output: <${body}>`)
-    }
-    const tag = tagMatch[1]
-    if (/^[A-Z]/.test(tag)) {
-      throw new Error(
-        `component tag <${tag}> is not supported in Markdown at this stage`
-      )
-    }
-    const attrSource = body.slice(
-      body.indexOf(tagMatch[1]) + tagMatch[1].length
-    )
-    const attrs = parseAttributes(attrSource, tag)
-    output.push(`<${tag}${attrs}${selfClosing ? ' /' : ''}>`)
-    if (!selfClosing && !VOID_TAGS.has(tag.toLowerCase())) {
-      stack.push(tag)
-    }
-    index = end + 1
+    lines.push(`${pad}<${rawTag}${attrStr}>`)
+    renderChildren(node.children, depth + 1)
+    lines.push(`${pad}</${rawTag}>`)
   }
 
-  if (stack.length) {
-    throw new Error(`unclosed Markdown HTML tags: ${stack.join(', ')}`)
-  }
+  lines.push('<div>')
+  renderChildren(root.children, 1)
+  lines.push('</div>')
 
-  return output.join('')
+  return { code: lines.join('\n'), warnings }
 }

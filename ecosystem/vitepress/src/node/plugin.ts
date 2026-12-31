@@ -186,6 +186,23 @@ export async function createVitePressPlugin(
     },
 
     resolveId(id, importer, resolveOptions) {
+      // Generated page modules are virtual and have no filesystem directory.
+      // Resolve their script-block relative imports against the originating
+      // Markdown file so `import Counter from './Counter'` works like it
+      // would in the .md file itself.
+      if (
+        importer?.startsWith(RESOLVED_VIRTUAL_PAGE_PREFIX) &&
+        (id.startsWith('./') || id.startsWith('../'))
+      ) {
+        const file = fromVirtualPageId(importer)
+        if (file) {
+          return this.resolve(
+            path.resolve(path.dirname(file), id),
+            file,
+            Object.assign({ skipSelf: true }, resolveOptions)
+          )
+        }
+      }
       if (id.startsWith(VIRTUAL_PAGE_PREFIX)) {
         return '\0' + id
       }

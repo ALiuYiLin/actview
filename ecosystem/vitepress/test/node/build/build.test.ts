@@ -83,6 +83,82 @@ describe('node/build/build', () => {
       expect(code).not.toContain('__VP_STATIC_')
     }
   })
+
+  test('builds Markdown pages with script-imported components and raw ActView JSX', async () => {
+    await mkdir(path.join(import.meta.dirname, '../../.temp'), {
+      recursive: true
+    })
+    const root = await mkdtemp(
+      path.join(import.meta.dirname, '../../.temp/components-')
+    )
+    roots.push(root)
+    const configDir = path.join(root, '.vitepress')
+    await mkdir(configDir, { recursive: true })
+
+    await writeFile(
+      path.join(root, 'Counter.tsx'),
+      [
+        "import { ref } from 'actview'",
+        'export default function Counter(props: any) {',
+        '  const count = ref(0)',
+        '  return <button class="counter" onClick={() => count.value++}>{props.label}: {count.value}</button>',
+        '}',
+        ''
+      ].join('\n')
+    )
+    await writeFile(
+      path.join(root, 'index.md'),
+      [
+        '<script setup>',
+        "import { ref } from 'actview'",
+        "import Counter from './Counter'",
+        "const label = ref('clicks')",
+        '</script>',
+        '',
+        '# Component page',
+        '',
+        '<Counter label={label.value} />',
+        '',
+        ':::actview',
+        '<p class="raw">{"raw-" + (1 + 1)}</p>',
+        ':::',
+        '',
+        '<Unknown />'
+      ].join('\n')
+    )
+
+    const appEntries = {
+      client: path.join(configDir, 'fixture-client.js'),
+      ssr: path.join(configDir, 'fixture-ssr.tsx')
+    }
+    await writeFile(appEntries.client, 'export const clientReady = true\n')
+    await writeFile(
+      appEntries.ssr,
+      [
+        "import { createElement } from '@actview/jsx'",
+        "import { renderToString } from 'actview'",
+        "import Page from '../index.md'",
+        'export async function render() {',
+        '  return { content: renderToString(createElement(Page, null)) }',
+        '}',
+        ''
+      ].join('\n')
+    )
+
+    await build(root, { appEntries })
+
+    const html = await readFile(
+      path.join(root, '.vitepress', 'dist', 'index.html'),
+      'utf8'
+    )
+    expect(html).toContain('Component page')
+    expect(html).toContain('<button class="counter">clicks: 0</button>')
+    expect(html).toContain('<p class="raw">raw-2</p>')
+    // Unknown components are downgraded to escaped text instead of producing
+    // an unresolved JSX identifier that breaks the build.
+    expect(html).toContain('&lt;Unknown /&gt;')
+    expect(html).not.toContain('<Unknown')
+  })
 })
 
 async function collectFiles(dir: string): Promise<string[]> {

@@ -100,7 +100,9 @@ describe('Markdown → HTML', () => {
     const html = await md.renderAsync(source, {})
 
     expect(html).toContain('Count: {{ count }} and')
-    expect(html).toContain('Counter')
+    // Author tags are handed off through the raw JSX store and represented by
+    // a nonce-protected element sentinel; the export step restores the source.
+    expect(html).toContain('data-vp-jsx=')
     expect(html).not.toContain('defineComponent')
     expect(html).not.toContain('@actview/jsx')
     expect(html).not.toContain('import ')

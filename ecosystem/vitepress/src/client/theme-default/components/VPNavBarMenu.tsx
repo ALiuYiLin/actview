@@ -5,7 +5,6 @@ import { useData } from '../composables/data';
 import { VPNavBarMenuGroup } from './VPNavBarMenuGroup';
 import { VPNavBarMenuLink } from './VPNavBarMenuLink';
 export function VPNavBarMenu(props: any) {
-  console.log('props: ', props);
   const {
     theme
   } = useData();

@@ -105,7 +105,16 @@ describe('node/markdown/page', () => {
       expect.objectContaining({ title: 'Included heading', level: 2 })
     )
     expect(result.includes).toContain(included.replace(/\\/g, '/'))
-    expect(result.env.sfcBlocks).toBeUndefined()
+    expect(result.env.sfcBlocks).toEqual(
+      expect.objectContaining({
+        scripts: [],
+        scriptSetup: null,
+        styles: []
+      })
+    )
+    expect(result.env.sfcBlocks?.template?.contentStripped).toContain(
+      '<h1 id="main-heading"'
+    )
     expect(result).not.toHaveProperty('vueSrc')
   })
 

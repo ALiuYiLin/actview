@@ -1,5 +1,4 @@
 import '../styles/components/VPNavBarTranslations.scoped.css';
-import { watch } from 'actview';
 import { useData } from '../composables/data';
 import { useLangs } from '../composables/langs';
 import { VPFlyout } from './VPFlyout';
@@ -13,11 +12,6 @@ export function VPNavBarTranslations(props: any = {}) {
     currentLang
   } = useLangs({
     correspondingLink: true
-  });
-
-  // 调试：切换语言时输出 localeLinks，观察数组是否累积
-  watch(localeLinks, val => {
-    console.log('[localeLinks]', JSON.stringify(val));
   });
   return <>
       {localeLinks.value.length > 0 && !!currentLang.value.label ? <VPFlyout class={['VPNavBarTranslations', props.class].filter(Boolean).join(' ')} icon="vpi-languages" label={theme.value.langMenuLabel || 'Change language'}>

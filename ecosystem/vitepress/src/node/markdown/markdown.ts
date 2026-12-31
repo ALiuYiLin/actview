@@ -2,12 +2,14 @@ import {
   frontmatterPlugin,
   type FrontmatterPluginOptions
 } from '@mdit-vue/plugin-frontmatter'
+import { componentPlugin } from '@mdit-vue/plugin-component'
 import {
   headersPlugin,
   type HeadersPluginOptions
 } from '@mdit-vue/plugin-headers'
 import { titlePlugin } from '@mdit-vue/plugin-title'
 import { tocPlugin, type TocPluginOptions } from '@mdit-vue/plugin-toc'
+import { sfcPlugin } from '@mdit-vue/plugin-sfc'
 import { slugify as defaultSlugify } from '@mdit-vue/shared'
 import type {
   CodeToHastOptions,
@@ -27,6 +29,7 @@ import { containerPlugin, type ContainerOptions } from './plugins/containers'
 import { gitHubAlertsPlugin } from './plugins/githubAlerts'
 import { highlight as createHighlighter } from './plugins/highlight'
 import { imagePlugin, type Options as ImageOptions } from './plugins/image'
+import { applyJsxRegions } from './jsx'
 import { lineNumberPlugin } from './plugins/lineNumbers'
 import { linkPlugin } from './plugins/link'
 import { preWrapperPlugin } from './plugins/preWrapper'
@@ -338,6 +341,10 @@ export async function createMarkdownRenderer(
     ...options.anchor
   })
 
+  // Component boundaries first: unknown tags become block-level component
+  // regions instead of being wrapped in <p> by the standard HTML rules.
+  componentPlugin(md)
+
   frontmatterPlugin(md, options.frontmatter)
 
   if (options.headers) {
@@ -347,6 +354,11 @@ export async function createMarkdownRenderer(
       ...(typeof options.headers === 'boolean' ? undefined : options.headers)
     })
   }
+
+  // Extract <script>/<style>/custom blocks into env.sfcBlocks. Script capture
+  // is owned by plugin-sfc, so the JSX region layer does not register its
+  // duplicate script rule below.
+  sfcPlugin(md)
 
   titlePlugin(md)
   tocPlugin(md, {
@@ -391,6 +403,11 @@ export async function createMarkdownRenderer(
   if (options.config) {
     await options.config(md)
   }
+
+  // Author JSX regions are applied last so they anchor before the rules the
+  // user config may have replaced: text (inline), html_block (block) and
+  // paragraph (raw containers). `:::actview` stays entirely raw JSX.
+  applyJsxRegions(md, { script: false })
 
   return md
 }
