@@ -1,11 +1,11 @@
-import type { Options as VuePluginOptions } from '@vitejs/plugin-vue'
-import type { UseDarkOptions } from '@vueuse/core'
+import type { BabelTransformOptions } from '@actview/compiler'
 import type { SitemapStreamOptions } from 'sitemap'
 import type { Logger, UserConfig as ViteConfig } from 'vite'
 import type { SitemapItem } from './build/generateSitemap'
 import type { MarkdownOptions } from './markdown/markdown'
 import type { ResolvedRouteConfig } from './plugins/dynamicRoutesPlugin'
 import type {
+  AppearanceOptions,
   Awaitable,
   HeadConfig,
   LocaleConfig,
@@ -18,6 +18,11 @@ import type {
   AdditionalConfigDict,
   AdditionalConfigLoader
 } from '../../types/shared'
+
+export interface ActViewPluginOptions {
+  development?: boolean
+  babel?: BabelTransformOptions
+}
 
 export type RawConfigExports<ThemeConfig = any> =
   | Awaitable<UserConfig<ThemeConfig>>
@@ -64,7 +69,7 @@ export interface UserConfig<
     | 'dark'
     | 'force-dark'
     | 'force-auto'
-    | (Omit<UseDarkOptions, 'initialValue'> & { initialValue?: 'dark' })
+    | (Omit<AppearanceOptions, 'initialValue'> & { initialValue?: 'dark' })
   lastUpdated?: boolean
   contentProps?: Record<string, any>
 
@@ -73,9 +78,9 @@ export interface UserConfig<
    */
   markdown?: MarkdownOptions
   /**
-   * Options to pass on to `@vitejs/plugin-vue`
+   * Options to pass on to the ActView Vite compiler.
    */
-  vue?: VuePluginOptions
+  actview?: ActViewPluginOptions
   /**
    * Vite config
    */
@@ -174,7 +179,7 @@ export interface UserConfig<
   ) => Awaitable<string | void>
 
   /**
-   * PageData transform hook: runs when rendering markdown to vue
+   * PageData transform hook: runs when rendering markdown to a page module.
    */
   transformPageData?: (
     pageData: PageData,
@@ -196,7 +201,7 @@ export interface UserConfig<
 export interface SiteConfig<ThemeConfig = any> extends Pick<
   UserConfig<ThemeConfig>,
   | 'markdown'
-  | 'vue'
+  | 'actview'
   | 'vite'
   | 'shouldPreload'
   | 'router'

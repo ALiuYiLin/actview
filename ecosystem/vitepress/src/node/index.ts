@@ -5,6 +5,11 @@ export * from './contentLoader'
 export type { DefaultTheme } from './defaultTheme'
 export * from './init/init'
 export * from './markdown/markdown'
+export type {
+  PageCompiler,
+  PageCompilerContext,
+  PageCompilerResult
+} from './pageCompiler'
 export {
   defineRoutes,
   type ResolvedRouteConfig,

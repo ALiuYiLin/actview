@@ -1,4 +1,3 @@
-import { isBooleanAttr } from '@vue/shared'
 import fs from 'fs-extra'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -20,6 +19,52 @@ import {
   type SSGContext
 } from '../shared'
 
+const BOOLEAN_ATTRS = new Set([
+  'allowfullscreen',
+  'async',
+  'autofocus',
+  'autoplay',
+  'checked',
+  'compact',
+  'controls',
+  'declare',
+  'default',
+  'defaultchecked',
+  'defaultmuted',
+  'defaultselected',
+  'defer',
+  'disabled',
+  'enabled',
+  'formnovalidate',
+  'hidden',
+  'indeterminate',
+  'inert',
+  'ismap',
+  'itemscope',
+  'loop',
+  'multiple',
+  'muted',
+  'nohref',
+  'noresize',
+  'noshade',
+  'novalidate',
+  'nowrap',
+  'open',
+  'playsinline',
+  'readonly',
+  'required',
+  'reversed',
+  'scoped',
+  'seamless',
+  'selected',
+  'srcset',
+  'typemustmatch'
+])
+
+function isBooleanAttr(key: string): boolean {
+  return BOOLEAN_ATTRS.has(key.toLowerCase())
+}
+
 export async function renderPage(
   render: (path: string) => Promise<SSGContext>,
   config: SiteConfig,
@@ -38,7 +83,7 @@ export async function renderPage(
 
   // render page
   const context = await render(routePath)
-  const { content, teleports, vpSocialIcons } =
+  const { content, teleports, vpSocialIcons = new Set<string>() } =
     (await config.postRender?.(context)) ?? context
 
   // add used social icons to the set
@@ -47,10 +92,11 @@ export async function renderPage(
   const pageName = sanitizeFileName(page.replace(/\//g, '_'))
   // server build doesn't need hash
   const pageServerJsFileName = pageName + '.js'
-  // for any initial page load, we only need the lean version of the page js
-  // since the static content is already on the page!
+  // Initial page loads use the regular page chunk. ActView's page compiler may
+  // add a lean/static optimization later; Node must not assume Vue's
+  // createStaticVNode output.
   const pageHash = pageToHashMap[pageName.toLowerCase()]
-  const pageClientJsFileName = `${config.assetsDir}/${pageName}.${pageHash}.lean.js`
+  const pageClientJsFileName = `${config.assetsDir}/${pageName}.${pageHash}.js`
 
   let pageData: PageData
   let hasCustom404 = true

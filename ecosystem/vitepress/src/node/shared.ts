@@ -6,6 +6,7 @@ import type {
 } from '../../types/shared'
 
 export type {
+  AppearanceOptions,
   Awaitable,
   DefaultTheme,
   HeadConfig,

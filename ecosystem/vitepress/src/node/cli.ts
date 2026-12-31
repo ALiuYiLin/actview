@@ -10,7 +10,7 @@ import {
 } from '.'
 import { version } from '../../package.json'
 import { init } from './init/init'
-import { clearCache } from './markdownToVue'
+import { clearPageCache } from './markdown/page'
 import { bindShortcuts } from './shortcuts'
 
 if (process.env.DEBUG) {
@@ -62,7 +62,7 @@ if (!command || command === 'dev') {
             return
           }
           disposeMdItInstance()
-          clearCache()
+          clearPageCache()
           await server.close()
           await createDevServer()
         })().finally(() => {

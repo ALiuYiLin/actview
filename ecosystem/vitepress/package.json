@@ -3,13 +3,35 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "./dist/node/index.js",
+  "types": "./types/index.d.ts",
+  "bin": {
+    "vitepress": "./bin/vitepress.js"
+  },
   "exports": {
-    "./markdown": "./src/node/markdown/index.ts"
+    ".": {
+      "types": "./types/index.d.ts",
+      "source": "./src/node/index.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./markdown": {
+      "source": "./src/node/markdown/index.ts",
+      "default": "./dist/node/markdown.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "test:markdown": "vitest run --config vitest.config.ts"
+    "build:node": "rollup -c rollup.config.mjs",
+    "test": "vitest run --config vitest.config.ts",
+    "test:node": "vitest run --config vitest.config.ts",
+    "test:markdown": "vitest run --config vitest.config.ts",
+    "typecheck:node": "tsc -p src/node --noEmit"
   },
   "dependencies": {
+    "@clack/prompts": "^1.7.0",
+    "@actview/compiler": "workspace:*",
+    "@iconify-json/simple-icons": "^1.2.93",
+    "@iconify/utils": "^3.1.4",
     "@mdit-vue/plugin-component": "^3.0.2",
     "@mdit-vue/plugin-frontmatter": "^3.0.2",
     "@mdit-vue/plugin-headers": "^3.0.2",
@@ -19,24 +41,61 @@
     "@mdit-vue/shared": "^3.0.2",
     "@shikijs/transformers": "^4.4.3",
     "@shikijs/types": "^4.4.3",
+    "@polka/compression": "^1.0.0-next.28",
+    "cross-spawn": "^7.0.6",
     "fs-extra": "^11.4.1",
+    "gray-matter": "^4.0.3",
+    "lodash.template": "^4.18.1",
+    "lru-cache": "^11.5.2",
     "markdown-it": "^14.3.0",
-    "markdown-it-anchor": "^10.1.1",
+    "markdown-it-anchor": "^9.2.0",
     "markdown-it-async": "^2.2.0",
-    "markdown-it-attrs": "^5.0.1",
-    "markdown-it-cjk-friendly": "^3.0.0",
+    "markdown-it-attrs": "4.3.1",
+    "markdown-it-cjk-friendly": "^2.0.2",
     "markdown-it-container": "^4.0.0",
-    "markdown-it-emoji": "^3.1.1",
-    "nanoid": "^6.0.1",
+    "markdown-it-emoji": "^3.0.0",
+    "minimist": "^1.2.8",
+    "minisearch": "^7.2.0",
+    "nanoid": "^5.1.16",
+    "obug": "^2.1.4",
+    "ora": "^9.4.1",
+    "p-map": "^7.0.6",
+    "path-to-regexp": "^6.3.0",
     "picocolors": "^1.1.1",
-    "shiki": "^4.4.3"
+    "picomatch": "^4.0.5",
+    "polka": "^1.0.0-next.28",
+    "postcss": "^8.5.6",
+    "postcss-selector-parser": "^7.1.5",
+    "shiki": "^4.4.3",
+    "sirv": "^3.0.2",
+    "sitemap": "^9.0.1",
+    "tinyglobby": "^0.2.17",
+    "oxc-minify": "^0.98.0",
+    "vite": "^7.3.6"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
   },
   "devDependencies": {
+    "@actview/jsx": "workspace:*",
     "@types/fs-extra": "^11.0.4",
-    "@types/markdown-it": "^14.1.2",
+    "@types/cross-spawn": "^6.0.6",
+    "@types/lodash.template": "^4.5.3",
+    "@types/markdown-it": "14.2.0",
+    "@types/markdown-it-attrs": "^4.1.3",
+    "@types/markdown-it-container": "^4.0.0",
+    "@types/markdown-it-emoji": "^3.0.1",
+    "@types/minimist": "^1.2.5",
     "@types/node": "^26.0.1",
+    "@types/picomatch": "^4.0.3",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "actview": "workspace:*",
+    "markdown-it-mathjax3": "^4.3.2",
     "typescript": "~6.0.2",
-    "vite": "^6.4.3",
+    "rollup": "^4.62.2",
+    "rollup-plugin-esbuild": "^6.2.1",
     "vitest": "^4.1.10"
   }
 }

@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { actviewPlugin } from '@actview/compiler/vite'
 import c from 'picocolors'
 import {
   mergeConfig,
@@ -20,10 +21,11 @@ import {
 } from './alias'
 import { isAdditionalConfigFile, resolvePages, type SiteConfig } from './config'
 import {
-  clearCache,
-  createMarkdownToVueRenderFn,
-  type MarkdownCompileResult
-} from './markdownToVue'
+  clearPageCache,
+  createMarkdownPageRenderFn,
+  type MarkdownPageResult
+} from './markdown/page'
+import type { PageCompiler } from './pageCompiler'
 import { dynamicRoutesPlugin } from './plugins/dynamicRoutesPlugin'
 import { localSearchPlugin } from './plugins/localSearchPlugin'
 import { rewritesPlugin } from './plugins/rewritesPlugin'
@@ -39,15 +41,11 @@ declare module 'vite' {
   }
 }
 
-const themeRE = /(?:^|\/)\.vitepress\/theme\/index\.(m|c)?(j|t)s$/
+const themeRE = /(?:^|\/)\.vitepress\/theme\/index\.(m|c)?(j|t)sx?$/
 const startsWithThemeRE = /^@theme(?:\/|$)/
 const docsearchRE = /\/docsearch\.css(?:$|\?)/
 
 const hashRE = /\.([-\w]+)\.js$/
-const staticInjectMarkerRE = /\bcreateStaticVNode\((?:(".*")|('.*')), (\d+)\)/g
-const staticStripRE = /['"`]__VP_STATIC_START__[^]*?__VP_STATIC_END__['"`]/g
-const staticRestoreRE = /__VP_STATIC_(START|END)__/g
-
 // matches client-side js blocks in MPA mode.
 // in the future we may add different execution strategies like visible or
 // media queries.
@@ -70,7 +68,8 @@ export async function createVitePressPlugin(
   ssr = false,
   pageToHashMap?: Record<string, string>,
   clientJSMap?: Record<string, string>,
-  restartServer?: () => Promise<void>
+  restartServer?: () => Promise<void>,
+  pageCompiler?: PageCompiler
 ) {
   const {
     srcDir,
@@ -78,21 +77,16 @@ export async function createVitePressPlugin(
     configDeps,
     markdown,
     site,
-    vue: userVuePluginOptions,
+    actview: userActViewPluginOptions,
     vite: userViteConfig,
     lastUpdated,
     cleanUrls
   } = siteConfig
 
-  let markdownToVue: Awaited<ReturnType<typeof createMarkdownToVueRenderFn>>
-
-  // lazy require plugin-vue to respect NODE_ENV in @vue/compiler-x
-  const vuePlugin = await import('@vitejs/plugin-vue').then((r) =>
-    r.default({
-      include: /\.(?:vue|md)$/,
-      ...userVuePluginOptions
-    })
-  )
+  let markdownToPage: Awaited<
+    ReturnType<typeof createMarkdownPageRenderFn>
+  >
+  const actview = actviewPlugin(userActViewPluginOptions)
 
   const processClientJS = (code: string, id: string) => {
     return scriptClientRE.test(code)
@@ -104,7 +98,7 @@ export async function createVitePressPlugin(
   }
 
   let siteData = site
-  let allDeadLinks: MarkdownCompileResult['deadLinks'] = []
+  let allDeadLinks: MarkdownPageResult['deadLinks'] = []
   let config: ResolvedConfig
   let importerMap: Record<string, Set<string> | undefined> = {}
 
@@ -115,7 +109,7 @@ export async function createVitePressPlugin(
       config = resolvedConfig
       // pre-resolve git timestamps
       if (lastUpdated) await cacheAllGitTimestamps(srcDir)
-      markdownToVue = await createMarkdownToVueRenderFn(
+      markdownToPage = await createMarkdownPageRenderFn(
         srcDir,
         markdown,
         config.base,
@@ -137,14 +131,20 @@ export async function createVitePressPlugin(
             !!site.themeConfig?.algolia, // legacy
           __CARBON__: !!site.themeConfig?.carbonAds,
           __ASSETS_DIR__: JSON.stringify(siteConfig.assetsDir),
-          __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: !!process.env.DEBUG
+          __DEV__: JSON.stringify(
+            !!process.env.DEBUG || process.env.NODE_ENV !== 'production'
+          )
         },
         optimizeDeps: {
-          // force include vue to avoid duplicated copies when linked + optimized
+          // force include the ActView runtime to avoid duplicated copies when
+          // linked and optimized
           include: [
-            'vue',
-            'vitepress > @vue/devtools-api',
-            'vitepress > @vueuse/core'
+            'actview',
+            '@actview/jsx',
+            '@actview/reactivity',
+            '@actview/runtime-core',
+            '@actview/runtime-dom',
+            '@actview/components'
           ].filter((d) => d != null),
           exclude: ['@docsearch/js', '@docsearch/sidepanel-js', 'vitepress']
         },
@@ -198,17 +198,10 @@ export async function createVitePressPlugin(
       if (docsearchRE.test(normalizePath(id))) {
         return code.replaceAll('[data-theme=dark]', '.dark')
       }
-      if (id.endsWith('.vue')) {
-        return processClientJS(code, id)
-      }
       if (id.endsWith('.md')) {
-        const relativePath = path.posix.relative(srcDir, id)
-        // transform .md files into vueSrc so plugin-vue can handle it
-        const { vueSrc, deadLinks, includes, pageData } = await markdownToVue(
-          code,
-          id,
-          config.publicDir
-        )
+        const relativePath = path.posix.relative(slash(srcDir), slash(id))
+        const page = await markdownToPage(code, id, config.publicDir)
+        const { deadLinks, includes, pageData } = page
         allDeadLinks.push(...deadLinks)
         if (includes.length) {
           includes.forEach((i) => {
@@ -232,7 +225,17 @@ export async function createVitePressPlugin(
             data: payload
           })
         }
-        return processClientJS(vueSrc, id)
+        if (!pageCompiler) {
+          throw new Error(
+            `[vitepress] no page compiler is configured for Markdown page ${id}`
+          )
+        }
+        const compiled = await pageCompiler(page, {
+          id,
+          siteConfig,
+          ssr
+        })
+        return processClientJS(compiled.code, id)
       }
     },
 
@@ -284,24 +287,6 @@ export async function createVitePressPlugin(
       }
     },
 
-    renderChunk(code, chunk) {
-      if (!ssr && isPageChunk(chunk as Rollup.OutputChunk)) {
-        // For each page chunk, inject marker for start/end of static strings.
-        // we do this here because in generateBundle the chunks would have been
-        // minified and we won't be able to safely locate the strings.
-        // Using a regexp relies on specific output from Vue compiler core,
-        // which is a reasonable trade-off considering the massive perf win over
-        // a full AST parse.
-        code = code.replace(staticInjectMarkerRE, (_, str1, str2, flag) => {
-          const str = str1 || str2
-          const quote = str[0]
-          return `createStaticVNode(${quote}__VP_STATIC_START__${str.slice(1, -1)}__VP_STATIC_END__${quote}, ${flag})`
-        })
-        return code
-      }
-      return null
-    },
-
     generateBundle: {
       order: ssr ? null : 'post',
       handler(_options, bundle) {
@@ -316,23 +301,11 @@ export async function createVitePressPlugin(
 
         // client build:
         // for each .md entry chunk, adjust its name to its correct path.
-        for (const name in bundle) {
-          const chunk = bundle[name]
+        for (const chunk of Object.values(bundle)) {
           if (isPageChunk(chunk)) {
             // record page -> hash relations
             const hash = chunk.fileName.match(hashRE)![1]
             pageToHashMap![chunk.name.toLowerCase()] = hash
-
-            // inject another chunk with the content stripped
-            this.emitFile({
-              type: 'asset',
-              name: name + '-lean',
-              fileName: chunk.fileName.replace(/\.js$/, '.lean.js'),
-              source: chunk.code.replace(staticStripRE, `""`)
-            })
-
-            // remove static markers from original code
-            chunk.code = chunk.code.replace(staticRestoreRE, '')
           }
         }
       }
@@ -392,7 +365,7 @@ export async function createVitePressPlugin(
       }
 
       importerMap[slash(file)]?.forEach((relativePath) => {
-        clearCache(relativePath)
+        clearPageCache(relativePath)
         const mod = this.environment.moduleGraph.getModuleById(
           path.posix.join(srcDir, relativePath)
         )
@@ -406,7 +379,7 @@ export async function createVitePressPlugin(
   return [
     vitePressPlugin,
     rewritesPlugin(siteConfig),
-    vuePlugin,
+    actview,
     hmrFix,
     webFontsPlugin(siteConfig.useWebFonts),
     ...(userViteConfig?.plugins || []),
@@ -417,7 +390,7 @@ export async function createVitePressPlugin(
 }
 
 function logDeadLinks(
-  deadLinks: MarkdownCompileResult['deadLinks'],
+  deadLinks: MarkdownPageResult['deadLinks'],
   logger: SiteConfig['logger'],
   devMode = false
 ) {

@@ -11,6 +11,7 @@ import {
 } from 'vite'
 import { APP_PATH } from '../alias'
 import type { SiteConfig } from '../config'
+import type { PageCompiler } from '../pageCompiler'
 import { createVitePressPlugin } from '../plugin'
 import { escapeRegExp, sanitizeFileName, slash } from '../shared'
 import { task } from '../utils/task'
@@ -28,16 +29,17 @@ const clientDir = normalizePath(
 // exclude them from the theme chunk so there is no circular dependency
 const excludedModules = [
   '/@siteData',
-  'node_modules/@vueuse/core/',
-  'node_modules/@vueuse/shared/',
-  'node_modules/vue/',
+  'node_modules/actview/',
+  'node_modules/@actview/',
   clientDir
 ]
 
 // bundles the VitePress app for both client AND server.
 export async function bundle(
   config: SiteConfig,
-  options: BuildOptions
+  options: BuildOptions,
+  pageCompiler?: PageCompiler,
+  appEntries?: { client?: string; ssr?: string }
 ): Promise<{
   clientResult: Rollup.RollupOutput | null
   serverResult: Rollup.RollupOutput
@@ -60,8 +62,8 @@ export async function bundle(
 
   const themeEntryRE = new RegExp(
     `^${escapeRegExp(
-      path.resolve(config.themeDir, 'index.js').replace(/\\/g, '/')
-    ).slice(0, -2)}m?(j|t)s`
+      path.resolve(config.themeDir, 'index').replace(/\\/g, '/')
+    )}\\.(?:[cm]?[jt]sx?)$`
   )
 
   // resolve options to pass to vite
@@ -78,10 +80,12 @@ export async function bundle(
       config,
       ssr,
       pageToHashMap,
-      clientJSMap
+      clientJSMap,
+      undefined,
+      pageCompiler
     ),
     ssr: {
-      noExternal: ['vitepress', '@docsearch/css']
+      noExternal: ['@actview/vitepress', 'actview', /^@actview\//, '@docsearch/css']
     },
     build: {
       ...options,
@@ -95,7 +99,10 @@ export async function bundle(
         ...rollupOptions,
         input: {
           // use different entry based on ssr or not
-          app: path.resolve(APP_PATH, ssr ? 'ssr.js' : 'index.js'),
+          app: appEntries
+            ? (ssr ? appEntries.ssr : appEntries.client) ??
+              path.resolve(APP_PATH, ssr ? 'ssr.js' : 'index.js')
+            : path.resolve(APP_PATH, ssr ? 'ssr.js' : 'index.js'),
           ...input
         },
         // important so that each page chunk and the index export things for each
@@ -134,9 +141,6 @@ export async function bundle(
                         ) {
                           return 'framework'
                         }
-                        if (id.includes('plugin-vue:export-helper')) {
-                          return 'framework'
-                        }
                         if (
                           id.includes(`${clientDir}/app`) &&
                           id !== `${clientDir}/app/index.js`
@@ -145,7 +149,7 @@ export async function bundle(
                         }
                         if (
                           isEagerChunk(id, ctx.getModuleInfo) &&
-                          /@vue\/(runtime|shared|reactivity)/.test(id)
+                          /node_modules\/(?:actview|@actview\/[^/]+)\//.test(id)
                         ) {
                           return 'framework'
                         }

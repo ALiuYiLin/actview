@@ -22,7 +22,7 @@ import type {
 } from '@shikijs/types'
 import anchorPlugin from 'markdown-it-anchor'
 import { MarkdownItAsync, type MarkdownItAsyncOptions } from 'markdown-it-async'
-import attrsPlugin, { type MarkdownItAttrsOptions } from 'markdown-it-attrs'
+import attrsPlugin from 'markdown-it-attrs'
 import mditCjkFriendly from 'markdown-it-cjk-friendly'
 import { full as emojiPlugin } from 'markdown-it-emoji'
 import type { BuiltinLanguage, BuiltinTheme, Highlighter } from 'shiki'
@@ -37,6 +37,12 @@ import { linkPlugin } from './plugins/link'
 import { preWrapperPlugin } from './plugins/preWrapper'
 import { restoreEntities } from './plugins/restoreEntities'
 import { snippetPlugin } from './plugins/snippet'
+
+interface MarkdownItAttrsOptions {
+  leftDelimiter?: string
+  rightDelimiter?: string
+  allowedAttributes?: (string | RegExp)[]
+}
 
 export type { Header } from '../shared'
 
@@ -307,7 +313,7 @@ export async function createMarkdownRenderer(
 
   // third party plugins
   if (!options.attrs?.disable) {
-    attrsPlugin(md, options.attrs)
+    ;(attrsPlugin as any)(md, options.attrs)
   }
   emojiPlugin(md, options.emoji)
 

@@ -91,6 +91,11 @@ export async function resolveConfig(
     command,
     mode
   )
+  if ('vue' in userConfig) {
+    throw new Error(
+      '[vitepress] the `vue` option is no longer supported. Use `actview` for ActView compiler options.'
+    )
+  }
 
   const logger =
     userConfig.vite?.customLogger ??
@@ -143,7 +148,7 @@ export async function resolveConfig(
     markdown: userConfig.markdown,
     lastUpdated:
       userConfig.lastUpdated ?? !!userConfig.themeConfig?.lastUpdated,
-    vue: userConfig.vue,
+    actview: userConfig.actview,
     vite: userConfig.vite,
     shouldPreload: userConfig.shouldPreload,
     mpa: !!userConfig.mpa,

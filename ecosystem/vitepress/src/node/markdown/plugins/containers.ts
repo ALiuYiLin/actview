@@ -9,7 +9,9 @@ export const containerPlugin = (
   md: MarkdownItAsync,
   options?: ContainerOptions
 ) => {
-  md.use(...createContainer('tip', options?.tipLabel || 'TIP', md))
+  const register = md as any
+  register
+    .use(...createContainer('tip', options?.tipLabel || 'TIP', md))
     .use(...createContainer('info', options?.infoLabel || 'INFO', md))
     .use(...createContainer('warning', options?.warningLabel || 'WARNING', md))
     .use(...createContainer('danger', options?.dangerLabel || 'DANGER', md))

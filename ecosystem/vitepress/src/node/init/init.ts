@@ -161,10 +161,16 @@ export function scaffold({
   const resolvedSrcDir = path.resolve(srcDir_)
   const srcDir = path.relative(resolvedRoot, resolvedSrcDir)
 
-  const templateDir = path.resolve(
+  const builtTemplateDir = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../template'
   )
+  const templateDir = fs.existsSync(builtTemplateDir)
+    ? builtTemplateDir
+    : path.resolve(
+        path.dirname(fileURLToPath(import.meta.url)),
+        '../../../template'
+      )
 
   const data = {
     srcDir: srcDir ? JSON.stringify(srcDir) : undefined, // omit if default
@@ -192,6 +198,8 @@ export function scaffold({
     }
     if (useTs) {
       targetPath = targetPath.replace(/\.(m?)js$/, '.$1ts')
+    } else if (file.endsWith('.tsx')) {
+      targetPath = targetPath.replace(/\.tsx$/, '.jsx')
     }
     if (file.endsWith('.md')) {
       targetPath = path.resolve(resolvedSrcDir, file)
@@ -219,7 +227,7 @@ export function scaffold({
     filesToScaffold.push(
       '.vitepress/theme/index.js',
       '.vitepress/theme/style.css',
-      '.vitepress/theme/Layout.vue'
+      '.vitepress/theme/Layout.tsx'
     )
   }
 
@@ -238,11 +246,11 @@ export function scaffold({
 
   if (
     theme !== ScaffoldThemeType.Default &&
-    !userPkg.dependencies?.['vue'] &&
-    !userPkg.devDependencies?.['vue']
+    !userPkg.dependencies?.['actview'] &&
+    !userPkg.devDependencies?.['actview']
   ) {
     tips.push(
-      `Since you've chosen to customize the theme, you should also explicitly install ${c.cyan(`vue`)} as a dev dependency.`
+      `Since you've chosen to customize the theme, you should also explicitly install ${c.cyan(`actview`)} as a dev dependency.`
     )
   }
 

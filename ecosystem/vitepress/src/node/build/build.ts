@@ -5,11 +5,11 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import pMap from 'p-map'
-import { packageDirectorySync } from 'package-directory'
 import * as vite from 'vite'
 import type { BuildOptions, Rollup } from 'vite'
 import { resolveConfig, type SiteConfig } from '../config'
-import { clearCache } from '../markdownToVue'
+import { clearPageCache } from '../markdown/page'
+import type { PageCompiler } from '../pageCompiler'
 import { slash, type Awaitable, type HeadConfig } from '../shared'
 import { deserializeFunctions, serializeFunctions } from '../utils/fnSerialize'
 import { task } from '../utils/task'
@@ -25,6 +25,10 @@ export async function build(
     base?: string
     mpa?: string
     onAfterConfigResolve?: (siteConfig: SiteConfig) => Awaitable<void>
+    /** @internal injectable for Node integration tests */
+    pageCompiler?: PageCompiler
+    /** @internal injectable for Node integration tests */
+    appEntries?: { client?: string; ssr?: string }
   } = {}
 ) {
   const start = Date.now()
@@ -48,8 +52,6 @@ export async function build(
   await buildOptions.onAfterConfigResolve?.(siteConfig)
   delete buildOptions.onAfterConfigResolve
 
-  const unlinkVue = linkVue()
-
   if (buildOptions.base) {
     siteConfig.site.base = buildOptions.base
     delete buildOptions.base
@@ -66,9 +68,16 @@ export async function build(
   }
 
   try {
+    const pageCompiler = buildOptions.pageCompiler
+    const appEntries = buildOptions.appEntries
+    delete buildOptions.pageCompiler
+    delete buildOptions.appEntries
+
     const { clientResult, serverResult, pageToHashMap } = await bundle(
       siteConfig,
-      buildOptions
+      buildOptions,
+      pageCompiler,
+      appEntries
     )
 
     if (process.env.BUNDLE_ONLY) {
@@ -174,7 +183,6 @@ export async function build(
       pageToHashMap
     )
   } finally {
-    unlinkVue()
     if (!process.env.DEBUG) {
       fs.rmSync(siteConfig.tempDir, {
         recursive: true,
@@ -186,27 +194,11 @@ export async function build(
 
   await generateSitemap(siteConfig)
   await siteConfig.buildEnd?.(siteConfig)
-  clearCache()
+  clearPageCache()
 
   siteConfig.logger.info(
     `build complete in ${((Date.now() - start) / 1000).toFixed(2)}s.`
   )
-}
-
-function linkVue() {
-  const root = packageDirectorySync()
-  if (root) {
-    const dest = path.resolve(root, 'node_modules/vue')
-    // if user did not install vue by themselves, link VitePress' version
-    if (!fs.existsSync(dest)) {
-      const src = path.dirname(createRequire(import.meta.url).resolve('vue'))
-      fs.ensureSymlinkSync(src, dest, 'junction')
-      return () => {
-        fs.unlinkSync(dest)
-      }
-    }
-  }
-  return () => {}
 }
 
 function generateMetadataScript(

@@ -1,15 +1,23 @@
+// 框架无关的 Markdown 页面管线。
+//
+// 负责：页面 Markdown 渲染、includes、动态参数、rewrites、frontmatter、
+// headers、标题/描述、lastUpdated、dead links、transformPageData 与缓存。
+//
+// 不负责：把页面源码组装成 Vue SFC 或 ActView 组件模块。页面模块组装属于
+// 独立的页面编译器；这里只产出 HTML、页面元数据和原始 env/blocks。
+
 import { resolveTitleFromToken } from '@mdit-vue/shared'
 import { createDebug } from 'obug'
 import fs from 'fs-extra'
 import { LRUCache } from 'lru-cache'
 import path from 'node:path'
-import type { SiteConfig } from './config'
+import type { SiteConfig } from '../config'
 import {
   createMarkdownRenderer,
   type MarkdownOptions,
   type MarkdownRenderer
-} from './markdown/markdown'
-import { getPageDataTransformer } from './plugins/dynamicRoutesPlugin'
+} from './markdown'
+import { getPageDataTransformer } from '../plugins/dynamicRoutesPlugin'
 import {
   EXTERNAL_URL_RE,
   getLocaleForPath,
@@ -18,21 +26,24 @@ import {
   type HeadConfig,
   type MarkdownEnv,
   type PageData
-} from './shared'
-import { getGitTimestamp } from './utils/getGitTimestamp'
-import { processIncludes } from './utils/processIncludes'
+} from '../shared'
+import { getGitTimestamp } from '../utils/getGitTimestamp'
+import { processIncludes } from '../utils/processIncludes'
 
 const debug = createDebug('vitepress:md')
-const cache = new LRUCache<string, MarkdownCompileResult>({ max: 1024 })
+const cache = new LRUCache<string, MarkdownPageResult>({ max: 1024 })
 
-export interface MarkdownCompileResult {
-  vueSrc: string
+export interface MarkdownPageResult {
+  /** markdown-it 渲染得到的 HTML。 */
+  html: string
   pageData: PageData
   deadLinks: { url: string; file: string; line?: number }[]
   includes: string[]
+  /** markdown-it 环境，保留原始 blocks 和插件元数据供页面编译器消费。 */
+  env: MarkdownEnv
 }
 
-export function clearCache(relativePath?: string) {
+export function clearPageCache(relativePath?: string) {
   if (!relativePath) {
     cache.clear()
     return
@@ -80,7 +91,7 @@ function getResolutionCache(siteConfig: SiteConfig) {
   }
 }
 
-export async function createMarkdownToVueRenderFn(
+export async function createMarkdownPageRenderFn(
   srcDir: string,
   options: MarkdownOptions = {},
   base = '/',
@@ -99,7 +110,7 @@ export async function createMarkdownToVueRenderFn(
     src: string,
     file: string,
     publicDir: string
-  ): Promise<MarkdownCompileResult> => {
+  ): Promise<MarkdownPageResult> => {
     const { pages, dynamicRoutes, rewrites, ts } =
       getResolutionCache(siteConfig)
 
@@ -113,7 +124,12 @@ export async function createMarkdownToVueRenderFn(
     file = rewrites.get(file) || file
     const relativePath = slash(path.relative(srcDir, file))
 
-    const cacheKey = JSON.stringify({ src, ts, relativePath })
+    const cacheKey = JSON.stringify({
+      src,
+      ts,
+      relativePath,
+      root: siteConfig?.root
+    })
     if (options.cache !== false) {
       const cached = cache.get(cacheKey)
       if (cached) {
@@ -135,7 +151,7 @@ export async function createMarkdownToVueRenderFn(
     )
 
     // resolve includes
-    let includes: string[] = []
+    const includes: string[] = []
     src = processIncludes(md, srcDir, src, fileOrig, includes, cleanUrls)
 
     const localeIndex = getLocaleForPath(siteConfig?.site, relativePath)
@@ -156,15 +172,13 @@ export async function createMarkdownToVueRenderFn(
       headers = [],
       linkLines = [],
       links = [],
-      sfcBlocks,
       title = ''
     } = env
     const contentLineOffset = countLineBreaks(
       content && src.endsWith(content) ? src.slice(0, -content.length) : ''
     )
 
-    // validate data.links
-    const deadLinks: MarkdownCompileResult['deadLinks'] = []
+    const deadLinks: MarkdownPageResult['deadLinks'] = []
     const recordDeadLink = (url: string, line?: number) => {
       deadLinks.push(
         line == null ? { url, file: fileOrig } : { url, file: fileOrig, line }
@@ -172,7 +186,7 @@ export async function createMarkdownToVueRenderFn(
     }
 
     function shouldIgnoreDeadLink(url: string) {
-      if (!siteConfig?.ignoreDeadLinks) {
+      if (!siteConfig.ignoreDeadLinks) {
         return false
       }
       if (siteConfig.ignoreDeadLinks === true) {
@@ -190,7 +204,7 @@ export async function createMarkdownToVueRenderFn(
       })
     }
 
-    if (links && siteConfig?.ignoreDeadLinks !== true) {
+    if (links && siteConfig.ignoreDeadLinks !== true) {
       const dir = path.dirname(file)
       for (const [index, rawUrl] of links.entries()) {
         let url = rawUrl
@@ -250,71 +264,12 @@ export async function createMarkdownToVueRenderFn(
       }
     }
 
-    const vueSrc = [
-      ...injectPageDataCode(
-        sfcBlocks?.scripts.map((item) => item.content) ?? [],
-        pageData
-      ),
-      `<template><div>${html}</div></template>`,
-      ...(sfcBlocks?.styles.map((item) => item.content) ?? []),
-      ...(sfcBlocks?.customBlocks.map((item) => item.content) ?? [])
-    ].join('\n')
-
     debug(`[render] ${file} in ${Date.now() - start}ms.`)
 
-    const result = { vueSrc, pageData, deadLinks, includes }
+    const result = { html, pageData, deadLinks, includes, env }
     if (options.cache !== false) cache.set(cacheKey, result)
     return result
   }
-}
-
-const scriptRE = /<\/script>/
-const scriptLangTsRE = /<\s*script[^>]*\blang=['"]ts['"][^>]*/
-const scriptSetupRE = /<\s*script[^>]*\bsetup\b[^>]*/
-const scriptClientRE = /<\s*script[^>]*\bclient\b[^>]*/
-const defaultExportRE = /((?:^|\n|;)\s*)export(\s*)default/
-const namedDefaultExportRE = /((?:^|\n|;)\s*)export(.+)as(\s*)default/
-
-function injectPageDataCode(tags: string[], data: PageData) {
-  const code = `\nexport const __pageData = JSON.parse(${JSON.stringify(
-    JSON.stringify(data)
-  )})`
-
-  const existingScriptIndex = tags.findIndex((tag) => {
-    return (
-      scriptRE.test(tag) &&
-      !scriptSetupRE.test(tag) &&
-      !scriptClientRE.test(tag)
-    )
-  })
-
-  const isUsingTS = tags.findIndex((tag) => scriptLangTsRE.test(tag)) > -1
-
-  if (existingScriptIndex > -1) {
-    const tagSrc = tags[existingScriptIndex]
-    // user has <script> tag inside markdown
-    // if it doesn't have export default it will error out on build
-    const hasDefaultExport =
-      defaultExportRE.test(tagSrc) || namedDefaultExportRE.test(tagSrc)
-    tags[existingScriptIndex] = tagSrc.replace(
-      scriptRE,
-      code +
-        (hasDefaultExport
-          ? ``
-          : `\nexport default {name:${JSON.stringify(data.relativePath)}}`) +
-        `</script>`
-    )
-  } else {
-    tags.unshift(
-      `<script ${
-        isUsingTS ? 'lang="ts"' : ''
-      }>${code}\nexport default {name:${JSON.stringify(
-        data.relativePath
-      )}}</script>`
-    )
-  }
-
-  return tags
 }
 
 const inferTitle = (
