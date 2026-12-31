@@ -2,9 +2,9 @@
   // ============================================================
   // 测试环境 TS 配置（test/*.test.tsx）
   // 继承 tsconfig.base.json 的 JSX（@actview/jsx）与 paths；
-  // include 只含 test，让编辑器 / tsc -p tsconfig.test.json
-  // 用正确 JSX runtime 检查测试文件（默认 react-jsx 会找
-  // react/jsx-runtime 报"找不到模块路径"）。
+  // include 只含 test，让 tsc -p tsconfig.test.json 用正确 JSX runtime
+  // 检查全部测试文件；各 packages/*/test/tsconfig.json 继承本配置，
+  // 让编辑器打开测试文件时也能选中 @actview/jsx 而不是 react/jsx-runtime。
   // ============================================================
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
