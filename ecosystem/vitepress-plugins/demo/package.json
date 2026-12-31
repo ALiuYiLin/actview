@@ -1,0 +1,65 @@
+{
+  "name": "@actview/vitepress-plugin-demo",
+  "version": "0.1.0",
+  "description": "ActView VitePress 的 :::demo 示例块：渲染示例组件、描述、可折叠源码与复制按钮",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/build/index.ts",
+      "default": "./src/build/index.ts"
+    },
+    "./runtime": {
+      "types": "./src/runtime/index.tsx",
+      "default": "./src/runtime/index.tsx"
+    },
+    "./style.css": "./src/runtime/style.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/runtime/style.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../scripts/build.mjs",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "markdown-it-container": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "devDependencies": {
+    "@actview/jsx": "workspace:*",
+    "@types/markdown-it-container": "^4.0.0",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/build/index.js",
+    "module": "./dist/build/index.js",
+    "types": "./dist/build/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/build/index.d.ts",
+        "import": "./dist/build/index.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime/index.d.ts",
+        "import": "./dist/runtime/index.js"
+      },
+      "./style.css": "./dist/runtime/style.css",
+      "./package.json": "./package.json"
+    }
+  }
+}

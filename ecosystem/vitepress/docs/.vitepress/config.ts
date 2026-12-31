@@ -1,4 +1,7 @@
 import { defineConfig } from '@actview/vitepress'
+import { demoPlugin } from '@actview/vitepress-plugin-demo'
+import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
+import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'
 import pkg from '../../package.json' with { type: 'json' }
 
 const version = pkg.version
@@ -36,7 +39,14 @@ export default defineConfig({
           return code.replaceAll('[!!code', '[!code')
         }
       }
-    ]
+    ],
+    config(md) {
+      // 本仓库的 docs 在 `ecosystem/vitepress/docs`，构建脚本的 cwd 是
+      // `ecosystem/vitepress`，因此这里传入相对 cwd 的绝对可用路径。
+      md.use(demoPlugin, { examplesDir: 'docs/examples' })
+      md.use(mermaidPlugin)
+      md.use(markmapPlugin)
+    }
   },
 
   themeConfig: {
@@ -160,6 +170,7 @@ function sidebarGuide() {
       collapsed: false,
       items: [
         { text: 'Markdown 扩展', link: 'markdown' },
+        { text: 'Markdown 插件', link: 'markdown-plugins' },
         { text: '资源处理', link: 'asset-handling' },
         { text: 'frontmatter', link: 'frontmatter' },
         { text: '在 Markdown 中使用 ActView', link: 'using-actview' },

@@ -238,6 +238,23 @@ export type AdditionalConfigLoader<ThemeConfig = any> = (
 
 // Manually declaring all properties as rollup-plugin-dts
 // is unable to merge augmented module declarations
+/**
+ * A module import requested by a markdown-it plugin through `env.imports`.
+ *
+ * The page compiler lifts the request to a module-level import in the
+ * generated ActView page module and treats `name` as a component binding, so
+ * plugin-generated tags such as `<Demo>` can be resolved without a manual
+ * `<script>` block on every page.
+ */
+export interface MarkdownImport {
+  /** The local binding name used in the generated page module. */
+  name: string
+  /** The exported name to import; defaults to `name`. */
+  as?: string
+  /** The module specifier to import from. */
+  from: string
+}
+
 export interface MarkdownEnv {
   /**
    * The raw Markdown content without frontmatter
@@ -268,6 +285,11 @@ export interface MarkdownEnv {
    * by the page compiler.
    */
   jsxStore?: { html: string }[]
+  /**
+   * Module imports requested by markdown-it plugins (for example the `:::demo`
+   * and `:::mermaid` containers). Consumed by the page compiler.
+   */
+  imports?: MarkdownImport[]
   /**
    * The title that extracted by `@mdit-vue/plugin-title`
    */
