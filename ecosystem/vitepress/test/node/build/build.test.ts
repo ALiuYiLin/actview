@@ -1,9 +1,7 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { build } from 'node/build/build'
-import type { PageCompiler } from 'node/pageCompiler'
 
 describe('node/build/build', () => {
   const roots: string[] = []
@@ -16,8 +14,13 @@ describe('node/build/build', () => {
     )
   })
 
-  test('builds and renders pages with an injected page compiler and app entries', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'vitepress-build-'))
+  test('builds ActView pages through markdownToActview and renders them with SSR', async () => {
+    // Keep the fixture under the package so the generated page can resolve the
+    // workspace's ActView peer dependencies from package/node_modules.
+    await mkdir(path.join(import.meta.dirname, '../../.temp'), {
+      recursive: true
+    })
+    const root = await mkdtemp(path.join(import.meta.dirname, '../../.temp/build-'))
     roots.push(root)
     const configDir = path.join(root, '.vitepress')
     await mkdir(configDir, { recursive: true })
@@ -28,35 +31,26 @@ describe('node/build/build', () => {
 
     const appEntries = {
       client: path.join(configDir, 'fixture-client.js'),
-      ssr: path.join(configDir, 'fixture-ssr.js')
+      ssr: path.join(configDir, 'fixture-ssr.tsx')
     }
     await writeFile(appEntries.client, 'export const clientReady = true\n')
     await writeFile(
       appEntries.ssr,
       [
-        "import * as page from '../index.md'",
+        "import { createElement } from '@actview/jsx'",
+        "import { renderToString } from 'actview'",
+        "import Page from '../index.md'",
         'export async function render() {',
-        '  return { content: page.__html, telemetry: "fixture" }',
+        '  return { content: renderToString(createElement(Page, null)) }',
         '}',
         ''
       ].join('\n')
     )
 
-    const compiler = vi.fn<PageCompiler>(async (page) => ({
-      code: [
-        `export const __pageData = JSON.parse(${JSON.stringify(JSON.stringify(page.pageData))})`,
-        `export const __html = ${JSON.stringify(page.html)}`,
-        'export default { fixture: true }',
-        ''
-      ].join('\n')
-    }))
-
     await build(root, {
-      pageCompiler: compiler,
       appEntries
     })
 
-    expect(compiler).toHaveBeenCalled()
     const html = await readFile(path.join(root, '.vitepress', 'dist', 'index.html'), 'utf8')
     expect(html).toContain('<h1 id="fixture-page"')
     expect(html).toContain('Fixture Page')

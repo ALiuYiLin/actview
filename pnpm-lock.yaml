@@ -95,16 +95,10 @@ importers:
       '@iconify/utils':
         specifier: ^3.1.4
         version: 3.1.8
-      '@mdit-vue/plugin-component':
-        specifier: ^3.0.2
-        version: 3.0.2
       '@mdit-vue/plugin-frontmatter':
         specifier: ^3.0.2
         version: 3.0.2
       '@mdit-vue/plugin-headers':
-        specifier: ^3.0.2
-        version: 3.0.2
-      '@mdit-vue/plugin-sfc':
         specifier: ^3.0.2
         version: 3.0.2
       '@mdit-vue/plugin-title':
@@ -1024,20 +1018,12 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
-  '@mdit-vue/plugin-component@3.0.2':
-    resolution: {integrity: sha512-Fu53MajrZMOAjOIPGMTdTXgHLgGU9KwTqKtYc6WNYtFZNKw04euSfJ/zFg8eBY/2MlciVngkF7Gyc2IL7e8Bsw==}
-    engines: {node: '>=20.0.0'}
-
   '@mdit-vue/plugin-frontmatter@3.0.2':
     resolution: {integrity: sha512-QKKgIva31YtqHgSAz7S7hRcL7cHXiqdog4wxTfxeQCHo+9IP4Oi5/r1Y5E93nTPccpadDWzAwr3A0F+kAEnsVQ==}
     engines: {node: '>=20.0.0'}
 
   '@mdit-vue/plugin-headers@3.0.2':
     resolution: {integrity: sha512-Z3PpDdwBTO5jlW2r617tQibkwtCc5unTnj/Ew1SCxTQaXjtKgwP9WngdSN+xxriISHoNOYzwpoUw/1CW8ntibA==}
-    engines: {node: '>=20.0.0'}
-
-  '@mdit-vue/plugin-sfc@3.0.2':
-    resolution: {integrity: sha512-dhxIrCGu5Nd4Cgo9JJHLjdNy2lMEv+LpimetBHDSeEEJxJBC4TPN0Cljn+3/nV1uJdGyw33UZA86PGdgt1LsoA==}
     engines: {node: '>=20.0.0'}
 
   '@mdit-vue/plugin-title@3.0.2':
@@ -3755,11 +3741,6 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.0
 
-  '@mdit-vue/plugin-component@3.0.2':
-    dependencies:
-      '@types/markdown-it': 14.2.0
-      markdown-it: 14.5.0
-
   '@mdit-vue/plugin-frontmatter@3.0.2':
     dependencies:
       '@mdit-vue/types': 3.0.2
@@ -3770,12 +3751,6 @@ snapshots:
   '@mdit-vue/plugin-headers@3.0.2':
     dependencies:
       '@mdit-vue/shared': 3.0.2
-      '@mdit-vue/types': 3.0.2
-      '@types/markdown-it': 14.2.0
-      markdown-it: 14.5.0
-
-  '@mdit-vue/plugin-sfc@3.0.2':
-    dependencies:
       '@mdit-vue/types': 3.0.2
       '@types/markdown-it': 14.2.0
       markdown-it: 14.5.0

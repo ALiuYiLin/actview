@@ -5,6 +5,10 @@ export * from './contentLoader'
 export type { DefaultTheme } from './defaultTheme'
 export * from './init/init'
 export * from './markdown/markdown'
+export {
+  createMarkdownToActviewPageCompiler,
+  markdownToActview
+} from './markdownToActview'
 export type {
   PageCompiler,
   PageCompilerContext,

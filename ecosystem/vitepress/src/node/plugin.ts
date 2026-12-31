@@ -25,6 +25,7 @@ import {
   createMarkdownPageRenderFn,
   type MarkdownPageResult
 } from './markdown/page'
+import { createMarkdownToActviewPageCompiler } from './markdownToActview'
 import type { PageCompiler } from './pageCompiler'
 import { dynamicRoutesPlugin } from './plugins/dynamicRoutesPlugin'
 import { localSearchPlugin } from './plugins/localSearchPlugin'
@@ -44,6 +45,22 @@ declare module 'vite' {
 const themeRE = /(?:^|\/)\.vitepress\/theme\/index\.(m|c)?(j|t)sx?$/
 const startsWithThemeRE = /^@theme(?:\/|$)/
 const docsearchRE = /\/docsearch\.css(?:$|\?)/
+const VIRTUAL_PAGE_PREFIX = 'virtual:vitepress-page:'
+const VIRTUAL_PAGE_SUFFIX = '.tsx'
+const RESOLVED_VIRTUAL_PAGE_PREFIX = '\0' + VIRTUAL_PAGE_PREFIX
+
+function toVirtualPageId(file: string) {
+  return `${VIRTUAL_PAGE_PREFIX}${Buffer.from(file).toString('base64url')}${VIRTUAL_PAGE_SUFFIX}`
+}
+
+function fromVirtualPageId(id: string) {
+  if (!id.startsWith(RESOLVED_VIRTUAL_PAGE_PREFIX)) return undefined
+  const encoded = id.slice(
+    RESOLVED_VIRTUAL_PAGE_PREFIX.length,
+    -VIRTUAL_PAGE_SUFFIX.length
+  )
+  return Buffer.from(encoded, 'base64url').toString('utf8')
+}
 
 const hashRE = /\.([-\w]+)\.js$/
 // matches client-side js blocks in MPA mode.
@@ -86,6 +103,8 @@ export async function createVitePressPlugin(
   let markdownToPage: Awaited<
     ReturnType<typeof createMarkdownPageRenderFn>
   >
+  const compilePage = pageCompiler ?? createMarkdownToActviewPageCompiler()
+  const pageModuleSources = new Map<string, string>()
   const actview = actviewPlugin(userActViewPluginOptions)
 
   const processClientJS = (code: string, id: string) => {
@@ -165,6 +184,9 @@ export async function createVitePressPlugin(
     },
 
     resolveId(id, importer, resolveOptions) {
+      if (id.startsWith(VIRTUAL_PAGE_PREFIX)) {
+        return '\0' + id
+      }
       if (id === SITE_DATA_ID) {
         return SITE_DATA_REQUEST_PATH
       }
@@ -178,6 +200,16 @@ export async function createVitePressPlugin(
     },
 
     load(id) {
+      if (id.startsWith(RESOLVED_VIRTUAL_PAGE_PREFIX)) {
+        const file = fromVirtualPageId(id)
+        const code = file == null ? undefined : pageModuleSources.get(file)
+        if (code == null) {
+          throw new Error(
+            `[vitepress] Markdown page module "${id}" was loaded before its source was transformed`
+          )
+        }
+        return code
+      }
       if (id === SITE_DATA_REQUEST_PATH) {
         let data = siteData
         // head info is not needed by the client in production build
@@ -198,9 +230,10 @@ export async function createVitePressPlugin(
       if (docsearchRE.test(normalizePath(id))) {
         return code.replaceAll('[data-theme=dark]', '.dark')
       }
-      if (id.endsWith('.md')) {
-        const relativePath = path.posix.relative(slash(srcDir), slash(id))
-        const page = await markdownToPage(code, id, config.publicDir)
+      const file = id.split('?')[0]
+      if (file.endsWith('.md')) {
+        const relativePath = path.posix.relative(slash(srcDir), slash(file))
+        const page = await markdownToPage(code, file, config.publicDir)
         const { deadLinks, includes, pageData } = page
         allDeadLinks.push(...deadLinks)
         if (includes.length) {
@@ -225,17 +258,27 @@ export async function createVitePressPlugin(
             data: payload
           })
         }
-        if (!pageCompiler) {
-          throw new Error(
-            `[vitepress] no page compiler is configured for Markdown page ${id}`
-          )
-        }
-        const compiled = await pageCompiler(page, {
-          id,
+        const compiled = await compilePage(page, {
+          id: file,
           siteConfig,
           ssr
         })
-        return processClientJS(compiled.code, id)
+        const source = processClientJS(compiled.code, file)
+        pageModuleSources.set(file, source)
+        const virtualId = toVirtualPageId(file)
+        // HMR: force the virtual page module to reload with the new generated
+        // TSX on the next request. The actual .md module remains the facade and
+        // keeps VitePress' existing page chunk identification.
+        const virtualModuleId = '\0' + virtualId
+        const moduleGraph = (this.environment as any)?.moduleGraph
+        const virtualModule = moduleGraph?.getModuleById?.(virtualModuleId)
+        if (virtualModule) {
+          moduleGraph.invalidateModule(virtualModule)
+        }
+        return [
+          `export * from ${JSON.stringify(virtualId)}`,
+          `export { default } from ${JSON.stringify(virtualId)}`
+        ].join('\n')
       }
     },
 

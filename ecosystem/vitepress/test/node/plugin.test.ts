@@ -77,16 +77,43 @@ describe('node/plugin', () => {
     const page = compiler.mock.calls[0][0]
     expect(page.html).toContain('<h1')
     expect(page.pageData.title).toBe('Hello')
-    expect(result).toContain('export const __html')
-    expect(result).toContain('<h1')
+    const virtualId = extractVirtualPageId(result)
+    expect(virtualId).toMatch(/^virtual:vitepress-page:.*\.tsx$/)
+    expect(await loadVirtualPage(plugin, virtualId)).toBe(
+      (await compiler.mock.results[0].value).code
+    )
   })
 
-  test('fails clearly when no page compiler is configured', async () => {
+  test('uses markdownToActview by default and hands TSX to Vite as a virtual module', async () => {
     const { plugin, file } = await setup()
 
-    await expect(transform(plugin, '# Hello', file)).rejects.toThrow(
-      /no page compiler is configured/
+    const result = await transform(plugin, '# Hello\n\nBody.', file)
+    const virtualId = extractVirtualPageId(result)
+    const source = await loadVirtualPage(plugin, virtualId)
+
+    expect(source).toContain('export const __pageData')
+    expect(source).toContain('export default function Page()')
+    expect(source).toContain('<div>')
+    expect(source).toContain('<h1')
+    expect(source).not.toContain('dangerouslySetInnerHTML')
+    expect(source).not.toContain('@mdit-vue/plugin-sfc')
+  })
+
+  test('refreshes the virtual page source when Markdown changes', async () => {
+    const { plugin, file } = await setup()
+
+    const first = extractVirtualPageId(await transform(plugin, '# First', file))
+    const firstSource = await loadVirtualPage(plugin, first)
+
+    const second = extractVirtualPageId(
+      await transform(plugin, '# Second', file)
     )
+    const secondSource = await loadVirtualPage(plugin, second)
+
+    expect(second).toBe(first)
+    expect(firstSource).toContain('First')
+    expect(secondSource).toContain('Second')
+    expect(secondSource).not.toBe(firstSource)
   })
 
   test('watches Markdown includes through the page core', async () => {
@@ -153,3 +180,13 @@ describe('node/plugin', () => {
     })
   })
 })
+
+function extractVirtualPageId(code: string): string {
+  const match = /from "(virtual:vitepress-page:[^"]+\.tsx)"/.exec(code)
+  if (!match) throw new Error(`virtual page id not found in:\n${code}`)
+  return match[1]
+}
+
+async function loadVirtualPage(plugin: Plugin, virtualId: string) {
+  return (plugin.load as any).call({}, '\0' + virtualId)
+}

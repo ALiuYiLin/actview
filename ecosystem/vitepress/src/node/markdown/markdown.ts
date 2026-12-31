@@ -1,8 +1,4 @@
 import {
-  componentPlugin,
-  type ComponentPluginOptions
-} from '@mdit-vue/plugin-component'
-import {
   frontmatterPlugin,
   type FrontmatterPluginOptions
 } from '@mdit-vue/plugin-frontmatter'
@@ -10,7 +6,6 @@ import {
   headersPlugin,
   type HeadersPluginOptions
 } from '@mdit-vue/plugin-headers'
-import { sfcPlugin, type SfcPluginOptions } from '@mdit-vue/plugin-sfc'
 import { titlePlugin } from '@mdit-vue/plugin-title'
 import { tocPlugin, type TocPluginOptions } from '@mdit-vue/plugin-toc'
 import { slugify as defaultSlugify } from '@mdit-vue/shared'
@@ -186,20 +181,10 @@ export interface MarkdownOptions extends MarkdownItAsyncOptions {
    */
   headers?: HeadersPluginOptions | boolean
   /**
-   * Options for `@mdit-vue/plugin-sfc`
-   * @see https://github.com/mdit-vue/mdit-vue/tree/main/packages/plugin-sfc
-   */
-  sfc?: SfcPluginOptions
-  /**
    * Options for `@mdit-vue/plugin-toc`
    * @see https://github.com/mdit-vue/mdit-vue/tree/main/packages/plugin-toc
    */
   toc?: TocPluginOptions
-  /**
-   * Options for `@mdit-vue/plugin-component`
-   * @see https://github.com/mdit-vue/mdit-vue/tree/main/packages/plugin-component
-   */
-  component?: ComponentPluginOptions
   /**
    * Options for `markdown-it-container`
    * @see https://github.com/markdown-it/markdown-it-container
@@ -282,7 +267,6 @@ export async function createMarkdownRenderer(
   const slugify = options.anchor?.slugify ?? defaultSlugify
 
   // custom plugins
-  componentPlugin(md, options.component)
   preWrapperPlugin(md, {
     codeCopyButtonTitle,
     languageLabel: options.languageLabel
@@ -364,7 +348,6 @@ export async function createMarkdownRenderer(
     })
   }
 
-  sfcPlugin(md, options.sfc)
   titlePlugin(md)
   tocPlugin(md, {
     slugify,
