@@ -8,10 +8,10 @@
 
 export {
   defineComponent,
-  type ComponentObject,
   type SetupContext,
   type ComponentOptions,
 } from './component'
+export type { Component } from '@actview/jsx'
 export {
   getCurrentInstance,
   useId,

@@ -17,5 +17,5 @@ export {
   ACTVIEW_FRAGMENT_TYPE
 } from './runtime/factory.js'
 
-// types/ 汇总公共类型（内部组件类型不从公共入口导出）
+// types/ 汇总公共类型（Component 为编译产物与 defineComponent 的唯一组件视图）
 export * from './types/index.js'

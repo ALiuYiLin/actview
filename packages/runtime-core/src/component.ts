@@ -6,11 +6,7 @@
 // ref 沿 Vue 语义：元素 ref → DOM，组件 ref → 组件实例，不进入 props。
 // ============================================================
 
-/** 编译产物在运行时的内部形状（render 自己持有，不依赖 jsx 的内部导出） */
-export interface ComponentObject<P = any> {
-  readonly __setup: (props: P, ctx?: any) => any
-  readonly name?: string
-}
+import type { Component } from '@actview/jsx'
 
 /** setup 上下文：注入表（provide/inject） */
 export interface SetupContext {
@@ -26,8 +22,6 @@ export interface ComponentOptions<Props = Record<string, any>> {
   name?: string
 }
 
-type ComponentOptionsResult<Props> = ComponentObject<Props> & ((props: Props & Record<string, any>) => any)
-
 /** 函数形态 setup 的 props：取第一个参数；无参数 setup 允许任意 props */
 type SetupProps<Setup extends (...args: any[]) => any> =
   Parameters<Setup> extends []
@@ -36,21 +30,20 @@ type SetupProps<Setup extends (...args: any[]) => any> =
 
 /**
  * defineComponent(options)：对象形态（setup(props, ctx)）。
- * 产物 { __setup }，类型层面伪装 call signature：
- * 让产物能通过 JSX 类型检查，运行时仍是普通对象（as 断言无运行时代码）。
+ * 返回 @actview/jsx 统一的 Component 视图，运行时仍是 { __setup } 对象。
  */
 export function defineComponent<Props = Record<string, any>>(
   options: ComponentOptions<Props>,
   name?: string
-): ComponentOptionsResult<Props>
+): Component<Props & Record<string, any>>
 
 /**
- * defineComponent(setup)：函数形态。产物 { __setup }。
+ * defineComponent(setup)：函数形态。返回同一个 Component 视图。
  */
 export function defineComponent<Setup extends (...args: any[]) => any>(
   setup: Setup,
   name?: string
-): ComponentObject<SetupProps<Setup>> & ((props: SetupProps<Setup>) => any)
+): Component<SetupProps<Setup>>
 
 export function defineComponent(opt: any, name?: string) {
   if (typeof opt === 'function') {
