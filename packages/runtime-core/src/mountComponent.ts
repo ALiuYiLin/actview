@@ -23,11 +23,11 @@ import {
   runComponentSetup,
   runComponentRender,
 } from './componentSetup'
+import type { InternalVNode } from './vnode'
 import type {
-  InternalVNode,
   InternalComponentInstance,
   SuspenseContext,
-} from './internal-types'
+} from './instance-types'
 
 type MountingComponentType =
   | ((props: any) => any)

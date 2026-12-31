@@ -7,10 +7,8 @@
 //   协议保持平台无关：宿主节点类型使用 any，具体操作由各平台实现。
 // ============================================================
 
-import type {
-  InternalVNode,
-  InternalComponentInstance,
-} from './internal-types'
+import type { InternalVNode } from './vnode'
+import type { InternalComponentInstance } from './instance-types'
 
 export interface BuiltinHandler {
   mount(

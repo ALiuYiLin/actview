@@ -34,7 +34,12 @@ export {
 } from './lifecycle'
 export { createContext, type Context } from './context'
 export { useProp, useProps } from './useProps'
-export type { ComponentInstance } from './instance-types'
+export type {
+  ComponentInstance,
+  ComponentSetupState,
+  InternalComponentInstance,
+  SuspenseContext,
+} from './instance-types'
 export {
   Fragment,
   Text,
@@ -47,6 +52,9 @@ export {
   type VNodeChild,
   type VNodeChildren,
   type LazyVNode,
+  type InternalVNode,
+  type KeepAliveMeta,
+  type TransitionGroupMeta,
   isComponentVNode,
   toVNode,
   normalizeChildren,
@@ -70,7 +78,6 @@ export {
   runComponentSetup,
   runComponentRender,
 } from './componentSetup'
-export type { ComponentSetupState } from './instance-types'
 export {
   setCurrentInstance,
   setCurrentRenderingInstance,
@@ -90,10 +97,3 @@ export {
   getBuiltin,
   type BuiltinHandler,
 } from './builtins'
-export type {
-  InternalVNode,
-  InternalComponentInstance,
-  KeepAliveMeta,
-  TransitionGroupMeta,
-  SuspenseContext,
-} from './internal-types'

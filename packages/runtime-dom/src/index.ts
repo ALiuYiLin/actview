@@ -33,8 +33,14 @@ export {
 export {
   hydrateRoot,
   hydrateChildren,
-  type HydrateCursor,
 } from './hydrate'
+export type {
+  EventInvoker,
+  ControlledState,
+  InternalElement,
+  HydrateCursor,
+  HydrateContext,
+} from './types'
 export {
   registerTransitionLeave,
   playTransitionLeave,

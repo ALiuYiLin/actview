@@ -2,7 +2,7 @@ import { normalizeClass, normalizeStyleValue, resolveAttr } from '@actview/share
 import { SVG_NS } from './dom'
 import { patchEvent } from './events'
 import { trackControlled, setSelectValue, setInputValue } from './forms'
-import type { InternalElement } from './internal-types'
+import type { InternalElement } from '../types'
 
 // ============================================================
 // DOM 属性 — patchProps / setProp（class/style/表单/aria/data）

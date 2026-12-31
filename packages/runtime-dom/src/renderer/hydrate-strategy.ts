@@ -1,7 +1,7 @@
 import { applyRef } from './dom'
 import { patchProps } from './props'
 import type { InternalVNode } from '@actview/runtime-core'
-import type { HydrateCursor } from './internal-types'
+import type { HydrateCursor } from '../types'
 
 /** 水合不匹配：客户端优先重建 */
 export function warnMismatch(msg: string) {

@@ -23,7 +23,7 @@ import { patchProps } from './props'
 import { setSelectValue, setInputValue } from './forms'
 import { createChildren } from './children'
 import { unmount } from './unmount'
-import type { HydrateContext } from './internal-types'
+import type { HydrateContext } from '../types'
 import { hydrateTextNode, matchHydrateElement } from './hydrate-strategy'
 
 // ------------------------------------------------------------

@@ -1,5 +1,11 @@
-import type { EffectScope } from '@actview/reactivity'
-import type { VNode } from './vnode'
+import type { EffectScope, Ref } from '@actview/reactivity'
+import type { VNode, InternalVNode } from './vnode'
+
+/** Suspense 注册上下文 */
+export interface SuspenseContext {
+  register(): void
+  resolve(): void
+}
 
 /**
  * 组件 setup 阶段共享状态（客户端组件实例与 SSR 伪实例共用）。
@@ -37,8 +43,7 @@ export interface ComponentSetupState {
 
 /**
  * 客户端组件实例基础类型（getCurrentInstance 的返回类型）。
- * ErrorBoundary/Suspense 等组件注册的内部字段见 internal-types.ts 的
- * InternalComponentInstance。
+ * ErrorBoundary/Suspense 等运行时字段见 InternalComponentInstance。
  */
 export interface ComponentInstance extends ComponentSetupState {
   setup: (props: any) => () => any
@@ -54,4 +59,15 @@ export interface ComponentInstance extends ComponentSetupState {
   isActive: () => boolean
   /** 客户端组件 scope：setup 期间的 watch/computed/render effect 注册于此，卸载时统一停止 */
   scope: EffectScope
+}
+
+/** 运行时组件实例：在公共 ComponentInstance 形状上补充内部字段 */
+export interface InternalComponentInstance extends ComponentInstance {
+  subTree: InternalVNode | null
+  parent: InternalComponentInstance | null
+  props: Record<string, any>
+  /** ErrorBoundary 注册的错误 ref */
+  errorRef?: Ref<unknown>
+  /** Suspense 注册的上下文 */
+  suspenseCtx?: SuspenseContext
 }

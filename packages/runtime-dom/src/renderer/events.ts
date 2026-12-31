@@ -1,6 +1,6 @@
 import { nextTick } from '@actview/reactivity'
 import { restoreControlledState } from './forms'
-import type { EventInvoker, InternalElement } from './internal-types'
+import type { EventInvoker, InternalElement } from '../types'
 
 // ------------------------------------------------------------
 // 事件系统：addEventListener + capture + invoker 统一解绑（参考 Vue 3 patchEvent）

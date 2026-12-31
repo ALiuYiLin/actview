@@ -4,7 +4,7 @@ import type {
 } from '@actview/runtime-core'
 
 /**
- * DOM 元素上的框架内部扩展字段（只在 runtime-dom 内部使用）。
+ * DOM 元素上的运行时扩展字段。
  * 额外字段均为可选，普通 Element 可直接传入。
  */
 

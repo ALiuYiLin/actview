@@ -4,6 +4,7 @@
 // ============================================================
 
 import type { VNode } from '@actview/jsx'
+import type { InternalComponentInstance } from './instance-types'
 
 export type {
   VNode,
@@ -16,6 +17,29 @@ export type VNodeChild = VNode | string | number | boolean | null | undefined
 export type VNodeChildren = VNodeChild | VNodeChild[]
 /** 组件 setup 返回的 render 函数类型 */
 export type LazyVNode = () => VNode
+
+/** KeepAlive 挂在 VNode 上的缓存元数据 */
+export interface KeepAliveMeta {
+  cache: Map<unknown, InternalVNode>
+  /** 隐藏容器：平台无关层暂用 unknown，DOM 实现在 runtime-dom 收窄 */
+  storage: unknown
+  key: unknown
+  max?: number
+}
+
+/** TransitionGroup 挂在 VNode 上的元数据 */
+export interface TransitionGroupMeta {
+  name?: string
+}
+
+/** 运行时 VNode：在公共 VNode 形状上补充组件与渲染器内部字段 */
+export interface InternalVNode extends VNode {
+  component?: InternalComponentInstance
+  /** patchChildren 缓存的 vnode 列表（含条件渲染产生的 null 占位） */
+  __avChildren?: (InternalVNode | null)[]
+  __keepAlive?: KeepAliveMeta
+  __transitionGroup?: TransitionGroupMeta
+}
 
 const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
 

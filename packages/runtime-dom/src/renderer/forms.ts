@@ -3,7 +3,7 @@
 // ============================================================
 
 import { registerPostFlushHook } from '@actview/reactivity'
-import type { InternalElement } from './internal-types'
+import type { InternalElement } from '../types'
 
 /** 受控元素注册表：渲染提交后统一还原（对齐 React commit 阶段 updateInput——
  *  覆盖自动填充/脚本改 DOM 等非事件场景；事件后检查见 patchEvent，两者互补） */

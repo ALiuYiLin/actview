@@ -1,5 +1,7 @@
-import type { ComponentInstance } from './instance-types'
-import type { InternalComponentInstance } from './internal-types'
+import type {
+  ComponentInstance,
+  InternalComponentInstance,
+} from './instance-types'
 import { markErrorHandled } from '@actview/reactivity'
 
 export type ErrorType = string

@@ -25,10 +25,10 @@ import type {
 import type {
   HydrateContext,
   HydrateCursor,
-} from './renderer/internal-types'
+} from './types'
 import { cleanupRemaining } from './renderer/hydrate-strategy'
 
-export type { HydrateCursor } from './renderer/internal-types'
+export type { HydrateCursor } from './types'
 
 /** 客户端水合入口：容器已有 SSR 输出的 DOM */
 export function hydrate(vnode: InternalVNode, container: Element) {
