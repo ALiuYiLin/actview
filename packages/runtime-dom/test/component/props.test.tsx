@@ -275,9 +275,9 @@ describe('场景 4：依赖隔离', () => {
 })
 
 // ============================================================
-// test/verify.test.tsx — 场景 27：props 全量 + 显式透传
+// test/verify.test.tsx — 场景 27：props 全量 + 根节点属性透传
 // ============================================================
-describe('场景 27：props 全量 + 显式透传', () => {
+describe('场景 27：props 全量 + 根节点属性透传', () => {
   it('props 全量进 setup：业务 props 与 class 都能读到', () => {
     let captured: any
     function Content(props: any) {
@@ -293,7 +293,7 @@ describe('场景 27：props 全量 + 显式透传', () => {
     expect(captured.features).toEqual([1, 2])
   })
 
-  it('不显式透传：外部 class/属性不落根元素（方案 3 核心语义）', () => {
+  it('默认透传白名单：class 落根，title 等非白名单属性不落根（props 仍保留）', () => {
     function Content(props: any) {
       return <div class="content-body">{props.children}</div>
     }
@@ -302,11 +302,11 @@ describe('场景 27：props 全量 + 显式透传', () => {
     }
     const host = mountId('#s27b', App)
     const root = host.querySelector('.content-body')!
-    expect(root.classList.contains('vp-doc')).toBe(false)
+    expect(root.classList.contains('vp-doc')).toBe(true)
     expect(root.getAttribute('title')).toBeNull()
   })
 
-  it('显式 {...props} 透传：class/属性落根', () => {
+  it('显式 {...props} 透传：title/data-* 落根，class 仍自动合并', () => {
     function Panel(props: any) {
       return <div {...props} class="panel">P</div>
     }
@@ -315,8 +315,8 @@ describe('场景 27：props 全量 + 显式透传', () => {
     }
     const host = mountId('#s27c', App)
     const div = host.querySelector('.panel')!
-    // spread 在前、class 在后 → 自带 class 覆盖外部
-    expect(div.className).toBe('panel')
+    // class 是默认自动透传属性：组件自带 class 与外部 class 合并，不因 spread 顺序丢弃。
+    expect(div.className).toBe('panel extra')
     expect(div.getAttribute('title')).toBe('t')
     expect(div.getAttribute('data-x')).toBe('1')
   })

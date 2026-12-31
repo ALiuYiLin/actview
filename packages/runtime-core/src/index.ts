@@ -39,6 +39,7 @@ export { useProp, useProps } from './useProps'
 export type {
   AppConfig,
   AppContext,
+  InheritAttrs,
   ComponentInstance,
   ComponentContextValues,
   ComponentSetupState,
@@ -102,3 +103,8 @@ export {
   getBuiltin,
   type BuiltinHandler,
 } from './builtins'
+export {
+  DEFAULT_INHERIT_ATTRS,
+  resolveInheritAttrs,
+  applyInheritAttrsToRoot,
+} from './inheritAttrs'

@@ -6,6 +6,7 @@
 - `createContext` / `useContext`（React 风格上下文）
 - `getCurrentInstance`、`useId`、`useProp` / `useProps`
 - 公共 VNode 类型与创建工具（`Fragment` / `Text` / `createTextVNode` / `createFragmentVNode`）
+- 根节点属性透传：全局 `inheritAttrs` 白名单默认 `class` / `style` / `data-v-*`，属性保留在 props 中，同时镜像到唯一根节点
 
 不包含任何 DOM 操作；DOM 实现见 `@actview/runtime-dom`，SSR 见 `@actview/server-renderer`。
 
@@ -27,6 +28,7 @@
 - 组件挂载与更新：`mountComponent` / `updateProps` / `queuePostHooks`
 - 内置组件协议：`registerBuiltin` / `getBuiltin` / `BuiltinHandler`
 - VNode 内部工具：`toVNode` / `normalizeChildren` / `resolveDynamicVNode` / `getChildren`
+- 根节点属性透传：`DEFAULT_INHERIT_ATTRS` / `resolveInheritAttrs` / `applyInheritAttrsToRoot`
 - 内部类型：`RendererDeps` / `InternalVNode` / `InternalComponentInstance` 等
 
 ## 当前边界
@@ -39,6 +41,7 @@ VNode 的 DOM diff / keyed patch 依赖具体宿主节点操作，当前保留�
 
 - `@actview/reactivity`
 - `@actview/jsx`（VNode 类型契约）
+- `@actview/shared`（class/style 归一化）
 
 ## 开发
 
