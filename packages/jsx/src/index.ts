@@ -13,10 +13,9 @@ export {
   createElement,
   isValidElement,
   Fragment,
-  REACT_ELEMENT_TYPE,
-  REACT_FRAGMENT_TYPE
-} from './jsxFactory.js'
+  ACTVIEW_ELEMENT_TYPE,
+  ACTVIEW_FRAGMENT_TYPE
+} from './runtime/factory.js'
 
-// types.ts 全部为类型定义——用 export *（tsup 多 entry 的 dts 构建
-// 对具名类型再导出 `export type {...} from` 解析失败，见 release 修复记录）
-export * from './types.js'
+// types/ 汇总公共类型（Component 为编译产物与 defineComponent 的唯一组件视图）
+export * from './types/index.js'

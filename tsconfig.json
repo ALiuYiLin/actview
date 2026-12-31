@@ -1,12 +1,15 @@
 {
   "extends": "./tsconfig.base.json",
   "include": [
-    "src",
-    "packages/jsx/src/global.ts",
-    "packages/core",
-    "packages/hooks-react",
-    "packages/router",
-    "plugins/*/src",
-    "plugins/*/test"
-  ]
+    "packages/shared",
+    "packages/actview",
+    "packages/jsx/src",
+    "packages/components",
+    "packages/reactivity",
+    "packages/runtime-core",
+    "packages/runtime-dom",
+    "packages/server-renderer",
+    "packages/compiler"
+  ],
+  "exclude": ["packages/*/test", "packages/*/dist"]
 }

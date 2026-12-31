@@ -1,0 +1,21 @@
+{
+  "name": "actview-playground-csr",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@actview/jsx": "workspace:*",
+    "actview": "workspace:*"
+  },
+  "devDependencies": {
+    "@actview/compiler": "workspace:*",
+    "@types/node": "^26.0.1",
+    "typescript": "~6.0.2",
+    "vite": "^6.4.3"
+  }
+}

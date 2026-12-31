@@ -1,0 +1,335 @@
+import type { VNode, VNodeChild } from '@actview/runtime-core'
+import type {
+  ComponentContextValues,
+  ComponentSetupState,
+} from '@actview/runtime-core'
+import {
+  createComponentProps,
+  createComponentSetupState,
+  runComponentSetup,
+  runComponentRender,
+  getBuiltin,
+  isComponentVNode,
+  resolveVNodeKind,
+} from '@actview/runtime-core'
+import {
+  normalizeClass,
+  normalizeStyleValue,
+  resolveAttr,
+} from '@actview/shared'
+
+// ============================================================
+// renderToString — 构建期/SSR 前置：VNode 树 → HTML 字符串
+//   纯函数序列化，无 DOM 依赖，可在 Node 端（构建脚本/SSR）使用
+//
+// 能力范围（静态生成语义）：
+//   - 字符串标签    =》 <div class="..." style="...">children</div>
+//   - Fragment      =》 子节点拼接
+//   - 文本/数字     =》 HTML 转义
+//   - 组件          =》 调用 __setup(props) 拿 render，再 render() 递归
+//                      （构建期要求组件无副作用；响应式/事件在静态输出中不生效）
+//   - 事件属性 on*  =》 跳过（静态 HTML 无事件）
+//   - class/style/value/checked 等 =》 对齐运行时 setProp 语义输出属性
+//   - void 元素（input/br/img/hr/meta/link 等）=》 不输出闭合标签
+// ============================================================
+
+/** void 元素：HTML 规范中无内容、不闭合 */
+const VOID_ELEMENTS = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'param',
+  'source',
+  'track',
+  'wbr'
+])
+
+/** SSR 渲染上下文 id 状态：每次 renderToString 调用新建（无模块级共享 →
+ *  并发请求安全）。uid 按树遍历序分配（与客户端 mountComponent 遍历序一致，
+ *  hydrate 前重置 uid → 两端 useId 相同）；seq 是实例级（组件 setup 状态 __idSeq）。 */
+interface SsrIdState {
+  uid: number
+}
+
+/** 同步 / 异步 SSR 共用的组件准备：props 过滤 + 伪实例状态 + setup 执行 */
+function prepareSsrComponent(
+  type: any,
+  props: Record<string, any> | null | undefined,
+  parentContextValues: ComponentContextValues | undefined,
+  idState: SsrIdState,
+): { state: ComponentSetupState; render: any } {
+  const setup = typeof type === 'function' ? type : (type as any).__setup
+  const name =
+    (typeof type === 'function' ? type.name : (type as any)?.name) ||
+    'Anonymous'
+  const ssrProps = createComponentProps(props)
+  const state = createComponentSetupState({
+    id: ++idState.uid,
+    name,
+    props: ssrProps,
+    parent: null,
+    contextValues: parentContextValues ?? new Map(),
+    scope: null,
+  })
+  const render = runComponentSetup(state, setup, ssrProps, { ssr: true })
+  return { state, render }
+}
+
+/** HTML 文本/属性转义 */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** style 对象 → "k:v;k2:v2" 字符串（camelCase 键原样输出；
+ *  undefined/null/false 跳过、数字非 unitless 补 px——与客户端 CSSOM 一致） */
+function stringifyStyle(
+  style: string | Record<string, string | number | undefined | null | boolean>
+): string {
+  if (typeof style === 'string') return style
+  if (!style) return ''
+  const parts: string[] = []
+  for (const k of Object.keys(style)) {
+    const v = normalizeStyleValue(k, style[k])
+    if (v != null) parts.push(`${k}:${v}`)
+  }
+  return parts.join(';')
+}
+
+/** 归一化 children：单值 → 数组 */
+function toChildrenArray(children: any): any[] {
+  if (children == null || typeof children === 'boolean') return []
+  return Array.isArray(children) ? children : [children]
+}
+
+/** 是否为合法 VNode */
+function isVNode(node: any): node is VNode {
+  return !!node && typeof node === 'object' && typeof node.$$typeof === 'symbol'
+}
+
+/** 递归序列化单个节点；parentContextValues 沿树向下传递（子组件共享父 Context 表，对齐运行时） */
+function serializeNode(
+  node: any,
+  parentContextValues: ComponentContextValues | undefined,
+  idState: SsrIdState,
+): string {
+  if (node == null || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') {
+    return escapeHtml(String(node))
+  }
+  if (Array.isArray(node)) {
+    return node.map((n) => serializeNode(n, parentContextValues, idState)).join('')
+  }
+  if (!isVNode(node)) return ''
+
+  const { type, props } = node
+  const kind = resolveVNodeKind(node)
+
+  // Fragment：拼接子节点
+  if (kind === 'fragment') {
+    return toChildrenArray(props?.children)
+      .map((n) => serializeNode(n, parentContextValues, idState))
+      .join('')
+  }
+  if (kind === 'text') {
+    return escapeHtml(String(node.props?.text ?? ''))
+  }
+
+  // 内置组件：按注册协议序列化
+  if (kind === 'builtin') {
+    const builtin = getBuiltin(type)
+    if (builtin?.serialize) {
+      return builtin.serialize(node, (n) =>
+        serializeNode(n, parentContextValues, idState)
+      )
+    }
+    if (!isComponentVNode(node)) return ''
+  }
+
+  // 组件：__setup(props) 拿 render =》 render() 递归（构建期静态，无响应式上下文）
+  //   type 形态：Babel 转换 =》 defineComponent 产物（对象 { __setup }）；
+  //   也兼容函数形态（__setup 属性或直接调用）
+  const isComponent =
+    kind === 'component' || (kind === 'builtin' && isComponentVNode(node))
+  if (isComponent) {
+    const { state, render } = prepareSsrComponent(
+      type,
+      props,
+      parentContextValues,
+      idState,
+    )
+    // onServerPrefetch：SSR 阶段同步执行预取钩子（异步 Promise 无法等待，尽力而为）
+    for (const hook of state.serverPrefetch) hook()
+    // render 求值窗口（对齐运行时渲染期实例上下文）：
+    // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
+    return runComponentRender(state, () => {
+      if (typeof render === 'function') {
+        return serializeNode(render(), state.contextValues, idState)
+      }
+      // setup 直接返回 vnode（兼容简写）
+      return serializeNode(render, state.contextValues, idState)
+    })
+  }
+
+  // 原生标签
+  if (kind !== 'element') return ''
+  const tag = type as string
+  const attrs = serializeAttrs(props, tag)
+  const children = toChildrenArray(props?.children)
+    .map((n) => serializeNode(n, parentContextValues, idState))
+    .join('')
+  if (VOID_ELEMENTS.has(tag)) return `<${tag}${attrs}>`
+  return `<${tag}${attrs}>${children}</${tag}>`
+}
+
+/** 属性 → 属性字符串（事件跳过、React 分组决策 resolveAttr 双端同源） */
+function serializeAttrs(
+  props: Record<string, any> | null | undefined,
+  tag: string,
+): string {
+  if (!props) return ''
+  let out = ''
+  for (const key of Object.keys(props)) {
+    if (key === 'children' || key === 'key' || key === 'ref') continue
+    if (key.startsWith('on')) continue // 事件不输出
+    const value = props[key]
+    // aria-* / data-*：布尔值字符串化（对齐运行时 setProp：true→"true"、
+    // false→"false" 不移除；null/undefined 不输出）
+    if (/^(aria|data)-/.test(key)) {
+      if (value == null) continue
+      out += ` ${key}="${escapeHtml(
+        value === true ? 'true' : value === false ? 'false' : String(value),
+      )}"`
+      continue
+    }
+    if (key === 'style') {
+      const s = stringifyStyle(value)
+      if (s) out += ` style="${escapeHtml(s)}"`
+      continue
+    }
+    if (key === 'className' || key === 'class') {
+      // class 数组/对象合并（对齐运行时 normalizeClass）
+      const cls = normalizeClass(value)
+      if (cls) out += ` class="${escapeHtml(cls)}"`
+      continue
+    }
+    // React 分组决策（与客户端 setProp 同一套：resolveAttr）
+    const resolved = resolveAttr(key, value, tag)
+    if (resolved.op === 'remove') continue
+    if (resolved.op === 'boolean') {
+      out += ` ${resolved.name}` // 布尔裸属性
+      continue
+    }
+    out += ` ${resolved.name}="${escapeHtml(resolved.value!)}"`
+  }
+  return out
+}
+
+/** VNode 树 → HTML 字符串 */
+export function renderToString(vnode: VNode | VNodeChild): string {
+  return serializeNode(vnode, undefined, { uid: 0 })
+}
+
+// ============================================================
+// renderToStringAsync — 异步 SSR：await onServerPrefetch 数据预取
+//   async serializeNodeAsync：与同步版同构，仅组件分支 await 预取钩子。
+//   lazy 组件仍输出 Suspense fallback（loader 异步加载不阻塞，第一版边界，
+//   客户端水合后 resolve 重建真实内容）。
+//   id 状态按调用隔离（SsrIdState 参数传递，无模块级共享）→ 并发请求安全。
+// ============================================================
+
+/** 递归异步序列化（与 serializeNode 同构；组件分支 await serverPrefetch） */
+async function serializeNodeAsync(
+  node: any,
+  parentContextValues: ComponentContextValues | undefined,
+  idState: SsrIdState,
+): Promise<string> {
+  if (node == null || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') {
+    return escapeHtml(String(node))
+  }
+  if (Array.isArray(node)) {
+    const parts = await Promise.all(
+      node.map((n) => serializeNodeAsync(n, parentContextValues, idState))
+    )
+    return parts.join('')
+  }
+  if (!isVNode(node)) return ''
+
+  const { type, props } = node
+  const kind = resolveVNodeKind(node)
+
+  if (kind === 'fragment') {
+    const parts = await Promise.all(
+      toChildrenArray(props?.children).map((n) =>
+        serializeNodeAsync(n, parentContextValues, idState)
+      )
+    )
+    return parts.join('')
+  }
+  if (kind === 'text') {
+    return escapeHtml(String(node.props?.text ?? ''))
+  }
+
+  // 内置组件：按注册协议序列化
+  if (kind === 'builtin') {
+    const builtin = getBuiltin(type)
+    if (builtin?.serializeAsync) {
+      return builtin.serializeAsync(node, (n) =>
+        serializeNodeAsync(n, parentContextValues, idState)
+      )
+    }
+    if (!isComponentVNode(node)) return ''
+  }
+
+  const isComponent =
+    kind === 'component' || (kind === 'builtin' && isComponentVNode(node))
+  if (isComponent) {
+    const { state, render } = prepareSsrComponent(
+      type,
+      props,
+      parentContextValues,
+      idState,
+    )
+    // 异步数据预取：await 全部 serverPrefetch（同步返回值同样支持）
+    await Promise.all(state.serverPrefetch.map((hook) => hook()))
+    // render 求值窗口（对齐运行时渲染期实例上下文）：
+    // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
+    return runComponentRender(state, () => {
+      if (typeof render === 'function') {
+        return serializeNodeAsync(render(), state.contextValues, idState)
+      }
+      return serializeNodeAsync(render, state.contextValues, idState)
+    })
+  }
+
+  if (kind !== 'element') return ''
+  const tag = type as string
+  const attrs = serializeAttrs(props, tag)
+  const children = await Promise.all(
+    toChildrenArray(props?.children).map((n) =>
+      serializeNodeAsync(n, parentContextValues, idState)
+    )
+  )
+  const body = children.join('')
+  if (VOID_ELEMENTS.has(tag)) return `<${tag}${attrs}>`
+  return `<${tag}${attrs}>${body}</${tag}>`
+}
+
+/** VNode 树 → HTML 字符串（异步：await onServerPrefetch 数据预取） */
+export async function renderToStringAsync(
+  vnode: VNode | VNodeChild
+): Promise<string> {
+  return serializeNodeAsync(vnode, undefined, { uid: 0 })
+}
