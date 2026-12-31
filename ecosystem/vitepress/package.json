@@ -1,0 +1,42 @@
+{
+  "name": "@actview/vitepress",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./markdown": "./src/node/markdown/index.ts"
+  },
+  "scripts": {
+    "test:markdown": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@mdit-vue/plugin-component": "^3.0.2",
+    "@mdit-vue/plugin-frontmatter": "^3.0.2",
+    "@mdit-vue/plugin-headers": "^3.0.2",
+    "@mdit-vue/plugin-sfc": "^3.0.2",
+    "@mdit-vue/plugin-title": "^3.0.2",
+    "@mdit-vue/plugin-toc": "^3.0.2",
+    "@mdit-vue/shared": "^3.0.2",
+    "@shikijs/transformers": "^4.4.3",
+    "@shikijs/types": "^4.4.3",
+    "fs-extra": "^11.4.1",
+    "markdown-it": "^14.3.0",
+    "markdown-it-anchor": "^10.1.1",
+    "markdown-it-async": "^2.2.0",
+    "markdown-it-attrs": "^5.0.1",
+    "markdown-it-cjk-friendly": "^3.0.0",
+    "markdown-it-container": "^4.0.0",
+    "markdown-it-emoji": "^3.1.1",
+    "nanoid": "^6.0.1",
+    "picocolors": "^1.1.1",
+    "shiki": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^26.0.1",
+    "typescript": "~6.0.2",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.10"
+  }
+}
