@@ -49,7 +49,7 @@ function AppC() {
 function AppD() {
   return <SliderRoot>{createElement(SliderControl, {})}</SliderRoot>
 }
-function AppE() {
+const bareAppE = function () {
   return createElement(SliderRoot, null, createElement(SliderControl, null))
 }
 
@@ -75,10 +75,9 @@ describe('createElement 组件 children', () => {
   })
 
   it('E: 裸函数 return createElement 树 → PD-07 运行时兜底明确报错', () => {
-    // AppE 的 return 是 createElement 调用，不是 JSX → 插件不转换 → 保持裸函数；
-    // PD-07 后运行时识别函数组件，调一次发现返回 VNode 而非 render 函数 →
-    // 抛出明确报错（替代旧的 InvalidCharacterError/静默失败）
-    expect(() => mount(AppE)).toThrow(/必须返回 render 函数/)
+    // 小写 const 函数不在自动转换白名单 → 保持裸函数；PD-07 后运行时
+    // 识别函数组件，调一次发现返回 VNode 而非 render 函数 → 抛出明确报错
+    expect(() => mount(bareAppE)).toThrow(/必须返回 render 函数/)
   })
 
   it('E2: 写法规避——defineComponent 手动包 render，createElement 树正常渲染', () => {

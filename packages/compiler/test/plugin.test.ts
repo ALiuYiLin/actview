@@ -1,8 +1,7 @@
 // ============================================================
-// defineComponentPlugin 转换测试（Babel transform 输出断言）
-// 覆盖：简写裸函数 / setup 风格 / 函数表达式 / 箭头函数 /
-//       expression body / 早退 return / default 导出 / 不误转非组件
-// 运行：npx vitest run packages/compiler/test/plugin.test.ts
+// defineComponentPlugin 严格转换测试
+// 白名单：function / export function / const = function /
+//         export default function（具名），且单末尾 return 直接返回 JSX
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
@@ -19,138 +18,47 @@ function transform(code: string): string {
   return result?.code ?? ''
 }
 
-describe('defineComponentPlugin：Babel 自动转换组件', () => {
-  it('简写裸函数：function X() { return <JSX/> } → defineComponent', () => {
+function expectShapeError(code: string) {
+  expect(() => transform(code)).toThrow(/必须只包含一个末尾 return[\s\S]*return 的参数/)
+}
+
+describe('defineComponentPlugin：严格白名单', () => {
+  it('function App() { return <JSX/> }', () => {
     const out = transform(`function A() { return <div>hi</div> }`)
     expect(out).toContain('const A = defineComponent(function () {')
-    expect(out).toContain('"A"') // 组件名从变量名传递（第二参数）
+    expect(out).toContain('"A"')
     expect(out).toContain('return () => _jsx("div"')
     expect(out).toMatch(/import \{ defineComponent \} from "actview"/)
   })
 
-  it('setup 风格（return 渲染函数）→ 编译期直接报错（带组件名）', () => {
-    // 废弃方案硬约束：不再静默放过，直接抛错并给出改法提示
-    expect(() =>
-      transform(
-        `function B(props) { const n = 1; return function() { return <div>{n}</div> } }`,
-      ),
-    ).toThrow(/已废弃的 setup 风格[\s\S]*组件 B/)
+  it('export function App() { return <JSX/> }', () => {
+    const out = transform(`export function A() { return <div/> }`)
+    expect(out).toContain('export const A = defineComponent(function () {')
+    expect(out).toContain('"A"')
+    expect(out).toContain('return () => _jsx("div"')
   })
 
-  it('缺陷 2：函数表达式组件 const X = function(props) {...} → defineComponent', () => {
-    const out = transform(`const C = function (props) { return <p>{props.a}</p> }`)
-    expect(out).toContain('const C = defineComponent(function (props) {')
+  it('export default function App() { return <JSX/> }', () => {
+    const out = transform(`export default function App() { return <div/> }`)
+    expect(out).toContain('export default defineComponent(function App() {')
+    expect(out).toContain('"App"')
+    expect(out).toContain('return () => _jsx("div"')
+  })
+
+  it('const App = function () { return <JSX/> }', () => {
+    const out = transform(`const C = function () { return <p>c</p> }`)
+    expect(out).toContain('const C = defineComponent(function () {')
+    expect(out).toContain('"C"')
     expect(out).toContain('return () => _jsx("p"')
   })
 
-  it('缺陷 2：箭头函数 expression body：const X = () => <JSX/> → defineComponent', () => {
-    const out = transform(`const D = () => <span>d</span>`)
-    expect(out).toContain('const D = defineComponent(() => {')
-    expect(out).toContain('return () => _jsx("span"')
+  it('const App = function App() { return <JSX/> }（具名函数表达式）', () => {
+    const out = transform(`const Named = function Named() { return <p>n</p> }`)
+    expect(out).toContain('const Named = defineComponent(function Named() {')
+    expect(out).toContain('"Named"')
   })
 
-  it('箭头函数 block body 的 setup 风格同样报错', () => {
-    expect(() =>
-      transform(
-        `const E = () => { const x = 1; return function() { return <i>{x}</i> } }`,
-      ),
-    ).toThrow(/已废弃的 setup 风格/)
-  })
-
-  it('早退 return JSX / null 包成 render 函数', () => {
-    const out = transform(
-      `function F(props) { if (props.show) return <div>y</div>; return null }`,
-    )
-    expect(out).toContain('return () => _jsx("div"')
-    expect(out).toContain('return () => null')
-  })
-
-  it('default 导出箭头组件：export default () => <JSX/>', () => {
-    const out = transform(`export default () => <div>def</div>`)
-    expect(out).toContain('export default defineComponent(() => {')
-    expect(out).toContain('return () => _jsx("div"')
-  })
-
-  it('不误转：小写函数、非 JSX 返回、手动 defineComponent、非函数 init', () => {
-    const code = [
-      `function helper() { return 1 }`,
-      `const small = () => <div/>`,
-      `function data() { return { a: 1 } }`,
-      `const G = defineComponent(function () { return <div/> })`,
-      `const obj = { fn: function () { return 1 } }`,
-    ].join('\n')
-    const out = transform(code)
-    // 没有新的 defineComponent 包裹
-    const defs = out.match(/const \w+ = defineComponent/g) ?? []
-    expect(defs.length).toBe(1) // 仅手动 G 一个定义（import 不计）
-    expect(out).toContain('function helper()')
-    expect(out).toContain('const small = () => _jsx("div"')
-    expect(out).toContain('function data()')
-  })
-
-  it('嵌套子组件：父组件体内的子组件函数也被转换，父的早退遍历不误包子 return', () => {
-    const out = transform(
-      `function App() { function Child() { return <span/> } return <Child/> }`,
-    )
-    expect(out).toContain('const App = defineComponent')
-    expect(out).toContain('const Child = defineComponent')
-    // Child 的 return 仍被 Child 自己转换，App 的 return <Child/> 包成 render
-    expect(out).toContain('return () => _jsx(Child')
-  })
-
-})
-
-describe('defineComponentPlugin：setup 风格编译期报错（废弃方案硬约束）', () => {
-  it('箭头 expression body 链式：const F = () => () => <b/> 报错', () => {
-    expect(() => transform(`const F = () => () => <b>{1}</b>`)).toThrow(
-      /已废弃的 setup 风格/,
-    )
-  })
-
-  it('JSX 已降级形态：return () => _jsx(...) 同样报错（具名组件直接命中）', () => {
-    expect(() =>
-      transform(`function H() { return () => _jsx('div', { children: 'x' }) }`),
-    ).toThrow(/已废弃的 setup 风格[\s\S]*组件 H/)
-  })
-
-  it('匿名默认导出 + 渲染闭包（内含 JSX）也报错', () => {
-    expect(() =>
-      transform(`export default function () { return () => <div>anon</div> }`),
-    ).toThrow(/已废弃的 setup 风格/)
-  })
-
-  it('早退位置 return 渲染函数同样报错', () => {
-    expect(() =>
-      transform(`function G(p) { if (!p.ok) return () => <a/>; return <b/> }`),
-    ).toThrow(/已废弃的 setup 风格[\s\S]*组件 G/)
-  })
-
-  it('不误伤：小写回调工厂放行（非组件命名不走组件判定）', () => {
-    const out = transform(`let t = 0\nconst makeTick = () => () => { t += 1 }\n`)
-    expect(out).toContain('const makeTick = () =>')
-    expect(out).not.toContain('defineComponent')
-  })
-
-  it('不误伤：匿名默认导出返回纯回调工厂（闭包内无 JSX/_jsx）放行', () => {
-    const out = transform(
-      `export default function (n: number) { return (s: string) => s.repeat(n) }`,
-    )
-    expect(out).toContain('(s: string) => s.repeat(n)')
-    expect(out).not.toContain('defineComponent')
-  })
-
-  it('具名 PascalCase 函数即使闭包无 JSX 也报错（PascalCase 即组件约定）', () => {
-    expect(() =>
-      transform(
-        `function Composer(f: any, g: any) { return (x: any) => f(g(x)) }`,
-      ),
-    ).toThrow(/已废弃的 setup 风格[\s\S]*组件 Composer/)
-  })
-})
-
-describe('defineComponentPlugin：补充场景', () => {
-  it('泛型组件（function Toggle<Value extends string>）保留 typeParameters', () => {
-    // 回归：typeParameters 不复制会生成坏 TS（参数注解引用未声明的 Value）
+  it('泛型函数声明保留 typeParameters', () => {
     const out = transform(`function Toggle<Value extends string>(props: { value?: Value }) {
   return <button>{props.value}</button>
 }`)
@@ -158,157 +66,179 @@ describe('defineComponentPlugin：补充场景', () => {
     expect(out).toContain('const Toggle = defineComponent(')
   })
 
-  it('export default 泛型函数声明也保留 typeParameters', () => {
+  it('export default 泛型函数声明保留类型参数与函数名', () => {
     const out = transform(`export default function Toggle<Value extends string>(props: { value?: Value }) {
   return <button>{props.value}</button>
 }`)
-    expect(out).toContain('function <Value extends string>(props: {')
+    expect(out).toContain('function Toggle<Value extends string>(props: {')
     expect(out).toContain('export default defineComponent(')
+    expect(out).toContain('"Toggle"')
   })
 
-  it('export default function() {...}（匿名函数声明）也转换', () => {
-    const out = transform(`export default function () { return <div>anon</div> }`)
-    expect(out).toContain('export default defineComponent(function () {')
-    expect(out).toContain('return () => _jsx("div"')
-  })
-
-  it('isJsxCall（JSX 已降级为 _jsx 调用）仍转换', () => {
-    // 模拟 rolldown/esbuild 已把 JSX 转成 _jsx() 调用的输入
+  it('嵌套的具名函数声明也会转换', () => {
     const out = transform(
-      `const E = function (p) { return _jsx('div', { children: p.x }) }`,
+      `function App() { function Child() { return <span/> } return <Child/> }`,
     )
-    expect(out).toContain('const E = defineComponent')
-    expect(out).toContain('return () => _jsx')
+    expect(out).toContain('const App = defineComponent')
+    expect(out).toContain('const Child = defineComponent')
+    expect(out).toContain('return () => _jsx(Child')
+  })
+
+  it('return 前有 setup 语句、嵌套回调有 return 时仍允许', () => {
+    const out = transform(`function App() {
+  const n = 1
+  function helper() { if (n) return 1; return 2 }
+  return <div>{n}{helper()}</div>
+}`)
+    expect(out).toContain('const App = defineComponent')
+    expect(out).toContain('function helper()')
+  })
+
+  it('直接返回 Fragment，JSX 内部可以有条件表达式', () => {
+    const out = transform(
+      `function App(props: { ok: boolean }) { return <>{props.ok ? <A/> : <B/>}</> }`,
+    )
+    expect(out).toContain('const App = defineComponent')
+    expect(out).toContain('return () => _jsx(_Fragment')
+    expect(out).toContain('props.ok ? _jsx(A')
+  })
+
+  it('括号包裹 JSX 仍识别为直接 JSX', () => {
+    const out = transform(`function App() { return (<div/>) }`)
+    expect(out).toContain('const App = defineComponent')
   })
 })
 
-describe('defineComponentPlugin：三元 / 逻辑 return 条件渲染', () => {
-  it('结尾三元 `? <Comp/> : null` 包成 render 函数', () => {
-    const out = transform(
-      `function Child(props) { return props.condition ? <Comp /> : null }`,
+describe('defineComponentPlugin：return 形态严格报错', () => {
+  it('setup 风格 return 渲染函数报错', () => {
+    expect(() =>
+      transform(`function App() { return () => <div/> }`),
+    ).toThrow(/组件 App 必须只包含一个末尾 return/)
+  })
+
+  it('函数表达式 return 渲染函数报错', () => {
+    expect(() =>
+      transform(`const App = function () { return function () { return <div/> } }`),
+    ).toThrow(/组件 App 必须只包含一个末尾 return/)
+  })
+
+  it('结尾三元报错', () => {
+    expectShapeError(`function App(p: any) { return p.ok ? <A/> : <B/> }`)
+  })
+
+  it('结尾逻辑表达式报错', () => {
+    expectShapeError(`function App(p: any) { return p.ok && <A/> }`)
+  })
+
+  it('return null 报错', () => {
+    expectShapeError(`function App() { return null }`)
+  })
+
+  it('return 变量报错', () => {
+    expectShapeError(`function App() { const view = <div/>; return view }`)
+  })
+
+  it('return 调用表达式报错（含 jsx / _jsx）', () => {
+    expectShapeError(`function App() { return jsx('div', null) }`)
+    expectShapeError(`function App() { return _jsx('div', null) }`)
+  })
+
+  it('return 类型断言包装报错', () => {
+    expectShapeError(`function App() { return <div/> as JSX.Element }`)
+  })
+
+  it('早退 return 报错', () => {
+    expect(() =>
+      transform(`function App(p: any) { if (p.ok) return <A/>; return <B/> }`),
+    ).toThrow(/只允许一个末尾 return/)
+  })
+
+  it('没有末尾 return 报错', () => {
+    expect(() => transform(`function App() { console.log(1) }`)).toThrow(
+      /必须只包含一个末尾 return/,
     )
-    expect(out).toContain('const Child = defineComponent(function (props) {')
-    expect(out).toContain('"Child"')
-    expect(out).toContain('return () => props.condition ? _jsx(Comp')
   })
 
-  it('结尾三元双 JSX 分支 `? <A/> : <B/>`', () => {
-    const out = transform(
-      `function P(props) { return props.ok ? <A /> : <B /> }`,
+  it('const 函数表达式非法 return 也报错', () => {
+    expectShapeError(`const App = function () { return null }`)
+  })
+
+  it('export default 具名函数非法 return 也报错', () => {
+    expectShapeError(`export default function App() { return null }`)
+  })
+
+  it('export function 非法 return 也报错', () => {
+    expectShapeError(`export function App() { return null }`)
+  })
+
+  it('PascalCase 函数即使返回非 JSX 也按候选组件报错', () => {
+    expect(() => transform(`function Helper() { return 1 }`)).toThrow(
+      /必须只包含一个末尾 return/,
     )
-    expect(out).toContain('return () => props.ok ? _jsx(A')
-  })
-
-  it('逻辑与 `return cond && <Comp/>`', () => {
-    const out = transform(
-      `function Child(props) { return props.condition && <Comp /> }`,
-    )
-    expect(out).toContain('return () => props.condition && _jsx(Comp')
-  })
-
-  it('早退三元：if 内 return cond ? <A/> : <B/>', () => {
-    const out = transform(
-      `function F(p) { if (p.a) return p.b ? <A/> : <B/>; return null }`,
-    )
-    expect(out).toContain('return () => p.b ? _jsx(A')
-    expect(out).toContain('return () => null')
-  })
-
-  it('嵌套三元', () => {
-    const out = transform(
-      `function G(p) { return p.a ? (p.b ? <A/> : <B/>) : null }`,
-    )
-    expect(out).toContain('return () => p.a ? p.b ? _jsx(A')
-  })
-
-  it('箭头 expression body 三元', () => {
-    const out = transform(`const C = (p) => (p.a ? <A/> : null)`)
-    expect(out).toContain('const C = defineComponent(p => {')
-    expect(out).toContain('return () => p.a ? _jsx(A')
-  })
-
-  it('纯数值三元不转换（保持裸函数）', () => {
-    const out = transform(`function H(p) { return p.a ? 1 : 2 }`)
-    expect(out).not.toContain('defineComponent')
-    expect(out).toContain('return p.a ? 1 : 2')
-  })
-
-  it('空值合并 `p.v ?? null` 不转换（null 分支不触发）', () => {
-    const out = transform(`function H(p) { return p.v ?? null }`)
-    expect(out).not.toContain('defineComponent')
-    expect(out).toContain('return p.v ?? null')
-  })
-
-  it('`a && null` 不转换（逻辑表达式内 null 不参与）', () => {
-    const out = transform(`function H(p) { return p.a && null }`)
-    expect(out).not.toContain('defineComponent')
-    expect(out).toContain('return p.a && null')
-  })
-
-  it('`p.ok ? null : p.name` 不转换（null 分支配非渲染分支）', () => {
-    const out = transform(`function H(p) { return p.ok ? null : p.name }`)
-    expect(out).not.toContain('defineComponent')
-    expect(out).toContain('return p.ok ? null : p.name')
   })
 })
 
-describe('defineComponentPlugin：组件统一函数形态（方案 3，无 props 白名单）', () => {
-  it('内联对象类型 → 统一 defineComponent(function)（不再提取白名单）', () => {
+describe('defineComponentPlugin：不在白名单的形态不包装', () => {
+  it('箭头函数（expression body / block body）不包装且不报错', () => {
+    const out = transform(`
+      const A = () => <div/>
+      const B = () => { return <span/> }
+      const C = () => { return () => <b/> }
+    `)
+    expect(out).not.toContain('defineComponent')
+    expect(out).toContain('const A = () => _jsx')
+  })
+
+  it('匿名默认导出函数不包装也不报错', () => {
+    const out = transform(`export default function () { return <div/> }`)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('默认导出箭头函数不包装也不报错', () => {
+    const out = transform(`export default () => <div/>`)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('let / var 函数表达式不包装', () => {
+    const out = transform(`
+      let A = function () { return <div/> }
+      var B = function () { return <span/> }
+    `)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('export const 函数表达式不在白名单，不包装', () => {
+    const out = transform(`export const App = function () { return <div/> }`)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('async / generator 函数不包装也不报错', () => {
+    const out = transform(`
+      async function App() { return <div/> }
+      function* Gen() { return <span/> }
+    `)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('小写函数不受严格候选校验影响', () => {
+    const out = transform(`function helper() { return 1 }\nfunction data() { return <div/> }`)
+    expect(out).not.toContain('defineComponent')
+    expect(out).toContain('function helper()')
+  })
+
+  it('对象方法、HOC 参数中的函数不包装', () => {
+    const out = transform(`
+      const obj = { App() { return <div/> } }
+      const Wrapped = memo(function App() { return <div/> })
+    `)
+    expect(out).not.toContain('defineComponent')
+  })
+
+  it('手动 defineComponent 调用不重复包装', () => {
     const out = transform(
-      `function Child(props: { x1: string, x2?: number }) { return <div>{props.x1}</div> }`,
+      `const G = defineComponent(function () { return () => <div/> })`,
     )
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('props: any → 函数形态回退（无白名单）', () => {
-    const out = transform(`function P(props: any) { return <div>{props.x}</div> }`)
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('类型别名引用（MyProps）→ 函数形态回退（Babel 无法静态解析）', () => {
-    const out = transform(`function R(props: MyProps) { return <div>r</div> }`)
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('无参数组件 → 函数形态', () => {
-    const out = transform(`function Q() { return <div>q</div> }`)
-    expect(out).toContain('defineComponent(function')
-  })
-
-  it('esbuild 先转（类型已剥离）：props 无注解 → 函数形态回退', () => {
-    // 模拟 rolldown 先转后的 JS（类型注解已剥离）
-    const out = transform(
-      `function C(props) { return _jsx('div', { children: props.x }) }`,
-    )
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('解构参数（无类型注解）：{ x1, x2 } → 统一函数形态', () => {
-    const out = transform(
-      `function App({ x1, x2 }) { return <div>{x1}{x2}</div> }`,
-    )
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('解构 + 类型注解：{ x1 }: { x1: string } → 统一函数形态', () => {
-    const out = transform(
-      `function App({ x1 }: { x1: string }) { return <div>{x1}</div> }`,
-    )
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
-  })
-
-  it('解构带 rest（{ x1, ...rest }）：保守回退函数形态', () => {
-    // rest 需要运行时全量 props（白名单会截断 rest），回退保持 rest 语义
-    const out = transform(
-      `function App({ x1, ...rest }) { return <div>{x1}</div> }`,
-    )
-    expect(out).toContain('defineComponent(function')
-    expect(out).not.toContain('props: [')
+    const defs = out.match(/defineComponent/g) ?? []
+    expect(defs.length).toBe(1)
   })
 })

@@ -51,16 +51,20 @@ describe('composite 注册（显式 ref + 用户态 watch）', () => {
     function Item(props: any) {
       const elementRef = ref<HTMLElement | null>(null)
       useCompositeItem(elementRef, register, unregister)
-      return props.swap ? (
-        <span ref={elementRef} class="b">B</span>
-      ) : (
-        <div ref={elementRef} class="a">A</div>
+      return (
+        <>
+          {props.swap ? (
+            <span ref={elementRef} class="b">B</span>
+          ) : (
+            <div ref={elementRef} class="a">A</div>
+          )}
+        </>
       )
     }
 
     function App() {
       // show=false → Item 从树中移除 → 真实卸载（composite 项被移除的场景）
-      return state.show ? <Item swap={state.swap} /> : <div class="empty" />
+      return <>{state.show ? <Item swap={state.swap} /> : <div class="empty" />}</>
     }
     mount(App)
     await new Promise((r) => setTimeout(r, 0))

@@ -10,8 +10,8 @@ import { createApp } from 'actview'
 
 // 方案 B：render = string | ComponentType | function，string/组件用 <component is> 统一
 function Headless(props: any) {
-  // 多分支早退依赖每次渲染新鲜的 props 解构 / 用户 render 回调立即调用 →
-  // 小写分发函数保持逐渲染求值；链结构中保留真实 JSX 分支满足插件判定（新约定）
+  // 渲染期按 props.render 形态分发；根 return 使用 JSX Fragment，
+  // 小写分发函数保持逐渲染求值。
   const renderAsFunction = () => {
     const { render, orientation = 'horizontal', ...elementProps } = props
     const state = { orientation }
@@ -30,12 +30,16 @@ function Headless(props: any) {
       ...elementProps,
     } as any
   }
-  return typeof props.render === 'function'
-    ? renderAsFunction()
-    : props.render
-      ? // string（'span'）或组件 —— <component is> 统一，is 由 PD-24 剥离
-        <component is={props.render} {...computeMerged()} />
-      : <div {...computeMerged()} />
+  return (
+    <>
+      {typeof props.render === 'function'
+        ? renderAsFunction()
+        : props.render
+          ? // string（'span'）或组件 —— <component is> 统一，is 由 PD-24 剥离
+            <component is={props.render} {...computeMerged()} />
+          : <div {...computeMerged()} />}
+    </>
+  )
 }
 
 function mount(app: any) {

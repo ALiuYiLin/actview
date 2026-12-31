@@ -9,9 +9,8 @@
 import { describe, it, expect } from 'vitest'
 import { createApp, reactive } from 'actview'
 
-// CompositeItem（新约定）：渲染体依赖每次渲染的新鲜 props 解构 / 用户传入
-// render 回调的立即调用，故拆为小写分发函数；尾随「三元链」交给插件包进
-// render——链中保留一个字面 JSX 分支满足编译期识别，各分支每次渲染才执行
+// CompositeItem：渲染体依赖每次渲染的新鲜 props 解构 / 用户传入 render 回调的
+// 立即调用，故拆为小写分发函数；根 return 使用 JSX Fragment，各分支在渲染期执行
 function CompositeItem(props: any) {
   // 渲染期纯派生（渲染时执行）：stateAttributesMapping 求值合并（支持函数形态），
   // 函数收单个状态值：属性名去掉 data- 前缀 = state 键，对齐 Base UI
@@ -51,12 +50,16 @@ function CompositeItem(props: any) {
     )
   }
 
-  return typeof props.render === 'function'
-    ? renderAsFunction()
-    : props.render
-      ? renderAsElement()
-      : // 分支三（默认）：原样元素标签；派生内联在此处，保持每渲染新鲜求值
-        <component is={props.tag ?? 'div'} {...deriveMerged()} />
+  return (
+    <>
+      {typeof props.render === 'function'
+        ? renderAsFunction()
+        : props.render
+          ? renderAsElement()
+          : // 分支三（默认）：原样元素标签；派生内联在此处，保持每渲染新鲜求值
+            <component is={props.tag ?? 'div'} {...deriveMerged()} />}
+    </>
+  )
 }
 
 function mount(app: any) {

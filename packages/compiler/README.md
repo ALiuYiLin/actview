@@ -9,6 +9,22 @@ ActView 编译器：
 `@babel/plugin-transform-react-jsx` 降级到 `@actview/jsx/jsx-runtime`，
 开发模式使用 `@actview/jsx/jsx-dev-runtime`。
 
+## 组件自动转换规则
+
+只自动包装以下函数声明形态（函数名需 PascalCase）：
+
+- `function App() { return <JSX /> }` / `export function App() { return <JSX /> }`
+- `const App = function () { return <JSX /> }`（`const`，函数表达式）
+- `export default function App() { return <JSX /> }`
+
+上述候选函数必须满足：函数自身只有一个末尾 `return`，且 `return` 参数直接是
+`JSXElement` 或 `JSXFragment`；不满足时编译报错。箭头函数、匿名默认导出函数、
+async/generator 等形态不包装。条件渲染应写在 JSX 内部，例如
+`return <>{condition ? <A /> : <B />}</>`。
+
+`defineComponentPlugin` 必须在 JSX transform 之前运行，否则原始 JSX 已降级为
+`_jsx()` 调用，严格规则无法识别组件。
+
 ## 使用
 
 直接使用 Babel 时需要按顺序组合两个插件：

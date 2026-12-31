@@ -10,9 +10,8 @@ import { describe, it, expect } from 'vitest'
 import { createApp } from 'actview'
 
 function Headless(props: any) {
-  // 多分支早退依赖每次渲染新鲜的 props 解构 / 用户 render 回调立即调用 →
-  // 小写分发函数保持逐渲染求值；链末尾默认 <div> 是真实 JSX 分支，
-  // 三元才被插件整体包进 render（新约定）
+  // 渲染期按 props.render 形态分发；根 return 使用 JSX Fragment，
+  // 小写分发函数保持逐渲染求值。
   const renderAsFunction = () => {
     const { render, orientation = 'horizontal', ...elementProps } = props
     const state = { orientation }
@@ -44,11 +43,15 @@ function Headless(props: any) {
       ...elementProps,
     } as any
   }
-  return typeof props.render === 'function'
-    ? renderAsFunction()
-    : props.render
-      ? renderAsVNode()
-      : <div {...computeMerged()} />
+  return (
+    <>
+      {typeof props.render === 'function'
+        ? renderAsFunction()
+        : props.render
+          ? renderAsVNode()
+          : <div {...computeMerged()} />}
+    </>
+  )
 }
 
 function mount(app: any) {

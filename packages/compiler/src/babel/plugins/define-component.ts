@@ -1,15 +1,15 @@
 // ============================================================
 // Babel 插件入口：defineComponentPlugin
-//   function X() { return <JSX /> }
-//   → const X = defineComponent(function() { return () => <JSX /> })
+//   只识别白名单内的函数声明形态，且 body 必须是单个末尾 return + 直接 JSX：
+//   1. function App() / export function App()
+//   2. const App = function () { return <JSX /> }
+//   3. export default function App() { return <JSX /> }
 // ============================================================
 
 import { types as t } from '@babel/core'
-import {
-  assertNoSetupStyleEarlyReturns,
-  wrapComponentFn,
-  wrapEarlyReturns,
-} from './component-transform.ts'
+import { wrapComponentFn } from './component-transform.ts'
+
+const COMPONENT_NAME_RE = /^[A-Z]/
 
 export default function defineComponentPlugin() {
   let hasTransformed = false
@@ -31,7 +31,6 @@ export default function defineComponentPlugin() {
                 (s: any) => s.imported?.name === 'defineComponent',
               ),
           )
-          // 添加 import { defineComponent } from 'actview'（放最后：与已有 import 共存）
           if (!alreadyImported) {
             path.node.body.unshift(
               t.importDeclaration(
@@ -40,92 +39,66 @@ export default function defineComponentPlugin() {
               ),
             )
           }
-
         },
       },
+
       FunctionDeclaration(path: any) {
         const node = path.node
-        // ---------- 1. 判断是不是组件 ----------
         if (!node.id) return
         const name = node.id.name
-        // 首字母大写才是组件
-        if (!/^[A-Z]/.test(name)) return
+        if (!COMPONENT_NAME_RE.test(name)) return
+        if (node.async || node.generator) return
+        // 默认导出由 ExportDefaultDeclaration 处理，避免重复包装
+        if (path.parentPath?.isExportDefaultDeclaration()) return
 
-        // setup 风格早退守卫（先于包装：包装会原地改写末尾 return）
-        assertNoSetupStyleEarlyReturns(path, name)
-
-        // ---------- 2. 包装为 defineComponent（含 setup 风格） ----------
-        // 组件名从变量名传递（内层函数匿名，避免 Babel 重命名内层函数）
+        // 函数声明 → 匿名函数表达式（组件名从变量名传递）
         const fn = t.functionExpression(null, node.params, node.body, false, false)
-        // 泛型组件（function Toggle<Value extends string>(props)）：
-        // 保留 typeParameters，否则参数注解里的 Value 变成未声明标识符 → 坏 TS
         if (node.typeParameters) fn.typeParameters = node.typeParameters
-        const wrapped = wrapComponentFn(fn, name, path)
-        if (!wrapped) return
-        const call = wrapped
 
+        const call = wrapComponentFn(fn, name, path)
         hasTransformed = true
-        // 函数体内早退 return JSX/null → 包成 render 函数（替换前遍历原 path）
-        wrapEarlyReturns(path)
-
-        // ---------- 3. const X = defineComponent(...) ----------
         path.replaceWith(
           t.variableDeclaration('const', [
             t.variableDeclarator(node.id, call),
           ]),
         )
       },
-      // 缺陷 2 修复：函数表达式 / 箭头函数组件
-      //   const X = function (props) {...}
-      //   const X = (props) => <JSX>  /  (props) => { ...; return function(){...} }
+
       VariableDeclarator(path: any) {
         const node = path.node
         const id = node.id
-        if (!t.isIdentifier(id) || !/^[A-Z]/.test(id.name)) return
+        if (!t.isIdentifier(id) || !COMPONENT_NAME_RE.test(id.name)) return
+
+        const declaration = path.parentPath?.node
+        if (!t.isVariableDeclaration(declaration) || declaration.kind !== 'const') return
+        // 只支持 const App = function；export const 不在白名单
+        if (path.parentPath?.parentPath?.isExportNamedDeclaration()) return
+
         const init = node.init
-        const isFn =
-          t.isFunctionExpression(init) || t.isArrowFunctionExpression(init)
-        if (!isFn) return
+        if (!t.isFunctionExpression(init)) return
+        if (init.async || init.generator) return
+
         const initPath = path.get('init')
-        // setup 风格早退守卫（先于包装：包装会原地改写末尾 return）
-        assertNoSetupStyleEarlyReturns(initPath, id.name)
-        // 手动 defineComponent 包装的跳过（init 是 call，非函数）
-        const wrapped = wrapComponentFn(init, id.name, initPath)
-        if (!wrapped) return
-        const call = wrapped
-
+        const call = wrapComponentFn(init, id.name, initPath)
         hasTransformed = true
-        wrapEarlyReturns(initPath)
-
         node.init = call
       },
+
       ExportDefaultDeclaration(path: any) {
         const decl = path.node.declaration
-        const isFn =
-          t.isFunctionExpression(decl) ||
-          t.isArrowFunctionExpression(decl) ||
-          // export default function() {...}（匿名函数声明）
-          t.isFunctionDeclaration(decl)
-        if (!isFn) return
-        // FunctionDeclaration 不是 Expression（CallExpression 参数类型不符），
-        // 转成 FunctionExpression 再包装（共享 body，wrapComponentFn 改动生效）
-        const fn = t.isFunctionDeclaration(decl)
-          ? t.functionExpression(null, decl.params, decl.body, false, false)
-          : decl
-        // 保留泛型 typeParameters（export default function Toggle<Value>()）
-        if (t.isFunctionDeclaration(decl) && decl.typeParameters) {
-          ;(fn as any).typeParameters = decl.typeParameters
-        }
+        // 只支持具名函数声明；匿名函数、函数表达式、箭头函数均不处理
+        if (!t.isFunctionDeclaration(decl) || !decl.id) return
+        const name = decl.id.name
+        if (!COMPONENT_NAME_RE.test(name)) return
+        if (decl.async || decl.generator) return
+
+        // 保留函数名，保证默认导出函数内部的自引用
+        const fn = t.functionExpression(decl.id, decl.params, decl.body, false, false)
+        if (decl.typeParameters) fn.typeParameters = decl.typeParameters
+
         const declPath = path.get('declaration')
-        // setup 风格早退守卫（先于包装：包装会原地改写末尾 return）
-        assertNoSetupStyleEarlyReturns(declPath)
-        const wrapped = wrapComponentFn(fn, undefined, path)
-        if (!wrapped) return
-        const call = wrapped
-
+        const call = wrapComponentFn(fn, name, declPath)
         hasTransformed = true
-        wrapEarlyReturns(declPath)
-
         path.node.declaration = call
       },
     },

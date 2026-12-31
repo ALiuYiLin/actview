@@ -49,7 +49,8 @@ export function actviewPlugin(options: ActviewPluginOptions = {}) {
       // 否则 `id.endsWith('.tsx')` 永不匹配、Babel 转换不执行 → 组件以裸函数
       // 进入 ActView 运行时（只认 { __setup } VNode）→ createElement('function ...')
       const cleanId = id.split('?')[0]
-      // 也处理 .js（tsc 编译产物，JSX 已降级为 _jsx() 调用）与 .ts
+      // 也处理 .js 与 .ts；严格组件规则要求源码中仍是原始 JSX，
+      // 已降级为 _jsx() 的编译产物不会被当作 JSX 组件包装。
       // （.ts 按 TypeScript 解析，避免 <T> 泛型箭头被误判为 JSX；
       //  JSX 语法请写在 .tsx 中）。
       // node_modules 下的文件由宿主壳硬排除（不转换，依赖已由 esbuild

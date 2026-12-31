@@ -72,7 +72,7 @@ describe('createContext 快照值边界（store-as-is）', () => {
       return <span class="leaf">{s.theme}</span>
     }
     function App() {
-      return state.show ? <ThemeCtx.Provider value={state}><Consumer /></ThemeCtx.Provider> : <i class="empty" />
+      return <>{state.show ? <ThemeCtx.Provider value={state}><Consumer /></ThemeCtx.Provider> : <i class="empty" />}</>
     }
     const host = mount(App)
     expect(host.querySelector('.leaf')!.textContent).toBe('v1')

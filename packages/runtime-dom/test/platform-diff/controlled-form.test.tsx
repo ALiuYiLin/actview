@@ -160,7 +160,7 @@ describe('7.2：渲染提交兜底还原', () => {
   it('受控元素卸载后不再被还原（注册表清理）', async () => {
     const state = reactive({ show: true, v: 'a', n: 0 })
     function App() {
-      return state.show ? <input value={state.v} /> : <span>gone</span>
+      return <>{state.show ? <input value={state.v} /> : <span>gone</span>}</>
     }
     const host = mount(App)
     const input = host.querySelector('input') as HTMLInputElement
