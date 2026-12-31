@@ -1,7 +1,7 @@
 // ============================================================
 // createContext — 存值语义（store-as-is）验收
-//   <Ctx.Provider value>（经典）/ <Ctx value>（React 19 风格）/ ctx.use()
-//   契约：provide 原样存储,不包 ref/不 watch——响应式由传入的
+//   <Ctx.Provider value>（经典）/ <Ctx value>（React 19 风格）/ useContext(Ctx)
+//   契约：Context.Provider 原样存储,不包 ref/不 watch——响应式由传入的
 //         reactive 对象 / ref 本体 / 装 ref 的对象携带,消费端读取即收集依赖。
 //   覆盖：提供值/默认值 / 响应式传播（reactive 通道）/ ref 通道（直接传 ref）/
 //         对象携带 ref / 就近覆盖 / 键隔离 / React 19 风格 / SSR
@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { reactive, ref } from '@actview/reactivity'
-import { createApp, createContext } from '@actview/runtime-dom'
+import { createApp, createContext, useContext } from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
@@ -28,7 +28,7 @@ describe('createContext（store-as-is）', () => {
   it('Provider 提供值 / 无 Provider 回退默认值', () => {
     const ThemeCtx = createContext('default')
     function Consumer() {
-      const theme = ThemeCtx.use()
+      const theme = useContext(ThemeCtx)
       return <span class="v">{theme}</span>
     }
     function App() {
@@ -50,7 +50,7 @@ describe('createContext（store-as-is）', () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'light' })
     function Consumer() {
-      const s = ThemeCtx.use()!
+      const s = useContext(ThemeCtx)!
       return <span class="v">{s.theme}</span>
     }
     function App() {
@@ -72,7 +72,7 @@ describe('createContext（store-as-is）', () => {
     const CountCtx = createContext<{ count: ReturnType<typeof ref<number>> } | undefined>(undefined)
     const count = ref(0)
     function Consumer() {
-      const bag = CountCtx.use()!
+      const bag = useContext(CountCtx)!
       return <span class="v">{bag.count.value}</span>
     }
     function App() {
@@ -91,7 +91,7 @@ describe('createContext（store-as-is）', () => {
     const CountCtx = createContext<ReturnType<typeof ref<number>> | undefined>(undefined)
     const count = ref(0)
     function Consumer() {
-      const r = CountCtx.use()!
+      const r = useContext(CountCtx)!
       return <span class="v">{r.value}</span>
     }
     function App() {
@@ -110,7 +110,7 @@ describe('createContext（store-as-is）', () => {
     const LangCtx = createContext<{ lang: string } | undefined>(undefined)
     const state = reactive({ lang: 'zh' })
     function Consumer() {
-      const s = LangCtx.use()!
+      const s = useContext(LangCtx)!
       return <span class="v">{s.lang}</span>
     }
     function App() {
@@ -140,8 +140,8 @@ describe('createContext（store-as-is）', () => {
     const A = createContext('a-default')
     const B = createContext('b-default')
     function ShowBoth() {
-      const a = A.use()
-      const b = B.use()
+      const a = useContext(A)
+      const b = useContext(B)
       return (
         <span>
           <i class="a">{a}</i>
@@ -167,7 +167,7 @@ describe('createContext（store-as-is）', () => {
     const UserCtx = createContext<{ name: string } | undefined>(undefined)
     const state = reactive({ name: 'alice' })
     function Consumer() {
-      const s = UserCtx.use()!
+      const s = useContext(UserCtx)!
       return <span class="v">{s.name}</span>
     }
     function App() {
@@ -184,10 +184,55 @@ describe('createContext（store-as-is）', () => {
     expect(host.querySelector('.v')!.textContent).toBe('bob')
   })
 
+  it('useContext 可在 render 表达式中调用', () => {
+    const ThemeCtx = createContext('default')
+    function Consumer() {
+      return <span class="v">{useContext(ThemeCtx)}</span>
+    }
+    function App() {
+      return (
+        <ThemeCtx.Provider value="dark">
+          <Consumer />
+        </ThemeCtx.Provider>
+      )
+    }
+    const host = mount(App)
+    expect(host.querySelector('.v')!.textContent).toBe('dark')
+  })
+
+  it('app.setContext 作为基础层，局部 Provider 可覆盖', () => {
+    const ThemeCtx = createContext('default')
+    function Inner() {
+      const theme = useContext(ThemeCtx)
+      return <span class="inner">{theme}</span>
+    }
+    function App() {
+      const theme = useContext(ThemeCtx)
+      return (
+        <div>
+          <span class="root-theme">{theme}</span>
+          <ThemeCtx.Provider value="provider">
+            <Inner />
+          </ThemeCtx.Provider>
+        </div>
+      )
+    }
+    const host = document.createElement('div')
+    host.id = 'ctx-host-app-base'
+    document.body.appendChild(host)
+    const app = createApp(App)
+    app.setContext(ThemeCtx, 'app')
+    app.mount('#' + host.id)
+    expect(host.querySelector('.root-theme')!.textContent).toBe('app')
+    expect(host.querySelector('.inner')!.textContent).toBe('provider')
+    app.unmount()
+    host.remove()
+  })
+
   it('SSR：renderToString 序列化 Provider 内消费值', () => {
     const ThemeCtx = createContext('default')
     function Consumer() {
-      const theme = ThemeCtx.use()
+      const theme = useContext(ThemeCtx)
       return <span class="v">{theme}</span>
     }
     function App() {

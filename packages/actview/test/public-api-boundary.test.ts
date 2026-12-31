@@ -28,4 +28,11 @@ describe('actview 公共聚合边界', () => {
     expect('runEffect' in actview).toBe(false)
     expect('queueJob' in actview).toBe(false)
   })
+
+  it('Context 公共 API 对齐 React 风格', () => {
+    expect(typeof actview.createContext).toBe('function')
+    expect(typeof actview.useContext).toBe('function')
+    expect('provide' in actview).toBe(false)
+    expect('useInjects' in actview).toBe(false)
+  })
 })

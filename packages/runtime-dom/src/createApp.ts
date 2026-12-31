@@ -8,6 +8,7 @@ import { handleError } from '@actview/runtime-core'
 import type {
   AppConfig,
   AppContext,
+  Context,
   InternalVNode,
 } from '@actview/runtime-core'
 
@@ -32,8 +33,11 @@ export interface App {
     ...options: Options
   ): this
 
-  /** 向整个应用树提供值（根组件及后代均可注入） */
-  provide(key: PropertyKey, value: any): this
+  /**
+   * 为整个应用树设置 Context 值（根组件及后代均可通过 useContext 读取）。
+   * 应在 mount 前调用；根组件挂载时会复制应用级 Context 表作为起始层。
+   */
+  setContext<T>(context: Context<T>, value: T): this
 
   /**
    * 挂载应用。
@@ -82,9 +86,9 @@ export function createApp(
   rootComponent?: unknown,
   rootProps?: Record<string, any>,
 ): App {
-  const context: AppContext = {
+  const appContext: AppContext = {
     config: {},
-    provides: {},
+    contextValues: new Map(),
   }
   const installedPlugins = new WeakSet<object>()
   const unmountCallbacks: Array<() => any> = []
@@ -96,7 +100,7 @@ export function createApp(
 
   const app: App = {
     get config() {
-      return context.config
+      return appContext.config
     },
 
     use(plugin, ...options) {
@@ -115,8 +119,8 @@ export function createApp(
       return app
     },
 
-    provide(key, value) {
-      context.provides[key] = value
+    setContext<T>(context: Context<T>, value: T) {
+      appContext.contextValues.set(context, value)
       return app
     },
 
@@ -143,7 +147,7 @@ export function createApp(
       }
 
       const host = resolveContainer(target, 'mount')
-      const vnode = buildRootVNode(rootComponent, rootProps, context)
+      const vnode = buildRootVNode(rootComponent, rootProps, appContext)
       if (options.hydrate) {
         hydrate(vnode, host)
       } else {

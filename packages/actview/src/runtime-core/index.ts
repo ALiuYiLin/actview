@@ -1,6 +1,6 @@
 // ============================================================
 // actview 公共 API：运行时内核模块
-//   组件定义、生命周期、provide/inject、上下文与 props。
+//   组件定义、生命周期、Context 与 props。
 // ============================================================
 
 export {
@@ -17,8 +17,7 @@ export {
   onServerPrefetch,
   onRenderTracked,
   onRenderTriggered,
-  provide,
-  useInjects,
+  useContext,
   useId,
   useProp,
   useProps,

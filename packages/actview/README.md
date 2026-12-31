@@ -29,7 +29,7 @@ function App() {
 createApp(App).mount('#app')
 ```
 
-`createApp` 返回应用实例，支持 `use`、`provide`、`config.errorHandler`、`mount`、`unmount`、`onUnmount`。SSR 水合通过挂载选项切换：
+`createApp` 返回应用实例，支持 `use`、`setContext`、`config.errorHandler`、`mount`、`unmount`、`onUnmount`。Context 使用 `createContext` / `useContext`，SSR 水合通过挂载选项切换：
 
 ```ts
 createApp(App).mount('#app', { hydrate: true })
@@ -51,7 +51,7 @@ export default defineConfig({ plugins: [actviewPlugin()] })
 | 来源 | 内容 |
 |---|---|
 | `@actview/reactivity` | Vue 3.5 响应式内核（`reactive` / `ref` / `computed` / `watch` / `effect` / `proxyRefs` / `customRef` 等）+ ActView 调度（`nextTick` / `watchEffect`） |
-| `@actview/runtime-core` | `defineComponent` / 生命周期 / `provide` / `createContext` / `useProps` 等 |
+| `@actview/runtime-core` | `defineComponent` / 生命周期 / `createContext` / `useContext` / `useProps` 等 |
 | `@actview/runtime-dom` | `createApp` / `hydrate` |
 | `@actview/server-renderer` | `renderToString` / `renderToStringAsync` |
 | `@actview/components` | `Teleport` / `Transition` / `TransitionGroup` / `KeepAlive` / `ErrorBoundary` / `Suspense` / `lazy` |

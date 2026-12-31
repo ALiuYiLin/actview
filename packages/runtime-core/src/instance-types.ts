@@ -1,5 +1,9 @@
 import type { EffectScope, Ref } from '@actview/reactivity'
 import type { VNode, InternalVNode } from './vnode'
+import type { Context } from './context'
+
+/** 组件可见的 Context 值表；Context 对象本身即键 */
+export type ComponentContextValues = Map<Context<any>, unknown>
 
 /** 应用级配置（由 App.config 持有） */
 export interface AppConfig {
@@ -14,7 +18,8 @@ export interface AppConfig {
 /** 应用上下文：根组件及其所有后代共享 */
 export interface AppContext {
   config: AppConfig
-  provides: Record<PropertyKey, any>
+  /** 应用级 Context 值表（根组件挂载时作为初始层） */
+  contextValues: ComponentContextValues
 }
 
 /** Suspense 注册上下文 */
@@ -36,12 +41,12 @@ export interface ComponentSetupState {
   name: string
   /** 普通对象 props：由父组件 patch 时更新值并手动调用 update() */
   props: any
-  /** 父组件实例（provide/inject 链） */
+  /** 父组件实例（组件树链） */
   parent: ComponentInstance | null
   /** 应用上下文：根组件及其后代共享 */
   appContext?: AppContext | null
-  /** 注入表：未调用 provide 时共享父引用（零拷贝）；首次 provide 时 copy-on-write */
-  injects: Record<PropertyKey, any>
+  /** 当前组件可见的 Context 值表；Provider 写入时按需复制 */
+  contextValues: ComponentContextValues
   /** 组件 effect scope；SSR setup 状态为 null */
   scope: EffectScope | null
   /** 生命周期钩子数组（setup 执行期间注册） */

@@ -100,7 +100,7 @@ export function getNextHostNode(vnode: InternalVNode | null): Node | null {
       // Teleport 内容在 target 容器，不参与本容器的 nextSibling 搜索
       // （对齐 Vue teleportEnd 跳过 #9071/#9313）——否则取到 target 里的
       // 节点作 anchor，jsdom/真实浏览器 insertBefore 抛 NotFoundError，
-      // 组件更新中断（props 不响应 / provide 断链）
+// 组件更新中断（props 不响应 / Context 断链）
       if (getBuiltin(child?.type)?.passthroughHost) continue
       const els = collectDomEls(child)
       if (els.length) last = els[els.length - 1]

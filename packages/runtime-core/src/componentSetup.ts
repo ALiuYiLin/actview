@@ -6,6 +6,7 @@ import {
 } from './lifecycle'
 import type {
   AppContext,
+  ComponentContextValues,
   ComponentInstance,
   ComponentSetupState,
 } from './instance-types'
@@ -28,7 +29,7 @@ export interface ComponentSetupStateOptions {
   props: any
   parent?: ComponentInstance | null
   appContext?: AppContext | null
-  injects?: Record<PropertyKey, any>
+  contextValues?: ComponentContextValues
   scope?: EffectScope | null
   name?: string
   __idSeq?: { value: number }
@@ -45,7 +46,8 @@ export function createComponentSetupState(
     props: options.props,
     parent: options.parent ?? null,
     appContext: options.appContext ?? null,
-    injects: options.injects ?? options.parent?.injects ?? {},
+    contextValues:
+      options.contextValues ?? options.parent?.contextValues ?? new Map(),
     scope: options.scope ?? null,
     beforeMount: [],
     mounted: [],
@@ -78,12 +80,7 @@ export function runComponentSetup(
   if (!options.ssr) pauseTracking()
   if (options.ssr) setInSSRSetupState(true)
   try {
-    return setup(props, {
-      // live getter：provide 拷贝后 ctx.injects 实时指向最新注入表
-      get injects() {
-        return state.injects
-      },
-    })
+    return setup(props, {})
   } finally {
     if (options.ssr) setInSSRSetupState(false)
     if (!options.ssr) resetTracking()

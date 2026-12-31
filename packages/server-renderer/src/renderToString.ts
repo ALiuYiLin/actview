@@ -1,5 +1,8 @@
 import type { VNode, VNodeChild } from '@actview/runtime-core'
-import type { ComponentSetupState } from '@actview/runtime-core'
+import type {
+  ComponentContextValues,
+  ComponentSetupState,
+} from '@actview/runtime-core'
 import {
   createComponentProps,
   createComponentSetupState,
@@ -59,7 +62,7 @@ interface SsrIdState {
 function prepareSsrComponent(
   type: any,
   props: Record<string, any> | null | undefined,
-  parentInjects: Record<PropertyKey, any> | undefined,
+  parentContextValues: ComponentContextValues | undefined,
   idState: SsrIdState,
 ): { state: ComponentSetupState; render: any } {
   const setup = typeof type === 'function' ? type : (type as any).__setup
@@ -72,7 +75,7 @@ function prepareSsrComponent(
     name,
     props: ssrProps,
     parent: null,
-    injects: (parentInjects ?? {}) as Record<PropertyKey, any>,
+    contextValues: parentContextValues ?? new Map(),
     scope: null,
   })
   const render = runComponentSetup(state, setup, ssrProps, { ssr: true })
@@ -115,10 +118,10 @@ function isVNode(node: any): node is VNode {
   return !!node && typeof node === 'object' && typeof node.$$typeof === 'symbol'
 }
 
-/** 递归序列化单个节点；parentInjects 沿树向下传递（子组件共享父注入表引用，对齐运行时） */
+/** 递归序列化单个节点；parentContextValues 沿树向下传递（子组件共享父 Context 表，对齐运行时） */
 function serializeNode(
   node: any,
-  parentInjects: Record<PropertyKey, any> | undefined,
+  parentContextValues: ComponentContextValues | undefined,
   idState: SsrIdState,
 ): string {
   if (node == null || typeof node === 'boolean') return ''
@@ -126,7 +129,7 @@ function serializeNode(
     return escapeHtml(String(node))
   }
   if (Array.isArray(node)) {
-    return node.map((n) => serializeNode(n, parentInjects, idState)).join('')
+    return node.map((n) => serializeNode(n, parentContextValues, idState)).join('')
   }
   if (!isVNode(node)) return ''
 
@@ -136,7 +139,7 @@ function serializeNode(
   // Fragment：拼接子节点
   if (kind === 'fragment') {
     return toChildrenArray(props?.children)
-      .map((n) => serializeNode(n, parentInjects, idState))
+      .map((n) => serializeNode(n, parentContextValues, idState))
       .join('')
   }
   if (kind === 'text') {
@@ -148,7 +151,7 @@ function serializeNode(
     const builtin = getBuiltin(type)
     if (builtin?.serialize) {
       return builtin.serialize(node, (n) =>
-        serializeNode(n, parentInjects, idState)
+        serializeNode(n, parentContextValues, idState)
       )
     }
     if (!isComponentVNode(node)) return ''
@@ -163,7 +166,7 @@ function serializeNode(
     const { state, render } = prepareSsrComponent(
       type,
       props,
-      parentInjects,
+      parentContextValues,
       idState,
     )
     // onServerPrefetch：SSR 阶段同步执行预取钩子（异步 Promise 无法等待，尽力而为）
@@ -172,10 +175,10 @@ function serializeNode(
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNode(render(), state.injects, idState)
+        return serializeNode(render(), state.contextValues, idState)
       }
       // setup 直接返回 vnode（兼容简写）
-      return serializeNode(render, state.injects, idState)
+      return serializeNode(render, state.contextValues, idState)
     })
   }
 
@@ -184,7 +187,7 @@ function serializeNode(
   const tag = type as string
   const attrs = serializeAttrs(props, tag)
   const children = toChildrenArray(props?.children)
-    .map((n) => serializeNode(n, parentInjects, idState))
+    .map((n) => serializeNode(n, parentContextValues, idState))
     .join('')
   if (VOID_ELEMENTS.has(tag)) return `<${tag}${attrs}>`
   return `<${tag}${attrs}>${children}</${tag}>`
@@ -249,7 +252,7 @@ export function renderToString(vnode: VNode | VNodeChild): string {
 /** 递归异步序列化（与 serializeNode 同构；组件分支 await serverPrefetch） */
 async function serializeNodeAsync(
   node: any,
-  parentInjects: Record<PropertyKey, any> | undefined,
+  parentContextValues: ComponentContextValues | undefined,
   idState: SsrIdState,
 ): Promise<string> {
   if (node == null || typeof node === 'boolean') return ''
@@ -258,7 +261,7 @@ async function serializeNodeAsync(
   }
   if (Array.isArray(node)) {
     const parts = await Promise.all(
-      node.map((n) => serializeNodeAsync(n, parentInjects, idState))
+      node.map((n) => serializeNodeAsync(n, parentContextValues, idState))
     )
     return parts.join('')
   }
@@ -270,7 +273,7 @@ async function serializeNodeAsync(
   if (kind === 'fragment') {
     const parts = await Promise.all(
       toChildrenArray(props?.children).map((n) =>
-        serializeNodeAsync(n, parentInjects, idState)
+        serializeNodeAsync(n, parentContextValues, idState)
       )
     )
     return parts.join('')
@@ -284,7 +287,7 @@ async function serializeNodeAsync(
     const builtin = getBuiltin(type)
     if (builtin?.serializeAsync) {
       return builtin.serializeAsync(node, (n) =>
-        serializeNodeAsync(n, parentInjects, idState)
+        serializeNodeAsync(n, parentContextValues, idState)
       )
     }
     if (!isComponentVNode(node)) return ''
@@ -296,7 +299,7 @@ async function serializeNodeAsync(
     const { state, render } = prepareSsrComponent(
       type,
       props,
-      parentInjects,
+      parentContextValues,
       idState,
     )
     // 异步数据预取：await 全部 serverPrefetch（同步返回值同样支持）
@@ -305,9 +308,9 @@ async function serializeNodeAsync(
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNodeAsync(render(), state.injects, idState)
+        return serializeNodeAsync(render(), state.contextValues, idState)
       }
-      return serializeNodeAsync(render, state.injects, idState)
+      return serializeNodeAsync(render, state.contextValues, idState)
     })
   }
 
@@ -316,7 +319,7 @@ async function serializeNodeAsync(
   const attrs = serializeAttrs(props, tag)
   const children = await Promise.all(
     toChildrenArray(props?.children).map((n) =>
-      serializeNodeAsync(n, parentInjects, idState)
+      serializeNodeAsync(n, parentContextValues, idState)
     )
   )
   const body = children.join('')

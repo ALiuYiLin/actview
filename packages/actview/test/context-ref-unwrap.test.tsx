@@ -11,7 +11,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, ref, createContext, type Ref } from 'actview'
+import { createApp, ref, createContext, useContext, type Ref } from 'actview'
 
 const NumCtx = createContext<Ref<number> | undefined>(undefined)
 const ObjCtx = createContext<Ref<{ k: { n: number } }> | undefined>(undefined)
@@ -29,7 +29,7 @@ function flush() {
 }
 
 function NumConsumer() {
-  const r = NumCtx.use()!
+  const r = useContext(NumCtx)!
   return <span class="cons">{String(r.value)}</span>
 }
 
@@ -68,7 +68,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     const BagCtx = createContext<{ count: Ref<number> } | undefined>(undefined)
 
     function Probe() {
-      const bag = BagCtx.use()!
+      const bag = useContext(BagCtx)!
       injectedCount = bag.count
       return <i class="probe">{String(bag.count.value)}</i>
     }
@@ -90,7 +90,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     let hostRenders = 0
 
     function ObjConsumer() {
-      const ctx = ObjCtx.use()!
+      const ctx = useContext(ObjCtx)!
       return <b class="objc">{String(ctx.value.k.n)}</b>
     }
     function Host() {
@@ -120,7 +120,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     const state = ref({ k: { n: 1 } })
 
     function ObjConsumer() {
-      const ctx = ObjCtx.use()!
+      const ctx = useContext(ObjCtx)!
       return <em class="objc">{String(ctx.value.k.n)}</em>
     }
     function Host() {
@@ -145,7 +145,7 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
     let injected: any = null
 
     function ObjConsumer() {
-      const ctx = ObjCtx.use()!
+      const ctx = useContext(ObjCtx)!
       injected = ctx
       return <u class="objc">{String(ctx.value.k.n)}</u>
     }

@@ -1,6 +1,6 @@
 // ============================================================
 // @actview/runtime-core
-//   平台无关的运行时包：组件定义、生命周期、provide/inject、props 工具、
+//   平台无关的运行时包：组件定义、生命周期、Context、props 工具、
 //   VNode 工具，以及兄弟包共享的挂载/内置协议/内部类型。
 //   最终用户只通过 actview 聚合入口使用公共 API；
 //   本包根入口同时承载运行时包之间的内部共享能力。
@@ -28,16 +28,19 @@ export {
   onServerPrefetch,
   onRenderTracked,
   onRenderTriggered,
-  provide,
-  useInjects,
   type ErrorCapturedHook,
 } from './lifecycle'
-export { createContext, type Context } from './context'
+export {
+  createContext,
+  useContext,
+  type Context,
+} from './context'
 export { useProp, useProps } from './useProps'
 export type {
   AppConfig,
   AppContext,
   ComponentInstance,
+  ComponentContextValues,
   ComponentSetupState,
   InternalComponentInstance,
   SuspenseContext,

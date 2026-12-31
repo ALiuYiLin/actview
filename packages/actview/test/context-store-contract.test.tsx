@@ -6,7 +6,7 @@
 //   - 传【值快照】（不稳定引用,如 value={state.theme}）: 注入的是 setup 期
 //     快照——后续数据变化【不会】传播到已挂载消费方（这是契约,不是 bug;
 //     动态值请传 reactive 对象 / ref 本体 / 装 ref 的容器）
-//   - 传【响应式引用】: 完全等价 Vue provide(inject) ——消费端读 .value/
+//   - 传【响应式引用】: 消费端读 .value/
 //     深层属性即建立追踪
 // 历史背景:旧实现的内部 ref+watch 同步曾引入真实缺陷
 //   （plantform-diff.md:383 combobox 惰性 computed 事故）,故不再保留。
@@ -14,7 +14,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, reactive, ref, createContext } from 'actview'
+import { createApp, reactive, ref, createContext, useContext } from 'actview'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
@@ -32,7 +32,7 @@ describe('createContext 快照值边界（store-as-is）', () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'light' })
     function Consumer() {
-      const s = ThemeCtx.use()!
+      const s = useContext(ThemeCtx)!
       return <span class="v">{s.theme}</span>
     }
     function App() {
@@ -52,7 +52,7 @@ describe('createContext 快照值边界（store-as-is）', () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'light' })
     function Consumer() {
-      const s = ThemeCtx.use()!
+      const s = useContext(ThemeCtx)!
       return <span class="v">{s.theme}</span>
     }
     function App() {
@@ -68,7 +68,7 @@ describe('createContext 快照值边界（store-as-is）', () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'v1', show: true })
     function Consumer() {
-      const s = ThemeCtx.use()!
+      const s = useContext(ThemeCtx)!
       return <span class="leaf">{s.theme}</span>
     }
     function App() {
@@ -87,17 +87,17 @@ describe('createContext 快照值边界（store-as-is）', () => {
     expect(host.querySelector('.leaf')!.textContent).toBe('v2')
   })
 
-  it('B4: 中间层 provide（COW 拷贝）不阻断上下文消费', async () => {
+  it('B4: 中间层 Provider（复制 contextValues）不阻断上下文消费', async () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'z' })
     function Middle(props: any) {
-      // 自身 provide 过 → 注入表 copy-on-write;上下文键应仍在表中
+// 自身 Provider 写入 → contextValues 复制;上下文键应仍可读取
       // （简写体:此赋值在 setup 期执行一次,仅作 COW 触发标记）
       ;(props as any).__marker = true
       return <div>{props.children}</div>
     }
     function Leaf() {
-      const s = ThemeCtx.use()!
+      const s = useContext(ThemeCtx)!
       return <span class="leaf">{s.theme}</span>
     }
     function MiddleComp() {

@@ -8,12 +8,8 @@
 
 import type { Component } from '@actview/jsx'
 
-/** setup 上下文：注入表（provide/inject） */
-export interface SetupContext {
-  /** 注入表：继承自最近提供方（未使用 provide 的组件共享父引用，零拷贝）。
-   *  键可为 string（provide）或 symbol（createContext 上下文） */
-  injects: Record<PropertyKey, any>
-}
+/** setup 上下文（预留；Context 通过 useContext 读取，不再暴露注入表） */
+export interface SetupContext {}
 
 /** options 形态的组件定义 */
 export interface ComponentOptions<Props = Record<string, any>> {

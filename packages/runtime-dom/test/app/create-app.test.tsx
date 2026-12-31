@@ -1,14 +1,15 @@
 // ============================================================
 // createApp 应用实例 API
-//   mount options / use / provide / config / unmount
+//   mount options / use / setContext / config / unmount
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
 import { nextTick } from '@actview/reactivity'
 import {
   createApp,
+  createContext,
   onUnmounted,
-  useInjects,
+  useContext,
   type App,
 } from '@actview/runtime-dom'
 
@@ -46,24 +47,26 @@ describe('createApp 应用实例', () => {
     host.remove()
   })
 
-  it('use 支持函数插件与对象插件、透传参数、去重，并提供应用级 provide', () => {
+  it('use 支持函数插件与对象插件、透传参数、去重，并提供应用级 Context', () => {
+    const TokenContext = createContext<string | undefined>(undefined)
+    const ObjectTokenContext = createContext<string | undefined>(undefined)
     const calls: string[] = []
     function plugin(app: App, options: { token: string }) {
       calls.push(options.token)
-      app.provide('token', options.token)
+      app.setContext(TokenContext, options.token)
     }
     const objectPlugin = {
       install(app: App, value: string) {
-        app.provide('objectToken', value)
+        app.setContext(ObjectTokenContext, value)
       },
     }
     function Child() {
-      const token = useInjects('token')
+      const token = useContext(TokenContext)
       return <em>{token}</em>
     }
     function App() {
-      const token = useInjects('token')
-      const objectToken = useInjects('objectToken')
+      const token = useContext(TokenContext)
+      const objectToken = useContext(ObjectTokenContext)
       return (
         <span class="tokens">
           {token}:{objectToken}:<Child />

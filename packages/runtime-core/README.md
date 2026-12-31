@@ -3,7 +3,7 @@
 平台无关的组件运行时：
 
 - `defineComponent`、组件实例与生命周期钩子
-- `provide` / `useInjects`、`createContext`
+- `createContext` / `useContext`（React 风格上下文）
 - `getCurrentInstance`、`useId`、`useProp` / `useProps`
 - 公共 VNode 类型与创建工具（`Fragment` / `Text` / `createTextVNode` / `createFragmentVNode`）
 

@@ -31,7 +31,7 @@ import { hydrateTextNode, matchHydrateElement } from './hydrate-strategy'
 // ------------------------------------------------------------
 
 /**
- * patch 入口。parent 为父组件实例（provide/inject 继承来源）；
+ * patch 入口。parent 为父组件实例（Context 继承来源）；
  * 由组件 update() 传入自身实例，沿挂载链传递到子组件 mountComponent。
  */
 export function patch(
@@ -338,7 +338,7 @@ function patchVNode(
   // 元素内部 children：**不传 anchor**——anchor 是父容器（平级）的定位节点，
   // 元素内部挂载应 append（内部无平级兄弟）；错传父容器 anchor 会让
   // insertBefore 用不在本元素下的 referenceNode，jsdom/真实浏览器抛
-  // NotFoundError → 组件更新中断（props 不响应 / provide 断链）
+// NotFoundError → 组件更新中断（props 不响应 / Context 断链）
   newVnode.__avChildren = patchChildren(
     hasDanger ? undefined : oldVnode.props?.children,
     hasDanger ? undefined : newVnode.props?.children,

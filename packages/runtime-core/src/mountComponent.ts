@@ -141,7 +141,9 @@ export function mountComponent(
     props,
     parent: parentInstance ?? null,
     appContext,
-    injects: parentInstance?.injects ?? appContext?.provides ?? {},
+    contextValues:
+      parentInstance?.contextValues ??
+      (appContext ? new Map(appContext.contextValues) : new Map()),
     // 组件 scope 独立（对齐 Vue：component instance scope 为 detached）
     scope: new EffectScope(true),
   })
@@ -161,7 +163,7 @@ export function mountComponent(
   }
   vnode.component = instance
 
-  // setup 执行窗口（currentInstance / pauseTracking / ctx.injects）由共享 helper 管理
+  // setup 执行窗口（currentInstance / pauseTracking / setup context）由共享 helper 管理
   const setupResult = runComponentSetup(instance, setup, props)
 
   if (setupResult && typeof setupResult.then === 'function') {
@@ -216,7 +218,7 @@ export function mountComponent(
           : newSubTree
         const oldSubTree = instance.subTree
         instance.subTree = normalizedSubTree
-        // 子树 children 的父实例 = 本组件实例（子组件 provide/inject 继承来源）
+        // 子树 children 的父实例 = 本组件实例（子组件 Context 继承来源）
         // 水合首帧：不新建 DOM，与既有 DOM 配对（游标推进）；后续更新走正常 patch
         if (deps.hydrateVNode && !instance.isMounted) {
           deps.hydrateVNode(

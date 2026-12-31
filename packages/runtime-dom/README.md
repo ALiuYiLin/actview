@@ -3,7 +3,7 @@
 ActView 的 DOM 平台运行时：
 
 - DOM renderer（patch / diff / 事件 / 属性 / 样式 / 受控表单）
-- `createApp` 应用实例（`mount` / `unmount` / `use` / `provide` / `config` / `onUnmount`）、低层 `hydrate`
+- `createApp` 应用实例（`mount` / `unmount` / `use` / `setContext` / `config` / `onUnmount`）、低层 `hydrate`
 - Transition 的 DOM 动画桥接（`registerTransitionLeave`）
 - ref 语义：元素 ref → DOM 元素，组件 ref → 组件实例（Vue 语义；ref 不进入 props）
 
@@ -12,9 +12,10 @@ ActView 的 DOM 平台运行时：
 `hydrate` 现在是共享 `mountVNode` 的 hydrate 模式：游标、mismatch、skipControlled 属于 runtime-dom 的宿主策略，组件挂载与 VNode 分派与普通挂载共用。
 
 ```ts
+const ThemeContext = createContext(defaultTheme)
 const app = createApp(App)
 app.use(plugin, options)
-app.provide('theme', theme)
+app.setContext(ThemeContext, theme)
 app.mount('#app')
 app.unmount()
 
