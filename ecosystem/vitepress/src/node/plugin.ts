@@ -426,7 +426,7 @@ export async function createVitePressPlugin(
   return [
     vitePressPlugin,
     rewritesPlugin(siteConfig),
-    jsxScopedPlugin({ componentScoped: false }),
+    jsxScopedPlugin({ componentScoped: true }),
     actview,
     hmrFix,
     webFontsPlugin(siteConfig.useWebFonts),

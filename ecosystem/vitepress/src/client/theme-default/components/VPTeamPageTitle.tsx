@@ -1,14 +1,13 @@
-import '../styles/components/VPTeamPageTitle.scoped.css'
+import '../styles/components/VPTeamPageTitle.scoped.css';
 export interface VPTeamPageTitleProps {
-  title?: any
-  lead?: any
+  title?: any;
+  lead?: any;
 }
-
 export function VPTeamPageTitle(props: VPTeamPageTitleProps) {
-  return (
-    <div class="VPTeamPageTitle">
+  return <div {...(props as any).scopedId ? {
+    [(props as any).scopedId]: ""
+  } : {}} class="VPTeamPageTitle">
       {props.title ? <h1 class="title">{props.title}</h1> : null}
       {props.lead ? <p class="lead">{props.lead}</p> : null}
-    </div>
-  )
+    </div>;
 }

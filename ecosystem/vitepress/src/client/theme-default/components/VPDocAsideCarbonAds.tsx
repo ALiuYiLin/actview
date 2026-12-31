@@ -1,14 +1,12 @@
-import type { DefaultTheme } from '@actview/vitepress/theme'
-import { VPCarbonAds } from './VPCarbonAds'
-
+import type { DefaultTheme } from '@actview/vitepress/theme';
+import { VPCarbonAds } from './VPCarbonAds';
 export interface VPDocAsideCarbonAdsProps {
-  carbonAds: DefaultTheme.CarbonAdsOptions
+  carbonAds: DefaultTheme.CarbonAdsOptions;
 }
-
 export function VPDocAsideCarbonAds(props: VPDocAsideCarbonAdsProps) {
-  return (
-    <div class="VPDocAsideCarbonAds">
+  return <div {...(props as any).scopedId ? {
+    [(props as any).scopedId]: ""
+  } : {}} class="VPDocAsideCarbonAds">
       <VPCarbonAds carbonAds={props.carbonAds} />
-    </div>
-  )
+    </div>;
 }

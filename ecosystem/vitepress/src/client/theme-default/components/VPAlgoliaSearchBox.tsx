@@ -1,112 +1,108 @@
 // Algolia docsearch 集成（ActView 版，逻辑对齐 Vue 原版）
 // 依赖：@docsearch/js / @docsearch/sidepanel-js（lazy import）
 
-import { onUnmounted, watch } from 'actview'
-import type { DocSearchInstance, DocSearchProps } from '@docsearch/js'
-import type { SidepanelInstance, SidepanelProps } from '@docsearch/sidepanel-js'
-import { inBrowser, useRouter } from '@actview/vitepress'
-import type { DefaultTheme } from '@actview/vitepress/theme'
-import type { DocSearchAskAi } from '../../../../types/docsearch'
-import { useData } from '../composables/data'
-import { resolveMode, validateCredentials } from '../support/docsearch'
-
-import '../styles/docsearch.css'
-
+import { onUnmounted, watch } from 'actview';
+import type { DocSearchInstance, DocSearchProps } from '@docsearch/js';
+import type { SidepanelInstance, SidepanelProps } from '@docsearch/sidepanel-js';
+import { inBrowser, useRouter } from '@actview/vitepress';
+import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DocSearchAskAi } from '../../../../types/docsearch';
+import { useData } from '../composables/data';
+import { resolveMode, validateCredentials } from '../support/docsearch';
+import '../styles/docsearch.css';
 export interface VPAlgoliaSearchBoxProps {
-  algoliaOptions: DefaultTheme.AlgoliaSearchOptions
+  algoliaOptions: DefaultTheme.AlgoliaSearchOptions;
   openRequest?: {
-    target: 'search' | 'askAi' | 'toggleAskAi'
-    nonce: number
-  } | null
-  onBeforeOpen?: () => void
+    target: 'search' | 'askAi' | 'toggleAskAi';
+    nonce: number;
+  } | null;
+  onBeforeOpen?: () => void;
 }
-
 export function VPAlgoliaSearchBox(props: VPAlgoliaSearchBoxProps) {
-  const router = useRouter()
-  const { site } = useData()
-
-  let cleanup = () => {}
-  let docsearchInstance: DocSearchInstance | undefined
-  let sidepanelInstance: SidepanelInstance | undefined
-  let openOnReady: 'search' | 'askAi' | null = null
-  let initializeCount = 0
-  let docsearchLoader: Promise<typeof import('@docsearch/js')> | undefined
-  let sidepanelLoader:
-    Promise<typeof import('@docsearch/sidepanel-js')> | undefined
-  let lastFocusedElement: HTMLElement | null = null
-  let skipEventDocsearch = false
-  let skipEventSidepanel = false
-
-  watch(() => props.algoliaOptions, update, { immediate: true })
-  onUnmounted(cleanup)
-
-  watch(
-    () => props.openRequest?.nonce,
-    () => {
-      const req = props.openRequest
-      if (!req) return
-      if (req.target === 'search') {
-        if (docsearchInstance?.isReady) {
-          onBeforeOpen('docsearch', () => docsearchInstance?.open())
-        } else {
-          openOnReady = 'search'
-        }
-      } else if (req.target === 'toggleAskAi') {
-        if (sidepanelInstance?.isOpen) {
-          sidepanelInstance.close()
-        } else {
-          onBeforeOpen('sidepanel', () => sidepanelInstance?.open())
-        }
+  const router = useRouter();
+  const {
+    site
+  } = useData();
+  let cleanup = () => {};
+  let docsearchInstance: DocSearchInstance | undefined;
+  let sidepanelInstance: SidepanelInstance | undefined;
+  let openOnReady: 'search' | 'askAi' | null = null;
+  let initializeCount = 0;
+  let docsearchLoader: Promise<typeof import('@docsearch/js')> | undefined;
+  let sidepanelLoader: Promise<typeof import('@docsearch/sidepanel-js')> | undefined;
+  let lastFocusedElement: HTMLElement | null = null;
+  let skipEventDocsearch = false;
+  let skipEventSidepanel = false;
+  watch(() => props.algoliaOptions, update, {
+    immediate: true
+  });
+  onUnmounted(cleanup);
+  watch(() => props.openRequest?.nonce, () => {
+    const req = props.openRequest;
+    if (!req) return;
+    if (req.target === 'search') {
+      if (docsearchInstance?.isReady) {
+        onBeforeOpen('docsearch', () => docsearchInstance?.open());
       } else {
-        // askAi - open sidepanel or fallback to docsearch modal
-        if (sidepanelInstance?.isReady) {
-          onBeforeOpen('sidepanel', () => sidepanelInstance?.open())
-        } else if (sidepanelInstance) {
-          openOnReady = 'askAi'
-        } else if (docsearchInstance?.isReady) {
-          onBeforeOpen('docsearch', () => docsearchInstance?.openAskAi())
-        } else {
-          openOnReady = 'askAi'
-        }
+        openOnReady = 'search';
       }
-    },
-    { immediate: true }
-  )
-
+    } else if (req.target === 'toggleAskAi') {
+      if (sidepanelInstance?.isOpen) {
+        sidepanelInstance.close();
+      } else {
+        onBeforeOpen('sidepanel', () => sidepanelInstance?.open());
+      }
+    } else {
+      // askAi - open sidepanel or fallback to docsearch modal
+      if (sidepanelInstance?.isReady) {
+        onBeforeOpen('sidepanel', () => sidepanelInstance?.open());
+      } else if (sidepanelInstance) {
+        openOnReady = 'askAi';
+      } else if (docsearchInstance?.isReady) {
+        onBeforeOpen('docsearch', () => docsearchInstance?.openAskAi());
+      } else {
+        openOnReady = 'askAi';
+      }
+    }
+  }, {
+    immediate: true
+  });
   async function update(options: DefaultTheme.AlgoliaSearchOptions) {
-    if (!inBrowser) return
-
-    const askAi = options.askAi as DocSearchAskAi | undefined
-    const { valid, ...credentials } = validateCredentials({
+    if (!inBrowser) return;
+    const askAi = options.askAi as DocSearchAskAi | undefined;
+    const {
+      valid,
+      ...credentials
+    } = validateCredentials({
       appId: options.appId ?? askAi?.appId,
       apiKey: options.apiKey ?? askAi?.apiKey,
       indexName: options.indexName ?? askAi?.indexName
-    })
-
+    });
     if (!valid) {
-      console.warn(
-        '[vitepress] Algolia search cannot be initialized: missing appId/apiKey/indexName.'
-      )
-      return
+      console.warn('[vitepress] Algolia search cannot be initialized: missing appId/apiKey/indexName.');
+      return;
     }
-
-    await initialize({ ...options, ...credentials })
+    await initialize({
+      ...options,
+      ...credentials
+    });
   }
-
   async function initialize(userOptions: DefaultTheme.AlgoliaSearchOptions) {
-    const currentInitialize = ++initializeCount
-    cleanup()
-
-    const { useSidePanel } = resolveMode(userOptions)
-    const askAi = userOptions.askAi as DocSearchAskAi | undefined
-
-    const { default: docsearch } = await loadDocsearch()
-    if (currentInitialize !== initializeCount) return
-
+    const currentInitialize = ++initializeCount;
+    cleanup();
+    const {
+      useSidePanel
+    } = resolveMode(userOptions);
+    const askAi = userOptions.askAi as DocSearchAskAi | undefined;
+    const {
+      default: docsearch
+    } = await loadDocsearch();
+    if (currentInitialize !== initializeCount) return;
     if (useSidePanel && askAi?.sidePanel) {
-      const { default: sidepanel } = await loadSidepanel()
-      if (currentInitialize !== initializeCount) return
-
+      const {
+        default: sidepanel
+      } = await loadSidepanel();
+      if (currentInitialize !== initializeCount) return;
       sidepanelInstance = sidepanel({
         ...(askAi.sidePanel === true ? {} : askAi.sidePanel),
         container: '#vp-docsearch-sidepanel',
@@ -118,144 +114,130 @@ export function VPAlgoliaSearchBox(props: VPAlgoliaSearchBoxProps) {
         onClose: onClose.bind(null, 'sidepanel'),
         onReady: () => {
           if (openOnReady === 'askAi') {
-            openOnReady = null
-            onBeforeOpen('sidepanel', () => sidepanelInstance?.open())
+            openOnReady = null;
+            onBeforeOpen('sidepanel', () => sidepanelInstance?.open());
           }
         },
         keyboardShortcuts: {
           'Ctrl/Cmd+I': false
         }
-      } as SidepanelProps)
+      } as SidepanelProps);
     }
-
     const options = {
       ...userOptions,
       container: '#vp-docsearch',
       navigator: {
         navigate(item) {
-          router.go(item.itemUrl)
+          router.go(item.itemUrl);
         }
       },
-      transformItems: (items) =>
-        items.map((item) => ({ ...item, url: getRelativePath(item.url) })),
+      transformItems: items => items.map(item => ({
+        ...item,
+        url: getRelativePath(item.url)
+      })),
       // When sidepanel is enabled, intercept Ask AI events to open it instead
-      ...(useSidePanel &&
-        sidepanelInstance && {
-          interceptAskAiEvent: (initialMessage) => {
-            onBeforeOpen('sidepanel', () =>
-              sidepanelInstance?.open(initialMessage)
-            )
-            return true
-          }
-        }),
+      ...(useSidePanel && sidepanelInstance && {
+        interceptAskAiEvent: initialMessage => {
+          onBeforeOpen('sidepanel', () => sidepanelInstance?.open(initialMessage));
+          return true;
+        }
+      }),
       onOpen: focusInput,
       onClose: onClose.bind(null, 'docsearch'),
       onReady: () => {
         if (openOnReady === 'search') {
-          openOnReady = null
-          onBeforeOpen('docsearch', () => docsearchInstance?.open())
+          openOnReady = null;
+          onBeforeOpen('docsearch', () => docsearchInstance?.open());
         } else if (openOnReady === 'askAi' && !sidepanelInstance) {
           // No sidepanel configured, use docsearch modal for askAi
-          openOnReady = null
-          onBeforeOpen('docsearch', () => docsearchInstance?.openAskAi())
+          openOnReady = null;
+          onBeforeOpen('docsearch', () => docsearchInstance?.openAskAi());
         }
       },
       keyboardShortcuts: {
         '/': false,
         'Ctrl/Cmd+K': false
       }
-    } as DocSearchProps
-
-    docsearchInstance = docsearch(options)
-
+    } as DocSearchProps;
+    docsearchInstance = docsearch(options);
     cleanup = () => {
-      docsearchInstance?.destroy()
-      sidepanelInstance?.destroy()
-      docsearchInstance = undefined
-      sidepanelInstance = undefined
-      openOnReady = null
-      lastFocusedElement = null
-    }
+      docsearchInstance?.destroy();
+      sidepanelInstance?.destroy();
+      docsearchInstance = undefined;
+      sidepanelInstance = undefined;
+      openOnReady = null;
+      lastFocusedElement = null;
+    };
   }
-
   function focusInput() {
     requestAnimationFrame(() => {
-      const input =
-        document.querySelector<HTMLInputElement>('#docsearch-input') ||
-        document.querySelector<HTMLInputElement>(
-          '#docsearch-sidepanel textarea'
-        )
-      input?.focus()
-    })
+      const input = document.querySelector<HTMLInputElement>('#docsearch-input') || document.querySelector<HTMLInputElement>('#docsearch-sidepanel textarea');
+      input?.focus();
+    });
   }
-
   function onBeforeOpen(target: 'docsearch' | 'sidepanel', cb: () => void) {
-    props.onBeforeOpen?.()
+    props.onBeforeOpen?.();
     if (target === 'docsearch') {
       if (sidepanelInstance?.isOpen) {
-        skipEventSidepanel = true
-        sidepanelInstance.close()
+        skipEventSidepanel = true;
+        sidepanelInstance.close();
       } else if (!docsearchInstance?.isOpen) {
         if (document.activeElement instanceof HTMLElement) {
-          lastFocusedElement = document.activeElement
+          lastFocusedElement = document.activeElement;
         }
       }
     } else if (target === 'sidepanel') {
       if (docsearchInstance?.isOpen) {
-        skipEventDocsearch = true
-        docsearchInstance.close()
+        skipEventDocsearch = true;
+        docsearchInstance.close();
       } else if (!sidepanelInstance?.isOpen) {
         if (document.activeElement instanceof HTMLElement) {
-          lastFocusedElement = document.activeElement
+          lastFocusedElement = document.activeElement;
         }
       }
     }
-    setTimeout(cb, 0)
+    setTimeout(cb, 0);
   }
-
   function onClose(target: 'docsearch' | 'sidepanel') {
     if (target === 'docsearch') {
       if (skipEventDocsearch) {
-        skipEventDocsearch = false
-        return
+        skipEventDocsearch = false;
+        return;
       }
     } else if (target === 'sidepanel') {
       if (skipEventSidepanel) {
-        skipEventSidepanel = false
-        return
+        skipEventSidepanel = false;
+        return;
       }
     }
     if (lastFocusedElement) {
-      lastFocusedElement.focus()
-      lastFocusedElement = null
+      lastFocusedElement.focus();
+      lastFocusedElement = null;
     }
   }
-
   function loadDocsearch() {
     if (!docsearchLoader) {
-      docsearchLoader = import('@docsearch/js')
+      docsearchLoader = import('@docsearch/js');
     }
-    return docsearchLoader
+    return docsearchLoader;
   }
-
   function loadSidepanel() {
     if (!sidepanelLoader) {
-      sidepanelLoader = import('@docsearch/sidepanel-js')
+      sidepanelLoader = import('@docsearch/sidepanel-js');
     }
-    return sidepanelLoader
+    return sidepanelLoader;
   }
-
   function getRelativePath(url: string) {
-    const { pathname, hash } = new URL(url, location.origin)
-    return (
-      pathname.replace(/\.html$/, site.value.cleanUrls ? '' : '.html') + hash
-    )
+    const {
+      pathname,
+      hash
+    } = new URL(url, location.origin);
+    return pathname.replace(/\.html$/, site.value.cleanUrls ? '' : '.html') + hash;
   }
-
-  return (
-    <div>
+  return <div {...(props as any).scopedId ? {
+    [(props as any).scopedId]: ""
+  } : {}}>
       <div id="vp-docsearch" />
       <div id="vp-docsearch-sidepanel" />
-    </div>
-  )
+    </div>;
 }

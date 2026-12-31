@@ -1,31 +1,27 @@
-import '../styles/components/VPHomeSponsors.scoped.css'
-import { VPSponsors } from './VPSponsors'
-import { VPButton } from './VPButton'
-
+import '../styles/components/VPHomeSponsors.scoped.css';
+import { VPSponsors } from './VPSponsors';
+import { VPButton } from './VPButton';
 export interface Sponsor {
-  name: string
-  img: string
-  url: string
+  name: string;
+  img: string;
+  url: string;
 }
-
 export interface Sponsors {
-  tier: string
-  size?: 'medium' | 'big'
-  items: Sponsor[]
+  tier: string;
+  size?: 'medium' | 'big';
+  items: Sponsor[];
 }
-
 export interface VPHomeSponsorsProps {
-  message?: string
-  actionText?: string
-  actionLink?: string
-  data: Sponsors[]
+  message?: string;
+  actionText?: string;
+  actionLink?: string;
+  data: Sponsors[];
 }
-
 export function VPHomeSponsors(props: VPHomeSponsorsProps) {
-  const actionText = props.actionText ?? 'Become a sponsor'
-
-  return (
-    <section class="VPHomeSponsors">
+  const actionText = props.actionText ?? 'Become a sponsor';
+  return <section {...(props as any).scopedId ? {
+    [(props as any).scopedId]: ""
+  } : {}} class="VPHomeSponsors">
       <div class="container">
         <div class="header">
           <div class="love">
@@ -38,16 +34,9 @@ export function VPHomeSponsors(props: VPHomeSponsorsProps) {
           <VPSponsors mode="normal" data={props.data} />
         </div>
 
-        {props.actionLink ? (
-          <div class="action">
-            <VPButton
-              theme="sponsor"
-              text={actionText}
-              href={props.actionLink}
-            />
-          </div>
-        ) : null}
+        {props.actionLink ? <div class="action">
+            <VPButton theme="sponsor" text={actionText} href={props.actionLink} />
+          </div> : null}
       </div>
-    </section>
-  )
+    </section>;
 }

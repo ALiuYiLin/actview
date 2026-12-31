@@ -1,12 +1,12 @@
-import '../styles/components/VPNavBarSearchButton.scoped.css'
+import '../styles/components/VPNavBarSearchButton.scoped.css';
 export interface VPNavBarSearchButtonProps {
-  text: string
-  onclick?: () => void
+  text: string;
+  onclick?: () => void;
 }
-
 export function VPNavBarSearchButton(props: VPNavBarSearchButtonProps) {
-  return (
-    <button type="button" class="VPNavBarSearchButton" onclick={props.onclick}>
+  return <button {...(props as any).scopedId ? {
+    [(props as any).scopedId]: ""
+  } : {}} type="button" class="VPNavBarSearchButton" onclick={props.onclick}>
       <span class="vpi-search" aria-hidden="true" />
       <span class="text">{props.text}</span>
       <span class="keys" aria-hidden="true">
@@ -14,6 +14,5 @@ export function VPNavBarSearchButton(props: VPNavBarSearchButtonProps) {
         <kbd class="key-ctrl">Ctrl</kbd>
         <kbd>K</kbd>
       </span>
-    </button>
-  )
+    </button>;
 }
