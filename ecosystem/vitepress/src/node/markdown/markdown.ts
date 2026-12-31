@@ -3,6 +3,11 @@ import {
   type FrontmatterPluginOptions
 } from '@mdit-vue/plugin-frontmatter'
 import { componentPlugin } from '@mdit-vue/plugin-component'
+import { footnote as footnotePlugin } from '@mdit/plugin-footnote'
+import {
+  tasklist as tasklistPlugin,
+  type MarkdownItTaskListOptions
+} from '@mdit/plugin-tasklist'
 import {
   headersPlugin,
   type HeadersPluginOptions
@@ -189,6 +194,18 @@ export interface MarkdownOptions extends MarkdownItAsyncOptions {
    */
   toc?: TocPluginOptions
   /**
+   * GitHub-style task lists (`- [ ] task` / `- [x] done`).
+   * Set to `false` to disable.
+   * @default true
+   */
+  tasklist?: MarkdownItTaskListOptions | boolean
+  /**
+   * Footnotes (`[^1]` references/definitions and inline footnotes).
+   * Set to `false` to disable.
+   * @default true
+   */
+  footnote?: boolean
+  /**
    * Options for `markdown-it-container`
    * @see https://github.com/markdown-it/markdown-it-container
    */
@@ -303,6 +320,15 @@ export async function createMarkdownRenderer(
     ;(attrsPlugin as any)(md, options.attrs)
   }
   emojiPlugin(md, options.emoji)
+  if (options.tasklist !== false) {
+    tasklistPlugin(
+      md,
+      typeof options.tasklist === 'object' ? options.tasklist : undefined
+    )
+  }
+  if (options.footnote !== false) {
+    footnotePlugin(md)
+  }
 
   // mdit-vue plugins
   anchorPlugin(md, {

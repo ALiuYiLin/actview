@@ -1,22 +1,16 @@
 import type { MarkdownItAsync } from 'markdown-it-async'
-import type { ContainerOptions } from './containers'
+import {
+  resolveContainerTitles,
+  type ContainerOptions
+} from './containers'
 
-const markerRE =
-  /^\[!(TIP|NOTE|INFO|IMPORTANT|WARNING|CAUTION|DANGER)\]([^\n\r]*)/i
+const markerRE = /^\[!([\w-]+)\]([^\n\r]*)/
 
 export const gitHubAlertsPlugin = (
   md: MarkdownItAsync,
   options?: ContainerOptions
 ) => {
-  const titleMark = {
-    tip: options?.tipLabel || 'TIP',
-    note: options?.noteLabel || 'NOTE',
-    info: options?.infoLabel || 'INFO',
-    important: options?.importantLabel || 'IMPORTANT',
-    warning: options?.warningLabel || 'WARNING',
-    caution: options?.cautionLabel || 'CAUTION',
-    danger: options?.dangerLabel || 'DANGER'
-  } as Record<string, string>
+  const titles = resolveContainerTitles(options)
 
   md.core.ruler.after('block', 'github-alerts', (state) => {
     const tokens = state.tokens
@@ -40,7 +34,10 @@ export const gitHubAlertsPlugin = (
         const match = firstContent.content.match(markerRE)
         if (!match) continue
         const type = match[1].toLowerCase()
-        const title = match[2].trim() || titleMark[type] || capitalize(type)
+        // `details` makes no sense as a blockquote-style alert, and only
+        // registered containers participate.
+        if (type === 'details' || !Object.hasOwn(titles, type)) continue
+        const title = match[2].trim() || titles[type]
         firstContent.content = firstContent.content
           .slice(match[0].length)
           .trimStart()
@@ -60,8 +57,4 @@ export const gitHubAlertsPlugin = (
     const attrs = ''
     return `<div class="${type} custom-block github-alert"${attrs}><p class="custom-block-title">${title}</p>\n`
   }
-}
-
-function capitalize(str: string) {
-  return str.charAt(0).toUpperCase() + str.slice(1)
 }

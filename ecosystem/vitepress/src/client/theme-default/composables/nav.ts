@@ -12,7 +12,11 @@ export function useNav() {
 
   function closeScreen() {
     isScreenOpen.value = false
-    window.removeEventListener('resize', closeScreenOnTabletWindow)
+    // Route watchers may run during SSR (for example while rendering several
+    // pages); there is no window in that environment.
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', closeScreenOnTabletWindow)
+    }
   }
 
   function toggleScreen() {

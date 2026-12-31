@@ -40,6 +40,15 @@ describe('node/build default theme', () => {
         ''
       ].join('\n')
     )
+    await mkdir(path.join(root, 'guide'), { recursive: true })
+    await writeFile(
+      path.join(root, 'guide', 'one.md'),
+      ['# Guide One', '', 'First guide page.'].join('\n')
+    )
+    await writeFile(
+      path.join(root, 'guide', 'two.md'),
+      ['# Guide Two', '', 'Second guide page.'].join('\n')
+    )
 
     await execFileAsync(
       process.execPath,
@@ -64,6 +73,23 @@ describe('node/build default theme', () => {
     expect(html).toContain('Theme Heading')
     expect(html).toContain('Theme body text.')
     expect(html).toContain('Theme tip.')
+
+    // Multiple pages are generated concurrently by the build. The ActView
+    // client keeps router/data in module-level singletons, so SSR rendering
+    // must be serialized to keep each page's route state isolated.
+    for (const [page, title, body] of [
+      ['one', 'Guide One', 'First guide page.'],
+      ['two', 'Guide Two', 'Second guide page.']
+    ]) {
+      const guideHtml = await readFile(
+        path.join(root, '.vitepress', 'dist', 'guide', `${page}.html`),
+        'utf8'
+      )
+      expect(guideHtml).toContain(title)
+      expect(guideHtml).toContain(body)
+      expect(guideHtml).not.toContain('class="NotFound"')
+      expect(guideHtml).toContain('VPDoc')
+    }
 
     const files = await collectFiles(path.join(root, '.vitepress', 'dist'))
     const css = (

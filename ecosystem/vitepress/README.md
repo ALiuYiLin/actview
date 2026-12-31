@@ -65,9 +65,18 @@ ActView Vite 编译器处理。Markdown 页面支持：
   还原到页面 render 中。未知大写组件会降级为文本并产生 warning。
 - `:::actview`：显式 raw JSX 块，整块不参与 Markdown 行内解析，适合写事件、
   表达式和交互子节点。
+- 任务列表（`- [ ]` / `- [x]`）与脚注（`[^1]` / `^[inline]`）：由
+  `@mdit/plugin-tasklist`、`@mdit/plugin-footnote` 提供，默认启用。
+- 容器扩展：支持 `customContainers` 自定义容器，注册名称也可用于
+  `> [!TYPE]` GitHub Alerts；支持 `{no-title}` 隐藏标题（`details` 除外）以及
+  `{open}` 等额外属性。
 
 普通小写 HTML 仍走 HTML 序列化器；正文与普通 HTML 中的裸 `{…}` 仍是字面文本，
 只有显式组件和 `:::actview` 才会成为可执行 JSX。
+
+docs 站点使用默认主题构建，包含迁移后的 Markdown 扩展指南、ActView 使用指南和配置参考。
+SSR `render()` 会串行执行，避免多页并发静态生成时 ActView 客户端的模块级
+router/data 单例互相覆盖。
 
 ## 验证
 
@@ -87,6 +96,9 @@ pnpm --filter @actview/vitepress build:node
 - 默认页面编译器经虚拟 `.tsx`、ActView 编译器与 SSR `renderToString` 生成页面。
 - 真实 ActView 默认主题构建：客户端/SSR bundle、主题 HTML 与 `[data-v-*]` CSS。
 - 真实 Markdown 组件构建：相对导入组件、`:::actview` 表达式与未知组件降级。
+- Markdown 扩展：任务列表、脚注、`customContainers`、GitHub Alert 自定义类型、
+  `{no-title}`、`{open}` 与嵌套容器。
+- 多页默认主题 SSR：验证并发构建时各页面路由状态隔离且不输出 404 内容。
 - ActView 初始化模板及其 JS/TS 变体。
 - 构建产物不包含 Vue 静态节点标记或 `.lean.js` 页面。
 

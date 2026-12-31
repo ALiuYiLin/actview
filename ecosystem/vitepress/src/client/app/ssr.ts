@@ -16,7 +16,20 @@ import type { SSGContext } from '../shared'
 import { createApp, VitePressApp, Theme } from './index'
 import { FLOATING_CONTAINER_CLASS } from './floating'
 
-export async function render(path: string): Promise<SSGContext> {
+// The ActView client keeps router/data in module-level singletons (it has no
+// provide/inject). Static generation may call render() concurrently for
+// different pages; without serialization those singletons are overwritten and
+// pages can render as 404. Queue SSR calls so each page gets a stable route and
+// page-data snapshot.
+let ssrRenderQueue: Promise<unknown> = Promise.resolve()
+
+export function render(path: string): Promise<SSGContext> {
+  const run = ssrRenderQueue.then(() => renderInternal(path))
+  ssrRenderQueue = run.catch(() => {})
+  return run
+}
+
+async function renderInternal(path: string): Promise<SSGContext> {
   const { router } = await createApp()
   await router.go(path)
   const vnode = createElement(VitePressApp, null)

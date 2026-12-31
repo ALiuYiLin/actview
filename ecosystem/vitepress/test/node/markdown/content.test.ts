@@ -160,6 +160,27 @@ describe('node/markdown JSX and script regions', () => {
     expect(code).toContain('<p>{"value-" + (1 + 1)}</p>')
   })
 
+  test('serializes task lists and footnotes into ActView JSX', async () => {
+    const src = [
+      '- [ ] todo',
+      '- [x] done',
+      '',
+      'Foot[^1].',
+      '',
+      '[^1]: footnote body'
+    ].join('\n')
+
+    const { page, code } = await render(src)
+
+    expect(page.html).toContain('task-list-container')
+    expect(page.html).toContain('footnote-ref')
+    expect(code).toContain('task-list-container')
+    expect(code).toContain('task-list-item-checkbox')
+    expect(code).toContain('footnote-ref')
+    expect(code).toContain('footnote-backref')
+    expect(code).not.toContain('dangerouslySetInnerHTML')
+  })
+
   test('merges scripts, dedupes imports and comments out export default', async () => {
     const src = [
       '<script>',

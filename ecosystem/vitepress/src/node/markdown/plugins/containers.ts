@@ -5,17 +5,56 @@ import type Token from 'markdown-it/lib/token.mjs'
 import type { MarkdownEnv } from '../../shared'
 import { extractTitle } from './preWrapper'
 
+const containerLabels = [
+  ['tip', 'tipLabel', 'TIP'],
+  ['info', 'infoLabel', 'INFO'],
+  ['warning', 'warningLabel', 'WARNING'],
+  ['danger', 'dangerLabel', 'DANGER'],
+  ['details', 'detailsLabel', 'Details'],
+  ['note', 'noteLabel', 'NOTE'],
+  ['important', 'importantLabel', 'IMPORTANT'],
+  ['caution', 'cautionLabel', 'CAUTION']
+] as const
+
+const RESERVED_CONTAINER_NAMES = new Set([
+  'v-pre',
+  'raw',
+  'code-group',
+  'actview'
+])
+
+/**
+ * Resolve built-in and user-defined container titles once. Both the block
+ * container renderer and GitHub-style alerts consume this map, so a custom
+ * container participates in both syntaxes with the same title.
+ */
+export function resolveContainerTitles(
+  options?: ContainerOptions
+): Record<string, string> {
+  const titles: Record<string, string> = {}
+  for (const [name, key, defaultTitle] of containerLabels) {
+    titles[name] = options?.[key] || defaultTitle
+  }
+  for (const [name, title] of Object.entries(
+    options?.customContainers ?? {}
+  )) {
+    if (!/^[a-z0-9_-]+$/.test(name) || RESERVED_CONTAINER_NAMES.has(name)) {
+      throw new Error(
+        `Invalid custom container name: "${name}". Names must be lowercase ` +
+          `([a-z0-9_-]) and cannot be "v-pre", "raw", "code-group", or "actview".`
+      )
+    }
+    titles[name] = title
+  }
+  return titles
+}
+
 export const containerPlugin = (
   md: MarkdownItAsync,
   options?: ContainerOptions
 ) => {
   const register = md as any
   register
-    .use(...createContainer('tip', options?.tipLabel || 'TIP', md))
-    .use(...createContainer('info', options?.infoLabel || 'INFO', md))
-    .use(...createContainer('warning', options?.warningLabel || 'WARNING', md))
-    .use(...createContainer('danger', options?.dangerLabel || 'DANGER', md))
-    .use(...createContainer('details', options?.detailsLabel || 'Details', md))
     // explicitly escape Vue syntax
     .use(container, 'v-pre', {
       render: (tokens: Token[], idx: number) =>
@@ -26,6 +65,11 @@ export const containerPlugin = (
         tokens[idx].nesting === 1 ? `<div class="vp-raw">\n` : `</div>\n`
     })
     .use(...createCodeGroup(md))
+
+  const titles = resolveContainerTitles(options)
+  for (const [name, defaultTitle] of Object.entries(titles)) {
+    register.use(...createContainer(name, defaultTitle, md))
+  }
 }
 
 type ContainerArgs = [typeof container, string, { render: RenderRule }]
@@ -42,8 +86,14 @@ function createContainer(
       render(tokens, idx, _options, env: MarkdownEnv & { references?: any }) {
         const token = tokens[idx]
         if (token.nesting === 1) {
+          // `{no-title}` renders a title-less container. `details` always
+          // needs a <summary>, so the marker is ignored there but removed from
+          // the rendered attributes in either case.
+          const noTitle =
+            attrPop(token, 'no-title') === '' && klass !== 'details'
           token.attrJoin('class', `${klass} custom-block`)
-          const attrs = md.renderer.renderAttrs(token)
+          const attrs = md.renderer.renderAttrs(token).trim()
+          if (noTitle) return `<div ${attrs}>\n`
           const info = token.info.trim().slice(klass.length).trim()
           const title = md.renderInline(info || defaultTitle, {
             references: env.references
@@ -57,6 +107,12 @@ function createContainer(
       }
     }
   ]
+}
+
+function attrPop(token: Token, name: string): string | null {
+  const idx = token.attrIndex(name)
+  if (idx < 0) return null
+  return token.attrs!.splice(idx, 1)[0][1]
 }
 
 function createCodeGroup(md: MarkdownItAsync): ContainerArgs {
@@ -114,4 +170,11 @@ export interface ContainerOptions {
   detailsLabel?: string
   importantLabel?: string
   cautionLabel?: string
+  /**
+   * Additional user-defined containers, mapping container name to the default
+   * title. Registered names also work in GitHub-style alert blockquotes.
+   * Names must be lowercase `[a-z0-9_-]` and cannot be `v-pre`, `raw`,
+   * `code-group`, or `actview`.
+   */
+  customContainers?: Record<string, string>
 }

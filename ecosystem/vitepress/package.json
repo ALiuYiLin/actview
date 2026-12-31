@@ -53,6 +53,8 @@
     "@docsearch/js": "^4.7.0",
     "@docsearch/sidepanel-js": "^4.7.0",
     "@10coding/jsx-scoped": "^0.7.0",
+    "@mdit/plugin-footnote": "^1.0.2",
+    "@mdit/plugin-tasklist": "^1.0.2",
     "@mdit-vue/plugin-component": "^3.0.2",
     "@mdit-vue/plugin-frontmatter": "^3.0.2",
     "@mdit-vue/plugin-headers": "^3.0.2",

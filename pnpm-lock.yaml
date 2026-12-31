@@ -128,6 +128,12 @@ importers:
       '@mdit-vue/shared':
         specifier: ^3.0.2
         version: 3.0.2
+      '@mdit/plugin-footnote':
+        specifier: ^1.0.2
+        version: 1.3.0(markdown-it@14.5.0)
+      '@mdit/plugin-tasklist':
+        specifier: ^1.0.2
+        version: 1.3.1(markdown-it@14.5.0)
       '@polka/compression':
         specifier: ^1.0.0-next.28
         version: 1.0.0-next.28
@@ -1162,6 +1168,33 @@ packages:
   '@mdit-vue/types@3.0.2':
     resolution: {integrity: sha512-00aAZ0F0NLik6I6Yba2emGbHLxv+QYrPH00qQ5dFKXlAo1Ll2RHDXwY7nN2WAfrx2pP+WrvSRFTGFCNGdzBDHw==}
     engines: {node: '>=20.0.0'}
+
+  '@mdit/helper@1.2.1':
+    resolution: {integrity: sha512-OS++ECXryTqYD3IQFngmYI5Eag8ZftewAmsFnZ8EqBV+YpoTNVFubb9fFgQDkxdNdDT/oh5wtEzcj1Tu1/BLSQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
+
+  '@mdit/plugin-footnote@1.3.0':
+    resolution: {integrity: sha512-Fgh1DpVtpg5Sg/Yeamh4xlhpff3vMzFeZX2ypt1g6LRDOitGREFEE7jwZ/IXKsNvVF8fDYX3nKNRGzDVJFm++g==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
+
+  '@mdit/plugin-tasklist@1.3.1':
+    resolution: {integrity: sha512-Q+w7x4kV7k55wzkBx3tK3Q39tpFBmpH/5nGgbLU4tFQPpGlxsO+dUK+0M/44ABavAwH/v2HIgMygsRg4VLpAig==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
 
   '@napi-rs/wasm-runtime@1.3.1':
     resolution: {integrity: sha512-HwDMQm8QfcE7bkg1ufyYB6N+cQ6weleHcU7WDwqviUmO5NLdxQCVd+TSXuLuor5moiGiH74mYsJUNhyI21wjzQ==}
@@ -4033,6 +4066,22 @@ snapshots:
       markdown-it: 14.5.0
 
   '@mdit-vue/types@3.0.2': {}
+
+  '@mdit/helper@1.2.1(markdown-it@14.5.0)':
+    optionalDependencies:
+      markdown-it: 14.5.0
+
+  '@mdit/plugin-footnote@1.3.0(markdown-it@14.5.0)':
+    dependencies:
+      '@mdit/helper': 1.2.1(markdown-it@14.5.0)
+    optionalDependencies:
+      markdown-it: 14.5.0
+
+  '@mdit/plugin-tasklist@1.3.1(markdown-it@14.5.0)':
+    dependencies:
+      '@mdit/helper': 1.2.1(markdown-it@14.5.0)
+    optionalDependencies:
+      markdown-it: 14.5.0
 
   '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
     dependencies:
