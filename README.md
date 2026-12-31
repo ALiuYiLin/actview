@@ -79,7 +79,7 @@ createApp(Counter).mount('#app')
 
 ## 文档
 
-- **框架文档**：[ActView Docs](https://github.com/actview/docs)（基于 ActPress 构建的官方文档站）
+- **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
 - **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
 
 ## 包结构
@@ -106,6 +106,8 @@ pnpm dev:csr        # playground/csr 开发页
 pnpm build:packages # Gulp 编排各包 Rollup 构建
 pnpm build:csr      # 构建 playground
 pnpm test           # 回归测试（vitest + happy-dom）
+pnpm docs:dev       # ActView 文档站开发
+pnpm docs:build     # 构建文档站
 ```
 
 ## 性能基准（js-framework-benchmark）

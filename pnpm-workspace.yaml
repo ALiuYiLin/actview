@@ -3,6 +3,7 @@ packages:
   - 'playground/*'
   - 'ecosystem/*'
   - 'ecosystem/vitepress-plugins/*'
+  - 'docs'
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

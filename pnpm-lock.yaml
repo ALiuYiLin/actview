@@ -81,6 +81,33 @@ importers:
         specifier: ^4.1.10
         version: 4.1.10(@types/node@26.0.1)(happy-dom@20.11.1)(jsdom@27.4.0(supports-color@7.1.0))(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))
 
+  docs:
+    devDependencies:
+      '@actview/jsx':
+        specifier: workspace:*
+        version: link:../packages/jsx
+      '@actview/vitepress':
+        specifier: workspace:*
+        version: link:../ecosystem/vitepress
+      '@actview/vitepress-plugin-demo':
+        specifier: workspace:*
+        version: link:../ecosystem/vitepress-plugins/demo
+      '@actview/vitepress-plugin-markmap':
+        specifier: workspace:*
+        version: link:../ecosystem/vitepress-plugins/markmap
+      '@actview/vitepress-plugin-mermaid':
+        specifier: workspace:*
+        version: link:../ecosystem/vitepress-plugins/mermaid
+      '@types/node':
+        specifier: ^26.0.1
+        version: 26.0.1
+      actview:
+        specifier: workspace:*
+        version: link:../packages/actview
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+
   ecosystem/vitepress:
     dependencies:
       '@10coding/jsx-scoped':

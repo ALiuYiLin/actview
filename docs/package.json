@@ -1,0 +1,21 @@
+{
+  "name": "actview-docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @actview/vitepress build:node && vitepress-actview dev .",
+    "build": "pnpm --filter @actview/vitepress build:node && vitepress-actview build .",
+    "preview": "pnpm --filter @actview/vitepress build:node && vitepress-actview preview ."
+  },
+  "devDependencies": {
+    "@actview/jsx": "workspace:*",
+    "@actview/vitepress": "workspace:*",
+    "@actview/vitepress-plugin-demo": "workspace:*",
+    "@actview/vitepress-plugin-markmap": "workspace:*",
+    "@actview/vitepress-plugin-mermaid": "workspace:*",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2"
+  }
+}
