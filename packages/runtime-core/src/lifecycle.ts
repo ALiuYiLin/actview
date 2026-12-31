@@ -1,5 +1,5 @@
 import { pauseTracking, resetTracking } from '@actview/reactivity'
-import { queuePostFlushCb } from '@actview/reactivity/internal'
+import { queuePostFlushCb } from '@actview/reactivity'
 import type { ComponentInstance } from './instance-types'
 import { callWithAsyncErrorHandling } from './errorHandling'
 

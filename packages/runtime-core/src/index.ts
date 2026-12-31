@@ -1,8 +1,9 @@
 // ============================================================
 // @actview/runtime-core
-//   平台无关的组件运行时公共入口：组件定义、生命周期、provide/inject、
-//   props 工具、公共 VNode 类型与创建工具。
-//   内部挂载/内置协议/VNode 低层工具见 ./internal；
+//   平台无关的运行时包：组件定义、生命周期、provide/inject、props 工具、
+//   VNode 工具，以及兄弟包共享的挂载/内置协议/内部类型。
+//   最终用户只通过 actview 聚合入口使用公共 API；
+//   本包根入口同时承载运行时包之间的内部共享能力。
 //   DOM 实现见 @actview/runtime-dom。
 // ============================================================
 
@@ -46,4 +47,53 @@ export {
   type VNodeChild,
   type VNodeChildren,
   type LazyVNode,
+  isComponentVNode,
+  toVNode,
+  normalizeChildren,
+  resolveDynamicVNode,
+  getChildren,
 } from './vnode'
+export { resolveVNodeKind, type VNodeKind } from './vnodeKind'
+
+// 兄弟运行时包共享的内部能力（不由 actview 聚合导出）
+export {
+  mountComponent,
+  resetComponentUid,
+  invokeHooks,
+  getSuspenseContext,
+  type RendererDeps,
+} from './mountComponent'
+export { updateProps } from './props'
+export {
+  createComponentProps,
+  createComponentSetupState,
+  runComponentSetup,
+  runComponentRender,
+} from './componentSetup'
+export type { ComponentSetupState } from './instance-types'
+export {
+  setCurrentInstance,
+  setCurrentRenderingInstance,
+  setInSSRSetupState,
+  resetIdState,
+  injectHook,
+  queuePostHooks,
+} from './lifecycle'
+export {
+  handleError,
+  callWithErrorHandling,
+  callWithAsyncErrorHandling,
+  type ErrorType,
+} from './errorHandling'
+export {
+  registerBuiltin,
+  getBuiltin,
+  type BuiltinHandler,
+} from './builtins'
+export type {
+  InternalVNode,
+  InternalComponentInstance,
+  KeepAliveMeta,
+  TransitionGroupMeta,
+  SuspenseContext,
+} from './internal-types'

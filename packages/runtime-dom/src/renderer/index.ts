@@ -1,6 +1,6 @@
 // ============================================================
 // DOM 渲染器内部聚合出口
-//   仅由 @actview/runtime-dom/internal 使用；不通过公共入口导出。
+//   由 @actview/runtime-dom 根入口导出，供内部包使用；不由 actview 聚合导出。
 // ============================================================
 
 export { patch, render, mountVNode, patchChildren } from './patch'

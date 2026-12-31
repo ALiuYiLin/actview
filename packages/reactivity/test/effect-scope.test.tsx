@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { reactive, ref, computed, watch, nextTick, effectScope, onScopeDispose } from '@actview/reactivity'
 import { createApp } from 'actview'
-import { runEffect } from '@actview/reactivity/internal'
+import { runEffect } from '@actview/reactivity'
 
 /** 创建带 id 的宿主元素并挂载组件——拆分自 verify.test.tsx L15-21 */
 function mount(containerId: string, component: any) {

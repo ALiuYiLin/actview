@@ -6,11 +6,11 @@ import {
 import {
   queuePostHooks,
   updateProps,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import type {
   InternalComponentInstance,
   InternalVNode,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 
 // ============================================================
 // KeepAlive — 缓存组件实例与 DOM，切换时不销毁不重建

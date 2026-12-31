@@ -12,12 +12,12 @@ import {
   resolveDynamicVNode,
   getBuiltin,
   resolveVNodeKind,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import type {
   InternalVNode,
   InternalComponentInstance,
   RendererDeps,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import { createElement, applyRef, collectDomEls, getNextHostNode } from './dom'
 import { patchProps } from './props'
 import { setSelectValue, setInputValue } from './forms'

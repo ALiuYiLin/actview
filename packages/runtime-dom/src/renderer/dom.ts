@@ -1,5 +1,5 @@
-import { getBuiltin, isComponentVNode } from '@actview/runtime-core/internal'
-import type { InternalVNode } from '@actview/runtime-core/internal'
+import { getBuiltin, isComponentVNode } from '@actview/runtime-core'
+import type { InternalVNode } from '@actview/runtime-core'
 
 // ============================================================
 // DOM 主机操作 — SVG 元素创建、ref 回调、vnode ↔ DOM 定位

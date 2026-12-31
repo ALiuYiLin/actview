@@ -4,8 +4,8 @@ import {
   isComponentVNode,
   normalizeChildren,
   toVNode,
-} from '@actview/runtime-core/internal'
-import type { InternalVNode } from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
+import type { InternalVNode } from '@actview/runtime-core'
 import { collectDomEls, applyRef } from './dom'
 import { untrackControlled } from './forms'
 import { playTransitionLeave } from '../transition'

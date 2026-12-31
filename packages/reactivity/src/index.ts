@@ -149,3 +149,19 @@ export type ToRefFactory = typeof toRef
 export type ToRefsFactory = typeof toRefs
 export type WatchFactory = typeof watch
 export type WatchEffectFactory = typeof watchEffect
+
+// 兄弟运行时包共享的调度与 render effect 适配能力（不由 actview 聚合导出）
+export {
+  queueJob,
+  queuePreFlushCb,
+  queuePostFlushCb,
+  registerPostFlushHook,
+  markErrorHandled,
+  isErrorHandled,
+} from './scheduler'
+export {
+  runEffect,
+  RenderEffect,
+  type RenderEffectOptions,
+  type RunEffectOptions,
+} from './renderEffect'

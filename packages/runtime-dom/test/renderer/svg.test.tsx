@@ -7,7 +7,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, shallowReactive, readonly, shallowReadonly, markRaw, toRaw, isReactive, isReadonly, isProxy, isShallow, ref, shallowRef, triggerRef, watch, watchEffect, onWatcherCleanup, effectScope, onScopeDispose, toValue, computed, nextTick } from '@actview/reactivity'
 import { createApp } from '@actview/runtime-dom'
-import { runEffect } from '@actview/reactivity/internal'
+import { runEffect } from '@actview/reactivity'
 
 /** p0 风格 mount：创建带唯一 id 的宿主元素并挂载组件 */
 let mountSeq = 0

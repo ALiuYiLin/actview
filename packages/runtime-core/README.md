@@ -20,9 +20,9 @@
 
 客户端在此基础上追加 EffectScope、render effect、调度与卸载逻辑；SSR 只执行 setup + render + serverPrefetch。
 
-## 内部入口
+## 运行时内部共享能力
 
-兄弟包使用的底层能力与内部类型通过 `@actview/runtime-core/internal` 提供（不保证稳定）：
+以下底层能力与内部类型由本包根入口导出，供兄弟运行时包使用（不保证稳定，且不由 `actview` 公共聚合入口导出）：
 
 - 组件挂载与更新：`mountComponent` / `updateProps` / `queuePostHooks`
 - 内置组件协议：`registerBuiltin` / `getBuiltin` / `BuiltinHandler`

@@ -1,6 +1,6 @@
 import { applyRef } from './dom'
 import { patchProps } from './props'
-import type { InternalVNode } from '@actview/runtime-core/internal'
+import type { InternalVNode } from '@actview/runtime-core'
 import type { HydrateCursor } from './internal-types'
 
 /** 水合不匹配：客户端优先重建 */

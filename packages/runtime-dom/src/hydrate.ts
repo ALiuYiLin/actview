@@ -17,11 +17,11 @@ import {
   normalizeChildren,
   resetComponentUid,
   toVNode,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import type {
   InternalVNode,
   InternalComponentInstance,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import type {
   HydrateContext,
   HydrateCursor,

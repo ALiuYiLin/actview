@@ -49,7 +49,7 @@ JSX / render 函数不在模板编译器范围内，**props 和 children 不会�
 
 ## ActView 适配层（非 Vue 公共 API）
 
-以下能力通过 `@actview/reactivity/internal` 提供（不保证稳定），不再从包根导出：
+以下能力由本包根入口导出，供 ActView 运行时内部使用（不保证稳定，且不属于 `actview` 公共聚合 API）：
 
 - 组件调度队列：`queueJob` / `queuePreFlushCb` / `queuePostFlushCb` / `registerPostFlushHook`（`nextTick` 仍为公共 API）
 - 调度异常隔离：pre / job / post / post-hook 回调逐个捕获并上报；上层错误链已处理的错误通过 `markErrorHandled` / `isErrorHandled` 去重，回调错误不会让 `nextTick` 拒绝

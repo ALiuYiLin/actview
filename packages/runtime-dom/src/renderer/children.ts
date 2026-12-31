@@ -1,8 +1,8 @@
-import { normalizeChildren, toVNode } from '@actview/runtime-core/internal'
+import { normalizeChildren, toVNode } from '@actview/runtime-core'
 import type {
   InternalVNode,
   InternalComponentInstance,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import { collectDomEls, firstDomEl } from './dom'
 
 // ============================================================

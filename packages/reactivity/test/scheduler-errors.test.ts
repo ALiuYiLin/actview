@@ -12,7 +12,7 @@ import {
   registerPostFlushHook,
   markErrorHandled,
   isErrorHandled,
-} from '@actview/reactivity/internal'
+} from '@actview/reactivity'
 import { nextTick, reactive, watch } from '@actview/reactivity'
 
 // 常驻 post hook 是全局注册的：用可控开关测试抛错隔离

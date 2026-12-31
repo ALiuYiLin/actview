@@ -1,7 +1,7 @@
 import type {
   InternalVNode,
   InternalComponentInstance,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 
 /**
  * DOM 元素上的框架内部扩展字段（只在 runtime-dom 内部使用）。

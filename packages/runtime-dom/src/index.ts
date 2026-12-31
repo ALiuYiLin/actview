@@ -1,8 +1,8 @@
 // ============================================================
 // @actview/runtime-dom
-//   DOM 平台运行时公共入口：createApp、hydrate，并 re-export
-//   @actview/runtime-core 的公共 API（入口形态对齐 @vue/runtime-dom）。
-//   底层 renderer / hydrate / transition 能力见 ./internal。
+//   DOM 平台运行时包：createApp、hydrate，并 re-export @actview/runtime-core。
+//   同时从包根提供 renderer / hydrate / transition 底层能力，供内部包共享；
+//   最终用户只通过 actview 聚合入口使用公共 API。
 // ============================================================
 
 // 对齐 Vue runtime-dom：把 DOM 类型加入 reactivity 的 Ref 解包豁免，
@@ -18,3 +18,24 @@ declare module '@actview/reactivity' {
 export * from '@actview/runtime-core'
 export { createApp, type App } from './createApp'
 export { hydrate } from './hydrate'
+
+// 兄弟运行时包共享的内部能力（不由 actview 聚合导出）
+export {
+  patch,
+  render,
+  mountVNode,
+  patchChildren,
+  patchProps,
+  applyRef,
+  unmount,
+  unmountChildren,
+} from './renderer'
+export {
+  hydrateRoot,
+  hydrateChildren,
+  type HydrateCursor,
+} from './hydrate'
+export {
+  registerTransitionLeave,
+  playTransitionLeave,
+} from './transition'

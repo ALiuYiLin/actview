@@ -4,7 +4,7 @@
 
 import { render } from './renderer'
 import { hydrate } from './hydrate'
-import type { InternalVNode } from '@actview/runtime-core/internal'
+import type { InternalVNode } from '@actview/runtime-core'
 
 export interface App {
   mount(container: string): void

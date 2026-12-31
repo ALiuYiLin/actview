@@ -3,7 +3,7 @@ import type { ComponentInstance } from './instance-types'
 import type { VNode } from './vnode'
 
 /**
- * 组件运行时内部类型（只从 @actview/runtime-core/internal 导出）。
+ * 组件运行时内部类型（由 @actview/runtime-core 根入口导出，供兄弟运行时包使用）。
  * 公开 VNode / ComponentInstance 不包含这里的扩展字段。
  */
 

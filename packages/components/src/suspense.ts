@@ -2,12 +2,12 @@ import {
   defineComponent,
   getCurrentInstance,
 } from '@actview/runtime-core'
-import { getSuspenseContext } from '@actview/runtime-core/internal'
+import { getSuspenseContext } from '@actview/runtime-core'
 import type {
   InternalComponentInstance,
   InternalVNode,
   SuspenseContext,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import { ref } from '@actview/reactivity'
 
 // ============================================================

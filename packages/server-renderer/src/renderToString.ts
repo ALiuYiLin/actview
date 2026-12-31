@@ -1,5 +1,5 @@
 import type { VNode, VNodeChild } from '@actview/runtime-core'
-import type { ComponentSetupState } from '@actview/runtime-core/internal'
+import type { ComponentSetupState } from '@actview/runtime-core'
 import {
   createComponentProps,
   createComponentSetupState,
@@ -8,7 +8,7 @@ import {
   getBuiltin,
   isComponentVNode,
   resolveVNodeKind,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import {
   normalizeClass,
   normalizeStyleValue,

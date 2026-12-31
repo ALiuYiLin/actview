@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./internal": "./src/internal.ts"
+    ".": "./src/index.ts"
   },
   "dependencies": {
     "@actview/reactivity": "workspace:^",
@@ -21,10 +20,6 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
-      },
-      "./internal": {
-        "types": "./dist/internal.d.ts",
-        "import": "./dist/internal.js"
       }
     },
     "main": "./dist/index.js",

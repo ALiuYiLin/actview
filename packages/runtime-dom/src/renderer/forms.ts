@@ -2,7 +2,7 @@
 // 受控表单 — 受控标记、渲染提交后的统一还原、input/select 赋值
 // ============================================================
 
-import { registerPostFlushHook } from '@actview/reactivity/internal'
+import { registerPostFlushHook } from '@actview/reactivity'
 import type { InternalElement } from './internal-types'
 
 /** 受控元素注册表：渲染提交后统一还原（对齐 React commit 阶段 updateInput——

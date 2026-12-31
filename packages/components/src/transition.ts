@@ -17,18 +17,18 @@ import {
   getChildren,
   registerBuiltin,
   toVNode,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import type {
   InternalVNode,
   InternalComponentInstance,
-} from '@actview/runtime-core/internal'
+} from '@actview/runtime-core'
 import {
   hydrateChildren,
   hydrateRoot,
   patchChildren,
   registerTransitionLeave,
   unmountChildren,
-} from '@actview/runtime-dom/internal'
+} from '@actview/runtime-dom'
 
 // ------------------------------------------------------------
 // Teleport：把 children 渲染到指定容器（to 选择器/元素/null=内联）

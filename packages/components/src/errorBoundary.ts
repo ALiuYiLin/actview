@@ -1,5 +1,5 @@
 import { defineComponent, getCurrentInstance } from '@actview/runtime-core'
-import type { InternalComponentInstance } from '@actview/runtime-core/internal'
+import type { InternalComponentInstance } from '@actview/runtime-core'
 import { ref } from '@actview/reactivity'
 
 // ============================================================

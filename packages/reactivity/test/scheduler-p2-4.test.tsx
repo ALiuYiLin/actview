@@ -9,7 +9,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, watch } from '@actview/reactivity'
 import { createApp, onUpdated } from 'actview'
-import { queueJob, runEffect } from '@actview/reactivity/internal'
+import { queueJob, runEffect } from '@actview/reactivity'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
 

@@ -10,7 +10,7 @@
 // ============================================================
 
 import { shallowReactive, pauseTracking, resetTracking, EffectScope } from '@actview/reactivity'
-import { runEffect, queueJob } from '@actview/reactivity/internal'
+import { runEffect, queueJob } from '@actview/reactivity'
 import {
   setCurrentRenderingInstance,
   getCurrentInstance,
