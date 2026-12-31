@@ -24,6 +24,72 @@ interface JsxNode {
 /** 具名组件导出名的判定(首字母大写 + 标识符字符) */
 const COMPONENT_TAG_RE = /^[A-Z][A-Za-z0-9_$]*$/
 
+// Attributes whose SVG spelling is case-sensitive. Markdown HTML parsers emit
+// them lowercased, but ActView sets JSX props directly on SVG DOM and does not
+// get the browser HTML parser's automatic SVG attribute adjustment. A wrong
+// `viewbox` drops the SVG coordinate system (for example MathJax glyphs then
+// render at huge raw coordinates).
+const SVG_ATTR_ALIASES: Record<string, string> = {
+  attributename: 'attributeName',
+  attributetype: 'attributeType',
+  basefrequency: 'baseFrequency',
+  baseprofile: 'baseProfile',
+  calcmode: 'calcMode',
+  clippathunits: 'clipPathUnits',
+  diffuseconstant: 'diffuseConstant',
+  edgemode: 'edgeMode',
+  filterunits: 'filterUnits',
+  glyphref: 'glyphRef',
+  gradienttransform: 'gradientTransform',
+  gradientunits: 'gradientUnits',
+  kernelmatrix: 'kernelMatrix',
+  kernelunitlength: 'kernelUnitLength',
+  keypoints: 'keyPoints',
+  keysplines: 'keySplines',
+  keytimes: 'keyTimes',
+  lengthadjust: 'lengthAdjust',
+  limitingconeangle: 'limitingConeAngle',
+  markerheight: 'markerHeight',
+  markerunits: 'markerUnits',
+  markerwidth: 'markerWidth',
+  maskcontentunits: 'maskContentUnits',
+  maskunits: 'maskUnits',
+  numoctaves: 'numOctaves',
+  pathlength: 'pathLength',
+  patterncontentunits: 'patternContentUnits',
+  patterntransform: 'patternTransform',
+  patternunits: 'patternUnits',
+  pointsatx: 'pointsAtX',
+  pointsaty: 'pointsAtY',
+  pointsatz: 'pointsAtZ',
+  preservealpha: 'preserveAlpha',
+  preserveaspectratio: 'preserveAspectRatio',
+  primitiveunits: 'primitiveUnits',
+  refx: 'refX',
+  refy: 'refY',
+  repeatcount: 'repeatCount',
+  repeatdur: 'repeatDur',
+  requiredextensions: 'requiredExtensions',
+  requiredfeatures: 'requiredFeatures',
+  specularconstant: 'specularConstant',
+  specularexponent: 'specularExponent',
+  spreadmethod: 'spreadMethod',
+  startoffset: 'startOffset',
+  stddeviation: 'stdDeviation',
+  stitchtiles: 'stitchTiles',
+  surfacescale: 'surfaceScale',
+  systemlanguage: 'systemLanguage',
+  tablevalues: 'tableValues',
+  targetx: 'targetX',
+  targety: 'targetY',
+  textlength: 'textLength',
+  viewbox: 'viewBox',
+  viewtarget: 'viewTarget',
+  xchannelselector: 'xChannelSelector',
+  ychannelselector: 'yChannelSelector',
+  zoomandpan: 'zoomAndPan'
+}
+
 /**
  * 从 script 块内容收集可解析为组件引用的顶层标识符。
  * 规则:行首(允许 export 前缀,不允许缩进)的 function/const/let/var/class、
@@ -327,12 +393,13 @@ export function serializeHtmlToJsx(
         )
         continue
       }
+      const prop = SVG_ATTR_ALIASES[lower] ?? k
       if (v === true) {
-        attrParts.push(k)
+        attrParts.push(prop)
         continue
       }
       const value = decodeEntities(String(v))
-      attrParts.push(`${k}={${JSON.stringify(value)}}`)
+      attrParts.push(`${prop}={${JSON.stringify(value)}}`)
     }
 
     const attrStr = attrParts.length ? ` ${attrParts.join(' ')}` : ''

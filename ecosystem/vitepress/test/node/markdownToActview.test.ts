@@ -62,4 +62,31 @@ describe('node/markdownToActview', () => {
     expect(code).toContain('{"<Unknown></Unknown>"}')
     expect(code).toContain('unknown component <Unknown>')
   })
+
+  test('restores case-sensitive SVG attributes for MathJax and inline SVG', () => {
+    const page: MarkdownPageResult = {
+      html: [
+        '<svg viewbox="0 0 10 10" preserveaspectratio="xMidYMid meet">',
+        '<path d="M0 0h10v10H0z" />',
+        '</svg>'
+      ].join(''),
+      pageData: {
+        relativePath: 'index.md',
+        filePath: 'index.md',
+        title: 'Title',
+        description: '',
+        headers: [],
+        frontmatter: {}
+      },
+      deadLinks: [],
+      includes: [],
+      env: {} as MarkdownPageResult['env']
+    }
+
+    const { code } = markdownToActview(page)
+
+    expect(code).toContain('<svg viewBox={"0 0 10 10"}')
+    expect(code).toContain('preserveAspectRatio={"xMidYMid meet"}')
+    expect(code).not.toContain('viewbox=')
+  })
 })
