@@ -67,13 +67,36 @@ function useDark(options: Record<string, any> = {}): {
       (preference.value === 'auto' && preferredDark.value)
   )
   // 同步 documentElement.dark class（主题暗色样式依赖）
-  const syncClass = () => {
-    if (inBrowser)
-      document.documentElement.classList.toggle('dark', isDark.value)
+  let themeTransitionRaf: number | undefined
+  const syncClass = (animate = true) => {
+    if (!inBrowser) return
+    const root = document.documentElement
+    if (animate) {
+      // Foreground colors (including Shiki tokens) switch instantly with the
+      // `.dark` class while many theme surfaces animate their backgrounds.
+      // Suppress transitions for the two frames of the switch so background
+      // and foreground always change together; normal hover transitions resume
+      // immediately afterwards.
+      root.classList.add('theme-transition')
+      // Commit the transition-disabled state before the color class changes.
+      void root.offsetHeight
+      if (themeTransitionRaf !== undefined) {
+        cancelAnimationFrame(themeTransitionRaf)
+      }
+    }
+    root.classList.toggle('dark', isDark.value)
+    if (animate) {
+      themeTransitionRaf = requestAnimationFrame(() => {
+        themeTransitionRaf = requestAnimationFrame(() => {
+          root.classList.remove('theme-transition')
+          themeTransitionRaf = undefined
+        })
+      })
+    }
   }
   if (inBrowser) {
-    watch(isDark, syncClass)
-    syncClass()
+    watch(isDark, () => syncClass(true))
+    syncClass(false)
     // 跨标签页同步偏好
     window.addEventListener('storage', (e) => {
       if (e.key === storageKey && e.newValue) {
