@@ -29,10 +29,18 @@ function App() {
 createApp(App).mount('#app')
 ```
 
-`createApp` 返回应用实例，支持 `use`、`setContext`、`config.errorHandler`、`mount`、`unmount`、`onUnmount`。Context 使用 `createContext` / `useContext`，SSR 水合通过挂载选项切换：
+`createApp` 返回应用实例，支持 `use`、`setContext`、`setConfig`、`config`、`mount`、`unmount`、`onUnmount`。Context 使用 `createContext` / `useContext`，SSR 水合通过挂载选项切换：
 
 ```ts
 createApp(App).mount('#app', { hydrate: true })
+```
+
+根节点属性透传默认开启，白名单为 `class`、`style` 和 `data-v-*`；这些属性仍保留在组件 props 中。可用 `setConfig` 修改全局白名单：
+
+```ts
+createApp(App)
+  .setConfig({ inheritAttrs: ['class', 'style', 'data-v-*'] })
+  .mount('#app')
 ```
 
 配置 `vite.config.ts`：

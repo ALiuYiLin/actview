@@ -357,6 +357,9 @@ importers:
       '@actview/reactivity':
         specifier: workspace:^
         version: link:../reactivity
+      '@actview/shared':
+        specifier: workspace:^
+        version: link:../shared
 
   packages/runtime-dom:
     dependencies:

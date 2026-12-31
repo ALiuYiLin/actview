@@ -2,7 +2,8 @@
 // 组件定义包装器
 // Babel 插件将 function Component() 转为 defineComponent(...)
 // 语义对齐 React：setup(props) 收到全部传入属性（key/ref 除外），
-// 无 props/attrs 分离、无自动透传（用户显式 {...props} 选择继承）。
+// 无 props/attrs 分离。全局白名单属性（默认 class/style/data-v-*）会
+// 额外镜像合并到组件唯一根节点，但 props 中的原值保持不变。
 // ref 沿 Vue 语义：元素 ref → DOM，组件 ref → 组件实例，不进入 props。
 // ============================================================
 

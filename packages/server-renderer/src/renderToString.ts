@@ -2,6 +2,7 @@ import type { VNode, VNodeChild } from '@actview/runtime-core'
 import type {
   ComponentContextValues,
   ComponentSetupState,
+  InheritAttrs,
 } from '@actview/runtime-core'
 import {
   createComponentProps,
@@ -11,6 +12,8 @@ import {
   getBuiltin,
   isComponentVNode,
   resolveVNodeKind,
+  applyInheritAttrsToRoot,
+  resolveInheritAttrs,
 } from '@actview/runtime-core'
 import {
   normalizeClass,
@@ -51,11 +54,24 @@ const VOID_ELEMENTS = new Set([
   'wbr'
 ])
 
-/** SSR 渲染上下文 id 状态：每次 renderToString 调用新建（无模块级共享 →
+/** SSR 渲染上下文状态：每次 renderToString 调用新建（无模块级共享 →
  *  并发请求安全）。uid 按树遍历序分配（与客户端 mountComponent 遍历序一致，
- *  hydrate 前重置 uid → 两端 useId 相同）；seq 是实例级（组件 setup 状态 __idSeq）。 */
-interface SsrIdState {
+ *  hydrate 前重置 uid → 两端 useId 相同）；inheritAttrs 为本次渲染的
+ *  根节点透传白名单（调用方 VNode 带 appContext 时读取其配置，否则用默认值）。 */
+interface SsrState {
   uid: number
+  inheritAttrs: InheritAttrs
+}
+
+function createSsrState(root: any): SsrState {
+  const appContext =
+    root && typeof root === 'object' && !Array.isArray(root)
+      ? (root as any).appContext
+      : undefined
+  return {
+    uid: 0,
+    inheritAttrs: resolveInheritAttrs(appContext?.config),
+  }
 }
 
 /** 同步 / 异步 SSR 共用的组件准备：props 过滤 + 伪实例状态 + setup 执行 */
@@ -63,7 +79,7 @@ function prepareSsrComponent(
   type: any,
   props: Record<string, any> | null | undefined,
   parentContextValues: ComponentContextValues | undefined,
-  idState: SsrIdState,
+  idState: SsrState,
 ): { state: ComponentSetupState; render: any } {
   const setup = typeof type === 'function' ? type : (type as any).__setup
   const name =
@@ -122,7 +138,7 @@ function isVNode(node: any): node is VNode {
 function serializeNode(
   node: any,
   parentContextValues: ComponentContextValues | undefined,
-  idState: SsrIdState,
+  idState: SsrState,
 ): string {
   if (node == null || typeof node === 'boolean') return ''
   if (typeof node === 'string' || typeof node === 'number') {
@@ -175,10 +191,18 @@ function serializeNode(
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNode(render(), state.contextValues, idState)
+        return serializeNode(
+          applyInheritAttrsToRoot(render(), props, idState.inheritAttrs),
+          state.contextValues,
+          idState,
+        )
       }
-      // setup 直接返回 vnode（兼容简写）
-      return serializeNode(render, state.contextValues, idState)
+      // setup 直接返回 vnode / 数组（兼容简写）
+      return serializeNode(
+        applyInheritAttrsToRoot(render, props, idState.inheritAttrs),
+        state.contextValues,
+        idState,
+      )
     })
   }
 
@@ -238,7 +262,7 @@ function serializeAttrs(
 
 /** VNode 树 → HTML 字符串 */
 export function renderToString(vnode: VNode | VNodeChild): string {
-  return serializeNode(vnode, undefined, { uid: 0 })
+  return serializeNode(vnode, undefined, createSsrState(vnode))
 }
 
 // ============================================================
@@ -246,14 +270,14 @@ export function renderToString(vnode: VNode | VNodeChild): string {
 //   async serializeNodeAsync：与同步版同构，仅组件分支 await 预取钩子。
 //   lazy 组件仍输出 Suspense fallback（loader 异步加载不阻塞，第一版边界，
 //   客户端水合后 resolve 重建真实内容）。
-//   id 状态按调用隔离（SsrIdState 参数传递，无模块级共享）→ 并发请求安全。
+//   渲染状态按调用隔离（SsrState 参数传递，无模块级共享）→ 并发请求安全。
 // ============================================================
 
 /** 递归异步序列化（与 serializeNode 同构；组件分支 await serverPrefetch） */
 async function serializeNodeAsync(
   node: any,
   parentContextValues: ComponentContextValues | undefined,
-  idState: SsrIdState,
+  idState: SsrState,
 ): Promise<string> {
   if (node == null || typeof node === 'boolean') return ''
   if (typeof node === 'string' || typeof node === 'number') {
@@ -308,9 +332,17 @@ async function serializeNodeAsync(
     // getCurrentInstance 等运行时取例能力在 SSR 下同样成立
     return runComponentRender(state, () => {
       if (typeof render === 'function') {
-        return serializeNodeAsync(render(), state.contextValues, idState)
+        return serializeNodeAsync(
+          applyInheritAttrsToRoot(render(), props, idState.inheritAttrs),
+          state.contextValues,
+          idState,
+        )
       }
-      return serializeNodeAsync(render, state.contextValues, idState)
+      return serializeNodeAsync(
+        applyInheritAttrsToRoot(render, props, idState.inheritAttrs),
+        state.contextValues,
+        idState,
+      )
     })
   }
 
@@ -331,5 +363,5 @@ async function serializeNodeAsync(
 export async function renderToStringAsync(
   vnode: VNode | VNodeChild
 ): Promise<string> {
-  return serializeNodeAsync(vnode, undefined, { uid: 0 })
+  return serializeNodeAsync(vnode, undefined, createSsrState(vnode))
 }
