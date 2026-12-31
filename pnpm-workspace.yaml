@@ -1,5 +1,8 @@
 packages:
   - 'packages/*'
   - 'playground/*'
+  - 'ecosystem/*'
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@10coding/jsx-scoped@0.7.0'

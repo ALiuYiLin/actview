@@ -1,0 +1,22 @@
+/*
+ * Theme-switch transition guard.
+ *
+ * Foreground colors such as Shiki tokens react to the `.dark` class
+ * immediately, while many theme surfaces have background/border transitions.
+ * The data layer adds `.theme-transition` for the theme-switch frames so all
+ * colors update atomically; hover transitions remain active outside that
+ * short window.
+ */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: none !important;
+}
+
+/* `#app` wins specificity against component-level !important transitions. */
+html.theme-transition #app *,
+html.theme-transition #app *::before,
+html.theme-transition #app *::after {
+  transition: none !important;
+}

@@ -4,7 +4,10 @@
 
 import { render, unmount } from './renderer'
 import { hydrate } from './hydrate'
-import { handleError } from '@actview/runtime-core'
+import {
+  DEFAULT_INHERIT_ATTRS,
+  handleError,
+} from '@actview/runtime-core'
 import type {
   AppConfig,
   AppContext,
@@ -24,8 +27,14 @@ export type Plugin<Options extends unknown[] = unknown[]> =
   | { install: (app: App, ...options: Options) => any }
 
 export interface App {
-  /** 应用级配置；当前支持 errorHandler */
+  /** 应用级配置；支持 errorHandler 与 inheritAttrs */
   readonly config: AppConfig
+
+  /**
+   * 合并应用级配置。挂载前配置对所有组件生效。
+   * 典型用法：配置根节点属性透传白名单。
+   */
+  setConfig(config: Partial<AppConfig>): this
 
   /** 安装插件；同一插件只安装一次 */
   use<Options extends unknown[]>(
@@ -87,7 +96,9 @@ export function createApp(
   rootProps?: Record<string, any>,
 ): App {
   const appContext: AppContext = {
-    config: {},
+    config: {
+      inheritAttrs: DEFAULT_INHERIT_ATTRS,
+    },
     contextValues: new Map(),
   }
   const installedPlugins = new WeakSet<object>()
@@ -101,6 +112,22 @@ export function createApp(
   const app: App = {
     get config() {
       return appContext.config
+    },
+
+    setConfig(config) {
+      if (!config || typeof config !== 'object') {
+        console.warn('[actview] app.setConfig: config 必须是对象')
+        return app
+      }
+      if ('errorHandler' in config) {
+        appContext.config.errorHandler = config.errorHandler
+      }
+      if ('inheritAttrs' in config) {
+        appContext.config.inheritAttrs = Array.isArray(config.inheritAttrs)
+          ? [...config.inheritAttrs]
+          : config.inheritAttrs
+      }
+      return app
     },
 
     use(plugin, ...options) {

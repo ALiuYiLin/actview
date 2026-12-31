@@ -5,7 +5,14 @@ import type { Context } from './context'
 /** 组件可见的 Context 值表；Context 对象本身即键 */
 export type ComponentContextValues = Map<Context<any>, unknown>
 
-/** 应用级配置（由 App.config 持有） */
+/**
+ * 根节点属性透传白名单：
+ *  - string[]：仅透传这些属性；支持尾部 `*` 前缀匹配（如 `data-v-*`）
+ *  - false：关闭自动透传
+ */
+export type InheritAttrs = false | readonly string[]
+
+/** 应用级配置（由 App.config 持有，通过 App.setConfig 配置） */
 export interface AppConfig {
   /** 应用级未捕获错误处理器；未设置时沿用运行时默认错误处理 */
   errorHandler?: (
@@ -13,6 +20,11 @@ export interface AppConfig {
     instance: ComponentInstance | null | undefined,
     info: string,
   ) => void
+  /**
+   * 自动合并到组件唯一根节点的属性白名单。
+   * 默认 ['class', 'style', 'data-v-*']；设为 false 可关闭。
+   */
+  inheritAttrs?: InheritAttrs
 }
 
 /** 应用上下文：根组件及其所有后代共享 */

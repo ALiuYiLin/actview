@@ -5,8 +5,8 @@
 //     const newVnode = render()
 //     patch(oldVnode, newVnode)   // 响应式变化时自动执行
 //   })
-// 语义对齐 React：setup(props) 收到全部传入属性，无 props/attrs 分离、
-// 无自动透传（用户显式 {...props} 选择继承）。
+// 语义对齐 React：setup(props) 收到全部传入属性，无 props/attrs 分离。
+// 全局白名单属性额外镜像合并到唯一根节点，props 原值保留。
 // ============================================================
 
 import { shallowReactive, pauseTracking, resetTracking, EffectScope } from '@actview/reactivity'
@@ -23,6 +23,10 @@ import {
   runComponentSetup,
   runComponentRender,
 } from './componentSetup'
+import {
+  applyInheritAttrsToRoot,
+  resolveInheritAttrs,
+} from './inheritAttrs'
 import type { InternalVNode } from './vnode'
 import type {
   InternalComponentInstance,
@@ -203,26 +207,32 @@ export function mountComponent(
         invokeHooks(instance.beforeUpdate)
       }
       try {
-        const newSubTree = runComponentRender(instance, () => instance.render())
+        const renderResult = runComponentRender(instance, () => instance.render())
         // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
         // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
         // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
-        const normalizedSubTree = Array.isArray(newSubTree)
+        const normalizedSubTree = Array.isArray(renderResult)
           ? {
               $$typeof: Symbol.for('actview.element'),
               type: Symbol.for('actview.fragment'),
               key: null,
               ref: null,
-              props: {children: newSubTree},
+              props: {children: renderResult},
             }
-          : newSubTree
+          : renderResult
+        // 全局白名单属性仍保留在 instance.props；这里只在渲染结果根节点上做镜像合并。
+        const newSubTree = applyInheritAttrsToRoot(
+          normalizedSubTree,
+          instance.props,
+          resolveInheritAttrs(instance.appContext?.config),
+        )
         const oldSubTree = instance.subTree
-        instance.subTree = normalizedSubTree
+        instance.subTree = newSubTree
         // 子树 children 的父实例 = 本组件实例（子组件 Context 继承来源）
         // 水合首帧：不新建 DOM，与既有 DOM 配对（游标推进）；后续更新走正常 patch
         if (deps.hydrateVNode && !instance.isMounted) {
           deps.hydrateVNode(
-            normalizedSubTree,
+            newSubTree,
             deps.hydrate!.container,
             deps.hydrate!.cursor,
             instance
@@ -241,7 +251,7 @@ export function mountComponent(
                 : null
           deps.patch(
             oldSubTree,
-            normalizedSubTree,
+            newSubTree,
             container as any,
             undefined,
             instance,
