@@ -5,7 +5,13 @@ import type { Alias, AliasOptions } from 'vite'
 
 const PKG_ROOT = resolve(fileURLToPath(import.meta.url), '../..')
 
-export const DIST_CLIENT_PATH = resolve(PKG_ROOT, 'client')
+// Prefer a built client once one exists. During source-based development the
+// built Node bundle still points back at src/client so `vitepress-actview`
+// works before a separate client compilation step.
+const builtClientPath = resolve(PKG_ROOT, 'client')
+export const DIST_CLIENT_PATH = fs.existsSync(builtClientPath)
+  ? builtClientPath
+  : resolve(PKG_ROOT, '../src/client')
 export const APP_PATH = join(DIST_CLIENT_PATH, 'app')
 export const SHARED_PATH = join(DIST_CLIENT_PATH, 'shared')
 export const DEFAULT_THEME_PATH = join(DIST_CLIENT_PATH, 'theme-default')

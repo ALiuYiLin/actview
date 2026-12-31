@@ -262,15 +262,15 @@ export function scaffold({
     const scripts: Record<string, string> = {}
     const prefix = addNpmScriptsPrefix ? `${npmScriptsPrefix}:` : ''
 
-    scripts[`${prefix}dev`] = `vitepress dev${dir}`
-    scripts[`${prefix}build`] = `vitepress build${dir}`
-    scripts[`${prefix}preview`] = `vitepress preview${dir}`
+    scripts[`${prefix}dev`] = `vitepress-actview dev${dir}`
+    scripts[`${prefix}build`] = `vitepress-actview build${dir}`
+    scripts[`${prefix}preview`] = `vitepress-actview preview${dir}`
 
     Object.assign(userPkg.scripts || (userPkg.scripts = {}), scripts)
     fs.writeFileSync(pkgPath, JSON.stringify(userPkg, null, 2))
 
     return `Done! Now run ${c.cyan(`${pm} run ${prefix}dev`)} and start writing.${tip}`
   } else {
-    return `You're all set! Now run ${c.cyan(`${pm === 'npm' ? 'npx' : pm} vitepress dev${dir}`)} and start writing.${tip}`
+    return `You're all set! Now run ${c.cyan(`${pm === 'npm' ? 'npx' : pm} vitepress-actview dev${dir}`)} and start writing.${tip}`
   }
 }

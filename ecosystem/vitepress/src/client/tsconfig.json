@@ -4,6 +4,8 @@
     "outDir": "../../dist/client",
     "declaration": true,
     "declarationDir": "../../dist/client-types",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@actview/jsx",
     "types": ["vite/client", "@10coding/vite-plugin-jsx-scoped/client", "@types/node"],
     "paths": {
       "@actview/vitepress": ["./index.ts"],

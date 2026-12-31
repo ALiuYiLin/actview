@@ -6,7 +6,7 @@
   "main": "./dist/node/index.js",
   "types": "./types/index.d.ts",
   "bin": {
-    "vitepress": "./bin/vitepress.js"
+    "vitepress-actview": "./bin/vitepress-actview.js"
   },
   "exports": {
     ".": {
@@ -34,6 +34,10 @@
   },
   "scripts": {
     "build:node": "rollup -c rollup.config.mjs",
+    "dev": "pnpm build:node && node ./bin/vitepress-actview.js dev docs",
+    "docs:dev": "node ./bin/vitepress-actview.js dev docs",
+    "docs:build": "pnpm build:node && node ./bin/vitepress-actview.js build docs",
+    "docs:preview": "node ./bin/vitepress-actview.js preview docs",
     "test": "vitest run --config vitest.config.ts",
     "test:node": "vitest run --config vitest.config.ts",
     "test:markdown": "vitest run --config vitest.config.ts",
