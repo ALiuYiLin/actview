@@ -7,7 +7,7 @@
 //   4. Markdown HTML 由 serializeHtmlToJsx 转成 JSX,data-vp-jsx 哨兵在
 //      这里还原为 env.jsxStore 中的 raw JSX 原文。
 
-import type { MarkdownEnv } from '../shared'
+import type { MarkdownEnv, MarkdownImport } from '../shared'
 import type { MarkdownPageResult } from './page'
 import type { PlaceholderStore } from './placeholders'
 import { SCRIPT_CLIENT_RE } from './jsx/scriptTags'
@@ -53,6 +53,22 @@ function dedupeImportStatements(lines: string[]): string {
     }
   }
   return statements.map((s) => s.raw).join('\n')
+}
+
+const IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/
+
+/**
+ * Turn a plugin import request into a module-level import statement.
+ *
+ * `name` is the local binding used by the generated JSX, while `as` is the
+ * export provided by the plugin runtime module. For example
+ * `{ name: 'Diagram', as: 'Mermaid', from: '@actview/vitepress-plugin-mermaid/runtime' }`
+ * becomes `import { Mermaid as Diagram } from '...'`.
+ */
+function renderImport({ name, as = name, from }: MarkdownImport): string {
+  return as === name
+    ? `import { ${name} } from ${JSON.stringify(from)}`
+    : `import { ${as} as ${name} } from ${JSON.stringify(from)}`
 }
 
 /**
@@ -208,13 +224,47 @@ export function createActviewPageModule(
     [...moduleImports, ...moduleRest, ...pageCode].join('\n')
   )
 
+  // markdown-it plugins (containers / custom blocks) request module imports
+  // through env.imports. An explicit <script> import or a page-scope binding
+  // with the same local name wins, avoiding duplicate declarations and letting
+  // authors replace a plugin component with their own implementation.
+  const pluginImports = Array.isArray(env.imports) ? env.imports : []
+  const importWarnings: string[] = []
+  for (const spec of pluginImports) {
+    if (
+      !spec ||
+      typeof spec.name !== 'string' ||
+      typeof spec.from !== 'string' ||
+      !spec.from ||
+      !IDENTIFIER_RE.test(spec.name)
+    ) {
+      importWarnings.push(
+        `ignored invalid plugin import ${JSON.stringify(spec)}`
+      )
+      continue
+    }
+    const exportedName = spec.as ?? spec.name
+    if (
+      typeof exportedName !== 'string' ||
+      !IDENTIFIER_RE.test(exportedName)
+    ) {
+      importWarnings.push(
+        `ignored invalid plugin import ${JSON.stringify(spec)}`
+      )
+      continue
+    }
+    if (componentNames.has(spec.name)) continue
+    moduleImports.push(renderImport(spec))
+    componentNames.add(spec.name)
+  }
+
   const expressionMap: Record<string, { html?: string }> = {}
   expressions.forEach((entry, index) => {
     if (entry.html != null) expressionMap[`${index}`] = { html: entry.html }
   })
 
   const serialized = serializeHtmlToJsx(html, componentNames, expressionMap)
-  const warnings = [...serialized.warnings]
+  const warnings = [...importWarnings, ...serialized.warnings]
   const dynamic = hasPageScript || expressions.length > 0
 
   const parts: string[] = []

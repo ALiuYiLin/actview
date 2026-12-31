@@ -89,4 +89,118 @@ describe('node/markdownToActview', () => {
     expect(code).toContain('preserveAspectRatio={"xMidYMid meet"}')
     expect(code).not.toContain('viewbox=')
   })
+
+  test('lifts env.imports to module imports and resolves plugin components', () => {
+    const page = createPage(
+      '<Mermaid code="graph%20TD" /><Markmap code="%23%20Root" />',
+      {
+        imports: [
+          {
+            name: 'Mermaid',
+            as: 'Mermaid',
+            from: '@actview/vitepress-plugin-mermaid/runtime'
+          },
+          {
+            name: 'Markmap',
+            as: 'Markmap',
+            from: '@actview/vitepress-plugin-markmap/runtime'
+          }
+        ]
+      }
+    )
+
+    const { code } = markdownToActview(page)
+
+    expect(code).toContain(
+      "import { Mermaid } from \"@actview/vitepress-plugin-mermaid/runtime\""
+    )
+    expect(code).toContain(
+      "import { Markmap } from \"@actview/vitepress-plugin-markmap/runtime\""
+    )
+    expect(code).toContain('<Mermaid code={"graph%20TD"} />')
+    expect(code).toContain('<Markmap code={"%23%20Root"} />')
+    expect(code).not.toContain('unknown component')
+    expect(code).toContain('export default function Page()')
+  })
+
+  test('supports a custom local name through the import alias', () => {
+    const page = createPage('<Diagram code="graph%20TD" />', {
+      imports: [
+        {
+          name: 'Diagram',
+          as: 'Mermaid',
+          from: '@actview/vitepress-plugin-mermaid/runtime'
+        }
+      ]
+    })
+
+    const { code } = markdownToActview(page)
+
+    expect(code).toContain(
+      "import { Mermaid as Diagram } from \"@actview/vitepress-plugin-mermaid/runtime\""
+    )
+    expect(code).toContain('<Diagram code={"graph%20TD"} />')
+    expect(code).not.toContain('unknown component')
+  })
+
+  test('deduplicates plugin imports and keeps explicit script imports', () => {
+    const page = createPage('<Mermaid code="graph%20TD" />', {
+      imports: [
+        {
+          name: 'Mermaid',
+          as: 'Mermaid',
+          from: '@actview/vitepress-plugin-mermaid/runtime'
+        },
+        {
+          name: 'Mermaid',
+          as: 'Mermaid',
+          from: '@actview/vitepress-plugin-mermaid/runtime'
+        }
+      ],
+      sfcBlocks: {
+        template: null,
+        script: null,
+        scriptSetup: null,
+        scripts: [
+          {
+            type: 'script',
+            content: "<script setup>\nimport { Mermaid } from './local-mermaid'\n</script>",
+            contentStripped:
+              "import { Mermaid } from './local-mermaid'",
+            tagOpen: '<script setup>',
+            tagClose: '</script>'
+          }
+        ],
+        styles: [],
+        customBlocks: []
+      }
+    })
+
+    const { code } = markdownToActview(page)
+
+    expect(code).toContain("import { Mermaid } from './local-mermaid'")
+    expect(code).not.toContain('@actview/vitepress-plugin-mermaid/runtime')
+    expect(code).toContain('<Mermaid code={"graph%20TD"} />')
+    expect(code).toContain('__vpDefineComponent')
+  })
 })
+
+function createPage(
+  html: string,
+  env: Partial<MarkdownPageResult['env']> = {}
+): MarkdownPageResult {
+  return {
+    html,
+    pageData: {
+      relativePath: 'index.md',
+      filePath: 'index.md',
+      title: 'Title',
+      description: '',
+      headers: [],
+      frontmatter: {}
+    },
+    deadLinks: [],
+    includes: [],
+    env: env as MarkdownPageResult['env']
+  }
+}

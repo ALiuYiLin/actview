@@ -104,6 +104,9 @@
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",
+    "@actview/vitepress-plugin-demo": "workspace:*",
+    "@actview/vitepress-plugin-markmap": "workspace:*",
+    "@actview/vitepress-plugin-mermaid": "workspace:*",
     "@types/fs-extra": "^11.0.4",
     "@types/cross-spawn": "^6.0.6",
     "@types/lodash.template": "^4.5.3",

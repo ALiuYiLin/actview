@@ -36,7 +36,7 @@ describe('node/plugin', () => {
         publicDir: path.join(root, 'public')
       }
     )
-    return { root, file, siteConfig, plugin }
+    return { root, file, siteConfig, plugin, plugins }
   }
 
   function transform(
@@ -178,6 +178,41 @@ describe('node/plugin', () => {
         pageData: expect.objectContaining({ title: 'Dev Title' })
       }
     })
+  })
+
+  test('skips Vite prebundled dependency cache in the ActView transform', async () => {
+    const { root, siteConfig, plugins } = await setup(async () => ({
+      code: 'export default null'
+    }))
+    const actview = plugins.find(
+      (plugin) => plugin.name === 'actview-transform'
+    ) as Plugin
+    await (actview.configResolved as any).call({}, {
+      command: 'serve',
+      mode: 'development'
+    })
+
+    const cacheFile = path.join(
+      siteConfig.cacheDir,
+      'deps',
+      'chunk-GCM36DVF.js'
+    )
+    const cached = await (actview.transform as any).call(
+      {},
+      'function Node(data) { this.data = data }',
+      cacheFile
+    )
+    expect(cached).toBeNull()
+
+    // Project source must still be transformed; only the dependency cache is
+    // excluded.
+    const sourceFile = path.join(root, 'src', 'App.tsx')
+    const transformed = await (actview.transform as any).call(
+      {},
+      'function App() { return <div /> }',
+      sourceFile
+    )
+    expect(transformed?.code).toContain('defineComponent')
   })
 })
 

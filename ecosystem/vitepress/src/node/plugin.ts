@@ -107,7 +107,22 @@ export async function createVitePressPlugin(
   >
   const compilePage = pageCompiler ?? createMarkdownToActviewPageCompiler()
   const pageModuleSources = new Map<string, string>()
-  const actview = actviewPlugin(userActViewPluginOptions)
+  // Vite 的依赖预构建缓存（<cacheDir>/deps）不在 node_modules 下，会被
+  // actview-transform 当作项目源码。缓存里是 esbuild 预构建后的普通 JS
+  // （例如 d3-hierarchy 的 `function Node(data)`），不能应用 ActView 的
+  // 组件函数校验。把实际 cacheDir 自动加入 Babel 排除规则，同时保留用户
+  // 通过 `actview.babel.exclude` 声明的规则。
+  const cacheDir = normalizePath(siteConfig.cacheDir).replace(/\/+$/, '')
+  const actview = actviewPlugin({
+    ...userActViewPluginOptions,
+    babel: {
+      ...userActViewPluginOptions?.babel,
+      exclude: [
+        ...(userActViewPluginOptions?.babel?.exclude ?? []),
+        `${cacheDir}/`
+      ]
+    }
+  })
 
   const processClientJS = (code: string, id: string) => {
     return scriptClientRE.test(code)
