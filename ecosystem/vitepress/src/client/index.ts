@@ -33,6 +33,7 @@ export {
 
 // components
 export { Content } from './app/components/Content'
+export { ClientOnly } from './app/components/ClientOnly'
 
 // 内置组件：把子树渲染到任意 DOM 位置（to 为选择器或 Element，
 // 目标需先于挂载存在；缺失时跳过渲染并告警）

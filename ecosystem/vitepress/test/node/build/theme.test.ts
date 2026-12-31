@@ -49,6 +49,39 @@ describe('node/build default theme', () => {
       path.join(root, 'guide', 'two.md'),
       ['# Guide Two', '', 'Second guide page.'].join('\n')
     )
+    const themeDir = path.join(root, '.vitepress', 'theme')
+    await mkdir(themeDir, { recursive: true })
+    await writeFile(
+      path.join(themeDir, 'index.ts'),
+      [
+        "import type { Theme } from '@actview/vitepress'",
+        "import DefaultTheme from '@actview/vitepress/theme'",
+        "import MyLayout from './MyLayout'",
+        '',
+        'const theme: Theme = {',
+        '  extends: DefaultTheme,',
+        '  Layout: MyLayout',
+        '}',
+        '',
+        'export default theme',
+        ''
+      ].join('\n')
+    )
+    await writeFile(
+      path.join(themeDir, 'MyLayout.tsx'),
+      [
+        "import { defineComponent } from 'actview'",
+        "import DefaultTheme from '@actview/vitepress/theme'",
+        'export default defineComponent(function MyLayout() {',
+        '  const BaseLayout = DefaultTheme.Layout!',
+        '  return () => <BaseLayout',
+        '    layoutBottom={<div class="custom-layout-bottom">layout bottom slot</div>}',
+        '    docTop={<div class="custom-doc-top">doc top slot</div>}',
+        '  />',
+        '})',
+        ''
+      ].join('\n')
+    )
 
     await execFileAsync(
       process.execPath,
@@ -73,6 +106,10 @@ describe('node/build default theme', () => {
     expect(html).toContain('Theme Heading')
     expect(html).toContain('Theme body text.')
     expect(html).toContain('Theme tip.')
+    expect(html).toContain('custom-layout-bottom')
+    expect(html).toContain('layout bottom slot')
+    expect(html).toContain('custom-doc-top')
+    expect(html).toContain('doc top slot')
 
     // Multiple pages are generated concurrently by the build. The ActView
     // client keeps router/data in module-level singletons, so SSR rendering

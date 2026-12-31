@@ -26,6 +26,17 @@ export default defineConfig({
 
 ## 基础选项 {#basic-options}
 
+### `title` / `description` {#title}
+
+站点标题和描述会用于页面标题、搜索索引、默认主题导航栏以及默认的 meta description：
+
+```ts
+export default {
+  title: 'My Docs',
+  description: '使用 ActView 构建的文档站'
+}
+```
+
 | 选项 | 说明 |
 | --- | --- |
 | `title` | 站点标题 |
@@ -107,6 +118,92 @@ GitHub Alerts（例如 `> [!SUCCESS]`）。
 export default {
   markdown: {
     math: true
+  }
+}
+```
+
+## 路径与构建选项 {#path-and-build-options}
+
+### `base` {#base}
+
+站点部署的基础路径。站点部署在子路径（例如 GitHub Pages 的 `/repo/`）时，需要设置为带首尾
+斜杠的路径：
+
+```ts
+export default {
+  base: '/repo/'
+}
+```
+
+### `srcDir` / `outDir` {#srcdir}
+
+`srcDir` 指定 Markdown 源目录，相对于项目根目录解析；`outDir` 指定构建输出目录。
+默认输出目录为 `.vitepress/dist`，开发缓存目录为 `.vitepress/cache`。
+
+```ts
+export default {
+  srcDir: './src',
+  outDir: './.vitepress/dist'
+}
+```
+
+### `cleanUrls` {#cleanurls}
+
+启用后，页面和内部链接默认不带 `.html` 后缀。该选项需要托管服务器支持无扩展名路径。
+
+```ts
+export default {
+  cleanUrls: true
+}
+```
+
+### `rewrites` {#rewrites}
+
+映射源 Markdown 文件和生成页面路径，支持动态参数：
+
+```ts
+export default {
+  rewrites: {
+    'packages/:pkg/src/(.*)': ':pkg/index.md'
+  }
+}
+```
+
+### `vite` {#vite}
+
+透传或扩展 Vite 配置，例如增加插件、修改构建选项：
+
+```ts
+export default {
+  vite: {
+    plugins: []
+  }
+}
+```
+
+### 构建钩子 {#build-hooks}
+
+站点配置支持 `buildEnd` 等构建钩子。`buildEnd` 会在页面构建结束后执行：
+
+```ts
+export default {
+  async buildEnd(siteConfig) {
+    // 使用 createContentLoader 等 API 读取内容
+  }
+}
+```
+
+### `transformHead` {#transformhead}
+
+在生成 HTML 头部前转换 head 标签，可用于注入字体预加载等资源：
+
+```ts
+export default {
+  transformHead({ assets }) {
+    const font = assets.find((file) => /\.woff2$/.test(file))
+    return font
+      ? [['link', { rel: 'preload', href: font, as: 'font', type: 'font/woff2', crossorigin: '' }]]
+      : []
   }
 }
 ```

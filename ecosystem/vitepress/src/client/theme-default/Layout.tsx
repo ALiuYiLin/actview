@@ -46,6 +46,18 @@ export interface LayoutProps {
   homeHeroAfter?: any;
   homeFeaturesBefore?: any;
   homeFeaturesAfter?: any;
+  // 文档正文与右侧栏透传
+  docTop?: any;
+  docBottom?: any;
+  docFooterBefore?: any;
+  docBefore?: any;
+  docAfter?: any;
+  asideTop?: any;
+  asideBottom?: any;
+  asideOutlineBefore?: any;
+  asideOutlineAfter?: any;
+  asideAdsBefore?: any;
+  asideAdsAfter?: any;
   [key: string]: any;
 }
 export function Layout(props: LayoutProps = {}) {
@@ -70,7 +82,7 @@ export function Layout(props: LayoutProps = {}) {
           <VPNav navBarTitleBefore={props.navBarTitleBefore} navBarTitleAfter={props.navBarTitleAfter} navBarContentBefore={props.navBarContentBefore} navBarContentAfter={props.navBarContentAfter} navScreenContentBefore={props.navScreenContentBefore} navScreenContentAfter={props.navScreenContentAfter} />
           <VPLocalNav open={isSidebarOpen.value} onOpenMenu={openSidebar} />
           <VPSidebar open={isSidebarOpen.value} sidebarNavBefore={props.sidebarNavBefore} sidebarNavAfter={props.sidebarNavAfter} />
-          <VPContent notFound={props.notFound} pageTop={props.pageTop} pageBottom={props.pageBottom} homeHeroBefore={props.homeHeroBefore} homeHeroInfoBefore={props.homeHeroInfoBefore} homeHeroInfo={props.homeHeroInfo} homeHeroInfoAfter={props.homeHeroInfoAfter} homeHeroActionsAfter={props.homeHeroActionsAfter} homeHeroActionsBeforeActions={props.homeHeroActionsBeforeActions} homeHeroImage={props.homeHeroImage} homeHeroAfter={props.homeHeroAfter} homeFeaturesBefore={props.homeFeaturesBefore} homeFeaturesAfter={props.homeFeaturesAfter} />
+          <VPContent notFound={props.notFound} pageTop={props.pageTop} pageBottom={props.pageBottom} homeHeroBefore={props.homeHeroBefore} homeHeroInfoBefore={props.homeHeroInfoBefore} homeHeroInfo={props.homeHeroInfo} homeHeroInfoAfter={props.homeHeroInfoAfter} homeHeroActionsAfter={props.homeHeroActionsAfter} homeHeroActionsBeforeActions={props.homeHeroActionsBeforeActions} homeHeroImage={props.homeHeroImage} homeHeroAfter={props.homeHeroAfter} homeFeaturesBefore={props.homeFeaturesBefore} homeFeaturesAfter={props.homeFeaturesAfter} docTop={props.docTop} docBottom={props.docBottom} docFooterBefore={props.docFooterBefore} docBefore={props.docBefore} docAfter={props.docAfter} asideTop={props.asideTop} asideOutlineBefore={props.asideOutlineBefore} asideOutlineAfter={props.asideOutlineAfter} asideAdsBefore={props.asideAdsBefore} asideAdsAfter={props.asideAdsAfter} asideBottom={props.asideBottom} />
           {props.layoutBottom}
         </div>}
     </>;

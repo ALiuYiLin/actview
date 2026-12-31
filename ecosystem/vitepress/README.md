@@ -74,9 +74,10 @@ ActView Vite 编译器处理。Markdown 页面支持：
 普通小写 HTML 仍走 HTML 序列化器；正文与普通 HTML 中的裸 `{…}` 仍是字面文本，
 只有显式组件和 `:::actview` 才会成为可执行 JSX。
 
-docs 站点使用默认主题构建，包含迁移后的 Markdown 扩展指南、ActView 使用指南和配置参考。
-SSR `render()` 会串行执行，避免多页并发静态生成时 ActView 客户端的模块级
-router/data 单例互相覆盖。
+docs 站点使用默认主题构建，包含迁移后的完整指南（Markdown、路由、资源、数据加载、
+主题、SSR、部署、i18n）和默认主题参考。SSR `render()` 会串行执行，避免多页并发静态
+生成时 ActView 客户端的模块级 router/data 单例互相覆盖。默认主题的 Layout 支持具名
+props 插槽转发，客户端公开导出 `ClientOnly`。
 
 ## 验证
 
