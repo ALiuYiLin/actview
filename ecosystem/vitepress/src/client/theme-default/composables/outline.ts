@@ -1,5 +1,6 @@
-import type { DefaultTheme } from 'vitepress/theme'
-import { onMounted, onUnmounted, onUpdated, type Ref } from 'vue'
+import type { DefaultTheme } from '@actview/vitepress/theme'
+import { onBeforeUnmount, onMounted, onUpdated } from 'actview'
+import type { Ref } from '@actview/vitepress'
 import { throttleAndDebounce } from '../support/utils'
 import { useAside } from './aside'
 
@@ -77,8 +78,8 @@ export function resolveHeaders(
 }
 
 export function useActiveAnchor(
-  container: Ref<HTMLElement>,
-  marker: Ref<HTMLElement>
+  container: Ref<HTMLElement | undefined>,
+  marker: Ref<HTMLElement | undefined>
 ): void {
   const { isAsideEnabled } = useAside()
 
@@ -96,7 +97,7 @@ export function useActiveAnchor(
     activateLink(location.hash)
   })
 
-  onUnmounted(() => {
+  onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll)
   })
 
@@ -155,7 +156,7 @@ export function useActiveAnchor(
       prevActiveLink.classList.remove('active')
     }
 
-    if (hash == null) {
+    if (hash == null || !container.value) {
       prevActiveLink = null
     } else {
       prevActiveLink = container.value.querySelector(
@@ -165,11 +166,11 @@ export function useActiveAnchor(
 
     const activeLink = prevActiveLink
 
-    if (activeLink) {
+    if (activeLink && container.value && marker.value) {
       activeLink.classList.add('active')
       marker.value.style.top = activeLink.offsetTop + 39 + 'px'
       marker.value.style.opacity = '1'
-    } else {
+    } else if (marker.value) {
       marker.value.style.top = '33px'
       marker.value.style.opacity = '0'
     }

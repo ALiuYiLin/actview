@@ -47,6 +47,13 @@ export async function bundle(
 }> {
   const pageToHashMap = Object.create(null) as Record<string, string>
   const clientJSMap = Object.create(null) as Record<string, string>
+  const resolveAppEntry = (ssr: boolean) => {
+    const base = path.resolve(APP_PATH, ssr ? 'ssr' : 'index')
+    for (const ext of ['.ts', '.tsx', '.js']) {
+      if (fs.existsSync(base + ext)) return base + ext
+    }
+    return base + '.js'
+  }
 
   // define custom rollup input
   // this is a multi-entry build - every page is considered an entry chunk
@@ -101,8 +108,8 @@ export async function bundle(
           // use different entry based on ssr or not
           app: appEntries
             ? (ssr ? appEntries.ssr : appEntries.client) ??
-              path.resolve(APP_PATH, ssr ? 'ssr.js' : 'index.js')
-            : path.resolve(APP_PATH, ssr ? 'ssr.js' : 'index.js'),
+              resolveAppEntry(ssr)
+            : resolveAppEntry(ssr),
           ...input
         },
         // important so that each page chunk and the index export things for each

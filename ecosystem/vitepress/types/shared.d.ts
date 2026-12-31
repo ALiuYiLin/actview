@@ -1,6 +1,7 @@
 // types shared between server and client
 import type { Ref } from 'actview'
 export type { DefaultTheme } from './default-theme.js'
+export type { Ref } from 'actview'
 
 export type Awaitable<T> = T | PromiseLike<T>
 
@@ -9,6 +10,14 @@ export interface AppearanceOptions {
   light?: string | false
   [key: string]: unknown
 }
+
+export interface UseDarkOptions {
+  storageKey?: string
+  initialValue?: string | (() => string)
+  [key: string]: any
+}
+
+export type InjectionKey<T = unknown> = symbol
 
 type DeepPartial<T> =
   T extends Record<string, any>
@@ -178,6 +187,7 @@ export interface VitePressData<T = any> {
   dir: Ref<string>
   localeIndex: Ref<string>
   isDark: Ref<boolean>
+  setAppearance: (value: 'dark' | 'light' | 'auto') => void
   /**
    * Current location hash
    */

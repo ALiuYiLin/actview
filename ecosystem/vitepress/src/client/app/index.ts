@@ -1,22 +1,21 @@
 import RawTheme from '@theme/index'
+import { createElement } from '@actview/jsx'
 import {
-  createApp as createClientApp,
-  createSSRApp,
+  createApp as createActViewApp,
   defineComponent,
-  h,
   onMounted,
-  watchEffect,
-  type App
-} from 'vue'
-import { ClientOnly } from './components/ClientOnly'
+  watchEffect
+} from 'actview'
 import { Content } from './components/Content'
 import { useCodeGroups } from './composables/codeGroups'
 import { useCopyCode } from './composables/copyCode'
 import { useUpdateHead } from './composables/head'
 import { usePrefetch } from './composables/preFetch'
-import { dataSymbol, initData, siteDataRef, useData } from './data'
-import { RouterSymbol, createRouter, scrollTo, type Router } from './router'
+import { initData, siteDataRef, useData } from './data'
+import { createFloatingHost, ensureFloatingContainer } from './floating'
+import { createRouter, scrollTo, type Router } from './router'
 import { inBrowser, pathToFile } from './utils'
+import { contentUpdatedCallbacks } from './utils'
 
 function resolveThemeExtends(theme: typeof RawTheme): typeof RawTheme {
   if (theme.extends) {
@@ -35,63 +34,55 @@ function resolveThemeExtends(theme: typeof RawTheme): typeof RawTheme {
 
 const Theme = resolveThemeExtends(RawTheme)
 
-const VitePressApp = defineComponent({
-  name: 'VitePressApp',
-  setup() {
-    const { site, lang, dir } = useData()
+// 浮动组件宿主：把 Theme.floatingChildrens 挂到 <body> 下 .floating-comps
+const FloatingHost = createFloatingHost(Theme)
 
-    // change the language on the HTML element based on the current lang
-    onMounted(() => {
-      watchEffect(() => {
-        document.documentElement.lang = lang.value
-        document.documentElement.dir = dir.value
-      })
+export { Theme }
+
+export const VitePressApp = defineComponent(function (props: any) {
+  const { site, lang, dir } = useData()
+
+  // change the language on the HTML element based on the current lang
+  onMounted(() => {
+    watchEffect(() => {
+      document.documentElement.lang = lang.value
+      document.documentElement.dir = dir.value
     })
+  })
 
-    if (import.meta.env.PROD && site.value.router.prefetchLinks) {
-      // in prod mode, enable intersectionObserver based pre-fetch
-      usePrefetch()
-    }
+  if (import.meta.env.PROD && site.value.router.prefetchLinks) {
+    // in prod mode, enable intersectionObserver based pre-fetch
+    usePrefetch()
+  }
 
-    // setup global copy code handler
-    useCopyCode()
-    // setup global code groups handler
-    useCodeGroups()
+  // setup global copy code handler
+  useCopyCode()
+  // setup global code groups handler
+  useCodeGroups()
 
-    if (Theme.setup) Theme.setup()
-    return () => h(Theme.Layout!)
+  if (Theme.setup) Theme.setup()
+
+  return function () {
+    // 根渲染为 Fragment：Layout 与浮动宿主平级，共享同一棵组件树
+    // （provide/inject、路由、响应式），浮层不随路由卸载
+    return [
+      createElement(Theme.Layout ?? Content, null),
+      createElement(FloatingHost, null)
+    ]
   }
 })
 
 export async function createApp() {
   ;(globalThis as any).__VITEPRESS__ = true
 
+  // 浮动容器必须在 app.mount 之前存在于 DOM（见 floating.ts）
+  ensureFloatingContainer()
+
   const router = newRouter()
 
-  const app = newApp()
-
-  app.provide(RouterSymbol, router)
+  const app = createActViewApp(VitePressApp)
 
   const data = initData(router.route)
-  app.provide(dataSymbol, data)
-
-  // install global components
-  app.component('Content', Content)
-  app.component('ClientOnly', ClientOnly)
-
-  // expose $frontmatter & $params
-  Object.defineProperties(app.config.globalProperties, {
-    $frontmatter: {
-      get() {
-        return data.frontmatter.value
-      }
-    },
-    $params: {
-      get() {
-        return data.page.value.params
-      }
-    }
-  })
 
   if (Theme.enhanceApp) {
     await Theme.enhanceApp({
@@ -101,35 +92,15 @@ export async function createApp() {
     })
   }
 
-  // setup devtools in dev mode
-  if (import.meta.env.DEV || __VUE_PROD_DEVTOOLS__) {
-    import('./devtools.js').then(({ setupDevtools }) =>
-      setupDevtools(app, router, data)
-    )
-  }
-
   return { app, router, data }
 }
 
-function newApp(): App {
-  return import.meta.env.PROD
-    ? createSSRApp(VitePressApp)
-    : createClientApp(VitePressApp)
-}
-
 function newRouter(): Router {
-  let isInitialPageLoad = inBrowser
-
   return createRouter((path) => {
     let pageFilePath = pathToFile(path)
     let pageModule = null
 
     if (pageFilePath) {
-      // use lean build if this is the initial page load
-      if (isInitialPageLoad) {
-        pageFilePath = pageFilePath.replace(/\.js$/, '.lean.js')
-      }
-
       if (import.meta.env.DEV) {
         pageModule = import(/*@vite-ignore*/ pageFilePath).catch((e) => {
           // page load could fail for other reasons, don't swallow
@@ -150,12 +121,8 @@ function newRouter(): Router {
       }
     }
 
-    if (inBrowser) {
-      isInitialPageLoad = false
-    }
-
     return pageModule
-  }, Theme.NotFound)
+  })
 }
 
 if (inBrowser) {
@@ -164,7 +131,12 @@ if (inBrowser) {
     router.go(location.href, { initialLoad: true }).then(() => {
       // dynamically update head tags
       useUpdateHead(router.route, data.site)
-      app.mount('#app')
+      const container = document.getElementById('app')
+      app.mount('#app', { hydrate: container?.firstChild != null })
+      // ActView 挂载为「先建树、根最后插入」：组件 mounted 钩子早于 DOM 树
+      // 进入 document，此时 getHeaders（outline）查不到标题。mount 完成后
+      // 手动触发一次 onContentUpdated，补齐首次渲染的 outline/sidebar 等。
+      contentUpdatedCallbacks.forEach((fn) => fn())
 
       // scroll to hash on new tab during dev
       if (import.meta.env.DEV && location.hash) {

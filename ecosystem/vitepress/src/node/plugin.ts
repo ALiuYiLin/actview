@@ -1,5 +1,7 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { actviewPlugin } from '@actview/compiler/vite'
+import jsxScopedPlugin from '@10coding/vite-plugin-jsx-scoped'
 import c from 'picocolors'
 import {
   mergeConfig,
@@ -318,7 +320,9 @@ export async function createVitePressPlugin(
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/@fs/${APP_PATH}/index.js"></script>
+    <script type="module" src="/@fs/${APP_PATH}/${
+      fs.existsSync(path.join(APP_PATH, 'index.ts')) ? 'index.ts' : 'index.js'
+    }"></script>
   </body>
 </html>`
             html = await server.transformIndexHtml(url, html, req.originalUrl)
@@ -422,6 +426,7 @@ export async function createVitePressPlugin(
   return [
     vitePressPlugin,
     rewritesPlugin(siteConfig),
+    jsxScopedPlugin({ componentScoped: false }),
     actview,
     hmrFix,
     webFontsPlugin(siteConfig.useWebFonts),

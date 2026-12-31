@@ -4,9 +4,9 @@
 配置、Markdown 页面管线、`markdownToActview`、Vite 插件、构建/SSR 输出和 Node
 相关测试。
 
-包含基础的 `markdownToActview` 页面编译器：把 Markdown 页面核心产出的 HTML
-与页面数据转换成一个只渲染静态内容的 ActView `Page` 组件。客户端运行时和完整
-默认主题的 ActView 移植仍不在本阶段。
+包含 `markdownToActview` 页面编译器：把 Markdown 页面核心产出的 HTML
+与页面数据转换成一个只渲染静态内容的 ActView `Page` 组件。客户端运行时和默认
+主题也已使用 ActView 组件实现。
 
 ## 已迁移
 
@@ -25,6 +25,10 @@
 - `src/node/init`：生成 ActView TSX 自定义主题，不再生成 Vue SFC 或要求安装 Vue。
 - `src/node/plugins`、`contentLoader`、`serve`、`cli`：移除 VueUse alias 和旧页面
   缓存引用。
+- `src/client/app`、`src/client/theme-default`：ActView 客户端与默认主题；主题
+  样式使用 `*.scoped.css` 和 `@10coding/vite-plugin-jsx-scoped`。ActView 无属性
+  透传，主题组件通过显式 props 把根元素属性绑定到自身根元素。跨组件样式使用
+  `:deep()`，不依赖自动 scopedId 透传。
 
 ## 页面编译链路
 
@@ -63,6 +67,7 @@ pnpm --filter @actview/vitepress build:node
 - Vite 插件虚拟模块、includes watch、死链、页面数据 HMR 事件。
 - `markdownToActview` 的静态 Page 组件生成与 HTML→JSX 序列化。
 - 默认页面编译器经虚拟 `.tsx`、ActView 编译器与 SSR `renderToString` 生成页面。
+- 真实 ActView 默认主题构建：客户端/SSR bundle、主题 HTML 与 `[data-v-*]` CSS。
 - ActView 初始化模板及其 JS/TS 变体。
 - 构建产物不包含 Vue 静态节点标记或 `.lean.js` 页面。
 
@@ -70,8 +75,7 @@ pnpm --filter @actview/vitepress build:node
 
 完整站点构建和原始 E2E 站点测试还需要：
 
-1. ActView 客户端运行时和默认主题。
-2. Markdown 内动态组件/script 能力（当前明确不处理）。
-3. 依赖完整客户端与主题的浏览器 E2E 测试。
+1. Markdown 内动态组件/script 能力（当前明确不处理）。
+2. 完整站点浏览器 E2E 与交互回归测试。
 
 ActView 框架包代码未在本阶段修改。

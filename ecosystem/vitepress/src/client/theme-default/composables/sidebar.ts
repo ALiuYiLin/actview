@@ -1,14 +1,13 @@
-import type { DefaultTheme } from 'vitepress/theme'
+import type { DefaultTheme } from '@actview/vitepress/theme'
 import {
   computed,
   onMounted,
-  onUnmounted,
+  onBeforeUnmount,
   ref,
   watch,
-  watchEffect,
-  watchPostEffect,
-  type ComputedRef
-} from 'vue'
+  watchEffect
+} from 'actview'
+import type { Ref } from '@actview/vitepress'
 import { isActive } from '../../shared'
 import { hasActiveLink as containsActiveLink } from '../support/sidebar'
 import { useData } from './data'
@@ -32,7 +31,7 @@ export function useCloseSidebarOnEscape(close: () => void) {
     window.addEventListener('keyup', onEscape)
   })
 
-  onUnmounted(() => {
+  onBeforeUnmount(() => {
     window.removeEventListener('keyup', onEscape)
   })
 
@@ -44,7 +43,12 @@ export function useCloseSidebarOnEscape(close: () => void) {
   }
 }
 
-export function useSidebarControl() {
+export function useSidebarControl(): {
+  isOpen: Ref<boolean>
+  open(): void
+  close(): void
+  toggle(): void
+} {
   function open() {
     isOpen.value = true
   }
@@ -65,9 +69,15 @@ export function useSidebarControl() {
   }
 }
 
-export function useSidebarItemControl(
-  item: ComputedRef<DefaultTheme.SidebarItem>
-) {
+export function useSidebarItemControl(item: Ref<DefaultTheme.SidebarItem>): {
+  collapsed: Ref<boolean>
+  collapsible: Ref<boolean>
+  isLink: Ref<boolean>
+  isActiveLink: Ref<boolean>
+  hasActiveLink: Ref<boolean>
+  hasChildren: Ref<boolean>
+  toggle(): void
+} {
   const { page, hash } = useData()
 
   const collapsed = ref(false)
@@ -106,7 +116,7 @@ export function useSidebarItemControl(
     collapsed.value = !!(collapsible.value && item.value.collapsed)
   })
 
-  watchPostEffect(() => {
+  watchEffect(() => {
     ;(isActiveLink.value || hasActiveLink.value) && (collapsed.value = false)
   })
 

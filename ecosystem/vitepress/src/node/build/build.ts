@@ -94,7 +94,10 @@ export async function build(
           (chunk) =>
             chunk.type === 'chunk' &&
             chunk.isEntry &&
-            chunk.facadeModuleId?.endsWith('.js')
+            (chunk.name === 'app' ||
+              chunk.facadeModuleId?.endsWith('.js') ||
+              chunk.facadeModuleId?.endsWith('.ts') ||
+              chunk.facadeModuleId?.endsWith('.tsx'))
         ) as Rollup.OutputChunk)
 
       const cssChunk = (

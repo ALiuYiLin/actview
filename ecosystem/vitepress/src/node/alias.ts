@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Alias, AliasOptions } from 'vite'
@@ -8,6 +9,11 @@ export const DIST_CLIENT_PATH = resolve(PKG_ROOT, 'client')
 export const APP_PATH = join(DIST_CLIENT_PATH, 'app')
 export const SHARED_PATH = join(DIST_CLIENT_PATH, 'shared')
 export const DEFAULT_THEME_PATH = join(DIST_CLIENT_PATH, 'theme-default')
+
+function clientEntry(relative: string): string {
+  const ts = join(DIST_CLIENT_PATH, relative + '.ts')
+  return fs.existsSync(ts) ? ts : join(DIST_CLIENT_PATH, relative + '.js')
+}
 
 // special virtual file. we can't directly import '/@siteData' because
 // - it's not an actual file so we can't use tsconfig paths to redirect it
@@ -21,11 +27,19 @@ export function resolveAliases(root: string, ssr: boolean): AliasOptions {
   const aliases: Alias[] = [
     {
       find: /^vitepress$/,
-      replacement: join(DIST_CLIENT_PATH, '/index.js')
+      replacement: clientEntry('index')
     },
     {
       find: /^vitepress\/theme$/,
-      replacement: join(DIST_CLIENT_PATH, '/theme-default/index.js')
+      replacement: clientEntry('theme-default/index')
+    },
+    {
+      find: /^@actview\/vitepress$/,
+      replacement: clientEntry('index')
+    },
+    {
+      find: /^@actview\/vitepress\/theme$/,
+      replacement: clientEntry('theme-default/index')
     }
   ]
 

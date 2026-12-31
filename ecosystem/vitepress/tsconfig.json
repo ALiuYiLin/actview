@@ -4,6 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@actview/jsx",
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,

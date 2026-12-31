@@ -1,5 +1,5 @@
-// exports in this file are exposed to themes and md files via 'vitepress'
-// so the user can do `import { useRoute, useData } from 'vitepress'`
+// exports in this file are exposed to themes and md files via '@actview/vitepress'
+// so the user can do `import { useRoute, useData } from '@actview/vitepress'`
 
 // generic types
 export type { VitePressData } from './shared'
@@ -9,7 +9,14 @@ export type { Route, Router } from './app/router'
 export type { EnhanceAppContext, Theme } from './app/theme'
 
 // shared types
-export type { HeadConfig, Header, PageData, SiteData } from '../../types/shared'
+export type {
+  HeadConfig,
+  Header,
+  InjectionKey,
+  PageData,
+  Ref,
+  SiteData
+} from '../../types/shared'
 
 // composables
 export { dataSymbol, useData } from './app/data'
@@ -26,3 +33,7 @@ export {
 
 // components
 export { Content } from './app/components/Content'
+
+// 内置组件：把子树渲染到任意 DOM 位置（to 为选择器或 Element，
+// 目标需先于挂载存在；缺失时跳过渲染并告警）
+export { Teleport } from 'actview'

@@ -8,36 +8,34 @@ import './styles/components/vp-code-group.css'
 import './styles/components/vp-doc.css'
 import './styles/components/vp-sponsor.css'
 
-import type { Theme } from 'vitepress'
-import VPBadge from './components/VPBadge.vue'
-import Layout from './Layout.vue'
+import type { Theme } from '@actview/vitepress'
+import { Layout } from './Layout'
 
-export { default as VPBadge } from './components/VPBadge.vue'
-export { default as VPButton } from './components/VPButton.vue'
-export { default as VPDocAsideSponsors } from './components/VPDocAsideSponsors.vue'
-export { default as VPFeatures } from './components/VPFeatures.vue'
-export { default as VPHomeContent } from './components/VPHomeContent.vue'
-export { default as VPHomeFeatures } from './components/VPHomeFeatures.vue'
-export { default as VPHomeHero } from './components/VPHomeHero.vue'
-export { default as VPHomeSponsors } from './components/VPHomeSponsors.vue'
-export { default as VPImage } from './components/VPImage.vue'
-export { default as VPLink } from './components/VPLink.vue'
-export { default as VPNavBarSearch } from './components/VPNavBarSearch.vue'
-export { default as VPSocialLink } from './components/VPSocialLink.vue'
-export { default as VPSocialLinks } from './components/VPSocialLinks.vue'
-export { default as VPSponsors } from './components/VPSponsors.vue'
-export { default as VPTeamMembers } from './components/VPTeamMembers.vue'
-export { default as VPTeamPage } from './components/VPTeamPage.vue'
-export { default as VPTeamPageSection } from './components/VPTeamPageSection.vue'
-export { default as VPTeamPageTitle } from './components/VPTeamPageTitle.vue'
+export { VPBadge } from './components/VPBadge'
+export { VPButton } from './components/VPButton'
+export { VPDocAsideSponsors } from './components/VPDocAsideSponsors'
+export { VPFeatures } from './components/VPFeatures'
+export { VPHomeContent } from './components/VPHomeContent'
+export { VPHomeFeatures } from './components/VPHomeFeatures'
+export { VPHomeHero } from './components/VPHomeHero'
+export { VPHomeSponsors } from './components/VPHomeSponsors'
+export { VPImage } from './components/VPImage'
+export { VPLink } from './components/VPLink'
+export { VPNavBarSearch } from './components/VPNavBarSearch'
+export { VPSocialLink } from './components/VPSocialLink'
+export { VPSocialLinks } from './components/VPSocialLinks'
+export { VPSponsors } from './components/VPSponsors'
+export { VPTeamMembers } from './components/VPTeamMembers'
+export { VPTeamPage } from './components/VPTeamPage'
+export { VPTeamPageSection } from './components/VPTeamPageSection'
+export { VPTeamPageTitle } from './components/VPTeamPageTitle'
 
 export { useLayout } from './composables/layout'
 
 const theme: Theme = {
-  Layout,
-  enhanceApp: ({ app }) => {
-    app.component('Badge', VPBadge)
-  }
+  Layout
+  // enhanceApp 的全局组件注册（app.component）随 Vue 移除；
+  // md 内 <Badge> 等组件标签的解析通道在 C 阶段实现
 }
 
 export default theme
