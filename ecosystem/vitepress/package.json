@@ -52,7 +52,7 @@
     "@docsearch/css": "^4.7.0",
     "@docsearch/js": "^4.7.0",
     "@docsearch/sidepanel-js": "^4.7.0",
-    "@10coding/vite-plugin-jsx-scoped": "^0.4.1",
+    "@10coding/jsx-scoped": "^0.7.0",
     "@mdit-vue/plugin-frontmatter": "^3.0.2",
     "@mdit-vue/plugin-headers": "^3.0.2",
     "@mdit-vue/plugin-title": "^3.0.2",

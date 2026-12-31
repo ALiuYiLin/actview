@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { actviewPlugin } from '@actview/compiler/vite'
-import jsxScopedPlugin from '@10coding/vite-plugin-jsx-scoped'
+import jsxScopedPlugin from '@10coding/jsx-scoped'
 import c from 'picocolors'
 import {
   mergeConfig,
@@ -426,7 +426,9 @@ export async function createVitePressPlugin(
   return [
     vitePressPlugin,
     rewritesPlugin(siteConfig),
-    jsxScopedPlugin({ componentScoped: true }),
+    jsxScopedPlugin({
+      scopedAttr: (hash) => ['scopedId', `data-v-${hash}`]
+    }),
     actview,
     hmrFix,
     webFontsPlugin(siteConfig.useWebFonts),

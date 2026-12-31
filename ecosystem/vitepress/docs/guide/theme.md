@@ -8,7 +8,7 @@ title: 主题
 
 ## 样式隔离
 
-组件级样式由 `@10coding/vite-plugin-jsx-scoped` 处理：
+组件级样式由 `@10coding/jsx-scoped` 处理：
 
 ```ts
 import '../styles/components/VPButton.scoped.css'

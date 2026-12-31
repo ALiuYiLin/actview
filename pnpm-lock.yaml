@@ -83,9 +83,9 @@ importers:
 
   ecosystem/vitepress:
     dependencies:
-      '@10coding/vite-plugin-jsx-scoped':
-        specifier: ^0.4.1
-        version: 0.4.1(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))
+      '@10coding/jsx-scoped':
+        specifier: ^0.7.0
+        version: 0.7.0(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))
       '@actview/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
@@ -408,30 +408,19 @@ importers:
 
 packages:
 
-  '@10coding/plugin-jsx-scoped@0.2.0':
-    resolution: {integrity: sha512-hUXJ9Hu5eZ3GRO2XDkcr7CRu6XP02hv/+wH9XYZZ7nvXek3s0lmzpbssvgjfbPd5s4hNyECQuoysKjzAPi59Vw==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@babel/core': '>=7.13.0'
-    peerDependenciesMeta:
-      '@babel/core':
-        optional: true
-
-  '@10coding/postcss-jsx-scoped@0.2.0':
-    resolution: {integrity: sha512-IrJzNj0ELOYwW7WBfn/K4iBdZ+hsbDq03t6CJ9XPreI5q0xjW19JGRMbUyYMFNLrDe1SB9DhWmdXaJMWTKCzgQ==}
-    engines: {node: '>=18'}
-
-  '@10coding/vite-plugin-jsx-scoped@0.4.1':
-    resolution: {integrity: sha512-cvpPqleT6xTXubqC3llLEeDTQo871KCcbu/ASEGDRsOZRayOdB6ORLCQKYqCqZiJ/9L1GJIr5bEauwT9Jc77Cw==}
+  '@10coding/jsx-scoped@0.7.0':
+    resolution: {integrity: sha512-ulIY5ijMJyQe6ROLIfeoWmg93F3C4/hA2iuDoXEkegk4TyHIQnqDAS0r0zSMMJFPMxKKDt40c/mBMQxylzO/Yw==}
     engines: {node: '>=18'}
     peerDependencies:
       less: '*'
       sass: '*'
-      vite: ^5.0.0 || ^6.0.0 || ^7.0.0
+      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
       less:
         optional: true
       sass:
+        optional: true
+      vite:
         optional: true
 
   '@acemir/cssom@0.9.31':
@@ -1773,10 +1762,6 @@ packages:
   chai@6.2.2:
     resolution: {integrity: sha512-NUPRluOfOiTKBKvWPtSD4PhFvWCqOi0BGStNWs57X9js7XGTprSmFoz5F0tWhR4WPjNeR9jXqdC7/UpSJTnlRg==}
     engines: {node: '>=18'}
-
-  chalk@4.0.0:
-    resolution: {integrity: sha512-N9oWFcegS0sFr9oh1oz2d7Npos6vNoWW9HvtCg5N1KRFpUhaAhvTv5Y58g880fZaEYSNm3qDz8SU1UrGvp+n7A==}
-    engines: {node: '>=10'}
 
   chalk@4.1.2:
     resolution: {integrity: sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==}
@@ -3310,22 +3295,13 @@ packages:
 
 snapshots:
 
-  '@10coding/plugin-jsx-scoped@0.2.0(@babel/core@7.29.21(supports-color@7.1.0))':
+  '@10coding/jsx-scoped@0.7.0(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))':
     dependencies:
-      '@babel/parser': 7.29.21
-    optionalDependencies:
       '@babel/core': 7.29.21(supports-color@7.1.0)
-
-  '@10coding/postcss-jsx-scoped@0.2.0':
-    dependencies:
+      '@babel/parser': 7.29.21
       postcss: 8.5.15
       postcss-selector-parser: 7.2.1
-
-  '@10coding/vite-plugin-jsx-scoped@0.4.1(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))':
-    dependencies:
-      '@10coding/plugin-jsx-scoped': 0.2.0(@babel/core@7.29.21(supports-color@7.1.0))
-      '@10coding/postcss-jsx-scoped': 0.2.0
-      '@babel/core': 7.29.21(supports-color@7.1.0)
+    optionalDependencies:
       vite: 7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
@@ -3956,7 +3932,7 @@ snapshots:
       '@types/istanbul-reports': 3.0.4
       '@types/node': 26.0.1
       '@types/yargs': 16.0.11
-      chalk: 4.0.0
+      chalk: 4.1.2
 
   '@jridgewell/gen-mapping@0.3.12':
     dependencies:
@@ -4537,11 +4513,6 @@ snapshots:
   ccount@2.0.1: {}
 
   chai@6.2.2: {}
-
-  chalk@4.0.0:
-    dependencies:
-      ansi-styles: 4.1.0
-      supports-color: 7.1.0
 
   chalk@4.1.2:
     dependencies:
@@ -5522,7 +5493,7 @@ snapshots:
   pretty-format@27.0.2:
     dependencies:
       '@jest/types': 27.0.2
-      ansi-regex: 5.0.0
+      ansi-regex: 5.0.1
       ansi-styles: 5.0.0
       react-is: 17.0.1
 
