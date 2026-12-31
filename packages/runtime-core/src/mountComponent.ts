@@ -133,12 +133,15 @@ export function mountComponent(
   // 父组件 patchComponent → updateProps 写代理触发依赖，自动重算重渲染。
   // 手动 instance.update() 保留为双保险（jobQueue Set 去重，不双渲染）。
   const props = shallowReactive(createComponentProps(vnode.props))
+  const appContext =
+    vnode.appContext ?? parentInstance?.appContext ?? null
   const base = createComponentSetupState({
     id: ++uid,
     name: options.name || 'Anonymous',
     props,
     parent: parentInstance ?? null,
-    injects: parentInstance?.injects ?? {},
+    appContext,
+    injects: parentInstance?.injects ?? appContext?.provides ?? {},
     // 组件 scope 独立（对齐 Vue：component instance scope 为 detached）
     scope: new EffectScope(true),
   })

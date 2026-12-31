@@ -90,6 +90,17 @@ export function handleError(
     boundary.update?.()
     markErrorHandled(err)
   } else {
+    const appErrorHandler = internal?.appContext?.config.errorHandler
+    if (appErrorHandler) {
+      try {
+        appErrorHandler(err, instance, info)
+      } catch (handlerError) {
+        console.error('[actview] app.config.errorHandler 执行失败:', handlerError)
+      } finally {
+        markErrorHandled(err)
+      }
+      return
+    }
     const label =
       info === 'render' ? '组件渲染错误' : `组件 ${info} 错误`
     console.error(`[actview] ${label}:`, err)

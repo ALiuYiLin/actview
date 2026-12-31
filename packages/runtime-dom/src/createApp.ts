@@ -2,44 +2,189 @@
 // createApp — 创建应用实例
 // ============================================================
 
-import { render } from './renderer'
+import { render, unmount } from './renderer'
 import { hydrate } from './hydrate'
-import type { InternalVNode } from '@actview/runtime-core'
+import { handleError } from '@actview/runtime-core'
+import type {
+  AppConfig,
+  AppContext,
+  InternalVNode,
+} from '@actview/runtime-core'
 
-export interface App {
-  mount(container: string): void
-  /** 客户端水合：容器已有 SSR 输出的 DOM，复用并绑定事件（不重建） */
-  hydrate(container: string): void
+/** 挂载选项 */
+export interface MountOptions {
+  /** true：复用容器中已有的 SSR DOM，执行水合而不是清空重建 */
+  hydrate?: boolean
 }
 
-/** 根组件 VNode：type 为组件（{ __setup }），props 为空 */
-function buildRootVNode(rootComponent: unknown): InternalVNode {
+/** 应用插件：函数或带 install 方法的对象 */
+export type Plugin<Options extends unknown[] = unknown[]> =
+  | ((app: App, ...options: Options) => any)
+  | { install: (app: App, ...options: Options) => any }
+
+export interface App {
+  /** 应用级配置；当前支持 errorHandler */
+  readonly config: AppConfig
+
+  /** 安装插件；同一插件只安装一次 */
+  use<Options extends unknown[]>(
+    plugin: Plugin<Options>,
+    ...options: Options
+  ): this
+
+  /** 向整个应用树提供值（根组件及后代均可注入） */
+  provide(key: PropertyKey, value: any): this
+
+  /**
+   * 挂载应用。
+   * @param container CSS 选择器或实际的 DOM 元素
+   * @param options.hydrate 是否水合 SSR DOM，默认 false
+   */
+  mount(container: string | Element, options?: MountOptions): void
+
+  /** 卸载应用并执行 onUnmount 注册的清理函数 */
+  unmount(): void
+
+  /** 注册应用卸载时的清理函数（常用于插件清理） */
+  onUnmount(cleanup: () => any): void
+}
+
+/** 根组件 VNode：type 为组件（{ __setup }），props 来自 createApp 的 rootProps */
+function buildRootVNode(
+  rootComponent: unknown,
+  rootProps: Record<string, any> | undefined,
+  appContext: AppContext,
+): InternalVNode {
   return {
     $$typeof: Symbol.for('actview.element'),
     type: rootComponent as InternalVNode['type'],
     key: null,
     ref: null,
-    props: {}
+    props: rootProps ? { ...rootProps } : {},
+    appContext,
   }
 }
 
-/** 创建应用实例 */
-export function createApp(rootComponent?: unknown): App {
-  return {
-    mount(container: string) {
-      const host = document.querySelector<HTMLElement>(container)
-      if (!host) {
-        throw new Error(`[actview] createApp.mount: 找不到容器 ${container}`)
-      }
-      host.innerHTML = ''
-      render(buildRootVNode(rootComponent), host)
-    },
-    hydrate(container: string) {
-      const host = document.querySelector<HTMLElement>(container)
-      if (!host) {
-        throw new Error(`[actview] createApp.hydrate: 找不到容器 ${container}`)
-      }
-      hydrate(buildRootVNode(rootComponent), host)
-    }
+function resolveContainer(
+  container: string | Element,
+  method: 'mount',
+): Element {
+  if (typeof container !== 'string') return container
+  const host = document.querySelector<Element>(container)
+  if (!host) {
+    throw new Error(`[actview] createApp.${method}: 找不到容器 ${container}`)
   }
+  return host
+}
+
+/** 创建应用实例 */
+export function createApp(
+  rootComponent?: unknown,
+  rootProps?: Record<string, any>,
+): App {
+  const context: AppContext = {
+    config: {},
+    provides: {},
+  }
+  const installedPlugins = new WeakSet<object>()
+  const unmountCallbacks: Array<() => any> = []
+
+  let rootVNode: InternalVNode | null = null
+  let container: Element | null = null
+  let isMounted = false
+  let hasMounted = false
+
+  const app: App = {
+    get config() {
+      return context.config
+    },
+
+    use(plugin, ...options) {
+      if (installedPlugins.has(plugin as object)) return app
+      if (typeof plugin === 'function') {
+        installedPlugins.add(plugin)
+        plugin(app, ...options)
+      } else if (plugin && typeof plugin.install === 'function') {
+        installedPlugins.add(plugin)
+        plugin.install(app, ...options)
+      } else {
+        console.warn(
+          '[actview] app.use: 插件必须是函数或带 install 方法的对象',
+        )
+      }
+      return app
+    },
+
+    provide(key, value) {
+      context.provides[key] = value
+      return app
+    },
+
+    onUnmount(cleanup) {
+      if (typeof cleanup !== 'function') {
+        console.warn('[actview] app.onUnmount: 清理函数必须是函数')
+        return
+      }
+      unmountCallbacks.push(cleanup)
+    },
+
+    mount(target, options = {}) {
+      if (isMounted) {
+        console.warn(
+          '[actview] app.mount: 应用已经挂载，请先调用 app.unmount()',
+        )
+        return
+      }
+      if (hasMounted) {
+        console.warn(
+          '[actview] app.mount: 应用实例已卸载，不能重复挂载；请创建新的应用实例',
+        )
+        return
+      }
+
+      const host = resolveContainer(target, 'mount')
+      const vnode = buildRootVNode(rootComponent, rootProps, context)
+      if (options.hydrate) {
+        hydrate(vnode, host)
+      } else {
+        host.innerHTML = ''
+        render(vnode, host)
+      }
+      rootVNode = vnode
+      container = host
+      isMounted = true
+      hasMounted = true
+    },
+
+    unmount() {
+      if (!isMounted || !rootVNode) {
+        console.warn('[actview] app.unmount: 应用尚未挂载')
+        return
+      }
+
+      const root = rootVNode
+      const host = container
+      try {
+        for (const cleanup of unmountCallbacks.splice(0)) {
+          try {
+            const result = cleanup()
+            if (result && typeof result.then === 'function') {
+              result.catch((err: unknown) =>
+                handleError(err, root.component, 'app.unmount', false),
+              )
+            }
+          } catch (err) {
+            handleError(err, root.component, 'app.unmount', false)
+          }
+        }
+        unmount(root, host ?? undefined)
+      } finally {
+        rootVNode = null
+        container = null
+        isMounted = false
+      }
+    },
+  }
+
+  return app
 }

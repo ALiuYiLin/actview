@@ -203,7 +203,10 @@ export function provide(key: PropertyKey, value: any) {
     console.warn('[actview] provide 只能在组件 setup 中调用')
     return
   }
-  if (instance.injects === instance.parent?.injects) {
+  if (
+    instance.injects === instance.parent?.injects ||
+    instance.injects === instance.appContext?.provides
+  ) {
     instance.injects = { ...instance.injects }
   }
   instance.injects[key] = value

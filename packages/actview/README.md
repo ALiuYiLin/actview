@@ -29,6 +29,12 @@ function App() {
 createApp(App).mount('#app')
 ```
 
+`createApp` 返回应用实例，支持 `use`、`provide`、`config.errorHandler`、`mount`、`unmount`、`onUnmount`。SSR 水合通过挂载选项切换：
+
+```ts
+createApp(App).mount('#app', { hydrate: true })
+```
+
 配置 `vite.config.ts`：
 
 ```ts

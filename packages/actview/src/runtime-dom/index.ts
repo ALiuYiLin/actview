@@ -3,4 +3,9 @@
 // ============================================================
 
 export { createApp, hydrate } from '@actview/runtime-dom'
-export type { App } from '@actview/runtime-dom'
+export type {
+  App,
+  AppConfig,
+  MountOptions,
+  Plugin,
+} from '@actview/runtime-dom'

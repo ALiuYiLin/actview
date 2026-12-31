@@ -4,7 +4,11 @@ import {
   setCurrentRenderingInstance,
   setInSSRSetupState,
 } from './lifecycle'
-import type { ComponentInstance, ComponentSetupState } from './instance-types'
+import type {
+  AppContext,
+  ComponentInstance,
+  ComponentSetupState,
+} from './instance-types'
 
 /**
  * 组件 props 预处理：key/ref 是 VNode 保留字段，不进入组件 props。
@@ -23,6 +27,7 @@ export interface ComponentSetupStateOptions {
   id: number
   props: any
   parent?: ComponentInstance | null
+  appContext?: AppContext | null
   injects?: Record<PropertyKey, any>
   scope?: EffectScope | null
   name?: string
@@ -39,6 +44,7 @@ export function createComponentSetupState(
     name: options.name ?? 'Anonymous',
     props: options.props,
     parent: options.parent ?? null,
+    appContext: options.appContext ?? null,
     injects: options.injects ?? options.parent?.injects ?? {},
     scope: options.scope ?? null,
     beforeMount: [],

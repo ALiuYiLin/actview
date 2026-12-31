@@ -4,7 +4,10 @@
 // ============================================================
 
 import type { VNode } from '@actview/jsx'
-import type { InternalComponentInstance } from './instance-types'
+import type {
+  AppContext,
+  InternalComponentInstance,
+} from './instance-types'
 
 export type {
   VNode,
@@ -34,6 +37,8 @@ export interface TransitionGroupMeta {
 
 /** 运行时 VNode：在公共 VNode 形状上补充组件与渲染器内部字段 */
 export interface InternalVNode extends VNode {
+  /** 根组件 VNode 携带的应用上下文；后代组件经父实例继承 */
+  appContext?: AppContext
   component?: InternalComponentInstance
   /** patchChildren 缓存的 vnode 列表（含条件渲染产生的 null 占位） */
   __avChildren?: (InternalVNode | null)[]

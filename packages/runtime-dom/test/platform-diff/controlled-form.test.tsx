@@ -190,7 +190,7 @@ describe('7.2：hydrate 不覆盖用户输入', () => {
     // 模拟用户在 hydrate 前输入
     input.value = 'user-typed'
 
-    createApp(App).hydrate('#cf-hydrate')
+    createApp(App).mount('#cf-hydrate', { hydrate: true })
     expect(input.value).toBe('user-typed') // 不覆盖
   })
 })

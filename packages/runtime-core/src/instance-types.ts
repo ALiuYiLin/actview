@@ -1,6 +1,22 @@
 import type { EffectScope, Ref } from '@actview/reactivity'
 import type { VNode, InternalVNode } from './vnode'
 
+/** 应用级配置（由 App.config 持有） */
+export interface AppConfig {
+  /** 应用级未捕获错误处理器；未设置时沿用运行时默认错误处理 */
+  errorHandler?: (
+    err: unknown,
+    instance: ComponentInstance | null | undefined,
+    info: string,
+  ) => void
+}
+
+/** 应用上下文：根组件及其所有后代共享 */
+export interface AppContext {
+  config: AppConfig
+  provides: Record<PropertyKey, any>
+}
+
 /** Suspense 注册上下文 */
 export interface SuspenseContext {
   register(): void
@@ -22,6 +38,8 @@ export interface ComponentSetupState {
   props: any
   /** 父组件实例（provide/inject 链） */
   parent: ComponentInstance | null
+  /** 应用上下文：根组件及其后代共享 */
+  appContext?: AppContext | null
   /** 注入表：未调用 provide 时共享父引用（零拷贝）；首次 provide 时 copy-on-write */
   injects: Record<PropertyKey, any>
   /** 组件 effect scope；SSR setup 状态为 null */

@@ -42,7 +42,7 @@ describe('hydrate 场景', () => {
     const ssrVal = host.querySelector('.val')!
     const ssrBtn = host.querySelector('.inc')!
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
 
     // DOM 复用：水合后是同一个元素（未重建）
     expect(host.querySelector('.val')).toBe(ssrVal)
@@ -75,7 +75,7 @@ describe('hydrate 场景', () => {
     expect(children[0].textContent).toBe('1')
     expect(children[1].textContent).toBe('10')
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     expect(host.querySelectorAll('.c').length).toBe(2) // 未重建
 
     // props 更新（reactive 驱动）
@@ -98,7 +98,7 @@ describe('hydrate 场景', () => {
     expect(host.querySelector('div.a')).toBeTruthy()
 
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    createApp(B).hydrate('#' + host.id)
+    createApp(B).mount('#' + host.id, { hydrate: true })
     spy.mockRestore()
 
     // 客户端优先：重建为 <section class="b">
@@ -113,7 +113,7 @@ describe('hydrate 场景', () => {
     const host = makeHost()
     host.innerHTML = '<div class="x">1</div><p>extra</p><span>more</span>'
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
 
     expect(host.querySelector('.x')).toBeTruthy()
     expect(host.childNodes.length).toBe(1) // extra/more 被清理
@@ -130,7 +130,7 @@ describe('hydrate 场景', () => {
     const html = renderToString(<App />)
     host.innerHTML = html
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
 
     const ssrId = /data-id="([^"]+)"/.exec(html)![1]
     expect(ssrId).toMatch(/^actview-id-/)
@@ -185,7 +185,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     host.innerHTML = html
     const ssrBox = host.querySelector('.box')!
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     // DOM 复用 + 无 enter 动画类（hydrateTransition 跳过 playEnter）
     expect(host.querySelector('.box')).toBe(ssrBox)
     expect(ssrBox.className).toBe('box')
@@ -219,7 +219,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     const host = makeHost()
     host.innerHTML = renderToString(<App />)
     // 同步 hydrate（微任务未跑 → loader 未 resolve → LazyComp 渲染 null 占位）
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     expect(host.querySelector('.lazy')).toBeNull()
 
     resolveLoader()
@@ -255,7 +255,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     cls = 'b' // 客户端首帧 class 与 SSR 不同
 
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     expect(spy).toHaveBeenCalled() // 差异告警
     spy.mockRestore()
 
@@ -289,7 +289,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     )
     host.innerHTML = html
 
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     // 内容已移动到 target（原位置清空）
     expect(host.querySelector('.app .modal')).toBeNull()
     expect(modalHost.querySelector('.modal')).toBeTruthy()
@@ -312,7 +312,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     }
     const host = makeHost()
     host.innerHTML = renderToString(<A />)
-    createApp(A).hydrate('#' + host.id)
+    createApp(A).mount('#' + host.id, { hydrate: true })
     // to=null：内容留在原位（内联语义）
     expect(host.querySelector('.app .inline')).toBeTruthy()
 
@@ -328,7 +328,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     const host2 = makeHost()
     host2.innerHTML = renderToString(<B />)
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    createApp(B).hydrate('#' + host2.id)
+    createApp(B).mount('#' + host2.id, { hydrate: true })
     expect(spy).toHaveBeenCalled() // 目标缺失告警
     spy.mockRestore()
     expect(host2.querySelector('.app .stay')).toBeTruthy() // 留在原位
@@ -347,7 +347,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     host.innerHTML = renderToString(<App />)
     const a = host.querySelector('.fa')
     const b = host.querySelector('.fb')
-    createApp(App).hydrate('#' + host.id)
+    createApp(App).mount('#' + host.id, { hydrate: true })
     expect(host.querySelector('.fa')).toBe(a)
     expect(host.querySelector('.fb')).toBe(b)
     await flush()

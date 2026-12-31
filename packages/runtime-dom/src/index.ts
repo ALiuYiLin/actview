@@ -16,7 +16,12 @@ declare module '@actview/reactivity' {
 }
 
 export * from '@actview/runtime-core'
-export { createApp, type App } from './createApp'
+export {
+  createApp,
+  type App,
+  type MountOptions,
+  type Plugin,
+} from './createApp'
 export { hydrate } from './hydrate'
 
 // 兄弟运行时包共享的内部能力（不由 actview 聚合导出）

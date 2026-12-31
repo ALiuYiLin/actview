@@ -35,6 +35,8 @@ export {
 export { createContext, type Context } from './context'
 export { useProp, useProps } from './useProps'
 export type {
+  AppConfig,
+  AppContext,
   ComponentInstance,
   ComponentSetupState,
   InternalComponentInstance,
