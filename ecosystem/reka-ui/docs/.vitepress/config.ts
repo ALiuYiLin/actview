@@ -26,7 +26,6 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/dialog', activeMatch: '/components/' },
-      { text: '示例', link: '/examples/', activeMatch: '/examples/' },
     ],
 
     sidebar: {
@@ -80,12 +79,6 @@ export default defineConfig({
             { text: 'Separator 分隔线', link: '/components/separator' },
             { text: 'VisuallyHidden 视觉隐藏', link: '/components/visually-hidden' },
           ],
-        },
-      ],
-      '/examples/': [
-        {
-          text: '示例',
-          items: [{ text: '实时示例', link: '/examples/' }],
         },
       ],
     },

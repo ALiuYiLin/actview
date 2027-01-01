@@ -109,4 +109,4 @@ function App() {
 }
 ```
 
-继续阅读[安装与使用](/guide/)，或直接查看 [AlertDialog](/components/alert-dialog)、[Popover](/components/popover)、[HoverCard](/components/hover-card)、[Tooltip](/components/tooltip)、[CheckboxGroup](/components/checkbox)、[Toolbar](/components/toolbar) 与[实时示例](/examples/)。
+继续阅读[安装与使用](/guide/)，或直接查看 [AlertDialog](/components/alert-dialog)、[Popover](/components/popover)、[HoverCard](/components/hover-card)、[Tooltip](/components/tooltip)、[CheckboxGroup](/components/checkbox) 与[Toolbar](/components/toolbar)。
