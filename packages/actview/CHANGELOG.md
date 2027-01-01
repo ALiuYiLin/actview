@@ -1,5 +1,17 @@
 # actview
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [8da6a41]
+- Updated dependencies [8da6a41]
+  - @actview/jsx@2.0.0
+  - @actview/runtime-core@1.0.1
+  - @actview/runtime-dom@1.0.1
+  - @actview/components@1.0.1
+  - @actview/server-renderer@1.0.1
+
 ## 4.0.3
 
 ### Patch Changes

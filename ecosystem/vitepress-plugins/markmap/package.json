@@ -1,6 +1,6 @@
 {
   "name": "@actview/vitepress-plugin-markmap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ActView VitePress 的 :::markmap 思维导图块：可缩放、可折叠、可切换主题与布局并跟随明暗模式",
   "type": "module",
   "license": "MIT",
@@ -42,8 +42,8 @@
     "@markmap/view": "^1.1.2"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",
