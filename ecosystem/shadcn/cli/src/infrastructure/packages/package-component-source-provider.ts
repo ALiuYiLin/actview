@@ -269,7 +269,7 @@ export class PackageComponentSourceProvider
     const root = resolvePackageRoot('@actview/shadcn')
     const spec = getComponentSpec(component)
     const componentDir = path.join(root, 'src', spec.sourceDir)
-    const names = 'files' in spec ? spec.files : [spec.file]
+    const names = 'files' in spec ? spec.files : [spec.file, 'index.ts']
     return Promise.all(
       names.map(async (name) => ({
         name,

@@ -7,7 +7,7 @@ import { CliError } from '../../shared/index.ts'
 
 export type HelpTopic = 'add' | 'init' | 'list'
 
-export type ModuleOptionKey =
+export type ThemeOptionKey =
   | 'style'
   | 'theme'
   | 'baseColor'
@@ -16,9 +16,7 @@ export type ModuleOptionKey =
   | 'heading'
   | 'radius'
 
-export type ModuleOptions = Partial<Record<ModuleOptionKey, string>> & {
-  force: boolean
-}
+export type ThemeOptions = Partial<Record<ThemeOptionKey, string>>
 
 export type ParsedCommand =
   | { kind: 'help'; topic?: HelpTopic }
@@ -26,17 +24,21 @@ export type ParsedCommand =
   | { kind: 'list' }
   | {
       kind: 'add'
-      options: ModuleOptions & { component: ComponentName }
+      options: {
+        component: ComponentName
+        force: boolean
+        overwriteTheme: boolean
+      }
     }
   | {
       kind: 'init'
-      options: ModuleOptions
+      options: ThemeOptions & { overwriteTheme: boolean }
     }
 
 const HELP_FLAGS = new Set(['-h', '--help'])
 const VERSION_FLAGS = new Set(['-v', '--version'])
 const HELP_TOPICS = new Set<HelpTopic>(['add', 'init', 'list'])
-const VALUE_OPTIONS = new Map<string, ModuleOptionKey>([
+const VALUE_OPTIONS = new Map<string, ThemeOptionKey>([
   ['--style', 'style'],
   ['-s', 'style'],
   ['--theme', 'theme'],
@@ -98,7 +100,10 @@ export function parseArgv(argv: readonly string[]): ParsedCommand {
     }
     return {
       kind: 'init',
-      options: { ...parsed.options, force: parsed.force },
+      options: {
+        ...parsed.options,
+        overwriteTheme: parsed.overwriteTheme,
+      },
     }
   }
 
@@ -124,13 +129,18 @@ export function parseArgv(argv: readonly string[]): ParsedCommand {
 
   return {
     kind: 'add',
-    options: { ...parsed.options, component, force: parsed.force },
+    options: {
+      component,
+      force: parsed.force,
+      overwriteTheme: parsed.overwriteTheme,
+    },
   }
 }
 
 interface ParsedModuleOptions {
-  options: Partial<Record<ModuleOptionKey, string>>
+  options: ThemeOptions
   force: boolean
+  overwriteTheme: boolean
   positionals: string[]
 }
 
@@ -138,13 +148,25 @@ function parseModuleOptions(
   args: readonly string[],
   command: 'add' | 'init',
 ): ParsedModuleOptions {
-  const options: Partial<Record<ModuleOptionKey, string>> = {}
+  const options: ThemeOptions = {}
   let force = false
+  let overwriteTheme = false
   const positionals: string[] = []
+  const allowThemeOptions = command === 'init'
 
   for (let index = 0; index < args.length; index += 1) {
     const token = args[index] ?? ''
+    if (token === '--overwrite-theme') {
+      overwriteTheme = true
+      continue
+    }
     if (token === '--force' || token === '-f') {
+      if (command === 'init') {
+        throw new CliError('init 不支持 --force', {
+          code: 'UNKNOWN_OPTION',
+          hint: '如需重建已存在的 theme.css，请使用 --overwrite-theme。',
+        })
+      }
       force = true
       continue
     }
@@ -152,7 +174,7 @@ function parseModuleOptions(
     const equalsIndex = token.startsWith('--') ? token.indexOf('=') : -1
     if (equalsIndex > 0) {
       const flag = token.slice(0, equalsIndex)
-      const key = VALUE_OPTIONS.get(flag)
+      const key = allowThemeOptions ? VALUE_OPTIONS.get(flag) : undefined
       if (!key) {
         throw new CliError(`未知选项：${flag}`, {
           code: 'UNKNOWN_OPTION',
@@ -167,7 +189,7 @@ function parseModuleOptions(
       continue
     }
 
-    const key = VALUE_OPTIONS.get(token)
+    const key = allowThemeOptions ? VALUE_OPTIONS.get(token) : undefined
     if (key) {
       const value = args[index + 1]
       if (!value || value.startsWith('-')) {
@@ -187,7 +209,7 @@ function parseModuleOptions(
     positionals.push(token)
   }
 
-  return { options, force, positionals }
+  return { options, force, overwriteTheme, positionals }
 }
 
 function missingOptionValue(label: string): CliError {

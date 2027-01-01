@@ -14,17 +14,37 @@ describe('parseArgv', () => {
     expect(parseArgv(['version'])).toEqual({ kind: 'version' })
   })
 
-  it('parses add defaults and theme options', () => {
+  it('parses add with only component, force, and theme overwrite options', () => {
     expect(parseArgv(['add', 'button'])).toEqual({
       kind: 'add',
-      options: { component: 'button', force: false },
+      options: {
+        component: 'button',
+        force: false,
+        overwriteTheme: false,
+      },
     })
     expect(
       parseArgv([
         'add',
         'dialog',
-        '--style',
-        'lyra',
+        '--force',
+        '--overwrite-theme',
+      ]),
+    ).toEqual({
+      kind: 'add',
+      options: {
+        component: 'dialog',
+        force: true,
+        overwriteTheme: true,
+      },
+    })
+  })
+
+  it('parses init theme options and theme overwrite', () => {
+    expect(
+      parseArgv([
+        'init',
+        '--style=lyra',
         '--theme',
         'violet',
         '--base-color',
@@ -34,35 +54,31 @@ describe('parseArgv', () => {
         '--font',
         'roboto',
         '--heading',
-        'roboto',
+        'serif',
         '--radius',
         'none',
-        '--force',
+        '--overwrite-theme',
       ]),
     ).toEqual({
-      kind: 'add',
+      kind: 'init',
       options: {
-        component: 'dialog',
         style: 'lyra',
         theme: 'violet',
         baseColor: 'taupe',
         chartColor: 'emerald',
         font: 'roboto',
-        heading: 'roboto',
+        heading: 'serif',
         radius: 'none',
-        force: true,
+        overwriteTheme: true,
       },
     })
-    expect(parseArgv(['add', '-s', 'sera', '-t', 'blue', 'button'])).toMatchObject({
-      kind: 'add',
-      options: { component: 'button', style: 'sera', theme: 'blue' },
-    })
-  })
-
-  it('parses init and list', () => {
-    expect(parseArgv(['init', '--style=lyra', '--radius=none'])).toEqual({
+    expect(parseArgv(['init', '-s', 'sera', '-t', 'blue'])).toMatchObject({
       kind: 'init',
-      options: { style: 'lyra', radius: 'none', force: false },
+      options: {
+        style: 'sera',
+        theme: 'blue',
+        overwriteTheme: false,
+      },
     })
     expect(parseArgv(['list'])).toEqual({ kind: 'list' })
     expect(parseArgv(['list', '--help'])).toEqual({
@@ -77,7 +93,10 @@ describe('parseArgv', () => {
     [['add', 'button', 'dialog'], 'TOO_MANY_COMPONENTS'],
     [['add', 'unknown'], 'UNKNOWN_COMPONENT'],
     [['add', 'button', '--unknown'], 'UNKNOWN_OPTION'],
-    [['add', 'button', '--theme'], 'MISSING_OPTION_VALUE'],
+    [['add', 'button', '--style', 'lyra'], 'UNKNOWN_OPTION'],
+    [['add', 'button', '--theme'], 'UNKNOWN_OPTION'],
+    [['init', '--force'], 'UNKNOWN_OPTION'],
+    [['init', '--style'], 'MISSING_OPTION_VALUE'],
     [['init', 'extra'], 'UNEXPECTED_ARGUMENT'],
     [['list', 'extra'], 'UNEXPECTED_ARGUMENT'],
   ])('rejects invalid argv %j', (argv, code) => {

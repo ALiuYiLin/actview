@@ -121,4 +121,37 @@ describe('resolvePackageRoot', () => {
     expect(manifest.exports['./package.json']).toBe('./package.json')
     expect(manifest.publishConfig.exports['./package.json']).toBe('./package.json')
   })
+
+  it('publishes the components.json schema referenced by generated config', async () => {
+    const manifest = JSON.parse(
+      await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { files: string[] }
+    const schema = JSON.parse(
+      await fs.readFile(
+        new URL('../schema/components.json', import.meta.url),
+        'utf8',
+      ),
+    ) as {
+      $id: string
+      properties: {
+        aliases: {
+          properties: {
+            components: { default: string }
+            ui: { default: string }
+          }
+        }
+      }
+    }
+
+    expect(manifest.files).toContain('schema')
+    expect(schema.$id).toBe(
+      'https://unpkg.com/@actview/shadcn-cli/schema/components.json',
+    )
+    expect(schema.properties.aliases.properties.components.default).toBe(
+      '@/components',
+    )
+    expect(schema.properties.aliases.properties.ui.default).toBe(
+      '@/components/ui',
+    )
+  })
 })

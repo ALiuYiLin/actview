@@ -56,21 +56,24 @@ import '@actview/shadcn-theme/themes/luma.css'
 复制组件后自行修改：
 
 ```bash
-npx shadcn-actview add button --style lyra --base-color taupe --theme violet
+npx shadcn-actview init --style lyra --theme violet
+npx shadcn-actview add button
 ```
 
 生成：
 
 ```text
-components/button.tsx
-components/button.css
 components/theme.css
+components/ui/button/
+  Button.tsx
+  button.css
+  index.ts
 ```
 
-多文件组件（如 `accordion`、`dialog`、`select` 等）会按目录复制，每个组件独立成文件，`index.ts` 负责聚合导出：
+组件统一按 `components/ui/<component>/` 目录复制，单文件和多文件组件结构一致，每个组件独立成文件，`index.ts` 负责聚合导出。`components.json` 保存 `style`、各 token 轴和路径别名，后续 `add` 不再重复传主题参数：
 
 ```text
-components/accordion/
+components/ui/accordion/
   Accordion.tsx
   AccordionContent.tsx
   AccordionHeader.tsx
@@ -80,3 +83,5 @@ components/accordion/
   accordion.css
 components/theme.css
 ```
+
+`aliases` 会通过 `tsconfig.json` / `jsconfig.json` 的 `compilerOptions.paths` 解析。例如 `@/*` 指向 `./src/*` 时，输出位置变为 `src/components/ui/<component>/`。主题默认在不存在时生成、存在时跳过；显式重建使用 `--overwrite-theme`。

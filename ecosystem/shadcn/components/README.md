@@ -51,10 +51,11 @@ import '@actview/shadcn-theme/themes/luma.css'
 使用 CLI 复制组件时，生成的文件会包含本地 `button.css`：
 
 ```bash
+npx shadcn-actview init
 npx shadcn-actview add button
 ```
 
-`components/button.tsx` 会 import `./button.css`，`button.css` 又 import `./theme.css`。复制后的文件归用户所有，可以直接修改。
+`components/ui/button/Button.tsx` 会 import `./button.css`，`button.css` 又 import `../../theme.css`。主题配置保存在根目录的 `components.json`，路径别名由 `tsconfig.json` / `jsconfig.json` 解析。复制后的文件归用户所有，可以直接修改。
 
 ## 工作区接线
 

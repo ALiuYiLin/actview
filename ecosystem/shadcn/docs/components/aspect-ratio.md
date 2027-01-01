@@ -17,7 +17,7 @@ import { AspectRatio } from '@actview/shadcn'
 import '@actview/shadcn-theme/themes/luma.css'
 ```
 
-通过 CLI 复制到项目：
+通过 CLI 复制到项目（首次使用先执行一次 `npx shadcn-actview init`）：
 
 ```bash
 npx shadcn-actview add aspect-ratio

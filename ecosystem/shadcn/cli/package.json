@@ -9,6 +9,7 @@
   },
   "files": [
     "dist",
+    "schema",
     "README.md",
     "LICENSE"
   ],
@@ -21,6 +22,7 @@
   "dependencies": {
     "@actview/shadcn": "workspace:^",
     "@actview/shadcn-theme": "workspace:^",
+    "get-tsconfig": "^4.14.8",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {

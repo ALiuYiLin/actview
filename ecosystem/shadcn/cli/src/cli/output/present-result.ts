@@ -29,6 +29,9 @@ export function formatAddResult(result: AddComponentResult): string {
   for (const file of result.skipped) {
     lines.push(`  ${pc.yellow('-')} 已存在，保留 ${file}`)
   }
+  for (const warning of result.warnings) {
+    lines.push(`  ${pc.yellow('!')} ${warning}`)
+  }
   lines.push(`  ${pc.dim('依赖：')}${result.dependencies.join(', ')}`)
   return lines.join('\n')
 }
@@ -43,6 +46,9 @@ export function formatInitResult(result: InitThemeResult): string {
   }
   for (const file of result.skipped) {
     lines.push(`  ${pc.yellow('-')} 已存在，保留 ${file}`)
+  }
+  for (const warning of result.warnings) {
+    lines.push(`  ${pc.yellow('!')} ${warning}`)
   }
   return lines.join('\n')
 }

@@ -28,11 +28,15 @@
 ## 复制模式
 
 ```bash
+npx shadcn-actview init --style lyra --base-color taupe --theme violet
 npx shadcn-actview add button
-npx shadcn-actview add button --style lyra --base-color taupe --theme violet
 ```
 
-生成 `components/button.tsx`、`components/button.css`、`components/theme.css`。`button.tsx` import 本地 `button.css`，用户可以自行修改样式；`theme.css` 由所选 style 的默认 tokens 和命令行覆盖项组合。使用其他组件时继续执行 `add`。如果项目更希望统一跟随预构建主题升级，可以直接 import 主题包：
+`init` 在项目根目录生成 `components.json`，保存 style、Base Color、Theme、Chart Color、Font、Heading、Radius 和路径别名；后续 `add` 只传组件名。默认生成 `components/theme.css` 与 `components/ui/button/{Button.tsx,button.css,index.ts}`。`Button.tsx` import 本地 `button.css`，用户可以自行修改样式；组件 CSS 按最终位置引用 `../../theme.css`。
+
+`components.json` 中的 `aliases` 通过项目 `tsconfig.json` / `jsconfig.json` 的 `compilerOptions.baseUrl` 与 `paths` 解析。例如 `@/*` 指向 `./src/*` 时，输出到 `src/components/ui/`，主题写入 `src/components/theme.css`；无法解析时回退到 `components/` 并提示警告。主题文件不存在时生成，已存在时跳过，显式覆盖使用 `--overwrite-theme`，`--force` 只覆盖组件文件。
+
+使用其他组件时继续执行 `add`。如果项目更希望统一跟随预构建主题升级，可以直接 import 主题包：
 
 ```tsx
 import '@actview/shadcn-theme/themes/luma.css'

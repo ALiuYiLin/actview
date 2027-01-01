@@ -5,11 +5,12 @@ import type {
 
 export type InitThemeInput = ThemeOverrides & {
   cwd: string
-  force: boolean
+  overwriteTheme: boolean
 }
 
 export interface InitThemeResult {
   config: ThemeConfig
   written: string[]
   skipped: string[]
+  warnings: string[]
 }
