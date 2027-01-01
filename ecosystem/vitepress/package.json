@@ -1,6 +1,6 @@
 {
   "name": "vitepress-actview",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "ActView-powered VitePress fork: Markdown-first static site generator for the ActView ecosystem.",
   "type": "module",
   "repository": {
@@ -117,8 +117,8 @@
     "vite": "^7.3.6"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",

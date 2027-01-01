@@ -1,6 +1,6 @@
 {
   "name": "@actview/vitepress-plugin-mermaid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ActView VitePress 的 :::mermaid 图表块：客户端渲染 SVG、缩放、拖动、全屏与主题跟随",
   "type": "module",
   "license": "MIT",
@@ -39,8 +39,8 @@
     "mermaid": "^11.17.2"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",

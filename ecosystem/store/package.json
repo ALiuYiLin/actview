@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "peerDependencies": {
-    "actview": "^5.0.0"
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "actview": "workspace:*"

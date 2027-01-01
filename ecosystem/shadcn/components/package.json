@@ -1,6 +1,6 @@
 {
   "name": "@actview/shadcn",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ActView 原生 shadcn 风格组件（最小验证包）",
   "license": "MIT",
   "type": "module",
@@ -23,8 +23,8 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "dependencies": {
     "@actview/reka-ui": "workspace:^"

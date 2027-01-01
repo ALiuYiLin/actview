@@ -1,6 +1,6 @@
 {
   "name": "@actview/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ActView 官方命令行工具：用 Handlebars 模板创建可配置的 ActView 项目",
   "type": "module",
   "license": "MIT",

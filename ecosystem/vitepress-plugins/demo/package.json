@@ -1,6 +1,6 @@
 {
   "name": "@actview/vitepress-plugin-demo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ActView VitePress 的 :::demo 示例块：渲染示例组件、描述、可折叠源码与复制按钮",
   "type": "module",
   "license": "MIT",
@@ -39,8 +39,8 @@
     "markdown-it-container": "^4.0.0"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",

@@ -1,6 +1,6 @@
 {
   "name": "@actview/lucide",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Lucide icon library package for ActView applications.",
   "license": "ISC",
   "type": "module",
@@ -26,8 +26,8 @@
     "docs:typecheck": "tsc -p docs/tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@actview/jsx": "^1.1.1",
-    "actview": "^5.0.0"
+    "@actview/jsx": "^2.0.0",
+    "actview": "^5.0.1"
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",
