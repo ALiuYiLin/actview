@@ -32,4 +32,7 @@ features:
   - icon: 📦
     title: Context 与属性透传
     details: React 风格 Context 按树传递状态；默认把 class、style 与 data-v-* 合并到唯一根节点。
+  - icon: 🧭
+    title: 官方路由与 Store
+    details: "`@actview/router` 提供 vue-router 风格的导航、守卫、嵌套视图与导航失败；`@actview/store` 提供 Pinia 风格的状态、插件与订阅。"
 ---

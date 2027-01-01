@@ -168,6 +168,13 @@ Context 的 Provider 会作为普通组件参与 SSR 序列化，`useContext` �
 
 模块级的 `reactive` 单例会被同一进程内的所有请求共享。不要把当前用户或当前请求的数据放进模块单例；应为每个请求创建新的 store，再通过 Provider 或 props 传给组件树。
 
+使用官方生态包时可以采用同样的 Context 模式：
+
+- **`@actview/store`**：每个请求创建独立的 `pinia`，用 `<piniaContext.Provider value={pinia}>` 包裹 VNode 树；渲染结束后把 `pinia.state.value` 序列化给客户端，客户端在首次 `useStore()` 前恢复。详见[状态管理：SSR 与状态恢复](/guide/scaling-up/state-management#ssr-与状态恢复)。
+- **`@actview/router`**：每个请求使用 `createMemoryHistory(url)` 创建 router，先 `await router.isReady()`，再用 `<routerContext.Provider value={router}>` 与 `<routeContext.Provider value={router.currentRoute}>` 包裹 VNode 树。详见[路由：SSR](/guide/scaling-up/routing#ssr)。
+
+`renderToString` 不会自动等待导航守卫。路由守卫、鉴权重定向和需要在首屏出现的数据预取，应在创建 VNode 之前完成。
+
 ## 当前限制
 
 - **KeepAlive**：当前 setup 会调用 `document.createElement` 创建隐藏容器，不适合在无 `document` 的纯 Node SSR 中使用；应在服务端避免渲染它。
@@ -181,5 +188,6 @@ Context 的 Provider 会作为普通组件参与 SSR 序列化，`useContext` �
 
 - [API：服务端渲染](/api/ssr)：`renderToString` 与 `renderToStringAsync` 的接口速查
 - [渲染机制](/guide/in-depth/rendering-mechanism)：VNode、patch 与水合的关系
+- [路由](/guide/scaling-up/routing)：路由守卫、Context 与 SSR 注意事项
 - [状态管理](/guide/scaling-up/state-management)：SSR 中的 Provider 与请求隔离
 - [测试](/guide/scaling-up/testing)：SSR 快照与水合测试

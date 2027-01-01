@@ -9,7 +9,9 @@
     "packages/runtime-core",
     "packages/runtime-dom",
     "packages/server-renderer",
-    "packages/compiler"
+    "packages/compiler",
+    "ecosystem/router/src",
+    "ecosystem/store/src"
   ],
-  "exclude": ["packages/*/test", "packages/*/dist"]
+  "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]
 }

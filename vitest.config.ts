@@ -8,6 +8,10 @@ export default defineConfig({
   },
   test: {
     environment: 'happy-dom',
-    include: ['packages/*/test/**/*.test.{ts,tsx}'],
+    include: [
+      'packages/*/test/**/*.test.{ts,tsx}',
+      'ecosystem/router/test/**/*.test.{ts,tsx}',
+      'ecosystem/store/test/**/*.test.{ts,tsx}',
+    ],
   },
 })

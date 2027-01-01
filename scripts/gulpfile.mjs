@@ -7,30 +7,34 @@ const { series } = gulp
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // 依赖顺序：叶子包在前，门面包 actview 最后
-const packageDirs = [
-  'shared',
-  'jsx',
-  'reactivity',
-  'runtime-core',
-  'runtime-dom',
-  'server-renderer',
-  'components',
-  'compiler',
-  'actview',
+const packages = [
+  ['shared', 'packages/shared'],
+  ['jsx', 'packages/jsx'],
+  ['reactivity', 'packages/reactivity'],
+  ['runtime-core', 'packages/runtime-core'],
+  ['runtime-dom', 'packages/runtime-dom'],
+  ['server-renderer', 'packages/server-renderer'],
+  ['components', 'packages/components'],
+  ['compiler', 'packages/compiler'],
+  ['actview', 'packages/actview'],
+  ['store', 'ecosystem/store'],
+  ['router', 'ecosystem/router'],
 ]
 
-const makeTask = (dir) => {
+const makeTask = (name, dir) => {
   const task = (done) => {
-    const cwd = path.join(repoRoot, 'packages', dir)
+    const cwd = path.join(repoRoot, dir)
     execFileSync(process.execPath, ['build/index.mjs'], {
       cwd,
       stdio: 'inherit',
     })
     done()
   }
-  task.displayName = `build:${dir}`
+  task.displayName = `build:${name}`
   return task
 }
 
-export const build = series(...packageDirs.map(makeTask))
+export const build = series(
+  ...packages.map(([name, dir]) => makeTask(name, dir)),
+)
 export default build

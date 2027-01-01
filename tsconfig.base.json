@@ -37,6 +37,8 @@
       "@actview/components/*": ["./packages/components/src/*"],
       "@actview/compiler": ["./packages/compiler/src/index.ts"],
       "@actview/compiler/*": ["./packages/compiler/src/*"],
+      "@actview/router": ["./ecosystem/router/src/index.ts"],
+      "@actview/store": ["./ecosystem/store/src/index.ts"],
       "actview": ["./packages/actview/src/index.ts"]
     },
 

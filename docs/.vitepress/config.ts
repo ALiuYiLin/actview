@@ -166,6 +166,7 @@ function sidebarGuide() {
       text: '规模化',
       collapsed: false,
       items: [
+        { text: '路由', link: 'scaling-up/routing' },
         { text: '状态管理', link: 'scaling-up/state-management' },
         { text: '服务端渲染', link: 'scaling-up/ssr' },
       ],
@@ -217,6 +218,14 @@ function sidebarApi() {
         { text: '渲染函数与 JSX', link: 'render-function' },
         { text: '服务端渲染', link: 'ssr' },
         { text: '编译器 API', link: 'compiler' },
+      ],
+    },
+    {
+      text: '生态',
+      collapsed: false,
+      items: [
+        { text: '路由', link: 'router' },
+        { text: '状态管理', link: 'store' },
       ],
     },
     {

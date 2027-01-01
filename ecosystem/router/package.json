@@ -1,0 +1,43 @@
+{
+  "name": "@actview/router",
+  "version": "1.0.0",
+  "description": "ActView 官方路由：vue-router 风格的 history、匹配、导航守卫、RouterLink 与 RouterView",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "devDependencies": {
+    "@actview/jsx": "workspace:*",
+    "actview": "workspace:*"
+  },
+  "scripts": {
+    "build": "node build/index.mjs",
+    "prepublishOnly": "pnpm build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/router"
+  }
+}

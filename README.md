@@ -95,6 +95,8 @@ createApp(Counter).mount('#app')
 | `@actview/runtime-dom` | DOM 运行时（renderer / createApp / hydrate / 属性与事件） |
 | `@actview/server-renderer` | SSR 序列化（renderToString / renderToStringAsync） |
 | `@actview/components` | 内置组件（Teleport / Transition / KeepAlive / ErrorBoundary / Suspense / lazy） |
+| `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
+| `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
 
 ## 开发与贡献
 

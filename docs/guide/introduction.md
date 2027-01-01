@@ -6,6 +6,11 @@ description: 认识 ActView —— 把 Vue 风格响应式与 JSX 组件模型�
 
 ActView 是一个把 **Vue 风格响应式系统**与 **JSX 组件模型**结合起来的轻量前端框架。
 
+核心运行时保持精简；路由与全局状态管理由官方生态包提供：
+
+- **`@actview/router`**：vue-router 风格的 history、路径匹配、导航守卫、重定向、`RouterLink` 与 `RouterView`。
+- **`@actview/store`**：Pinia 风格的 setup / options store、插件、`$patch`、`$subscribe`、`$onAction` 与 `storeToRefs`。
+
 - **Act**：借鉴 React 的 JSX 写法。条件、列表、事件都是 JavaScript 表达式，不需要 `v-if`、`v-for`、`v-model` 等模板指令。
 - **View**：借鉴 Vue 的响应式体验。`ref`、`reactive`、`computed`、`watch` 自动追踪依赖并驱动视图更新。
 
@@ -135,6 +140,8 @@ flowchart LR
 | `@actview/server-renderer` | `renderToString` / `renderToStringAsync` |
 | `@actview/components` | 内置组件 |
 | `@actview/shared` | 跨包属性与样式规范化工具 |
+| `@actview/router` | 官方路由（生态包，位于 `ecosystem/router`） |
+| `@actview/store` | 官方状态管理（生态包，位于 `ecosystem/store`） |
 
 ## 设计取舍
 
@@ -142,7 +149,7 @@ ActView 刻意保持核心精简：
 
 - 不使用模板语法，条件与循环直接写在 JSX 中。
 - 不提供 Vue 的具名插槽语法，复用内容使用 `props.children` 与函数 children。
-- 当前仓库不内置路由或全局 Store 包；跨组件状态可以用模块级响应式对象、组合式函数和 Context 组织。
+- 路由与全局 Store 由独立生态包提供，不进入 `actview` 核心入口；简单场景仍可只使用模块级响应式对象、组合式函数和 Context。
 - `class` / `style` / `data-v-*` 默认自动透传，其他属性由组件显式处理；属性仍保留在 props 中。
 
 ## 学习地图

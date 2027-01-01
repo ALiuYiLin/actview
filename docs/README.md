@@ -36,7 +36,7 @@ docs/
 │  ├─ essentials/           响应式、条件、列表、事件、表单、样式、生命周期
 │  ├─ components/           组件、Props、children、Context、属性透传、异步
 │  ├─ built-ins/            Teleport、Transition、KeepAlive、ErrorBoundary、Suspense
-│  ├─ scaling-up/           状态管理、SSR、测试
+│  ├─ scaling-up/           路由、状态管理、SSR、测试
 │  └─ in-depth/             渲染机制、响应式原理、渲染函数、编译器
 ├─ api/                     API 参考
 ├─ examples/                实时示例页面
@@ -50,7 +50,7 @@ docs/
 - 文档描述当前仓库 HEAD 的实现；不以旧版 API 为准。
 - 自动组件示例使用当前编译器接受的 `function` 声明和直接 JSX `return`。
 - 事件 props 使用 camelCase 命名（如 `onClick`、`onChange`）。
-- 本站不描述仓库中不存在的路由、Store、DevTools 或测试工具包。
+- 路由与 Store 由仓库内 `ecosystem/router`（`@actview/router`）与 `ecosystem/store`（`@actview/store`）提供；DevTools 与独立测试工具包当前不存在。
 - 代码块直接展示当前公共 API；可运行示例使用 `:::demo` 引用 `examples/demo` 中的 TSX。
 
 ## 插件使用
