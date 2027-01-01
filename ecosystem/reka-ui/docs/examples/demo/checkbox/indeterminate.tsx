@@ -1,3 +1,4 @@
+import './indeterminate.scoped.css'
 import { ref } from 'actview'
 import {
   CheckboxIndicator,

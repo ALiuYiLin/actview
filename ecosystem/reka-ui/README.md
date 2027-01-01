@@ -149,6 +149,10 @@ pnpm --filter @actview/reka-ui docs:build
 
 `check` 会验证依赖禁用项、发布文件白名单、依赖/源码/产物 import、每个组件族的 gzip 预算，以及根入口树摇后不能带入其他组件族。发布包只包含 `dist`、`README.md`、`LICENSE` 和包元数据。
 
+## Scoped CSS 集成
+
+在 ActView VitePress 中使用 `@10coding/jsx-scoped` 时，demo 或页面组件可以通过同目录 `*.scoped.css` 声明文件级样式。库会把 VitePress 注入的 `scopedId="data-v-xxx"` 经内部 `Primitive` 展开为根 DOM 上的 `data-v-xxx` 属性，因此可以直接对 `DialogContent`、`TabsTrigger`、`CheckboxRoot` 等组件根节点写 scoped 选择器。`scopedId` 是样式集成约定，不需要作为业务 props 使用。
+
 浏览器测试默认使用本机 Chrome；没有 Chrome 时可通过 `PW_CHANNEL=chromium` 指定 Playwright 渠道。
 
 ## 限制

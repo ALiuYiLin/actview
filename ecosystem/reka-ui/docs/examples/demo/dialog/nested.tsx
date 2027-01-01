@@ -1,3 +1,4 @@
+import './nested.scoped.css'
 import {
   DialogClose,
   DialogContent,

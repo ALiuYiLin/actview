@@ -146,6 +146,9 @@ importers:
 
   ecosystem/reka-ui:
     devDependencies:
+      '@10coding/jsx-scoped':
+        specifier: ^0.7.0
+        version: 0.7.0(supports-color@7.1.0)(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1))
       '@actview/jsx':
         specifier: workspace:*
         version: link:../../packages/jsx
@@ -4108,6 +4111,17 @@ packages:
 
 snapshots:
 
+  '@10coding/jsx-scoped@0.7.0(supports-color@7.1.0)(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1))':
+    dependencies:
+      '@babel/core': 7.29.21(supports-color@7.1.0)
+      '@babel/parser': 7.29.21
+      postcss: 8.5.15
+      postcss-selector-parser: 7.2.1
+    optionalDependencies:
+      vite: 6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - supports-color
+
   '@10coding/jsx-scoped@0.7.0(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.21(supports-color@7.1.0)
@@ -7703,6 +7717,21 @@ snapshots:
       fsevents: 2.3.3
       tsx: 4.23.18
       yaml: 2.9.0
+
+  vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1):
+    dependencies:
+      esbuild: 0.25.0
+      fdir: 6.5.0(picomatch@4.0.4)
+      picomatch: 4.0.4
+      postcss: 8.5.15
+      rollup: 4.62.2
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.0.1
+      fsevents: 2.3.3
+      tsx: 4.23.18
+      yaml: 2.9.1
+    optional: true
 
   vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0):
     dependencies:

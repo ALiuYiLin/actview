@@ -7,7 +7,7 @@ description: ActView 原生 Dialog：模态焦点陷阱、Escape/外部点击关
 Dialog 在当前页面上方展示一个窗口，默认模态时让下层页面不可交互并对辅助技术隐藏。它由若干可组合部件组成，当前范围来自 Reka UI 的 Dialog，但使用 ActView JSX 与回调 props。
 
 :::demo 基础模态对话框：打开后自动聚焦、按 Escape 或点击遮罩关闭，焦点返回触发按钮
-demo/dialog-basic
+demo/dialog/basic
 :::
 
 ## 特性
@@ -189,11 +189,11 @@ SSR 中 Teleport 内联输出，水合后移动到目标容器。
 `forceMount` 只负责保留节点，不负责隐藏；关闭状态仍保留在 DOM 中，消费方可以自行决定 CSS。`unmountOnHide={false}` 则由库在关闭且无退出动画后把节点隐藏。
 
 :::demo 嵌套对话框：一次只关闭最上层，Escape、焦点与页面锁逐层恢复
-demo/dialog-nested
+demo/dialog/nested
 :::
 
 :::demo CSS 退出动画：data-state 变为 closed 后等待动画结束再卸载，退出期间重新打开会取消卸载
-demo/dialog-animation
+demo/dialog/animation
 :::
 
 ## 其他用法

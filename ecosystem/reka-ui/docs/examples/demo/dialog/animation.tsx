@@ -1,3 +1,4 @@
+import './animation.scoped.css'
 import {
   DialogClose,
   DialogContent,

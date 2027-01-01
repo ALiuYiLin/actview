@@ -157,6 +157,8 @@ const accepted = ref(false)
 
 `DialogContent` 在关闭请求后先把 `data-state` 切换为 `closed`，再等待 CSS transition / animation 结束才卸载；`CheckboxIndicator` 的退出同理。动画期间滚动锁与页面锁保持有效，重新打开会取消待卸载。
 
+在 ActView VitePress 中使用 `@10coding/jsx-scoped` 时，`.scoped.css` 会按文件生成 scope。组件会把 VitePress 注入的 `scopedId="data-v-xxx"` 展开为根 DOM 的 `data-v-xxx` 属性，因此可以直接在文件级样式里写 `.dialog-content`、`.tabs-trigger`、`.checkbox` 等根节点选择器，不需要手动加 `:global()`。
+
 `DialogPortal` 默认把内容 Teleport 到 `body`。自定义容器可直接传选择器：
 
 ```tsx

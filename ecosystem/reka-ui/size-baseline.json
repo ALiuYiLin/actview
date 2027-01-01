@@ -2,18 +2,18 @@
   "method": "Published-package consumer bundle via esbuild (bundle, minify, treeShaking; ActView peers external), gzip level 9.",
   "entries": {
     "dialog": {
-      "gzipBytes": 5472,
-      "gzipKB": 5.34,
+      "gzipBytes": 5511,
+      "gzipKB": 5.38,
       "budgetKB": 30
     },
     "tabs": {
-      "gzipBytes": 3714,
-      "gzipKB": 3.63,
+      "gzipBytes": 3757,
+      "gzipKB": 3.67,
       "budgetKB": 15
     },
     "checkbox": {
-      "gzipBytes": 3203,
-      "gzipKB": 3.13,
+      "gzipBytes": 3243,
+      "gzipKB": 3.17,
       "budgetKB": 8
     }
   }

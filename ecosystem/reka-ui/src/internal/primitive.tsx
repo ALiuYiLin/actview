@@ -34,6 +34,11 @@ export interface PrimitiveProps {
   asChild?: boolean
   /** Internal DOM ref hook, passed to the rendered native node. */
   elementRef?: any
+  /**
+   * Scope attribute name injected by `@10coding/jsx-scoped` in integrations
+   * such as ActView VitePress. Its value is the `data-v-*` attribute to bind.
+   */
+  scopedId?: string
   children?: any
   [key: string]: any
 }
@@ -51,12 +56,18 @@ export function renderPrimitive(input: PrimitiveProps): any {
     as = 'div',
     asChild = false,
     elementRef,
+    scopedId,
     children,
     ...attrs
   } = input
 
+  const applyScope = (target: Record<string, any>): void => {
+    if (typeof scopedId === 'string' && scopedId) target[scopedId] = ''
+  }
+
   if (typeof children === 'function') {
     const callbackProps: Record<string, any> = { ...attrs }
+    applyScope(callbackProps)
     if (elementRef) callbackProps.ref = elementRef
     return children(callbackProps)
   }
@@ -80,7 +91,9 @@ export function renderPrimitive(input: PrimitiveProps): any {
         '[reka-ui] asChild requires one native element child. Use function children to compose a custom component.',
       )
     }
-    const merged = mergeProps(attrs, child.props ?? {})
+    const attrsWithScope: Record<string, any> = { ...attrs }
+    applyScope(attrsWithScope)
+    const merged = mergeProps(attrsWithScope, child.props ?? {})
     if (child.type === 'button' && merged.type === undefined) {
       merged.type = 'button'
     }
@@ -93,6 +106,7 @@ export function renderPrimitive(input: PrimitiveProps): any {
   }
 
   const nextAttrs: Record<string, any> = { ...attrs }
+  applyScope(nextAttrs)
   if (as === 'button' && nextAttrs.type === undefined) {
     nextAttrs.type = 'button'
   }

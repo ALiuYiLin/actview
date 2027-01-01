@@ -7,7 +7,7 @@ description: ActView 原生 Checkbox：受控/非受控、indeterminate、自定
 Checkbox 在选中与未选中之间切换，也支持不确定状态 `indeterminate`。当前实现包含 Root 与 Indicator，不包含 CheckboxGroup。
 
 :::demo 受控复选框：点击切换，modelValue 变化会同步显示
-demo/checkbox-basic
+demo/checkbox/basic
 :::
 
 ## 特性
@@ -129,7 +129,7 @@ import {
 `indeterminate` 是受控值，不是单纯视觉状态。示例用 ref 在不确定与布尔值之间切换，并提供按钮恢复不确定状态。
 
 :::demo indeterminate 状态与受控值：点击切换，按钮恢复 'indeterminate'
-demo/checkbox-indeterminate
+demo/checkbox/indeterminate
 :::
 
 ### 自定义 true/false 值
@@ -137,7 +137,7 @@ demo/checkbox-indeterminate
 `trueValue` 与 `falseValue` 可以使用字符串、数字或可结构比较的对象。示例使用 `'yes'` / `'no'`。
 
 :::demo 自定义 trueValue / falseValue 值
-demo/checkbox-custom-values
+demo/checkbox/custom-values
 :::
 
 ### 受控与非受控

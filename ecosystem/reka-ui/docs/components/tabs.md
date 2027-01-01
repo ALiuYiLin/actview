@@ -7,7 +7,7 @@ description: ActView 原生 Tabs：受控/非受控、水平与纵向方向键�
 Tabs 把多个内容区域组织成一组，每次只显示一个面板。当前实现包含 Root、List、Trigger 与 Content，使用 ActView JSX 和回调 props。
 
 :::demo 基础标签页：点击切换，方向键在标签间移动并自动激活
-demo/tabs-basic
+demo/tabs/basic
 :::
 
 ## 特性
@@ -133,7 +133,7 @@ import {
 下面的示例使用 `orientation="vertical"` 与 `activationMode="manual"`：上下方向键只移动焦点，按 Enter 或 Space 才切换；被禁用的第二个标签会被方向键跳过。
 
 :::demo 纵向标签页：roving focus、手动激活与禁用跳过
-demo/tabs-vertical
+demo/tabs/vertical
 :::
 
 ### 受控切换

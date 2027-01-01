@@ -1,3 +1,4 @@
+import './basic.scoped.css'
 import {
   TabsContent,
   TabsList,

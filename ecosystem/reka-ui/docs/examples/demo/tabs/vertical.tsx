@@ -1,3 +1,4 @@
+import './vertical.scoped.css'
 import {
   TabsContent,
   TabsList,
