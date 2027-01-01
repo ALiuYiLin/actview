@@ -6,7 +6,8 @@
 
 - `Button`：6 种 variant、4 种 size，透传原生按钮属性和事件。
 - `Dialog`：`Dialog`、`DialogPortal`、`DialogOverlay`、`DialogContent`、`DialogHeader`、`DialogTitle`、`DialogDescription`、`DialogFooter`；`DialogTrigger` 与 `DialogClose` 直接复用 Reka 无头部件。
-- 主题：`luma`、`lyra`、`sera` 三套完整组件样式，不只是一组颜色变量。
+- 样式：`luma`、`lyra`、`sera` 三套完整组件样式，不只是一组颜色变量。
+- 主题 tokens：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 可独立组合。
 
 ## 依赖
 
@@ -14,11 +15,12 @@
 
 ## 样式
 
-组件包不携带样式。`@actview/shadcn-theme` 按主题和组件拆分源码，使用 CSS、SCSS、Less，经由 Sass/Less 与 PostCSS 构建为：
+组件包不携带样式。`@actview/shadcn-theme` 按样式和组件拆分源码，使用 CSS、SCSS、Less，经由 Sass/Less 与 PostCSS 构建为：
 
-- `theme/dist/components/<theme>/button.css`：CLI 复制到用户项目的单组件样式。
-- `theme/dist/themes/<theme>.css`：整套主题一次导入。
-- `theme/dist/tokens/<theme>.css`：供复制模式单独引用的 tokens。
+- `theme/dist/styles/<style>/button.css`：CLI 复制到用户项目的单组件结构样式。
+- `theme/dist/themes/<preset>.css`：预构建主题一次导入。
+- `theme/dist/tokens/<category>/<value>.css`：可组合的 token 轴。
+- `theme/dist/presets/<style>.json`：样式的默认 token 组合。
 
 组件和主题使用稳定的 `.sd-*` 类名与 `data-slot`、`data-variant`、`data-size`、`data-state` 属性，不使用带路径 hash 的 scoped CSS。样式位于 `sd.tokens`、`sd.components` 层，业务项目可以在 `sd.overrides` 或未分层样式中覆盖。
 
@@ -28,9 +30,10 @@
 
 ```bash
 npx shadcn-actview add button
+npx shadcn-actview add button --style lyra --base-color taupe --theme violet
 ```
 
-生成 `components/button.tsx`、`components/button.css`、`components/theme.css`。`button.tsx` import 本地 `button.css`，用户可以自行修改样式；使用其他组件时继续执行 `add`。如果项目更希望统一跟随主题升级，可以直接 import 主题包：
+生成 `components/button.tsx`、`components/button.css`、`components/theme.css`。`button.tsx` import 本地 `button.css`，用户可以自行修改样式；`theme.css` 由所选 style 的默认 tokens 和命令行覆盖项组合。使用其他组件时继续执行 `add`。如果项目更希望统一跟随预构建主题升级，可以直接 import 主题包：
 
 ```tsx
 import '@actview/shadcn-theme/themes/luma.css'

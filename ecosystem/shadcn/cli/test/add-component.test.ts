@@ -28,7 +28,7 @@ describe('shadcn-actview', () => {
   it('adds a self-contained button component with theme CSS and tokens', async () => {
     const cwd = await tempDir()
     const exitCode = await createCli().run(
-      ['add', 'button', '--theme', 'sera'],
+      ['add', 'button'],
       { cwd },
     )
 
@@ -43,15 +43,53 @@ describe('shadcn-actview', () => {
     expect(css).toContain("@import './theme.css';")
     expect(css).toContain('.sd-button')
     expect(css).toContain('@layer sd.components')
+    expect(css).toContain('border-radius: var(--sd-radius, 0.625rem)')
     expect(tokens).toContain('--sd-primary')
+  })
+
+  it('composes style and token axes independently', async () => {
+    const cwd = await tempDir()
+    const exitCode = await createCli().run(
+      [
+        'add',
+        'button',
+        '--style',
+        'sera',
+        '--base-color',
+        'slate',
+        '--theme',
+        'violet',
+        '--chart-color',
+        'blue',
+        '--font',
+        'roboto',
+        '--heading',
+        'serif',
+        '--radius',
+        'lg',
+      ],
+      { cwd },
+    )
+
+    expect(exitCode).toBe(0)
+    const css = await fs.readFile(path.join(cwd, 'components', 'button.css'), 'utf8')
+    const tokens = await fs.readFile(path.join(cwd, 'components', 'theme.css'), 'utf8')
+    expect(css).toContain('border: 1.5px solid transparent')
+    expect(tokens).toContain('style: sera')
+    expect(tokens).toContain('--sd-muted-foreground: #64748b;')
+    expect(tokens).toContain('--sd-primary: #6d28d9;')
+    expect(tokens).toContain('--sd-chart-1: #2563eb;')
+    expect(tokens).toContain('--sd-font-sans: "Roboto"')
+    expect(tokens).toContain('--sd-font-heading: "Iowan Old Style"')
+    expect(tokens).toContain('--sd-radius: 0.875rem;')
   })
 
   it('supports multiple components, preserves theme.css and handles force', async () => {
     const cwd = await tempDir()
     const cli = createCli()
 
-    expect(await cli.run(['add', 'button', '--theme', 'lyra'], { cwd })).toBe(0)
-    expect(await cli.run(['add', 'dialog', '--theme', 'lyra'], { cwd })).toBe(0)
+    expect(await cli.run(['add', 'button', '--style', 'lyra'], { cwd })).toBe(0)
+    expect(await cli.run(['add', 'dialog', '--style', 'lyra'], { cwd })).toBe(0)
 
     const buttonCss = await fs.readFile(
       path.join(cwd, 'components', 'button.css'),
@@ -74,11 +112,11 @@ describe('shadcn-actview', () => {
     expect(dialogTsx).toContain('export function DialogContent')
     expect(dialogCss).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
 
-    expect(await cli.run(['add', 'button', '--theme', 'lyra'], { cwd })).toBe(1)
+    expect(await cli.run(['add', 'button', '--style', 'lyra'], { cwd })).toBe(1)
     expect(await fs.readFile(tokensPath, 'utf8')).toBe('/* project tokens */')
 
     expect(
-      await cli.run(['add', 'button', '--theme', 'lyra', '--force'], { cwd }),
+      await cli.run(['add', 'button', '--style', 'lyra', '--force'], { cwd }),
     ).toBe(0)
     expect(await fs.readFile(tokensPath, 'utf8')).toBe(originalTokens)
   })
@@ -87,11 +125,24 @@ describe('shadcn-actview', () => {
     const cwd = await tempDir()
     const cli = createCli()
 
-    expect(await cli.run(['init', '--theme', 'luma'], { cwd })).toBe(0)
+    expect(
+      await cli.run(
+        ['init', '--style', 'luma', '--theme', 'violet', '--radius', 'lg'],
+        { cwd },
+      ),
+    ).toBe(0)
     expect(
       await fs.readFile(path.join(cwd, 'components', 'theme.css'), 'utf8'),
     ).toContain('--sd-primary')
+
+    const tokens = await fs.readFile(
+      path.join(cwd, 'components', 'theme.css'),
+      'utf8',
+    )
+    expect(tokens).toContain('--sd-primary: #6d28d9;')
+    expect(tokens).toContain('--sd-radius: 0.875rem;')
     expect(await cli.run(['list'], { cwd })).toBe(0)
+    expect(await cli.run(['add', 'button', '--style', 'missing'], { cwd })).toBe(1)
     expect(await cli.run(['add', 'button', '--theme', 'missing'], { cwd })).toBe(1)
   })
 })

@@ -48,7 +48,13 @@ export async function runCli(
       }
       case 'init': {
         const result = await dependencies.initTheme.execute({
+          style: command.options.style,
           theme: command.options.theme,
+          baseColor: command.options.baseColor,
+          chartColor: command.options.chartColor,
+          font: command.options.font,
+          heading: command.options.heading,
+          radius: command.options.radius,
           cwd: options.cwd,
           force: command.options.force,
         })
@@ -58,7 +64,13 @@ export async function runCli(
       case 'add': {
         const result = await dependencies.addComponent.execute({
           component: command.options.component,
+          style: command.options.style,
           theme: command.options.theme,
+          baseColor: command.options.baseColor,
+          chartColor: command.options.chartColor,
+          font: command.options.font,
+          heading: command.options.heading,
+          radius: command.options.radius,
           cwd: options.cwd,
           force: command.options.force,
         })

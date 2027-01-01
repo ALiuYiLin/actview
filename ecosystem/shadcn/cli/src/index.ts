@@ -7,4 +7,6 @@ export type {
   InitThemeInput,
   InitThemeResult,
   ListCatalogResult,
+  ThemeConfig,
+  ThemeOverrides,
 } from './application/index.ts'

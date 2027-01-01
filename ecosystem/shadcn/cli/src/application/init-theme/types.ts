@@ -1,11 +1,15 @@
-export interface InitThemeInput {
-  theme?: string
+import type {
+  ThemeConfig,
+  ThemeOverrides,
+} from '../../domain/index.ts'
+
+export type InitThemeInput = ThemeOverrides & {
   cwd: string
   force: boolean
 }
 
 export interface InitThemeResult {
-  theme: string
+  config: ThemeConfig
   written: string[]
   skipped: string[]
 }

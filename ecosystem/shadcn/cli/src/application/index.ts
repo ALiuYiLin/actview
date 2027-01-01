@@ -17,3 +17,7 @@ export type {
   ProjectWriteResult,
   ProjectWriter,
 } from './ports/index.ts'
+export type {
+  ThemeConfig,
+  ThemeOverrides,
+} from '../domain/index.ts'

@@ -1,13 +1,13 @@
 import {
-  DEFAULT_THEME,
   getComponentSpec,
 } from '../../domain/index.ts'
-import { CliError } from '../../shared/index.ts'
 import type {
   ComponentSourceProvider,
   ProjectFile,
   ProjectWriter,
 } from '../ports/index.ts'
+import { formatThemeCss } from '../theme/format-theme-css.ts'
+import { resolveThemeConfig } from '../theme/resolve-theme-config.ts'
 import type {
   AddComponentInput,
   AddComponentResult,
@@ -27,20 +27,16 @@ export class AddComponent {
 
   async execute(input: AddComponentInput): Promise<AddComponentResult> {
     const spec = getComponentSpec(input.component)
-    const theme = input.theme ?? DEFAULT_THEME
     const { componentSourceProvider, projectWriter } = this.dependencies
-    const themes = await componentSourceProvider.listThemes()
-    if (!themes.includes(theme)) {
-      throw new CliError(`主题 "${theme}" 不存在`, {
-        code: 'THEME_NOT_FOUND',
-        hint: `可用主题：${themes.join(', ')}`,
-      })
-    }
+    const config = await resolveThemeConfig(input, componentSourceProvider)
 
     const [source, componentCss, tokensCss] = await Promise.all([
       componentSourceProvider.readComponentSource(input.component),
-      componentSourceProvider.readThemeComponentCss(theme, input.component),
-      componentSourceProvider.readThemeTokens(theme),
+      componentSourceProvider.readStyleComponentCss(
+        config.style,
+        input.component,
+      ),
+      componentSourceProvider.readThemeTokens(config),
     ])
 
     const files: ProjectFile[] = [
@@ -54,7 +50,7 @@ export class AddComponent {
       },
       {
         path: 'components/theme.css',
-        contents: tokensCss,
+        contents: formatThemeCss(config, tokensCss),
         skipIfExists: true,
       },
     ]
@@ -65,7 +61,7 @@ export class AddComponent {
 
     return {
       component: input.component,
-      theme,
+      config,
       written: writeResult.written,
       skipped: writeResult.skipped,
       dependencies: spec.dependencies,

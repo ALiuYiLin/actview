@@ -17,24 +17,52 @@ describe('parseArgv', () => {
   it('parses add defaults and theme options', () => {
     expect(parseArgv(['add', 'button'])).toEqual({
       kind: 'add',
-      options: { component: 'button', theme: undefined, force: false },
+      options: { component: 'button', force: false },
     })
     expect(
-      parseArgv(['add', 'dialog', '--theme', 'lyra', '--force']),
+      parseArgv([
+        'add',
+        'dialog',
+        '--style',
+        'lyra',
+        '--theme',
+        'violet',
+        '--base-color',
+        'taupe',
+        '--chart-color',
+        'emerald',
+        '--font',
+        'roboto',
+        '--heading',
+        'roboto',
+        '--radius',
+        'none',
+        '--force',
+      ]),
     ).toEqual({
       kind: 'add',
-      options: { component: 'dialog', theme: 'lyra', force: true },
+      options: {
+        component: 'dialog',
+        style: 'lyra',
+        theme: 'violet',
+        baseColor: 'taupe',
+        chartColor: 'emerald',
+        font: 'roboto',
+        heading: 'roboto',
+        radius: 'none',
+        force: true,
+      },
     })
-    expect(parseArgv(['add', '-t', 'sera', 'button'])).toMatchObject({
+    expect(parseArgv(['add', '-s', 'sera', '-t', 'blue', 'button'])).toMatchObject({
       kind: 'add',
-      options: { component: 'button', theme: 'sera' },
+      options: { component: 'button', style: 'sera', theme: 'blue' },
     })
   })
 
   it('parses init and list', () => {
-    expect(parseArgv(['init', '--theme=lyra'])).toEqual({
+    expect(parseArgv(['init', '--style=lyra', '--radius=none'])).toEqual({
       kind: 'init',
-      options: { theme: 'lyra', force: false },
+      options: { style: 'lyra', radius: 'none', force: false },
     })
     expect(parseArgv(['list'])).toEqual({ kind: 'list' })
     expect(parseArgv(['list', '--help'])).toEqual({

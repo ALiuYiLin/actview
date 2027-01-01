@@ -1,0 +1,9 @@
+:root {
+  --sd-primary: #9a3412;
+  --sd-primary-foreground: #fff7ed;
+}
+
+.dark {
+  --sd-primary: #fb923c;
+  --sd-primary-foreground: #431407;
+}

@@ -1,4 +1,4 @@
-export const DEFAULT_THEME = 'luma'
+export const DEFAULT_STYLE = 'luma'
 
 export interface ComponentSpec {
   file: string

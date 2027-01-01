@@ -3,7 +3,11 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import type { ComponentSourceProvider } from '../../application/index.ts'
 import { getComponentSpec } from '../../domain/index.ts'
-import type { ComponentName } from '../../domain/index.ts'
+import type {
+  ComponentName,
+  ThemeConfig,
+  TokenCategory,
+} from '../../domain/index.ts'
 import { CliError } from '../../shared/index.ts'
 
 const require = createRequire(import.meta.url)
@@ -32,21 +36,73 @@ async function readRequired(file: string, hint: string): Promise<string> {
   }
 }
 
+async function listCssNames(dir: string, code: string, hint: string): Promise<string[]> {
+  try {
+    const entries = await fs.readdir(dir)
+    return entries
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => path.basename(file, '.css'))
+      .sort()
+  } catch (error) {
+    throw new CliError(`无法读取主题构建产物：${dir}`, {
+      code,
+      hint,
+      cause: error,
+    })
+  }
+}
+
 export class PackageComponentSourceProvider
   implements ComponentSourceProvider
 {
-  async listThemes(): Promise<readonly string[]> {
+  async listStyles(): Promise<readonly string[]> {
     const root = resolvePackageRoot('@actview/shadcn-theme')
     try {
-      const entries = await fs.readdir(path.join(root, 'dist', 'themes'))
+      const entries = await fs.readdir(path.join(root, 'dist', 'presets'))
       return entries
-        .filter((file) => file.endsWith('.css'))
-        .map((file) => path.basename(file, '.css'))
+        .filter((file) => file.endsWith('.json'))
+        .map((file) => path.basename(file, '.json'))
         .sort()
     } catch (error) {
-      throw new CliError('缺少主题构建产物', {
+      throw new CliError('缺少样式预设构建产物', {
         code: 'MISSING_THEME_BUILD',
         hint: '请先运行 pnpm shadcn:build。',
+        cause: error,
+      })
+    }
+  }
+
+  async listTokenValues(category: TokenCategory): Promise<readonly string[]> {
+    const root = resolvePackageRoot('@actview/shadcn-theme')
+    return listCssNames(
+      path.join(root, 'dist', 'tokens', category),
+      'MISSING_THEME_BUILD',
+      '请先运行 pnpm shadcn:build。',
+    )
+  }
+
+  async readPresetConfig(style: string): Promise<ThemeConfig> {
+    const root = resolvePackageRoot('@actview/shadcn-theme')
+    const file = path.join(root, 'dist', 'presets', `${style}.json`)
+    const contents = await readRequired(file, '请先运行 pnpm shadcn:build。')
+    try {
+      const config = JSON.parse(contents) as Partial<ThemeConfig>
+      const fields: readonly (keyof ThemeConfig)[] = [
+        'style',
+        'baseColor',
+        'theme',
+        'chartColor',
+        'font',
+        'heading',
+        'radius',
+      ]
+      if (fields.some((field) => typeof config[field] !== 'string')) {
+        throw new Error('preset fields are incomplete')
+      }
+      return config as ThemeConfig
+    } catch (error) {
+      throw new CliError(`样式预设配置无效：${file}`, {
+        code: 'INVALID_PRESET',
         cause: error,
       })
     }
@@ -61,22 +117,32 @@ export class PackageComponentSourceProvider
     )
   }
 
-  async readThemeComponentCss(
-    theme: string,
+  async readStyleComponentCss(
+    style: string,
     component: ComponentName,
   ): Promise<string> {
     const root = resolvePackageRoot('@actview/shadcn-theme')
     return readRequired(
-      path.join(root, 'dist', 'components', theme, `${component}.css`),
+      path.join(root, 'dist', 'styles', style, `${component}.css`),
       '请先运行 pnpm shadcn:build。',
     )
   }
 
-  async readThemeTokens(theme: string): Promise<string> {
+  async readThemeTokens(config: ThemeConfig): Promise<string> {
     const root = resolvePackageRoot('@actview/shadcn-theme')
-    return readRequired(
-      path.join(root, 'dist', 'tokens', `${theme}.css`),
-      '请先运行 pnpm shadcn:build。',
+    const tokensRoot = path.join(root, 'dist', 'tokens')
+    const files = [
+      path.join(tokensRoot, 'shared.css'),
+      path.join(tokensRoot, 'base-colors', `${config.baseColor}.css`),
+      path.join(tokensRoot, 'accents', `${config.theme}.css`),
+      path.join(tokensRoot, 'charts', `${config.chartColor}.css`),
+      path.join(tokensRoot, 'fonts', `${config.font}.css`),
+      path.join(tokensRoot, 'headings', `${config.heading}.css`),
+      path.join(tokensRoot, 'radius', `${config.radius}.css`),
+    ]
+    const parts = await Promise.all(
+      files.map((file) => readRequired(file, '请先运行 pnpm shadcn:build。')),
     )
+    return parts.join('\n')
   }
 }

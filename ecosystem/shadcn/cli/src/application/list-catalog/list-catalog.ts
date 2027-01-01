@@ -14,9 +14,16 @@ export class ListCatalog {
   }
 
   async execute(): Promise<ListCatalogResult> {
+    const provider = this.dependencies.componentSourceProvider
     return {
       components: listComponentNames(),
-      themes: await this.dependencies.componentSourceProvider.listThemes(),
+      styles: await provider.listStyles(),
+      baseColors: await provider.listTokenValues('base-colors'),
+      themes: await provider.listTokenValues('accents'),
+      chartColors: await provider.listTokenValues('charts'),
+      fonts: await provider.listTokenValues('fonts'),
+      headings: await provider.listTokenValues('headings'),
+      radii: await provider.listTokenValues('radius'),
     }
   }
 }

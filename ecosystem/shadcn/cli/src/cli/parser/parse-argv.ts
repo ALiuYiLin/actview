@@ -7,22 +7,46 @@ import { CliError } from '../../shared/index.ts'
 
 export type HelpTopic = 'add' | 'init' | 'list'
 
+export type ModuleOptionKey =
+  | 'style'
+  | 'theme'
+  | 'baseColor'
+  | 'chartColor'
+  | 'font'
+  | 'heading'
+  | 'radius'
+
+export type ModuleOptions = Partial<Record<ModuleOptionKey, string>> & {
+  force: boolean
+}
+
 export type ParsedCommand =
   | { kind: 'help'; topic?: HelpTopic }
   | { kind: 'version' }
   | { kind: 'list' }
   | {
       kind: 'add'
-      options: { component: ComponentName; theme?: string; force: boolean }
+      options: ModuleOptions & { component: ComponentName }
     }
   | {
       kind: 'init'
-      options: { theme?: string; force: boolean }
+      options: ModuleOptions
     }
 
 const HELP_FLAGS = new Set(['-h', '--help'])
 const VERSION_FLAGS = new Set(['-v', '--version'])
 const HELP_TOPICS = new Set<HelpTopic>(['add', 'init', 'list'])
+const VALUE_OPTIONS = new Map<string, ModuleOptionKey>([
+  ['--style', 'style'],
+  ['-s', 'style'],
+  ['--theme', 'theme'],
+  ['-t', 'theme'],
+  ['--base-color', 'baseColor'],
+  ['--chart-color', 'chartColor'],
+  ['--font', 'font'],
+  ['--heading', 'heading'],
+  ['--radius', 'radius'],
+])
 
 export function parseArgv(argv: readonly string[]): ParsedCommand {
   if (argv.length === 0) return { kind: 'help' }
@@ -74,7 +98,7 @@ export function parseArgv(argv: readonly string[]): ParsedCommand {
     }
     return {
       kind: 'init',
-      options: { theme: parsed.theme, force: parsed.force },
+      options: { ...parsed.options, force: parsed.force },
     }
   }
 
@@ -100,16 +124,12 @@ export function parseArgv(argv: readonly string[]): ParsedCommand {
 
   return {
     kind: 'add',
-    options: {
-      component,
-      theme: parsed.theme,
-      force: parsed.force,
-    },
+    options: { ...parsed.options, component, force: parsed.force },
   }
 }
 
-interface ModuleOptions {
-  theme?: string
+interface ParsedModuleOptions {
+  options: Partial<Record<ModuleOptionKey, string>>
   force: boolean
   positionals: string[]
 }
@@ -117,8 +137,8 @@ interface ModuleOptions {
 function parseModuleOptions(
   args: readonly string[],
   command: 'add' | 'init',
-): ModuleOptions {
-  let theme: string | undefined
+): ParsedModuleOptions {
+  const options: Partial<Record<ModuleOptionKey, string>> = {}
   let force = false
   const positionals: string[] = []
 
@@ -128,29 +148,36 @@ function parseModuleOptions(
       force = true
       continue
     }
-    if (token === '--theme' || token === '-t') {
-      const value = args[index + 1]
-      if (!value || value.startsWith('-')) {
-        throw new CliError('选项 --theme 缺少主题名称', {
-          code: 'MISSING_OPTION_VALUE',
-          hint: '例如：--theme luma',
+
+    const equalsIndex = token.startsWith('--') ? token.indexOf('=') : -1
+    if (equalsIndex > 0) {
+      const flag = token.slice(0, equalsIndex)
+      const key = VALUE_OPTIONS.get(flag)
+      if (!key) {
+        throw new CliError(`未知选项：${flag}`, {
+          code: 'UNKNOWN_OPTION',
+          hint: `运行 shadcn-actview ${command} --help 查看支持的选项。`,
         })
       }
-      theme = value
+      const value = token.slice(equalsIndex + 1)
+      if (!value) {
+        throw missingOptionValue(`选项 ${flag}`)
+      }
+      options[key] = value
+      continue
+    }
+
+    const key = VALUE_OPTIONS.get(token)
+    if (key) {
+      const value = args[index + 1]
+      if (!value || value.startsWith('-')) {
+        throw missingOptionValue(`选项 ${token}`)
+      }
+      options[key] = value
       index += 1
       continue
     }
-    if (token.startsWith('--theme=')) {
-      const value = token.slice('--theme='.length)
-      if (!value) {
-        throw new CliError('选项 --theme 缺少主题名称', {
-          code: 'MISSING_OPTION_VALUE',
-          hint: '例如：--theme luma',
-        })
-      }
-      theme = value
-      continue
-    }
+
     if (token.startsWith('-')) {
       throw new CliError(`未知选项：${token}`, {
         code: 'UNKNOWN_OPTION',
@@ -160,5 +187,11 @@ function parseModuleOptions(
     positionals.push(token)
   }
 
-  return { theme, force, positionals }
+  return { options, force, positionals }
+}
+
+function missingOptionValue(label: string): CliError {
+  return new CliError(`${label} 缺少值`, {
+    code: 'MISSING_OPTION_VALUE',
+  })
 }

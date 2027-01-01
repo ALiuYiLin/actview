@@ -1,45 +1,29 @@
 :root {
   --sd-background: #ffffff;
   --sd-foreground: #09090b;
-  --sd-primary: #18181b;
-  --sd-primary-foreground: #fafafa;
   --sd-secondary: #f4f4f5;
   --sd-secondary-foreground: #18181b;
   --sd-muted: #f4f4f5;
   --sd-muted-foreground: #71717a;
   --sd-accent: #f4f4f5;
   --sd-accent-foreground: #18181b;
-  --sd-destructive: #dc2626;
-  --sd-destructive-foreground: #ffffff;
   --sd-popover: #ffffff;
   --sd-popover-foreground: #09090b;
   --sd-border: #e4e4e7;
   --sd-ring: #a1a1aa;
-  --sd-overlay: rgb(9 9 11 / 0.52);
-  --sd-radius: 0.625rem;
-  --sd-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --sd-font-heading: var(--sd-font-sans);
-  --sd-shadow-sm: 0 1px 2px rgb(9 9 11 / 0.06);
-  --sd-shadow-xl: 0 24px 64px rgb(9 9 11 / 0.2), 0 4px 14px rgb(9 9 11 / 0.08);
 }
 
 .dark {
   --sd-background: #09090b;
   --sd-foreground: #fafafa;
-  --sd-primary: #fafafa;
-  --sd-primary-foreground: #18181b;
   --sd-secondary: #27272a;
   --sd-secondary-foreground: #fafafa;
   --sd-muted: #27272a;
   --sd-muted-foreground: #a1a1aa;
   --sd-accent: #27272a;
   --sd-accent-foreground: #fafafa;
-  --sd-destructive: #ef4444;
-  --sd-destructive-foreground: #ffffff;
   --sd-popover: #18181b;
   --sd-popover-foreground: #fafafa;
   --sd-border: #3f3f46;
   --sd-ring: #71717a;
-  --sd-overlay: rgb(0 0 0 / 0.65);
-  --sd-shadow-xl: 0 24px 64px rgb(0 0 0 / 0.55), 0 4px 14px rgb(0 0 0 / 0.35);
 }

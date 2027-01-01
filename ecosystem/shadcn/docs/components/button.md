@@ -34,5 +34,5 @@ export function SaveButton() {
 使用 CLI 复制组件时，`components/button.tsx` 会改从本地 `./button.css` 加载样式：
 
 ```bash
-npx shadcn-actview add button --theme luma
+npx shadcn-actview add button --style luma
 ```

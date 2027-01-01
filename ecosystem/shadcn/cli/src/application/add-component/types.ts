@@ -1,15 +1,18 @@
-import type { ComponentName } from '../../domain/index.ts'
+import type {
+  ComponentName,
+  ThemeConfig,
+  ThemeOverrides,
+} from '../../domain/index.ts'
 
-export interface AddComponentInput {
+export type AddComponentInput = ThemeOverrides & {
   component: ComponentName
-  theme?: string
   cwd: string
   force: boolean
 }
 
 export interface AddComponentResult {
   component: ComponentName
-  theme: string
+  config: ThemeConfig
   written: string[]
   skipped: string[]
   dependencies: readonly string[]

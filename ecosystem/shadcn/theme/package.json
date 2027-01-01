@@ -12,7 +12,8 @@
   "exports": {
     ".": "./dist/themes/luma.css",
     "./themes/*": "./dist/themes/*",
-    "./components/*": "./dist/components/*",
+    "./styles/*": "./dist/styles/*",
+    "./presets/*": "./dist/presets/*",
     "./tokens/*": "./dist/tokens/*",
     "./package.json": "./package.json"
   },
