@@ -1,0 +1,27 @@
+.rv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 320px;
+}
+
+.rv-form > * {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rv-form-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rv-form-error {
+  color: var(--vp-c-danger-1);
+  font-size: 13px;
+}
+
+.rv-form-actions {
+  flex-direction: row !important;
+  padding-top: 4px;
+}

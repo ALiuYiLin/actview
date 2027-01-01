@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@actview/vitepress": ["./.vitepress/types/vitepress.d.ts"],
+      "@actview/vitepress/theme": ["./.vitepress/types/theme.d.ts"]
+    }
+  },
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.tsx",
+    "examples/**/*.tsx",
+    "env.d.ts",
+    "../../../packages/reactivity/src/env.d.ts"
+  ]
+}

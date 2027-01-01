@@ -1,0 +1,47 @@
+.rv-scroll-root {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+}
+
+.rv-scroll-viewport {
+  width: 100%;
+  height: 100%;
+}
+
+.rv-scroll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 18px 12px 12px;
+  list-style: none;
+}
+
+.rv-scroll-row {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  font-size: 14px;
+}
+
+.rv-scroll-bar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  width: 8px;
+  border-radius: 999px;
+  background: var(--vp-c-default-soft);
+}
+
+.rv-scroll-thumb {
+  border-radius: 999px;
+  background: var(--vp-c-brand-1);
+}

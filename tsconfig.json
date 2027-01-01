@@ -13,7 +13,9 @@
     "ecosystem/router/src",
     "ecosystem/lucide/src",
     "ecosystem/store/src",
-    "ecosystem/cli/src"
+    "ecosystem/cli/src",
+    "ecosystem/reka-ui/src",
+    "ecosystem/store/src"
   ],
   "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]
 }

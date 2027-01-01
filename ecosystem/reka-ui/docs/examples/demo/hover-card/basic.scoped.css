@@ -1,0 +1,60 @@
+.rv-hover-trigger {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.rv-hover-card {
+  box-sizing: border-box;
+  width: 260px;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  color: var(--vp-c-text-1);
+  z-index: 45;
+}
+
+.rv-hover-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rv-hover-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-1);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rv-hover-name {
+  display: block;
+  font-size: 14px;
+}
+
+.rv-hover-handle {
+  margin-top: 2px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+}
+
+.rv-hover-bio {
+  margin: 12px 0 0;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.rv-hover-arrow {
+  width: 10px;
+  height: 5px;
+  fill: var(--vp-c-bg);
+  stroke: var(--vp-c-divider);
+}

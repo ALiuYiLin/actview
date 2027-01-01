@@ -23,6 +23,9 @@ importers:
       '@actview/reactivity':
         specifier: workspace:*
         version: link:packages/reactivity
+      '@actview/reka-ui':
+        specifier: workspace:*
+        version: link:ecosystem/reka-ui
       '@actview/router':
         specifier: workspace:*
         version: link:ecosystem/router
@@ -47,6 +50,9 @@ importers:
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.0.0
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
       '@rollup/plugin-node-resolve':
         specifier: ^16.1.0
         version: 16.1.0(rollup@4.62.2)
@@ -174,6 +180,34 @@ importers:
       vitest:
         specifier: ^4.1.10
         version: 4.1.10(@types/node@26.0.1)(happy-dom@20.11.1)(jsdom@27.4.0(supports-color@7.1.0))(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1))
+
+  ecosystem/reka-ui:
+    dependencies:
+      '@floating-ui/dom':
+        specifier: ^1.8.1
+        version: 1.8.1
+    devDependencies:
+      '@10coding/jsx-scoped':
+        specifier: ^0.7.0
+        version: 0.7.0(supports-color@7.1.0)(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1))
+      '@actview/jsx':
+        specifier: workspace:*
+        version: link:../../packages/jsx
+      '@actview/vitepress':
+        specifier: workspace:*
+        version: link:../vitepress
+      '@actview/vitepress-plugin-demo':
+        specifier: workspace:*
+        version: link:../vitepress-plugins/demo
+      '@types/node':
+        specifier: ^26.0.1
+        version: 26.0.1
+      actview:
+        specifier: workspace:*
+        version: link:../../packages/actview
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
 
   ecosystem/router:
     devDependencies:
@@ -1278,6 +1312,15 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@floating-ui/core@1.8.1':
+    resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
+
+  '@floating-ui/dom@1.8.1':
+    resolution: {integrity: sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ==}
+
+  '@floating-ui/utils@0.2.13':
+    resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
   '@gulpjs/messages@1.1.0':
     resolution: {integrity: sha512-Ys9sazDatyTgZVb4xPlDufLweJ/Os2uHWOv+Caxvy2O85JcnT4M3vc73bi8pdLWlv3fdWQz3pdI9tVwo8rQQSg==}
     engines: {node: '>=10.13.0'}
@@ -1510,6 +1553,11 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@pnpm/deps.graph-sequencer@1100.0.1':
     resolution: {integrity: sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A==}
@@ -3393,6 +3441,16 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   points-on-curve@0.2.0:
     resolution: {integrity: sha512-0mYKnYYe9ZcqMCWhUjItv/oHjvgEsfKvnUTg8sAtnHr3GVy7rGkXCb6d5cSyqrWqL4k81b9CPg3urd+T7aop3A==}
 
@@ -4123,6 +4181,17 @@ packages:
 
 snapshots:
 
+  '@10coding/jsx-scoped@0.7.0(supports-color@7.1.0)(vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1))':
+    dependencies:
+      '@babel/core': 7.29.21(supports-color@7.1.0)
+      '@babel/parser': 7.29.21
+      postcss: 8.5.15
+      postcss-selector-parser: 7.2.1
+    optionalDependencies:
+      vite: 6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - supports-color
+
   '@10coding/jsx-scoped@0.7.0(supports-color@7.1.0)(vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.21(supports-color@7.1.0)
@@ -4740,6 +4809,17 @@ snapshots:
 
   '@exodus/bytes@1.15.1': {}
 
+  '@floating-ui/core@1.8.1':
+    dependencies:
+      '@floating-ui/utils': 0.2.13
+
+  '@floating-ui/dom@1.8.1':
+    dependencies:
+      '@floating-ui/core': 1.8.1
+      '@floating-ui/utils': 0.2.13
+
+  '@floating-ui/utils@0.2.13': {}
+
   '@gulpjs/messages@1.1.0': {}
 
   '@gulpjs/to-absolute-glob@4.0.0':
@@ -4972,6 +5052,10 @@ snapshots:
 
   '@oxc-minify/binding-win32-x64-msvc@0.98.0':
     optional: true
+
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
 
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
@@ -6115,6 +6199,10 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.4
 
+  fdir@6.5.0(picomatch@4.0.7):
+    optionalDependencies:
+      picomatch: 4.0.7
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -7150,6 +7238,12 @@ snapshots:
 
   picomatch@4.0.7: {}
 
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
+
   points-on-curve@0.2.0: {}
 
   points-on-path@0.2.1:
@@ -7722,8 +7816,8 @@ snapshots:
   vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0):
     dependencies:
       esbuild: 0.25.0
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
       postcss: 8.5.15
       rollup: 4.62.2
       tinyglobby: 0.2.17
@@ -7732,20 +7826,6 @@ snapshots:
       fsevents: 2.3.3
       tsx: 4.23.18
       yaml: 2.9.0
-
-  vite@6.4.3(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.1):
-    dependencies:
-      esbuild: 0.25.0
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
-      postcss: 8.5.15
-      rollup: 4.62.2
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 26.0.1
-      fsevents: 2.3.3
-      tsx: 4.23.18
-      yaml: 2.9.1
 
   vite@7.3.8(@types/node@26.0.1)(tsx@4.23.18)(yaml@2.9.0):
     dependencies:
