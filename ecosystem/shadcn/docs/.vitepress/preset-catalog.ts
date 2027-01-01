@@ -16,10 +16,87 @@ const STYLE_ORDER = [
   'rhea',
 ]
 
+const BASE_COLOR_ORDER = [
+  'neutral',
+  'stone',
+  'zinc',
+  'mauve',
+  'olive',
+  'mist',
+  'taupe',
+  'slate',
+]
+
+const THEME_ORDER = [
+  'neutral',
+  'stone',
+  'zinc',
+  'mauve',
+  'olive',
+  'mist',
+  'taupe',
+  'amber',
+  'blue',
+  'cyan',
+  'emerald',
+  'fuchsia',
+  'green',
+  'indigo',
+  'lime',
+  'orange',
+  'pink',
+  'purple',
+  'red',
+  'rose',
+  'sky',
+  'teal',
+  'violet',
+  'yellow',
+  'rust',
+]
+
+const CHART_ORDER = THEME_ORDER.filter((name) => name !== 'rust')
+
+const FONT_ORDER = [
+  'geist-sans',
+  'inter',
+  'noto-sans',
+  'nunito-sans',
+  'figtree',
+  'roboto',
+  'raleway',
+  'dm-sans',
+  'public-sans',
+  'outfit',
+  'jetbrains-mono',
+  'playfair-display',
+  'oxanium',
+  'manrope',
+  'space-grotesk',
+  'montserrat',
+  'ibm-plex-sans',
+  'source-sans-3',
+  'instrument-sans',
+  'geist-mono',
+  'noto-serif',
+  'roboto-slab',
+  'merriweather',
+  'lora',
+  'geist',
+  'serif',
+]
+
+const HEADING_ORDER = ['same', ...FONT_ORDER]
+const RADIUS_ORDER = ['none', 'sm', 'md', 'lg', 'xl']
+
 function sortStyles(names: string[]): string[] {
+  return sortByOrder(names, STYLE_ORDER)
+}
+
+function sortByOrder(names: string[], order: string[]): string[] {
   return [...names].sort((left, right) => {
-    const leftIndex = STYLE_ORDER.indexOf(left)
-    const rightIndex = STYLE_ORDER.indexOf(right)
+    const leftIndex = order.indexOf(left)
+    const rightIndex = order.indexOf(right)
     const leftRank = leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
     const rightRank = rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
     return leftRank - rightRank || left.localeCompare(right)
@@ -34,14 +111,17 @@ function read(file: string): string {
   return fs.readFileSync(file, 'utf8')
 }
 
-function readCssGroup(dir: string): Record<string, string> {
+function readCssGroup(
+  dir: string,
+  order?: string[],
+): Record<string, string> {
+  const names = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
+    .map((entry) => entry.name.replace(/\.css$/, ''))
+  const ordered = order ? sortByOrder(names, order) : names.sort()
   return Object.fromEntries(
-    fs
-      .readdirSync(dir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
-      .map((entry) => entry.name.replace(/\.css$/, ''))
-      .sort()
-      .map((name) => [name, read(path.join(dir, `${name}.css`))]),
+    ordered.map((name) => [name, read(path.join(dir, `${name}.css`))]),
   )
 }
 
@@ -88,12 +168,15 @@ export function loadPresetCatalog(): PresetCatalog {
     styles: readStyles(root),
     tokens: {
       shared: read(path.join(tokensRoot, 'shared.css')),
-      baseColors: readCssGroup(path.join(tokensRoot, 'base-colors')),
-      accents: readCssGroup(path.join(tokensRoot, 'accents')),
-      charts: readCssGroup(path.join(tokensRoot, 'charts')),
-      fonts: readCssGroup(path.join(tokensRoot, 'fonts')),
-      headings: readCssGroup(path.join(tokensRoot, 'headings')),
-      radii: readCssGroup(path.join(tokensRoot, 'radius')),
+      baseColors: readCssGroup(
+        path.join(tokensRoot, 'base-colors'),
+        BASE_COLOR_ORDER,
+      ),
+      accents: readCssGroup(path.join(tokensRoot, 'accents'), THEME_ORDER),
+      charts: readCssGroup(path.join(tokensRoot, 'charts'), CHART_ORDER),
+      fonts: readCssGroup(path.join(tokensRoot, 'fonts'), FONT_ORDER),
+      headings: readCssGroup(path.join(tokensRoot, 'headings'), HEADING_ORDER),
+      radii: readCssGroup(path.join(tokensRoot, 'radius'), RADIUS_ORDER),
     },
     presets: readPresets(root),
   }

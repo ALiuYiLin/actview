@@ -27,11 +27,11 @@
 
 | CLI 参数 | 源目录 | 可选值 |
 |---|---|---|
-| `--base-color` | `tokens/base-colors/` | `zinc`、`slate`、`stone`、`taupe` |
-| `--theme` | `tokens/accents/` | `neutral`、`violet`、`emerald`、`blue`、`rust` |
-| `--chart-color` | `tokens/charts/` | `emerald`、`violet`、`blue`、`amber` |
-| `--font` | `tokens/fonts/` | `inter`、`roboto`、`geist`、`serif` |
-| `--heading` | `tokens/headings/` | `same`、`inter`、`roboto`、`serif` |
+| `--base-color` | `tokens/base-colors/` | `neutral`、`stone`、`zinc`、`mauve`、`olive`、`mist`、`taupe`，兼容 `slate` |
+| `--theme` | `tokens/accents/` | 24 个 shadcn 主题色：`neutral`、`stone`、`zinc`、`mauve`、`olive`、`mist`、`taupe`、`amber`、`blue`、`cyan`、`emerald`、`fuchsia`、`green`、`indigo`、`lime`、`orange`、`pink`、`purple`、`red`、`rose`、`sky`、`teal`、`violet`、`yellow`，兼容 `rust` |
+| `--chart-color` | `tokens/charts/` | 与 shadcn 主题色一致的 24 个值：`neutral`、`stone`、`zinc`、`mauve`、`olive`、`mist`、`taupe`、`amber`、`blue`、`cyan`、`emerald`、`fuchsia`、`green`、`indigo`、`lime`、`orange`、`pink`、`purple`、`red`、`rose`、`sky`、`teal`、`violet`、`yellow` |
+| `--font` | `tokens/fonts/` | `geist-sans`、`inter`、`noto-sans`、`nunito-sans`、`figtree`、`roboto`、`raleway`、`dm-sans`、`public-sans`、`outfit`、`jetbrains-mono`、`playfair-display`、`oxanium`、`manrope`、`space-grotesk`、`montserrat`、`ibm-plex-sans`、`source-sans-3`、`instrument-sans`、`geist-mono`、`noto-serif`、`roboto-slab`、`merriweather`、`lora`，兼容 `geist`、`serif` |
+| `--heading` | `tokens/headings/` | `same`，以及全部 `--font` 字体名 |
 | `--radius` | `tokens/radius/` | `none`、`sm`、`md`、`lg`、`xl` |
 
 Base Color 负责背景、中性色、边框等；Theme 只覆盖 `--sd-primary` 等强调色；Chart Color 提供 `--sd-chart-1..5`，为后续 Chart 组件预留。
@@ -40,14 +40,14 @@ Base Color 负责背景、中性色、边框等；Theme 只覆盖 `--sd-primary`
 
 | Preset | Style | Base Color | Theme | Chart Color | Font | Heading | Radius |
 |---|---|---|---|---|---|---|---|
-| `vega` | vega | zinc | neutral | emerald | inter | same | md |
-| `nova` | nova | zinc | neutral | emerald | inter | same | md |
-| `maia` | maia | zinc | neutral | emerald | inter | same | md |
-| `lyra` | lyra | taupe | violet | emerald | roboto | roboto | none |
-| `mira` | mira | zinc | neutral | emerald | inter | same | md |
-| `luma` | luma | zinc | neutral | emerald | inter | same | md |
-| `sera` | sera | stone | rust | amber | serif | serif | sm |
-| `rhea` | rhea | zinc | neutral | emerald | inter | same | md |
+| `vega` | vega | neutral | neutral | neutral | inter | same | md |
+| `nova` | nova | neutral | neutral | neutral | inter | same | md |
+| `maia` | maia | neutral | neutral | neutral | figtree | same | md |
+| `lyra` | lyra | neutral | neutral | neutral | jetbrains-mono | same | md |
+| `mira` | mira | neutral | neutral | neutral | inter | same | md |
+| `luma` | luma | neutral | neutral | neutral | inter | same | md |
+| `sera` | sera | taupe | taupe | taupe | noto-sans | playfair-display | md |
+| `rhea` | rhea | neutral | neutral | neutral | inter | same | md |
 
 可以直接导入预构建主题：
 

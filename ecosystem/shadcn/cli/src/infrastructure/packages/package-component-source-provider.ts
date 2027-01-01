@@ -23,6 +23,91 @@ const STYLE_ORDER = [
   'rhea',
 ]
 
+const THEME_ORDER = [
+  'neutral',
+  'stone',
+  'zinc',
+  'mauve',
+  'olive',
+  'mist',
+  'taupe',
+  'amber',
+  'blue',
+  'cyan',
+  'emerald',
+  'fuchsia',
+  'green',
+  'indigo',
+  'lime',
+  'orange',
+  'pink',
+  'purple',
+  'red',
+  'rose',
+  'sky',
+  'teal',
+  'violet',
+  'yellow',
+  'rust',
+]
+
+const FONT_ORDER = [
+  'geist-sans',
+  'inter',
+  'noto-sans',
+  'nunito-sans',
+  'figtree',
+  'roboto',
+  'raleway',
+  'dm-sans',
+  'public-sans',
+  'outfit',
+  'jetbrains-mono',
+  'playfair-display',
+  'oxanium',
+  'manrope',
+  'space-grotesk',
+  'montserrat',
+  'ibm-plex-sans',
+  'source-sans-3',
+  'instrument-sans',
+  'geist-mono',
+  'noto-serif',
+  'roboto-slab',
+  'merriweather',
+  'lora',
+  'geist',
+  'serif',
+]
+
+const TOKEN_ORDER: Record<TokenCategory, string[]> = {
+  'base-colors': [
+    'neutral',
+    'stone',
+    'zinc',
+    'mauve',
+    'olive',
+    'mist',
+    'taupe',
+    'slate',
+  ],
+  accents: THEME_ORDER,
+  charts: THEME_ORDER.filter((name) => name !== 'rust'),
+  fonts: FONT_ORDER,
+  headings: ['same', ...FONT_ORDER],
+  radius: ['none', 'sm', 'md', 'lg', 'xl'],
+}
+
+function sortByOrder(names: string[], order: string[]): string[] {
+  return [...names].sort((left, right) => {
+    const leftIndex = order.indexOf(left)
+    const rightIndex = order.indexOf(right)
+    const leftRank = leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
+    const rightRank = rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
+    return leftRank - rightRank || left.localeCompare(right)
+  })
+}
+
 function resolvePackageRoot(name: string): string {
   try {
     return path.dirname(require.resolve(`${name}/package.json`))
@@ -91,11 +176,12 @@ export class PackageComponentSourceProvider
 
   async listTokenValues(category: TokenCategory): Promise<readonly string[]> {
     const root = resolvePackageRoot('@actview/shadcn-theme')
-    return listCssNames(
+    const values = await listCssNames(
       path.join(root, 'dist', 'tokens', category),
       'MISSING_THEME_BUILD',
       '请先运行 pnpm shadcn:build。',
     )
+    return sortByOrder(values, TOKEN_ORDER[category])
   }
 
   async readPresetConfig(style: string): Promise<ThemeConfig> {

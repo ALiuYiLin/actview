@@ -53,6 +53,8 @@ Style 决定组件结构、布局和变体；主题 tokens 决定颜色、字体
 
 预构建 preset：`vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea`。可以用 `--style` 和各 token 参数组合自己的配置。
 
+Token 选项参考 shadcn-vue 扩展：Base Color 7 个（另保留 `slate`）、Theme 24 个（另保留 `rust`）、Chart Color 24 个、Font 24 个（另保留 `geist` 与 `serif`），Heading 使用 `same` 或任一字库字体。各 Style 的默认 preset 也按 shadcn-vue 的对应预设对齐。
+
 ## 构建
 
 ```bash

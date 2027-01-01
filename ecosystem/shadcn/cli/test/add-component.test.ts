@@ -248,4 +248,60 @@ describe('shadcn-actview', () => {
       ).toContain('.sd-button')
     }
   })
+
+  it('supports the expanded shadcn-style token options', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const log = vi.mocked(console.log)
+
+    expect(await cli.run(['list'], { cwd })).toBe(0)
+    const output = log.mock.calls
+      .map((call) => call.map((part) => String(part)).join(' '))
+      .join('\n')
+    for (const token of [
+      'mauve',
+      'neutral',
+      'pink',
+      'rose',
+      'jetbrains-mono',
+      'playfair-display',
+    ]) {
+      expect(output).toContain(token)
+    }
+
+    expect(
+      await cli.run(
+        [
+          'add',
+          'button',
+          '--style',
+          'maia',
+          '--base-color',
+          'mauve',
+          '--theme',
+          'pink',
+          '--chart-color',
+          'rose',
+          '--font',
+          'jetbrains-mono',
+          '--heading',
+          'playfair-display',
+          '--radius',
+          'lg',
+        ],
+        { cwd },
+      ),
+    ).toBe(0)
+    const tokens = await fs.readFile(
+      path.join(cwd, 'components', 'theme.css'),
+      'utf8',
+    )
+    expect(tokens).toContain('style: maia')
+    expect(tokens).toContain('baseColor: mauve')
+    expect(tokens).toContain('--sd-primary: oklch(0.525 0.223 3.958);')
+    expect(tokens).toContain('--sd-chart-1: oklch(0.81 0.117 11.638);')
+    expect(tokens).toContain("--sd-font-sans: 'JetBrains Mono Variable', monospace;")
+    expect(tokens).toContain("--sd-font-heading: 'Playfair Display Variable', serif;")
+    expect(tokens).toContain('--sd-radius: 0.875rem;')
+  })
 })

@@ -1,0 +1,9 @@
+:root {
+  --sd-primary: oklch(0.505 0.213 27.518);
+  --sd-primary-foreground: oklch(0.971 0.013 17.38);
+}
+
+.dark {
+  --sd-primary: oklch(0.444 0.177 26.899);
+  --sd-primary-foreground: oklch(0.971 0.013 17.38);
+}

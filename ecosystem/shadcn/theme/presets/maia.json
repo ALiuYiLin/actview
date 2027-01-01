@@ -1,9 +1,9 @@
 {
   "style": "maia",
-  "baseColor": "zinc",
+  "baseColor": "neutral",
   "theme": "neutral",
-  "chartColor": "emerald",
-  "font": "inter",
+  "chartColor": "neutral",
+  "font": "figtree",
   "heading": "same",
   "radius": "md"
 }
