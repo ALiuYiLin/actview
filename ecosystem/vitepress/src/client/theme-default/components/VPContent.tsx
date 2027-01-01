@@ -43,9 +43,7 @@ export function VPContent(props: VPContentProps = {}) {
 
   // ActView 无全局组件注册（Vue 的 resolveDynamicComponent/isRegistered），
   // 恒走默认布局分支；未识别 layout 回退到 VPDoc
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPContent', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'is-home' : ''].filter(Boolean).join(' ')} id="VPContent">
+  return <div class={['VPContent', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'is-home' : ''].filter(Boolean).join(' ')} id="VPContent">
       {page.value.isNotFound ? props.notFound ?? <NotFound /> : frontmatter.value.layout === 'page' ? <VPPage pageTop={props.pageTop} pageBottom={props.pageBottom} /> : frontmatter.value.layout === 'home' ? <VPHome homeHeroBefore={props.homeHeroBefore} homeHeroInfoBefore={props.homeHeroInfoBefore} homeHeroInfo={props.homeHeroInfo} homeHeroInfoAfter={props.homeHeroInfoAfter} homeHeroActionsAfter={props.homeHeroActionsAfter} homeHeroActionsBeforeActions={props.homeHeroActionsBeforeActions} homeHeroImage={props.homeHeroImage} homeHeroAfter={props.homeHeroAfter} homeFeaturesBefore={props.homeFeaturesBefore} homeFeaturesAfter={props.homeFeaturesAfter} /> : <VPDoc docTop={props.docTop} docBottom={props.docBottom} docFooterBefore={props.docFooterBefore} docBefore={props.docBefore} docAfter={props.docAfter} asideTop={props.asideTop} asideOutlineBefore={props.asideOutlineBefore} asideOutlineAfter={props.asideOutlineAfter} asideAdsBefore={props.asideAdsBefore} asideAdsAfter={props.asideAdsAfter} asideBottom={props.asideBottom} />}
     </div>;
 }

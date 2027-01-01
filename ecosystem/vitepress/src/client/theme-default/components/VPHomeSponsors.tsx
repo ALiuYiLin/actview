@@ -20,9 +20,7 @@ export interface VPHomeSponsorsProps {
 }
 export function VPHomeSponsors(props: VPHomeSponsorsProps) {
   const actionText = computed(() => props.actionText ?? 'Become a sponsor');
-  return <section {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPHomeSponsors">
+  return <section class="VPHomeSponsors">
       <div class="container">
         <div class="header">
           <div class="love">

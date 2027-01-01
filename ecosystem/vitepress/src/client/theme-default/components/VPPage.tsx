@@ -4,9 +4,7 @@ export interface VPPageProps {
   pageBottom?: any;
 }
 export function VPPage(props: VPPageProps = {}) {
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPPage">
+  return <div class="VPPage">
       {props.pageTop}
       <Content />
       {props.pageBottom}

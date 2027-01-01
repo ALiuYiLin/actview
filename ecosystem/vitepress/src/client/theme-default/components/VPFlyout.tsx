@@ -20,9 +20,7 @@ export function VPFlyout(props: VPFlyoutProps = {}) {
       open.value = false;
     }
   });
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPFlyout', props.class].filter(Boolean).join(' ')} scopedId={props.scopedId} ref={el} onmouseenter={() => open.value = true} onmouseleave={() => open.value = false}>
+  return <div class={['VPFlyout', props.class].filter(Boolean).join(' ')} ref={el} onmouseenter={() => open.value = true} onmouseleave={() => open.value = false}>
       <button type="button" class="button" aria-haspopup="true" aria-expanded={open.value} aria-label={props.label} onclick={() => open.value = !open.value}>
         {props.button || props.icon ? <span class="text">
             {props.icon ? <span class={[props.icon, 'option-icon'].join(' ')} /> : null}

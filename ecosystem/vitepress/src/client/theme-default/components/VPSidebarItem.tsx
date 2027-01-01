@@ -43,9 +43,6 @@ export function VPSidebarItem(props: VPSidebarItemProps) {
     }
   };
   const rootAttrs = () => ({
-    ...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {},
     class: ['VPSidebarItem', classes.value].join(' ')
   });
   const renderTextTag = () => {

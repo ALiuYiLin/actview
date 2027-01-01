@@ -14,9 +14,7 @@ export function VPDocAside(props: VPDocAsideProps = {}) {
   const {
     theme
   } = useData();
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPDocAside">
+  return <div class="VPDocAside">
       {props.asideTop}
       {props.asideOutlineBefore}
       <VPDocAsideOutline />

@@ -20,9 +20,7 @@ export function VPDocFooter(props: VPDocFooterProps = {}) {
   const hasLastUpdated = computed(() => page.value.lastUpdated);
   const showFooter = computed(() => hasEditLink.value || hasLastUpdated.value || control.value.prev?.link || control.value.next?.link);
   return <>
-      {showFooter.value ? <footer {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class="VPDocFooter">
+      {showFooter.value ? <footer class="VPDocFooter">
       {props.docFooterBefore}
       {hasEditLink.value || hasLastUpdated.value ? <div class="edit-info">
           {hasEditLink.value ? <div class="edit-link">

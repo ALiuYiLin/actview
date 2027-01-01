@@ -45,9 +45,7 @@ export function VPLocalNav(props: VPLocalNavProps = {}) {
     navHeight.value = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--vp-nav-height'));
   });
   return <>
-      {isHome.value && !(hasLocalNav.value || hasSidebar.value || y.value >= navHeight.value) ? null : <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPLocalNav', hasSidebar.value ? 'has-sidebar' : '', !hasLocalNav.value ? 'empty' : '', !hasLocalNav.value && !hasSidebar.value ? 'fixed' : ''].filter(Boolean).join(' ')}>
+      {isHome.value && !(hasLocalNav.value || hasSidebar.value || y.value >= navHeight.value) ? null : <div class={['VPLocalNav', hasSidebar.value ? 'has-sidebar' : '', !hasLocalNav.value ? 'empty' : '', !hasLocalNav.value && !hasSidebar.value ? 'fixed' : ''].filter(Boolean).join(' ')}>
           <div class="container">
             {hasSidebar.value ? <button class="menu" type="button" aria-expanded={props.open} aria-controls="VPSidebarNav" onclick={props.onOpenMenu}>
                 <span class="vpi-align-left menu-icon" aria-hidden="true" />

@@ -30,9 +30,7 @@ export function VPNavScreen(props: VPNavScreenProps = {}) {
     immediate: true
   });
   return <>
-      {props.open ? <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class="VPNavScreen" id="VPNavScreen">
+      {props.open ? <div class="VPNavScreen" id="VPNavScreen">
           <div class="container">
             {props.navScreenContentBefore}
             <VPNavScreenMenu class="menu" />

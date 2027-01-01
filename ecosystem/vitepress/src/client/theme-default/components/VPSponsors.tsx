@@ -28,9 +28,7 @@ export function VPSponsors(props: VPSponsorsProps) {
       items: props.data as Sponsor[]
     }];
   });
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPSponsors vp-sponsor', mode.value].join(' ')}>
+  return <div class={['VPSponsors vp-sponsor', mode.value].join(' ')}>
       {sponsors.value.map((sponsor, index) => <section key={index} class="vp-sponsor-section">
           {sponsor.tier ? <h3 class="vp-sponsor-tier">{sponsor.tier}</h3> : null}
           <VPSponsorsGrid size={sponsor.size} data={sponsor.items} />

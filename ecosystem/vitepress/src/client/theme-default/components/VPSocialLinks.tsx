@@ -8,9 +8,7 @@ export interface VPSocialLinksProps {
 }
 export function VPSocialLinks(props: VPSocialLinksProps) {
   const me = props.me ?? true;
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPSocialLinks', props.class].filter(Boolean).join(' ')} scopedId={props.scopedId}>
+  return <div class={['VPSocialLinks', props.class].filter(Boolean).join(' ')}>
       {props.links.map(({
       link,
       icon,

@@ -38,9 +38,7 @@ export function VPDocFooterLastUpdated(props: any) {
       }
     });
   });
-  return <p {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPLastUpdated">
+  return <p class="VPLastUpdated">
       <bdi>{theme.value.lastUpdated?.text || theme.value.lastUpdatedText || 'Last updated'}: </bdi>
       <time ref={timeRef} dir="auto" datetime={isoDatetime.value}>
         {datetime.value}

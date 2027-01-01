@@ -5,9 +5,7 @@ export interface VPNavBarHamburgerProps {
   [key: string]: any;
 }
 export function VPNavBarHamburger(props: VPNavBarHamburgerProps = {}) {
-  return <button {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} type="button" class={['VPNavBarHamburger', props.active ? 'active' : '', props.class].filter(Boolean).join(' ')} aria-label="mobile navigation" aria-expanded={props.active} aria-controls="VPNavScreen" onclick={props.onclick}>
+  return <button type="button" class={['VPNavBarHamburger', props.active ? 'active' : '', props.class].filter(Boolean).join(' ')} aria-label="mobile navigation" aria-expanded={props.active} aria-controls="VPNavScreen" onclick={props.onclick}>
       <span class="container">
         <span class="top" />
         <span class="middle" />

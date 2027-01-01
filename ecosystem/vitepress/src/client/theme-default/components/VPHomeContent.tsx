@@ -24,9 +24,7 @@ export interface VPHomeContentProps {
 }
 export function VPHomeContent(props: VPHomeContentProps = {}) {
   const vw = useWindowWidth();
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="vp-doc container" style={vw.value ? {
+  return <div class="vp-doc container" style={vw.value ? {
     '--vp-offset': `calc(50% - ${vw.value / 2}px)`
   } as any : {}}>
       {props.children}

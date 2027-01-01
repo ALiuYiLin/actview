@@ -18,9 +18,7 @@ export function VPSponsorsGrid(props: VPSponsorsGridProps) {
     el,
     size
   });
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPSponsorsGrid vp-sponsor-grid', size].join(' ')} ref={el}>
+  return <div class={['VPSponsorsGrid vp-sponsor-grid', size].join(' ')} ref={el}>
       {props.data.map(sponsor => <div key={sponsor.name} class="vp-sponsor-grid-item">
           <a class="vp-sponsor-grid-link" href={sponsor.url} target="_blank" rel="sponsored noopener">
             <article class="vp-sponsor-grid-box">

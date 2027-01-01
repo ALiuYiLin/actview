@@ -5,9 +5,7 @@ export interface VPTeamPageSectionProps {
   members?: any;
 }
 export function VPTeamPageSection(props: VPTeamPageSectionProps) {
-  return <section {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPTeamPageSection">
+  return <section class="VPTeamPageSection">
       <div class="title">
         <div class="title-line" />
         {props.title ? <h2 class="title-text">{props.title}</h2> : null}

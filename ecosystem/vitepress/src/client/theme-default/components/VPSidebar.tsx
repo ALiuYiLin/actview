@@ -55,9 +55,7 @@ export function VPSidebar(props: VPSidebarProps = {}) {
     deep: true
   });
   return <>
-      {hasSidebar.value ? <aside {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPSidebar', props.open ? 'open' : ''].join(' ')} ref={navEl} onclick={(e: MouseEvent) => e.stopPropagation()}>
+      {hasSidebar.value ? <aside class={['VPSidebar', props.open ? 'open' : ''].join(' ')} ref={navEl} onclick={(e: MouseEvent) => e.stopPropagation()}>
           <div class="curtain" />
           <nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1">
             <span class="visually-hidden" id="sidebar-aria-label">

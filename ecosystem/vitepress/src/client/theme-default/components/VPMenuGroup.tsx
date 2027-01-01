@@ -6,9 +6,7 @@ export interface VPMenuGroupProps {
   items: Array<DefaultTheme.NavItemComponent | DefaultTheme.NavItemChildren | DefaultTheme.NavItemWithLink>;
 }
 export function VPMenuGroup(props: VPMenuGroupProps) {
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPMenuGroup">
+  return <div class="VPMenuGroup">
       {props.text ? <p class="title">{props.text}</p> : null}
       {props.items.map((item, i) => 'link' in item ? <VPMenuLink key={i} item={item as DefaultTheme.NavItemWithLink} /> : null)}
     </div>;

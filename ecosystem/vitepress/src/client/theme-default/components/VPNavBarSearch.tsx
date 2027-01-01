@@ -107,26 +107,20 @@ export function VPNavBarSearch(props: any = {}) {
   // #endregion
 
   return <>
-      {provider === 'algolia' ? <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
+      {provider === 'algolia' ? <div class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
           {resolvedMode.value.showKeywordSearch ? <VPNavBarSearchButton text={(algoliaOptions.value as any).translations?.button?.buttonText || 'Search'} aria-label={(algoliaOptions.value as any).translations?.button?.buttonAriaLabel || 'Search'} aria-keyshortcuts="'/ control+k meta+k'" onclick={() => loadAndOpen('search')} /> : null}
           {askAiSidePanelConfig.value ? <VPNavBarAskAiButton aria-label={(askAiSidePanelConfig.value as any).button?.translations?.buttonAriaLabel || 'Ask AI'} aria-keyshortcuts={askAiShortcutEnabled.value ? 'control+i meta+i' : undefined} onclick={() => loadAndOpen(actuallyLoaded.value ? 'toggleAskAi' : 'askAi')} /> : null}
           {loaded.value ? <VPAlgoliaSearchBox algoliaOptions={algoliaOptions.value} openRequest={openRequest.value} onBeforeOpen={() => {
         actuallyLoaded.value = true;
       }} /> : null}
-        </div> : provider === 'local' ? <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
+        </div> : provider === 'local' ? <div class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
           <VPNavBarSearchButton text={(algoliaOptions.value as any).translations?.button?.buttonText || 'Search'} aria-label={(algoliaOptions.value as any).translations?.button?.buttonAriaLabel || 'Search'} aria-keyshortcuts="'/ control+k meta+k'" onclick={() => {
         showSearch.value = true;
       }} />
           {showSearch.value ? <VPLocalSearchBox onClose={() => {
         showSearch.value = false;
       }} /> : null}
-        </div> : <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')} />}
+        </div> : <div class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')} />}
     </>;
 }
 function isEditingContent(event: KeyboardEvent): boolean {

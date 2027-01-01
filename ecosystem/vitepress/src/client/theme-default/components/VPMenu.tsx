@@ -8,9 +8,7 @@ export interface VPMenuProps {
 }
 export function VPMenu(props: VPMenuProps = {}) {
   const items = props.items ?? [];
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPMenu">
+  return <div class="VPMenu">
       {items.length ? <div class="items">
           {items.map(item => {
         const key = JSON.stringify(item);

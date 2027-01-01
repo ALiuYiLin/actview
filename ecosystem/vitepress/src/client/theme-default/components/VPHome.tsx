@@ -21,9 +21,7 @@ export function VPHome(props: VPHomeProps = {}) {
     frontmatter,
     theme
   } = useData();
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPHome', theme.value.externalLinkIcon ? 'external-link-icon-enabled' : ''].filter(Boolean).join(' ')}>
+  return <div class={['VPHome', theme.value.externalLinkIcon ? 'external-link-icon-enabled' : ''].filter(Boolean).join(' ')}>
       {props.homeHeroBefore}
       <VPHomeHero homeHeroInfoBefore={props.homeHeroInfoBefore} homeHeroInfo={props.homeHeroInfo} homeHeroInfoAfter={props.homeHeroInfoAfter} homeHeroActionsAfter={props.homeHeroActionsAfter} homeHeroActionsBeforeActions={props.homeHeroActionsBeforeActions} homeHeroImage={props.homeHeroImage} />
       {props.homeHeroAfter}

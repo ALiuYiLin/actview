@@ -36,7 +36,7 @@ export default DefaultTheme
 ```
 
 主题变量定义在默认主题源码的 `styles/vars.css`。组件级样式使用 `*.scoped.css` 和
-`@10coding/jsx-scoped`，ActView 组件通过 `scopedId` 把父级 scope 属性绑定到自身根元素。
+`@10coding/jsx-scoped`，作用域 `data-v-*` 会通过 ActView 的属性透传自动落到组件唯一根元素。
 
 ## 使用自定义字体 {#using-different-fonts}
 

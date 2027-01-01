@@ -19,9 +19,7 @@ export function VPFeatures(props: VPFeaturesProps) {
   // 渲染函数闭包捕获旧值）。因此 props.features 必须在渲染函数内读取（JSX 表达式），
   // 多语言切换等 props 更新时（patchComponent 原地更新 instance.props）才能读到新值。
   return <>
-      {props.features ? <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPFeatures', props.class].filter(Boolean).join(' ')}>
+      {props.features ? <div class={['VPFeatures', props.class].filter(Boolean).join(' ')}>
           <div class="container">
             <div class="items">
               {props.features.map(feature => <div key={feature.title} class={['item', getGrid(props.features!.length)].filter(Boolean).join(' ')}>

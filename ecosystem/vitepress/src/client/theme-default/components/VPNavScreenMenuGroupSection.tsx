@@ -6,9 +6,7 @@ export interface VPNavScreenMenuGroupSectionProps {
   items: DefaultTheme.NavItemWithLink[];
 }
 export function VPNavScreenMenuGroupSection(props: VPNavScreenMenuGroupSectionProps) {
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPNavScreenMenuGroupSection">
+  return <div class="VPNavScreenMenuGroupSection">
       {props.text ? <p class="title">{props.text}</p> : null}
       {props.items.map(item => <VPNavScreenMenuGroupLink key={item.text} item={item} />)}
     </div>;

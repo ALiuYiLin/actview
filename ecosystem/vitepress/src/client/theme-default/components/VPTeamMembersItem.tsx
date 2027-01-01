@@ -10,9 +10,7 @@ export interface VPTeamMembersItemProps {
 export function VPTeamMembersItem(props: VPTeamMembersItemProps) {
   const size = computed(() => props.size ?? 'medium');
   const member = props.member;
-  return <article {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPTeamMembersItem', size.value].join(' ')}>
+  return <article class={['VPTeamMembersItem', size.value].join(' ')}>
       <div class="profile">
         <figure class="avatar">
           <img class="avatar-img" src={member.avatar} alt={member.name} />

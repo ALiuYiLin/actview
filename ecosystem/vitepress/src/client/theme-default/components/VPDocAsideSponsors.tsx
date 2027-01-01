@@ -7,9 +7,7 @@ export interface VPDocAsideSponsorsProps {
   data: Sponsors[] | Sponsor[];
 }
 export function VPDocAsideSponsors(props: VPDocAsideSponsorsProps) {
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPDocAsideSponsors">
+  return <div class="VPDocAsideSponsors">
       <VPSponsors mode="aside" tier={props.tier} size={props.size} data={props.data} />
     </div>;
 }

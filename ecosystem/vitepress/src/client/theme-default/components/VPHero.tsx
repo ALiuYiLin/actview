@@ -19,9 +19,7 @@ export interface VPHeroProps {
 }
 export function VPHero(props: VPHeroProps = {}) {
   const hasImage = computed(() => !!(props.image || props.homeHeroImage));
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPHero', hasImage.value ? 'has-image' : '', props.class].filter(Boolean).join(' ')}>
+  return <div class={['VPHero', hasImage.value ? 'has-image' : '', props.class].filter(Boolean).join(' ')}>
       <div class="container">
         <div class="main">
           {props.homeHeroInfoBefore}

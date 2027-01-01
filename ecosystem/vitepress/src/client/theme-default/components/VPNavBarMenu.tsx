@@ -10,9 +10,7 @@ export function VPNavBarMenu(props: any) {
   } = useData();
   const nav = computed(() => theme.value.nav ?? []);
   return <>
-      {nav.value.length ? <nav {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} aria-labelledby="main-nav-aria-label" class={['VPNavBarMenu', props.class].filter(Boolean).join(' ')}>
+      {nav.value.length ? <nav aria-labelledby="main-nav-aria-label" class={['VPNavBarMenu', props.class].filter(Boolean).join(' ')}>
       <span id="main-nav-aria-label" class="visually-hidden">
         Main Navigation
       </span>

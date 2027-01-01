@@ -15,9 +15,7 @@ export function VPDocAsideOutline(props: any) {
     hasLocalNav
   } = useLayout();
   useActiveAnchor(container, marker);
-  return <nav {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} aria-labelledby="doc-outline-aria-label" class={['VPDocAsideOutline', hasLocalNav.value ? 'has-outline' : ''].filter(Boolean).join(' ')} ref={container}>
+  return <nav aria-labelledby="doc-outline-aria-label" class={['VPDocAsideOutline', hasLocalNav.value ? 'has-outline' : ''].filter(Boolean).join(' ')} ref={container}>
       <div class="content">
         <div class="outline-marker" ref={marker} />
         <div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading">

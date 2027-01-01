@@ -30,9 +30,7 @@ export function VPDoc(props: VPDocProps = {}) {
     leftAside
   } = useLayout();
   const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html$/, ''));
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPDoc', hasSidebar.value ? 'has-sidebar' : '', hasAside.value ? 'has-aside' : ''].filter(Boolean).join(' ')}>
+  return <div class={['VPDoc', hasSidebar.value ? 'has-sidebar' : '', hasAside.value ? 'has-aside' : ''].filter(Boolean).join(' ')}>
       {props.docTop}
       <div class="container">
         {hasAside.value ? <div class={['aside', leftAside.value ? 'left-aside' : ''].filter(Boolean).join(' ')}>

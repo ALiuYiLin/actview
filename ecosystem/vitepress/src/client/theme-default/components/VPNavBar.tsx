@@ -50,9 +50,7 @@ export function VPNavBar(props: VPNavBarProps = {}) {
     isHome,
     hasSidebar
   } = useLayout();
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPNavBar', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'home' : '', y.value <= 0 ? 'top' : '', props.isScreenOpen ? 'screen-open' : ''].filter(Boolean).join(' ')}>
+  return <div class={['VPNavBar', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'home' : '', y.value <= 0 ? 'top' : '', props.isScreenOpen ? 'screen-open' : ''].filter(Boolean).join(' ')}>
       <div class="wrapper">
         <div class="container">
           <div class="title">

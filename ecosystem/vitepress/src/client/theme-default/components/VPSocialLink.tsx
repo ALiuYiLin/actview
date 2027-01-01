@@ -28,9 +28,7 @@ export function VPSocialLink(props: VPSocialLinkProps) {
       span.style.setProperty('--icon', `url('https://api.iconify.design/simple-icons/${props.icon}.svg')`);
     }
   });
-  return <a {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} ref={el} class="VPSocialLink no-icon" href={props.link} aria-label={props.ariaLabel ?? (typeof props.icon === 'string' ? props.icon : '')} target="_blank" rel={props.me ? 'me noopener' : 'noopener'}>
+  return <a ref={el} class="VPSocialLink no-icon" href={props.link} aria-label={props.ariaLabel ?? (typeof props.icon === 'string' ? props.icon : '')} target="_blank" rel={props.me ? 'me noopener' : 'noopener'}>
       {svg.value ? null : <span class={`vpi-social-${props.icon}`} />}
     </a>;
 }

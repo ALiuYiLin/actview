@@ -10,9 +10,7 @@ export interface VPTeamMembersProps {
 export function VPTeamMembers(props: VPTeamMembersProps) {
   const size = computed(() => props.size ?? 'medium');
   const classes = computed(() => [size.value, `count-${props.members.length}`].join(' '));
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPTeamMembers', classes.value].join(' ')}>
+  return <div class={['VPTeamMembers', classes.value].join(' ')}>
       <div class="container">
         {props.members.map(member => <div key={member.name} class="item">
             <VPTeamMembersItem size={size.value} member={member} />

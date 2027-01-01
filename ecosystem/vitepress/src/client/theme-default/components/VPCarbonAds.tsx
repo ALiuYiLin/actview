@@ -45,7 +45,5 @@ export function VPCarbonAds(props: VPCarbonAdsProps) {
       }
     });
   }
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPCarbonAds" ref={container} />;
+  return <div class="VPCarbonAds" ref={container} />;
 }

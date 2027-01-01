@@ -81,9 +81,7 @@ export function VPLocalNavOutlineDropdown(props: VPLocalNavOutlineDropdownProps)
       behavior: 'smooth'
     });
   }
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class="VPLocalNavOutlineDropdown" style={{
+  return <div class="VPLocalNavOutlineDropdown" style={{
     '--vp-vh': vh.value + 'px'
   } as any} ref={main}>
       {props.headers.length > 0 ? <button type="button" aria-expanded={open.value} aria-controls={itemsId} class={open.value ? 'open' : ''} onclick={toggle}>

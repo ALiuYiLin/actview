@@ -32,9 +32,8 @@
 - `src/node/plugins`、`contentLoader`、`serve`、`cli`：移除 VueUse alias 和旧页面
   缓存引用。
 - `src/client/app`、`src/client/theme-default`：ActView 客户端与默认主题；主题
-  样式使用 `*.scoped.css` 和 `@10coding/jsx-scoped`。ActView 无属性
-  透传，主题组件接收父组件注入的 `scopedId`，并通过显式 spread 把它绑定到
-  自身根元素的 `data-v-*` 属性上；跨组件深入选择器使用 `:deep()`。
+  样式使用 `*.scoped.css` 和 `@10coding/jsx-scoped`。作用域 `data-v-*` 会作为
+  普通属性透传到组件唯一根元素；跨组件深入选择器使用 `:deep()`。
 
 ## 页面编译链路
 

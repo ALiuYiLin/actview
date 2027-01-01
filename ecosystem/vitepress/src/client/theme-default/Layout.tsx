@@ -73,9 +73,7 @@ export function Layout(props: LayoutProps = {}) {
     closeSidebar
   });
   return <>
-      {frontmatter.value.layout === false ? <Content /> : <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['Layout', frontmatter.value.pageClass].filter(Boolean).join(' ')}>
+      {frontmatter.value.layout === false ? <Content /> : <div class={['Layout', frontmatter.value.pageClass].filter(Boolean).join(' ')}>
           {props.layoutTop}
           <VPSkipLink />
           <VPBackdrop class="backdrop" show={isSidebarOpen.value} onclick={closeSidebar} />

@@ -15,9 +15,7 @@ export function VPNavScreenAppearance(props: VPNavScreenAppearanceProps = {}) {
     return !!appearance && appearance !== 'force-dark' && appearance !== 'force-auto';
   });
   return <>
-      {show.value ? <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPNavAppearance', 'VPNavScreenAppearance', props.class].filter(Boolean).join(' ')}>
+      {show.value ? <div class={['VPNavAppearance', 'VPNavScreenAppearance', props.class].filter(Boolean).join(' ')}>
           <p class="text">{theme.value.darkModeSwitchLabel || 'Appearance'}</p>
           <VPSwitchAppearance />
         </div> : null}

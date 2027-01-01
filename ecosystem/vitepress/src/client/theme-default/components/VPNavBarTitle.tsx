@@ -39,9 +39,7 @@ export function VPNavBarTitle(props: VPNavBarTitleProps = {}) {
     const raw = siteTitle.value ?? site.value.title;
     return raw.replace(/<[^>]+>/g, '').trim() || undefined;
   });
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPNavBarTitle', hasSidebar.value ? 'has-sidebar' : ''].join(' ')}>
+  return <div class={['VPNavBarTitle', hasSidebar.value ? 'has-sidebar' : ''].join(' ')}>
       <a class="title" href={link.value ?? normalizeLink(currentLang.value.link)} rel={rel.value} target={target.value} title={textTitle.value}>
         {props.navBarTitleBefore}
         {logo.value ? <VPImage class="logo" image={logo.value} /> : null}

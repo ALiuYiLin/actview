@@ -12,9 +12,7 @@ export function VPNavScreenMenuGroup(props: VPNavScreenMenuGroupProps) {
   const toggle = () => {
     isOpen.value = !isOpen.value;
   };
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}} class={['VPNavScreenMenuGroup', isOpen.value ? 'open' : ''].join(' ')}>
+  return <div class={['VPNavScreenMenuGroup', isOpen.value ? 'open' : ''].join(' ')}>
       <button class="button" aria-controls={groupId.value} aria-expanded={isOpen.value} onclick={toggle}>
         <span class="button-text">{props.text}</span>
         <span class="vpi-plus button-icon" />

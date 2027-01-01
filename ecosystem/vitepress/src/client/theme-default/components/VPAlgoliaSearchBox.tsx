@@ -234,9 +234,7 @@ export function VPAlgoliaSearchBox(props: VPAlgoliaSearchBoxProps) {
     } = new URL(url, location.origin);
     return pathname.replace(/\.html$/, site.value.cleanUrls ? '' : '.html') + hash;
   }
-  return <div {...(props as any).scopedId ? {
-    [(props as any).scopedId]: ""
-  } : {}}>
+  return <div >
       <div id="vp-docsearch" />
       <div id="vp-docsearch-sidepanel" />
     </div>;
