@@ -1,6 +1,6 @@
 {
   "name": "@actview/shadcn",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ActView 原生 shadcn 风格组件（最小验证包）",
   "license": "MIT",
   "type": "module",
