@@ -74,9 +74,9 @@ function useDark(options: Record<string, any> = {}): {
     if (animate) {
       // Foreground colors (including Shiki tokens) switch instantly with the
       // `.dark` class while many theme surfaces animate their backgrounds.
-      // Suppress transitions for the two frames of the switch so background
-      // and foreground always change together; normal hover transitions resume
-      // immediately afterwards.
+      // Suppress ordinary transitions for the two frames of the switch so
+      // background and foreground change together. Component-level !important
+      // transitions (such as the appearance switch) keep animating.
       root.classList.add('theme-transition')
       // Commit the transition-disabled state before the color class changes.
       void root.offsetHeight
