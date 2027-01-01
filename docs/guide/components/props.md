@@ -1,5 +1,5 @@
 ---
-description: 组件 Props：声明、传递、shallowReactive 更新机制、解构与 useProp/useProps。
+description: 组件 Props：声明、传递、shallowReactive 更新机制、响应式解构与 useProp/useProps。
 ---
 
 # Props {#props}
@@ -81,7 +81,7 @@ function UserLabel(props: { name: string }) {
 }
 ```
 
-父组件修改 `name` 后，`upperName` 重新计算、watch 回调执行，子组件的 render 也会读取到新值。`setup` 中读取 props 只得到初始化时的值，因此不要在 setup 顶层把需要后续更新的值复制到普通变量或解构结果里。
+父组件修改 `name` 后，`upperName` 重新计算、watch 回调执行，子组件的 render 也会读取到新值。`setup` 顶层直接读取 `props.name` 或把结果存入普通变量仍是初始化快照；顶层 `const { name } = props` 解构则由编译器转换为响应式绑定（见下节）。
 
 ## 单向数据流
 
@@ -101,9 +101,9 @@ function Counter(props: { initial: number }) {
 
 这里的 `count` 不会跟随 `props.initial` 的后续变化。如果希望随 prop 更新，请使用 `computed` / `watch`，或把状态提升到父组件。
 
-## 解构、默认值与 useProp / useProps
+## 解构与默认值
 
-setup 只执行一次，顶层的解构或默认值会变成 setup 时的快照：
+在组件 setup 中（自动编译的组件函数，以及手动 `defineComponent` 的内联函数或 options setup），顶层的 `const` props 解构是**响应式绑定**：
 
 ```tsx
 function Greeting(props: { name?: string }) {
@@ -113,15 +113,43 @@ function Greeting(props: { name?: string }) {
 }
 ```
 
-这段代码只有在 `name` 挂载后不再变化时才是正确的；父组件之后传入新的 `name`，显示不会更新。保留属性访问即可让读取发生在每次 render：
+编译器会把 `name` 改写为 `useProp` 的派生值。父组件之后传入新的 `name` 时，解构绑定会更新；别名（如 `class: className`）、`children`、默认值、`...rest` 以及在事件回调和 `computed` / `watch` 中的读取也都保持响应式。
+
+该转换只针对组件 props 解构，不会作用于 `reactive` 对象、store 或其他普通对象的解构。
+
+以下写法暂不转换：
+
+- `let` / `var` 解构；
+- 函数参数解构，例如 `function Greeting({ name }) {}`。
+
+嵌套解构、动态计算属性名、对解构绑定重新赋值，这些顶层 `const` props 解构会在编译期报错。其余不支持的写法请保留属性访问，或使用 `useProp` / `useProps`。
+
+直接解构的默认值遵循 JavaScript 语义：只在 prop 为 `undefined` 时生效，并且是**惰性求值**的（默认值表达式的副作用可能比快照模式更晚执行）。默认值不能引用自身或后面的解构绑定，否则会编译报错。解构绑定是只读的，重新赋值也会在编译期报错。
+
+需要初始快照时，不要使用解构，直接读取属性：
 
 ```tsx
 function Greeting(props: { name?: string }) {
-  return <p>你好，{props.name ?? '陌生人'}！</p>
+  const initial = props.name
+  return <p>你好，{initial ?? '陌生人'}！</p>
 }
 ```
 
-需要解构多个 prop 并做默认值或转换时，用 `useProp` / `useProps`。它们返回 `ComputedRef`，在 render 中读取 `.value` 即可跟随 props 更新：
+`initial` 不会跟随 props 更新。基于解构值计算的普通局部变量也仍是 setup 时的快照：
+
+```tsx
+const { name } = props
+const upperName = name.toUpperCase()
+```
+
+需要响应式派生时，请使用 `computed`：
+
+```tsx
+const { name } = props
+const upperName = computed(() => name.toUpperCase())
+```
+
+需要显式控制默认值转换或动态 prop 键时，可以继续使用 `useProp` / `useProps`。它们返回 `ComputedRef`，在 render 中读取 `.value` 即可跟随 props 更新：
 
 ```tsx
 import { useProp } from 'actview'

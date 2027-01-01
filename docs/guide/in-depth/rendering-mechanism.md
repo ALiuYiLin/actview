@@ -92,7 +92,7 @@ props 是 `shallowReactive`，所以顶层 prop 的变化可以被 `computed` / 
 
 读取 props 的时机有两个需要区分的点：
 
-- `setup` 执行期间暂停依赖收集，所以在 `setup` 顶层直接读取 `props.x` 只是当次快照；需要响应式地派生或使用 props 时，使用 `computed(() => props.x)`、`watch(() => props.x, ...)`，或 `useProp` / `useProps`。
+- `setup` 执行期间暂停依赖收集，所以在 `setup` 顶层直接读取 `props.x` 或把读取结果存入普通变量只是当次快照；需要响应式地派生或使用 props 时，使用 `computed(() => props.x)`、`watch(() => props.x, ...)`，或 `useProp` / `useProps`。组件 setup（自动编译函数或手动 `defineComponent` 的内联 setup）顶层的 `const { ... } = props` 解构例外：编译器会把它改写为响应式绑定。
 - 渲染函数执行期间会正常收集依赖；在渲染函数中读取 `props.x` 会让该组件的渲染 effect 订阅这个 prop。
 
 **父、子 effect 相互隔离。** 每个组件拥有自己的渲染 effect 和 `EffectScope`。`updateProps` 在写入父组件传入的新值前会暂停父组件 effect 的依赖收集，避免父 effect 误订阅子组件的 props；子组件内部状态变化只会触发子组件的渲染 effect。这样父组件更新 props 不会让子组件重新挂载，子组件局部更新也不会连带父组件重渲染。

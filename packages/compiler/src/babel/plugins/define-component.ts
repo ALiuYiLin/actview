@@ -8,8 +8,78 @@
 
 import { types as t } from '@babel/core'
 import { wrapComponentFn } from './component-transform.ts'
+import { transformReactivePropsDestructure } from './props-destructure.ts'
 
 const COMPONENT_NAME_RE = /^[A-Z]/
+
+function getStaticKeyName(key: any): string | null {
+  if (!key) return null
+  if (key.type === 'Identifier') return key.name
+  if (key.type === 'StringLiteral') return key.value
+  return null
+}
+
+function isActviewDefineComponentCall(path: any): boolean {
+  const callee = path.node.callee
+  if (callee.type !== 'Identifier') return false
+
+  const binding = path.scope.getBinding(callee.name)
+  if (!binding?.path?.isImportSpecifier()) return false
+
+  const imported = binding.path.node.imported
+  if (imported.type !== 'Identifier' || imported.name !== 'defineComponent') {
+    return false
+  }
+
+  const source = binding.path.parentPath?.node?.source?.value
+  return (
+    typeof source === 'string' &&
+    (source === 'actview' || source.startsWith('@actview/'))
+  )
+}
+
+function getManualSetup(path: any): any | null {
+  const firstArg = path.get('arguments.0')
+  if (!firstArg || !firstArg.node) return null
+
+  if (
+    firstArg.isFunctionExpression() ||
+    firstArg.isArrowFunctionExpression()
+  ) {
+    return firstArg
+  }
+
+  if (!firstArg.isObjectExpression()) return null
+
+  for (const property of firstArg.get('properties')) {
+    if (!property.isObjectProperty() && !property.isObjectMethod()) continue
+    if (property.node.computed) continue
+    if (getStaticKeyName(property.node.key) !== 'setup') continue
+
+    if (property.isObjectMethod()) return property
+
+    const value = property.get('value')
+    if (value.isFunctionExpression() || value.isArrowFunctionExpression()) {
+      return value
+    }
+  }
+
+  return null
+}
+
+function getManualComponentName(path: any, setup: any): string {
+  if (setup.node.id?.name) return setup.node.id.name
+
+  const parentPath = path.parentPath
+  if (
+    parentPath?.isVariableDeclarator() &&
+    parentPath.node.id?.type === 'Identifier'
+  ) {
+    return parentPath.node.id.name
+  }
+
+  return 'Anonymous'
+}
 
 export default function defineComponentPlugin() {
   let hasTransformed = false
@@ -100,6 +170,19 @@ export default function defineComponentPlugin() {
         const call = wrapComponentFn(fn, name, declPath)
         hasTransformed = true
         path.node.declaration = call
+      },
+
+      CallExpression(path: any) {
+        if (!isActviewDefineComponentCall(path)) return
+        const setup = getManualSetup(path)
+        if (!setup) return
+
+        // 手动 defineComponent(...) 的 setup 与自动包装函数使用同一套
+        // props 解构转换；已经由包装流程转换过的函数在这里是幂等的。
+        transformReactivePropsDestructure(
+          setup,
+          getManualComponentName(path, setup),
+        )
       },
     },
   }

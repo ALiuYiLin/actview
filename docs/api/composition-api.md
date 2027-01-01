@@ -147,7 +147,7 @@ export const Counter = defineComponent(() => {
 })
 ```
 
-渲染函数中的依赖跟踪由组件的渲染 effect 完成。客户端 `setup` 执行期间会暂停依赖收集：在 `setup` 中直接读取 `props.x` 或 `someRef.value` 并存入普通变量，不会让组件渲染依赖这些值。需要派生值时，使用 `computed`、`useProps` / `useProp`，或在渲染函数中读取。
+渲染函数中的依赖跟踪由组件的渲染 effect 完成。客户端 `setup` 执行期间会暂停依赖收集：在 `setup` 中直接读取 `props.x` 或 `someRef.value` 并存入普通变量，不会让组件渲染依赖这些值。需要派生值时，使用 `computed`、`useProps` / `useProp`，或在渲染函数中读取。自动编译组件函数与手动 `defineComponent` 的内联 setup 顶层的 `const { ... } = props` 解构会由编译器转换为响应式读取；其他场景仍可使用显式 API。
 
 ### props 与 setup 上下文
 
@@ -262,6 +262,8 @@ export const Timer = defineComponent(() => {
 ## useProps() 与 useProp() {#use-props}
 
 `useProps` / `useProp` 把 props 转换为 `ComputedRef`，解决“`setup` 只执行一次且不收集依赖”的问题。它们返回的是活引用：父组件更新 prop 后，读取 `.value`（例如在渲染函数中）会得到新值并触发组件更新。
+
+自动编译的组件函数与手动 `defineComponent` 的内联 setup 顶层的 `const { ... } = props` 解构会被编译器改写为这些 API 的调用；显式调用仍适合动态 map、默认值转换等场景。
 
 ### useProp()
 

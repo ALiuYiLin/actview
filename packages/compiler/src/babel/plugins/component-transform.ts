@@ -3,6 +3,7 @@
 // ============================================================
 
 import { types as t } from '@babel/core'
+import { transformReactivePropsDestructure } from './props-destructure.ts'
 
 /** 只接受源码中的 JSX 元素 / JSX Fragment，不接受调用表达式或类型断言包装 */
 function isDirectJSX(
@@ -70,6 +71,10 @@ export function wrapComponentFn(fn: any, name: string, fnPath: any): any {
       'return 的参数不是 JSX 元素或 JSX Fragment；三元表达式、逻辑表达式、null、变量、函数调用、_jsx()/jsx() 调用及类型断言都不允许。',
     )
   }
+
+  // setup 顶层的 props 解构：先把解构绑定改写成响应式读取，再把 JSX
+  // 移入 render 闭包。转换只作用于白名单内的组件函数。
+  transformReactivePropsDestructure(fnPath, name)
 
   // return <JSX /> → return () => <JSX />（__setup 返回 render 函数）
   last.argument = t.arrowFunctionExpression([], jsxReturn)

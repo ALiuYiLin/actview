@@ -143,7 +143,7 @@ ecosystem/reka-ui/
 几个容易踩坑的语义要固定下来：
 
 - **受控状态只有一个实现。** 先实现 `useControllableValue` 一类内部 hook，明确受控、非受控、父组件拒绝更新时回滚、回调只发一次。不要在 61 处分别翻译 `useVModel`。
-- **Props 是响应式读取的。** setup 只执行一次，不能把 `open`、`disabled`、`value` 等解构成 setup 时快照。需要用计算属性或在 render 中读取。
+- **Props 是响应式读取的。** setup 只执行一次；组件 setup（自动编译函数或手动 `defineComponent` 的内联 setup）顶层 `const { ... } = props` 会被编译器转换为响应式绑定，其余场景（如普通 reactive/store 对象解构）仍需用计算属性或在 render 中读取。
 - **`asChild` 的范围要收窄。** 在 P1 用公开 VNode 能力实现属性和原生事件合并，只承诺单个原生元素。跨自定义组件的可靠组合走 render prop。若必须修改 ActView 运行时才能实现，先作为独立运行时改动评审，不把私有内部字段散落到每个组件。
 - **不承诺 drop-in 替换。** Reka 的 Vue 模板写法迁到 ActView JSX 本来就需要改调用代码；对外给出一族一份的 API 对照和差异说明，比维持表面同名更有用。
 

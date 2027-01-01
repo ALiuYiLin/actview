@@ -169,7 +169,7 @@ describe('useProps 组件集成', () => {
     expect(btn().className).toBe('btn btn-primary btn-md')
     expect(btn().getAttribute('data-state')).toBe('primary')
 
-    // setup 快照模式：同场景直接解构会卡在旧值（对照）
+    // 再次更新，确认显式 useProps 用法持续保持响应
     state.variant = 'secondary'
     await flush()
     expect(btn().className).toBe('btn btn-secondary btn-md')

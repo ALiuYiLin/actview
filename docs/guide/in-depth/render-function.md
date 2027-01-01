@@ -188,7 +188,7 @@ function Card(props: any) {
 
 - 父组件更新 props 时，`updateProps` 增量写入代理，读取了相应 prop 的渲染函数、`computed` 或 `watch` 会响应；
 - props 顶层属性可追踪，嵌套对象不会被递归代理（除非该对象自身是响应式对象）；
-- `setup` 执行时暂停依赖收集，因此 `setup` 顶层直接读取 props 只是当次快照；需要响应式派生时使用 `computed(() => props.x)`、`useProp` / `useProps`，或在渲染函数中读取。
+- `setup` 执行时暂停依赖收集，因此 `setup` 顶层直接读取 props 或把读取结果存入普通变量只是当次快照；需要响应式派生时使用 `computed(() => props.x)`、`useProp` / `useProps`，或在渲染函数中读取。组件 setup（自动编译函数或手动 `defineComponent` 的内联 setup）顶层的 `const { ... } = props` 解构例外：编译器会把它改写为响应式绑定。
 
 默认情况下，白名单中的 `class`、`style` 与 `data-v-*` 会被镜像合并到组件的唯一根节点，同时仍保留在 props 中。合并发生在 render 完成后、根 VNode 进入 patch 前，由 `applyInheritAttrsToRoot` 完成。多根节点不自动合并，`app.setConfig({ inheritAttrs: false })` 可以关闭。详见 [根节点属性透传](/guide/components/attrs-fallthrough)。
 

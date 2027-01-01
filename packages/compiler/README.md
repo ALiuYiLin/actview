@@ -25,6 +25,32 @@ async/generator 等形态不包装。条件渲染应写在 JSX 内部，例如
 `defineComponentPlugin` 必须在 JSX transform 之前运行，否则原始 JSX 已降级为
 `_jsx()` 调用，严格规则无法识别组件。
 
+## props 解构转换
+
+自动包装的组件函数、以及手动 `defineComponent` 的内联函数和 options `setup` 中，
+setup 顶层的 `const` 对象 props 解构会被编译器转换为响应式读取：
+
+```tsx
+export function Button(props: ButtonProps) {
+  const {
+    variant = 'default',
+    class: className,
+    children,
+    ...rest
+  } = props
+
+  return <button {...rest} class={className}>{children}</button>
+}
+```
+
+编译器将绑定改写为 `useProp` / `useProps` 派生值，并改写组件体内的引用，
+包括对象简写和用作 JSX 标签的组件 prop。默认值只在 prop 为 `undefined` 时
+生效且惰性求值；`rest` 会随 props 增删动态变化。
+
+当前仅处理函数体顶层的 `const` 对象解构，并支持静态属性、别名和 `rest`。
+嵌套解构、动态计算属性名、解构绑定重新赋值，以及默认值引用自身或后面的
+绑定会编译报错。`let` / `var` 与函数参数解构暂不转换。
+
 ## 使用
 
 直接使用 Babel 时需要按顺序组合两个插件：
