@@ -19,10 +19,13 @@ export function VPNavBarMenuLink(props: VPNavBarMenuLinkProps) {
   const isActiveLink = computed(() => {
     return isActive(page.value.relativePath, props.item.activeMatch || href.value, !!props.item.activeMatch);
   });
+  const isCurrentLink = computed(() => {
+    return isActive(page.value.relativePath, href.value);
+  });
   function getCls() {
     return ['VPNavBarMenuLink', isActiveLink.value ? 'active' : ''].join(' ');
   }
-  return <VPLink class={getCls()} href={href.value} target={props.item.target} rel={props.item.rel} noIcon={props.item.noIcon} tabindex="0">
+  return <VPLink class={getCls()} href={href.value} target={props.item.target} rel={props.item.rel} noIcon={props.item.noIcon} tabindex="0" aria-current={isCurrentLink.value ? 'page' : undefined}>
       <span>{props.item.text ?? ''}</span>
     </VPLink>;
 }

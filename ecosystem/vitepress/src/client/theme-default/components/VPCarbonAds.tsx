@@ -2,7 +2,7 @@ import '../styles/components/VPCarbonAds.scoped.css';
 import { ref, watch } from 'actview';
 import type { DefaultTheme } from '@actview/vitepress/theme';
 import { onMounted } from 'actview';
-import { useAside } from '../composables/aside';
+import { useMediaQuery } from '../composables/aside';
 import { useData } from '../composables/data';
 export interface VPCarbonAdsProps {
   carbonAds: DefaultTheme.CarbonAdsOptions;
@@ -12,9 +12,7 @@ export function VPCarbonAds(props: VPCarbonAdsProps) {
     page
   } = useData();
   const carbonOptions = props.carbonAds;
-  const {
-    isAsideEnabled
-  } = useAside();
+  const isAsideVisible = useMediaQuery('(min-width: 80rem)');
   const container = ref<HTMLElement | undefined>(undefined);
   let isInitialized = false;
   function init() {
@@ -33,17 +31,17 @@ export function VPCarbonAds(props: VPCarbonAdsProps) {
     }
   }
   watch(() => page.value.relativePath, () => {
-    if (isInitialized && isAsideEnabled.value) {
+    if (isInitialized && isAsideVisible.value) {
       ;
       (window as any)._carbonads?.refresh();
     }
   });
   if (carbonOptions) {
     onMounted(() => {
-      if (isAsideEnabled.value) {
+      if (isAsideVisible.value) {
         init();
       } else {
-        watch(isAsideEnabled, wide => wide && init());
+        watch(isAsideVisible, wide => wide && init());
       }
     });
   }

@@ -19,8 +19,8 @@ export function VPSwitchAppearance() {
   watchEffect(() => {
     switchTitle.value = isDark.value ? theme.value.lightModeSwitchTitle || 'Switch to light theme' : theme.value.darkModeSwitchTitle || 'Switch to dark theme';
   });
-  return <VPSwitch class="VPSwitchAppearance" title={switchTitle.value} aria-checked={isDark.value} onclick={toggleAppearance}>
-      <span class="vpi-sun sun" />
-      <span class="vpi-moon moon" />
+  return <VPSwitch class="VPSwitchAppearance" title={switchTitle.value} aria-label={theme.value.darkModeSwitchLabel || 'Appearance'} aria-checked={isDark.value} onclick={toggleAppearance}>
+      <span class="vpi-sun sun" aria-hidden="true" />
+      <span class="vpi-moon moon" aria-hidden="true" />
     </VPSwitch>;
 }

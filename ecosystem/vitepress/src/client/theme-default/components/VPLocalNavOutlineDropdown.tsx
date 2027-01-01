@@ -1,5 +1,5 @@
 import '../styles/components/VPLocalNavOutlineDropdown.scoped.css';
-import { nextTick, ref, watch } from 'actview';
+import { nextTick, onBeforeUnmount, ref, useId, watch } from 'actview';
 import { inBrowser, onContentUpdated } from '@actview/vitepress';
 import type { DefaultTheme } from '@actview/vitepress/theme';
 import { useData } from '../composables/data';
@@ -17,6 +17,8 @@ export function VPLocalNavOutlineDropdown(props: VPLocalNavOutlineDropdownProps)
   const vh = ref(0);
   const main = ref<HTMLDivElement | undefined>(undefined);
   const items = ref<HTMLDivElement | undefined>(undefined);
+  const itemsId = useId();
+  let previousBodyOverflow: string | undefined;
   function closeOnClickOutside(e: Event) {
     if (!main.value?.contains(e.target as Node)) {
       open.value = false;
@@ -25,16 +27,34 @@ export function VPLocalNavOutlineDropdown(props: VPLocalNavOutlineDropdownProps)
   watch(open, value => {
     if (value) {
       document.addEventListener('click', closeOnClickOutside);
+      if (previousBodyOverflow === undefined) {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+      }
       return;
     }
     document.removeEventListener('click', closeOnClickOutside);
+    if (previousBodyOverflow !== undefined) {
+      document.body.style.overflow = previousBodyOverflow;
+      previousBodyOverflow = undefined;
+    }
   });
 
   // onKeyStroke('Escape') 手写（替代 @vueuse/core）；node 静态生成期不监听
   const onKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') open.value = false;
   };
-  if (inBrowser) document.addEventListener('keydown', onKeydown);
+  if (inBrowser) {
+    document.addEventListener('keydown', onKeydown);
+  }
+  onBeforeUnmount(() => {
+    document.removeEventListener('click', closeOnClickOutside);
+    document.removeEventListener('keydown', onKeydown);
+    if (previousBodyOverflow !== undefined) {
+      document.body.style.overflow = previousBodyOverflow;
+      previousBodyOverflow = undefined;
+    }
+  });
   onContentUpdated(() => {
     open.value = false;
   });
@@ -66,14 +86,14 @@ export function VPLocalNavOutlineDropdown(props: VPLocalNavOutlineDropdownProps)
   } : {}} class="VPLocalNavOutlineDropdown" style={{
     '--vp-vh': vh.value + 'px'
   } as any} ref={main}>
-      {props.headers.length > 0 ? <button class={open.value ? 'open' : ''} onclick={toggle}>
+      {props.headers.length > 0 ? <button type="button" aria-expanded={open.value} aria-controls={itemsId} class={open.value ? 'open' : ''} onclick={toggle}>
           <span class="menu-text">{resolveTitle(theme.value)}</span>
-          <span class="vpi-chevron-right icon" />
-        </button> : <button onclick={scrollToTop}>
+          <span class="vpi-chevron-right icon" aria-hidden="true" />
+        </button> : <button type="button" onclick={scrollToTop}>
           {theme.value.returnToTopLabel || 'Return to top'}
         </button>}
       {/* Vue 版 <Transition name="flyout">；ActView Transition 无动画语义，直接条件渲染 */}
-      {open.value ? <div ref={items} class="items" onclick={onItemClick}>
+      {open.value ? <div ref={items} id={itemsId} class="items" onclick={onItemClick}>
           <div class="header">
             <a class="top-link" href="#" onclick={scrollToTop}>
               {theme.value.returnToTopLabel || 'Return to top'}

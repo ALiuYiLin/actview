@@ -1,16 +1,20 @@
 import '../styles/components/VPHomeContent.scoped.css';
-import { ref } from 'actview';
+import { onBeforeUnmount, ref } from 'actview';
 import { inBrowser } from '@actview/vitepress';
 
 /** 手写 useWindowSize（替代 @vueuse/core，仅关注宽度） */
 function useWindowWidth() {
-  const width = ref(inBrowser ? window.innerWidth : 0);
+  const getWidth = () => document.documentElement.clientWidth;
+  const width = ref(inBrowser ? getWidth() : 0);
   if (inBrowser) {
     const onResize = () => {
-      width.value = window.innerWidth;
+      width.value = getWidth();
     };
     window.addEventListener('resize', onResize, {
       passive: true
+    });
+    onBeforeUnmount(() => {
+      window.removeEventListener('resize', onResize);
     });
   }
   return width;

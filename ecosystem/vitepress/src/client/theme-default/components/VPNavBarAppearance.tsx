@@ -15,7 +15,7 @@ export function VPNavBarAppearance(props: any) {
   return <>
       {show.value ? <div {...(props as any).scopedId ? {
       [(props as any).scopedId]: ""
-    } : {}} class={['VPNavBarAppearance', props.class].filter(Boolean).join(' ')}>
+    } : {}} class={['VPNavAppearance', 'VPNavBarAppearance', props.class].filter(Boolean).join(' ')}>
           <VPSwitchAppearance />
         </div> : null}
     </>;

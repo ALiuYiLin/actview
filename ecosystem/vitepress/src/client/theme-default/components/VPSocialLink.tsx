@@ -1,6 +1,7 @@
 import '../styles/components/VPSocialLink.scoped.css';
 import { computed, nextTick, onMounted, ref } from 'actview';
 import type { DefaultTheme } from '@actview/vitepress/theme';
+import { vpSocialIcons } from '../support/social-icons';
 export interface VPSocialLinkProps {
   icon: DefaultTheme.SocialLinkIcon;
   link: string;
@@ -13,6 +14,9 @@ export interface VPSocialLinkProps {
 export function VPSocialLink(props: VPSocialLinkProps) {
   const el = ref<HTMLAnchorElement | undefined>(undefined);
   const svg = computed(() => typeof props.icon === 'object' ? props.icon.svg : null);
+  if (import.meta.env.SSR && typeof props.icon === 'string') {
+    vpSocialIcons.add(props.icon);
+  }
   onMounted(async () => {
     // object icon：注入 svg markup
     if (svg.value && el.value) {

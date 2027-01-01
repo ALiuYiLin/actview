@@ -15,6 +15,7 @@ import { Fragment, createElement } from '@actview/jsx'
 import type { SSGContext } from '../shared'
 import { createApp, VitePressApp, Theme } from './index'
 import { FLOATING_CONTAINER_CLASS } from './floating'
+import { vpSocialIcons } from '../theme-default/support/social-icons'
 
 // The ActView client keeps router/data in module-level singletons (it has no
 // provide/inject). Static generation may call render() concurrently for
@@ -33,6 +34,7 @@ async function renderInternal(path: string): Promise<SSGContext> {
   const { router } = await createApp()
   await router.go(path)
   const vnode = createElement(VitePressApp, null)
+  vpSocialIcons.clear()
   const content = renderToString(vnode)
 
   // 浮动组件：SSR 序列化进 <body> 下 .floating-comps 容器
@@ -51,5 +53,7 @@ async function renderInternal(path: string): Promise<SSGContext> {
     }
   }
 
-  return { content, teleports, vpSocialIcons: new Set<string>() }
+  const usedSocialIcons = new Set(vpSocialIcons)
+  vpSocialIcons.clear()
+  return { content, teleports, vpSocialIcons: usedSocialIcons }
 }

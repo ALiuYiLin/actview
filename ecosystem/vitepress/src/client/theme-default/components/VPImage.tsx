@@ -9,16 +9,28 @@ export interface VPImageProps {
 
 // defineComponent + JSX：render 内允许条件 return（VPImage 有递归与早退）
 export function VPImage(props: VPImageProps) {
-  return <>
-      {!props.image ? null : typeof props.image === 'string' || 'src' in props.image ? <img {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} class={['VPImage', props.class].filter(Boolean).join(' ')} src={withBase(typeof props.image === 'string' ? props.image : props.image.src)} alt={props.alt ?? (typeof props.image === 'string' ? '' : props.image.alt || '')} /> : <div {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} style={{
+  const renderImage = () => {
+    const {
+      image,
+      alt,
+      class: className,
+      scopedId,
+      ...rest
+    } = props;
+    if (!image) return null;
+    const scopedAttrs = scopedId ? { [scopedId]: '' } : {};
+    if (typeof image === 'string' || 'src' in image) {
+      const imageAttrs = typeof image === 'string' ? {} : image as Record<string, any>;
+      return <img {...scopedAttrs} {...imageAttrs} {...rest} class={['VPImage', className].filter(Boolean).join(' ')} src={withBase(typeof image === 'string' ? image : image.src)} alt={alt ?? (typeof image === 'string' ? '' : image.alt || '')} />;
+    }
+    return <div {...scopedAttrs} style={{
       display: 'contents'
     }}>
-          <VPImage class="dark" image={props.image.dark} alt={props.image.alt} />
-          <VPImage class="light" image={props.image.light} alt={props.image.alt} />
-        </div>}
+        <VPImage {...rest} scopedId={scopedId} class={['dark', className].filter(Boolean).join(' ')} image={image.dark} alt={alt ?? image.alt} />
+        <VPImage {...rest} scopedId={scopedId} class={['light', className].filter(Boolean).join(' ')} image={image.light} alt={alt ?? image.alt} />
+      </div>;
+  };
+  return <>
+      {renderImage()}
     </>;
 }

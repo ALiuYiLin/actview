@@ -1,4 +1,5 @@
 import '../styles/components/VPHero.scoped.css';
+import { computed } from 'actview';
 import type { DefaultTheme } from '@actview/vitepress/theme';
 import { VPButton } from './VPButton';
 import { VPImage } from './VPImage';
@@ -17,11 +18,10 @@ export interface VPHeroProps {
   homeHeroActionsAfter?: any;
 }
 export function VPHero(props: VPHeroProps = {}) {
-  const heroImageSlotExists = !!props.homeHeroImage;
-  const hasImage = !!(props.image || heroImageSlotExists);
+  const hasImage = computed(() => !!(props.image || props.homeHeroImage));
   return <div {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
-  } : {}} class={['VPHero', hasImage ? 'has-image' : '', props.class].filter(Boolean).join(' ')}>
+  } : {}} class={['VPHero', hasImage.value ? 'has-image' : '', props.class].filter(Boolean).join(' ')}>
       <div class="container">
         <div class="main">
           {props.homeHeroInfoBefore}
@@ -44,7 +44,7 @@ export function VPHero(props: VPHeroProps = {}) {
           {props.homeHeroActionsAfter}
         </div>
 
-        {hasImage ? <div class="image">
+        {hasImage.value ? <div class="image">
             <div class="image-container">
               <div class="image-bg" />
               {props.homeHeroImage ?? (props.image ? <VPImage class="image-src" image={props.image} /> : null)}

@@ -14,7 +14,7 @@ export interface VPSponsorsProps {
   data: Sponsors[] | Sponsor[];
 }
 export function VPSponsors(props: VPSponsorsProps) {
-  const mode = props.mode ?? 'normal';
+  const mode = computed(() => props.mode ?? 'normal');
   const sponsors = computed(() => {
     const isSponsors = props.data.some(s => {
       return 'items' in s;
@@ -30,7 +30,7 @@ export function VPSponsors(props: VPSponsorsProps) {
   });
   return <div {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
-  } : {}} class={['VPSponsors vp-sponsor', mode].join(' ')}>
+  } : {}} class={['VPSponsors vp-sponsor', mode.value].join(' ')}>
       {sponsors.value.map((sponsor, index) => <section key={index} class="vp-sponsor-section">
           {sponsor.tier ? <h3 class="vp-sponsor-tier">{sponsor.tier}</h3> : null}
           <VPSponsorsGrid size={sponsor.size} data={sponsor.items} />

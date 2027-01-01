@@ -1,5 +1,5 @@
 import '../styles/components/VPNavBar.scoped.css';
-import { ref } from 'actview';
+import { onBeforeUnmount, ref } from 'actview';
 import { inBrowser } from '@actview/vitepress';
 import { useLayout } from '../composables/layout';
 import { VPNavBarAppearance } from './VPNavBarAppearance';
@@ -21,6 +21,9 @@ function useWindowScroll() {
       x.value = window.scrollX;
       y.value = window.scrollY;
     };
+    onBeforeUnmount(() => {
+      window.removeEventListener('scroll', onScroll);
+    });
     window.addEventListener('scroll', onScroll, {
       passive: true
     });
@@ -49,7 +52,7 @@ export function VPNavBar(props: VPNavBarProps = {}) {
   } = useLayout();
   return <div {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
-  } : {}} class={['VPNavBar', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'home' : '', y.value === 0 ? 'top' : '', props.isScreenOpen ? 'screen-open' : ''].filter(Boolean).join(' ')}>
+  } : {}} class={['VPNavBar', hasSidebar.value ? 'has-sidebar' : '', isHome.value ? 'home' : '', y.value <= 0 ? 'top' : '', props.isScreenOpen ? 'screen-open' : ''].filter(Boolean).join(' ')}>
       <div class="wrapper">
         <div class="container">
           <div class="title">

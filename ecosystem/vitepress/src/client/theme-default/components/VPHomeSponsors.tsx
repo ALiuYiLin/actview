@@ -1,4 +1,5 @@
 import '../styles/components/VPHomeSponsors.scoped.css';
+import { computed } from 'actview';
 import { VPSponsors } from './VPSponsors';
 import { VPButton } from './VPButton';
 export interface Sponsor {
@@ -18,7 +19,7 @@ export interface VPHomeSponsorsProps {
   data: Sponsors[];
 }
 export function VPHomeSponsors(props: VPHomeSponsorsProps) {
-  const actionText = props.actionText ?? 'Become a sponsor';
+  const actionText = computed(() => props.actionText ?? 'Become a sponsor');
   return <section {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
   } : {}} class="VPHomeSponsors">
@@ -35,7 +36,7 @@ export function VPHomeSponsors(props: VPHomeSponsorsProps) {
         </div>
 
         {props.actionLink ? <div class="action">
-            <VPButton theme="sponsor" text={actionText} href={props.actionLink} />
+            <VPButton theme="sponsor" text={actionText.value} href={props.actionLink} />
           </div> : null}
       </div>
     </section>;

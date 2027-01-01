@@ -1,6 +1,7 @@
 import '../styles/components/VPButton.scoped.css';
 import { EXTERNAL_URL_RE } from '../../shared';
 import { normalizeLink } from '../support/utils';
+import { createElement } from '@actview/jsx';
 export interface VPButtonProps {
   tag?: string;
   size?: 'medium' | 'big';
@@ -10,6 +11,7 @@ export interface VPButtonProps {
   target?: string;
   rel?: string;
   children?: any;
+  [key: string]: any;
 }
 
 // 注意：组件函数体（setup）只执行一次，任何在函数体内计算的派生值都会被
@@ -21,21 +23,39 @@ export function VPButton(props: VPButtonProps = {}) {
     const size = props.size ?? 'medium';
     const theme = props.theme ?? 'brand';
     const isExternal = !!(props.href && EXTERNAL_URL_RE.test(props.href));
+    const {
+      tag,
+      size: _size,
+      theme: _theme,
+      text: _text,
+      href,
+      target,
+      rel,
+      children: _children,
+      class: className,
+      scopedId,
+      ...rest
+    } = props;
     return {
-      is: props.tag || (props.href ? 'a' : 'button'),
-      class: ['VPButton', size, theme].filter(Boolean).join(' '),
-      href: props.href ? normalizeLink(props.href) : undefined,
-      target: props.target ?? (isExternal ? '_blank' : undefined),
-      rel: props.rel ?? (isExternal ? 'noreferrer' : undefined)
+      tag: tag || (href ? 'a' : 'button'),
+      attrs: {
+        ...rest,
+        ...(scopedId ? { [scopedId]: '' } : {}),
+        class: ['VPButton', size, theme, className].filter(Boolean).join(' '),
+        href: href ? normalizeLink(href) : undefined,
+        target: target ?? (isExternal ? '_blank' : undefined),
+        rel: rel ?? (isExternal ? 'noreferrer' : undefined)
+      }
     };
   };
-  return (
-    // as any：@actview/jsx 的 component 类型为严格 HTMLAttributes & { is }，
-    // 不含 href/target 等通用属性（框架类型限制，运行时无影响）
-    <component {...(props as any).scopedId ? {
-      [(props as any).scopedId]: ""
-    } : {}} {...makeAttrs() as any}>
-      {props.children ?? props.text ?? null}
-    </component>
-  );
+  return <>
+      {(() => {
+      const { tag, attrs } = makeAttrs();
+      const content = props.children ?? props.text ?? null;
+      if (tag === 'a') return <a {...attrs as any}>{content}</a>;
+      if (tag === 'button') return <button {...attrs as any}>{content}</button>;
+      if (tag === 'div') return <div {...attrs as any}>{content}</div>;
+      return createElement(tag, attrs, content);
+    })()}
+    </>;
 }

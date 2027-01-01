@@ -1,10 +1,10 @@
-import { computed, ref } from 'actview'
+import { computed, onBeforeUnmount, ref } from 'actview'
 import type { Ref } from '@actview/vitepress'
 import { inBrowser } from '../../shared'
 import { useLayout } from './layout'
 
 /** 手写 useMediaQuery（替代 @vueuse/core）：matchMedia + change 监听 */
-function useMediaQuery(query: string): Ref<boolean> {
+export function useMediaQuery(query: string): Ref<boolean> {
   const media = inBrowser ? window.matchMedia(query) : null
   const isMatch = ref(media?.matches ?? false)
   if (media) {
@@ -12,6 +12,9 @@ function useMediaQuery(query: string): Ref<boolean> {
       isMatch.value = e.matches
     }
     media.addEventListener('change', onChange)
+    onBeforeUnmount(() => {
+      media.removeEventListener('change', onChange)
+    })
   }
   return isMatch
 }

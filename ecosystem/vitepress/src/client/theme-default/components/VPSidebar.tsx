@@ -1,5 +1,5 @@
 import '../styles/components/VPSidebar.scoped.css';
-import { ref, watch } from 'actview';
+import { onBeforeUnmount, ref, watch } from 'actview';
 import { inBrowser } from '@actview/vitepress';
 import { useLayout } from '../composables/layout';
 import { VPSidebarGroup } from './VPSidebarGroup';
@@ -7,9 +7,21 @@ import { VPSidebarGroup } from './VPSidebarGroup';
 /** 手写 useScrollLock（替代 @vueuse/core）：锁定元素滚动 */
 function useScrollLock(element: HTMLElement | null) {
   const isLocked = ref(false);
+  let previousOverflow: string | undefined;
   watch(isLocked, v => {
     if (!element) return;
-    element.style.overflow = v ? 'hidden' : '';
+    if (v) {
+      if (previousOverflow === undefined) previousOverflow = element.style.overflow;
+      element.style.overflow = 'hidden';
+    } else {
+      element.style.overflow = previousOverflow ?? '';
+      previousOverflow = undefined;
+    }
+  });
+  onBeforeUnmount(() => {
+    if (!element || previousOverflow === undefined) return;
+    element.style.overflow = previousOverflow;
+    previousOverflow = undefined;
   });
   return isLocked;
 }
@@ -33,11 +45,14 @@ export function VPSidebar(props: VPSidebarProps = {}) {
       navEl.value?.focus();
     } else isLocked.value = false;
   }, {
-    immediate: true
+    immediate: true,
+    flush: 'post'
   });
   const key = ref(0);
   watch(sidebarGroups, () => {
     key.value += 1;
+  }, {
+    deep: true
   });
   return <>
       {hasSidebar.value ? <aside {...(props as any).scopedId ? {

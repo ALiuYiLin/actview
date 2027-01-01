@@ -2,7 +2,10 @@ import '../styles/components/VPNavScreenTranslations.scoped.css';
 import { ref } from 'actview';
 import { useLangs } from '../composables/langs';
 import { VPLink } from './VPLink';
-export function VPNavScreenTranslations() {
+export interface VPNavScreenTranslationsProps {
+  class?: string;
+}
+export function VPNavScreenTranslations(props: VPNavScreenTranslationsProps = {}) {
   const {
     localeLinks,
     currentLang
@@ -14,7 +17,7 @@ export function VPNavScreenTranslations() {
     isOpen.value = !isOpen.value;
   };
   return <>
-      {localeLinks.value.length > 0 && !!currentLang.value.label ? <div class={['VPNavScreenTranslations', isOpen.value ? 'open' : ''].join(' ')}>
+      {localeLinks.value.length > 0 && !!currentLang.value.label ? <div class={['VPNavScreenTranslations', props.class, isOpen.value ? 'open' : ''].filter(Boolean).join(' ')}>
       <button class="title" onclick={toggle}>
         <span class="vpi-languages icon lang" />
         {currentLang.value.label}

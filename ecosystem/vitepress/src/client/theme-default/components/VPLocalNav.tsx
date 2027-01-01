@@ -1,5 +1,5 @@
 import '../styles/components/VPLocalNav.scoped.css';
-import { onMounted, ref } from 'actview';
+import { onBeforeUnmount, onMounted, ref } from 'actview';
 import { inBrowser } from '@actview/vitepress';
 import { useData } from '../composables/data';
 import { useLayout } from '../composables/layout';
@@ -14,6 +14,9 @@ function useWindowScroll() {
     };
     window.addEventListener('scroll', onScroll, {
       passive: true
+    });
+    onBeforeUnmount(() => {
+      window.removeEventListener('scroll', onScroll);
     });
   }
   return {
@@ -46,8 +49,8 @@ export function VPLocalNav(props: VPLocalNavProps = {}) {
       [(props as any).scopedId]: ""
     } : {}} class={['VPLocalNav', hasSidebar.value ? 'has-sidebar' : '', !hasLocalNav.value ? 'empty' : '', !hasLocalNav.value && !hasSidebar.value ? 'fixed' : ''].filter(Boolean).join(' ')}>
           <div class="container">
-            {hasSidebar.value ? <button class="menu" aria-expanded={props.open} aria-controls="VPSidebarNav" onclick={props.onOpenMenu}>
-                <span class="vpi-align-left menu-icon" />
+            {hasSidebar.value ? <button class="menu" type="button" aria-expanded={props.open} aria-controls="VPSidebarNav" onclick={props.onOpenMenu}>
+                <span class="vpi-align-left menu-icon" aria-hidden="true" />
                 <span class="menu-text">
                   {theme.value.sidebarMenuLabel || 'Menu'}
                 </span>

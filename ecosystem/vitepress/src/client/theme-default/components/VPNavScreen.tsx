@@ -35,10 +35,10 @@ export function VPNavScreen(props: VPNavScreenProps = {}) {
     } : {}} class="VPNavScreen" id="VPNavScreen">
           <div class="container">
             {props.navScreenContentBefore}
-            <VPNavScreenMenu />
-            <VPNavScreenTranslations />
-            <VPNavScreenAppearance />
-            <VPNavScreenSocialLinks />
+            <VPNavScreenMenu class="menu" />
+            <VPNavScreenTranslations class="translations" />
+            <VPNavScreenAppearance class="appearance" />
+            <VPNavScreenSocialLinks class="social-links" />
             {props.navScreenContentAfter}
           </div>
         </div> : null}

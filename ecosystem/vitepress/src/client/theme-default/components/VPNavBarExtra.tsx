@@ -17,12 +17,12 @@ export function VPNavBarExtra(props: any) {
   } = useLangs({
     correspondingLink: true
   });
-  const hasExtraContent = computed(() => Boolean(localeLinks.value.length > 0 && !!currentLang.value.label || site.value.appearance || theme.value.socialLinks));
   const appearance = computed(() => site.value.appearance);
   const showAppearance = computed(() => {
     const a = appearance.value;
     return !!a && a !== 'force-dark' && a !== 'force-auto';
   });
+  const hasExtraContent = computed(() => Boolean(localeLinks.value.length > 0 && !!currentLang.value.label || showAppearance.value || theme.value.socialLinks));
   return <>
       {hasExtraContent.value ? <VPFlyout class={['VPNavBarExtra', props.class].filter(Boolean).join(' ')} label="extra navigation">
       {localeLinks.value.length > 0 && !!currentLang.value.label ? <div class="group translations">
@@ -30,7 +30,7 @@ export function VPNavBarExtra(props: any) {
           {localeLinks.value.map(locale => <VPMenuLink key={locale.link} item={locale} external={false} lang={locale.lang} hreflang={locale.lang} rel="alternate" dir={locale.dir} />)}
         </div> : null}
       {showAppearance.value ? <div class="group">
-          <div class="item appearance">
+          <div class="item appearance VPNavAppearance menu-appearance">
             <p class="label">
               {theme.value.darkModeSwitchLabel || 'Appearance'}
             </p>

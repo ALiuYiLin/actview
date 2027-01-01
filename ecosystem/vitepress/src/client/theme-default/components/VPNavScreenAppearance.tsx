@@ -2,7 +2,10 @@ import '../styles/components/VPNavScreenAppearance.scoped.css';
 import { computed } from 'actview';
 import { useData } from '../composables/data';
 import { VPSwitchAppearance } from './VPSwitchAppearance';
-export function VPNavScreenAppearance() {
+export interface VPNavScreenAppearanceProps {
+  class?: string;
+}
+export function VPNavScreenAppearance(props: VPNavScreenAppearanceProps = {}) {
   const {
     site,
     theme
@@ -12,7 +15,9 @@ export function VPNavScreenAppearance() {
     return !!appearance && appearance !== 'force-dark' && appearance !== 'force-auto';
   });
   return <>
-      {show.value ? <div class="VPNavScreenAppearance">
+      {show.value ? <div {...(props as any).scopedId ? {
+      [(props as any).scopedId]: ""
+    } : {}} class={['VPNavAppearance', 'VPNavScreenAppearance', props.class].filter(Boolean).join(' ')}>
           <p class="text">{theme.value.darkModeSwitchLabel || 'Appearance'}</p>
           <VPSwitchAppearance />
         </div> : null}

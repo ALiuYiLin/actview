@@ -1,4 +1,5 @@
 import '../styles/components/VPTeamMembersItem.scoped.css';
+import { computed } from 'actview';
 import type { DefaultTheme } from '@actview/vitepress/theme';
 import { VPLink } from './VPLink';
 import { VPSocialLinks } from './VPSocialLinks';
@@ -7,11 +8,11 @@ export interface VPTeamMembersItemProps {
   member: DefaultTheme.TeamMember;
 }
 export function VPTeamMembersItem(props: VPTeamMembersItemProps) {
-  const size = props.size ?? 'medium';
+  const size = computed(() => props.size ?? 'medium');
   const member = props.member;
   return <article {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
-  } : {}} class={['VPTeamMembersItem', size].join(' ')}>
+  } : {}} class={['VPTeamMembersItem', size.value].join(' ')}>
       <div class="profile">
         <figure class="avatar">
           <img class="avatar-img" src={member.avatar} alt={member.name} />

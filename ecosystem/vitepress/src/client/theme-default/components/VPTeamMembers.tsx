@@ -1,4 +1,5 @@
 import '../styles/components/VPTeamMembers.scoped.css';
+import { computed } from 'actview';
 import type { DefaultTheme } from '@actview/vitepress/theme';
 import { VPTeamMembersItem } from './VPTeamMembersItem';
 export interface VPTeamMembersProps {
@@ -7,14 +8,14 @@ export interface VPTeamMembersProps {
   [key: string]: any;
 }
 export function VPTeamMembers(props: VPTeamMembersProps) {
-  const size = props.size ?? 'medium';
-  const classes = [size, `count-${props.members.length}`].join(' ');
+  const size = computed(() => props.size ?? 'medium');
+  const classes = computed(() => [size.value, `count-${props.members.length}`].join(' '));
   return <div {...(props as any).scopedId ? {
     [(props as any).scopedId]: ""
-  } : {}} class={['VPTeamMembers', classes].join(' ')}>
+  } : {}} class={['VPTeamMembers', classes.value].join(' ')}>
       <div class="container">
         {props.members.map(member => <div key={member.name} class="item">
-            <VPTeamMembersItem size={size} member={member} />
+            <VPTeamMembersItem size={size.value} member={member} />
           </div>)}
       </div>
     </div>;

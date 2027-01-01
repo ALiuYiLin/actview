@@ -23,6 +23,16 @@ export function VPNavBarSearch(props: any = {}) {
   // #region Algolia
   const algoliaOptions = smartComputed<DefaultTheme.AlgoliaSearchOptions>(() => resolveOptionsForLanguage(theme.value.search?.options || {}, localeIndex.value, lang.value));
   const resolvedMode = computed(() => resolveMode(algoliaOptions.value));
+  const askAiSidePanelConfig = computed(() => {
+    if (!resolvedMode.value.useSidePanel) return null;
+    const askAi = algoliaOptions.value.askAi;
+    if (!askAi || typeof askAi === 'string') return null;
+    if (!askAi.sidePanel) return null;
+    return askAi.sidePanel === true ? {} : askAi.sidePanel;
+  });
+  const askAiShortcutEnabled = computed(() => {
+    return (askAiSidePanelConfig.value as any)?.keyboardShortcuts?.['Ctrl/Cmd+I'] !== false;
+  });
   type OpenTarget = 'search' | 'askAi' | 'toggleAskAi';
   type OpenRequest = {
     target: OpenTarget;
@@ -59,7 +69,14 @@ export function VPNavBarSearch(props: any = {}) {
   });
   if (__ALGOLIA__) {
     const onKeydown = (event: KeyboardEvent) => {
-      if (resolvedMode.value.showKeywordSearch && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      const key = event.key.toLowerCase();
+      if (resolvedMode.value.showKeywordSearch && (event.ctrlKey || event.metaKey) && key === 'k') {
+        event.preventDefault();
+        loadAndOpen('search');
+      } else if (askAiSidePanelConfig.value && askAiShortcutEnabled.value && (event.ctrlKey || event.metaKey) && key === 'i') {
+        event.preventDefault();
+        loadAndOpen('askAi');
+      } else if (event.key === '/' && resolvedMode.value.showKeywordSearch && !isEditingContent(event)) {
         event.preventDefault();
         loadAndOpen('search');
       }
@@ -93,15 +110,15 @@ export function VPNavBarSearch(props: any = {}) {
       {provider === 'algolia' ? <div {...(props as any).scopedId ? {
       [(props as any).scopedId]: ""
     } : {}} class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
-          {resolvedMode.value.showKeywordSearch ? <VPNavBarSearchButton text={(algoliaOptions.value as any).translations?.button?.buttonText || 'Search'} onclick={() => loadAndOpen('search')} /> : null}
-          <VPNavBarAskAiButton />
+          {resolvedMode.value.showKeywordSearch ? <VPNavBarSearchButton text={(algoliaOptions.value as any).translations?.button?.buttonText || 'Search'} aria-label={(algoliaOptions.value as any).translations?.button?.buttonAriaLabel || 'Search'} aria-keyshortcuts="'/ control+k meta+k'" onclick={() => loadAndOpen('search')} /> : null}
+          {askAiSidePanelConfig.value ? <VPNavBarAskAiButton aria-label={(askAiSidePanelConfig.value as any).button?.translations?.buttonAriaLabel || 'Ask AI'} aria-keyshortcuts={askAiShortcutEnabled.value ? 'control+i meta+i' : undefined} onclick={() => loadAndOpen(actuallyLoaded.value ? 'toggleAskAi' : 'askAi')} /> : null}
           {loaded.value ? <VPAlgoliaSearchBox algoliaOptions={algoliaOptions.value} openRequest={openRequest.value} onBeforeOpen={() => {
         actuallyLoaded.value = true;
       }} /> : null}
         </div> : provider === 'local' ? <div {...(props as any).scopedId ? {
       [(props as any).scopedId]: ""
     } : {}} class={['VPNavBarSearch', props.class].filter(Boolean).join(' ')}>
-          <VPNavBarSearchButton text="Search" onclick={() => {
+          <VPNavBarSearchButton text={(algoliaOptions.value as any).translations?.button?.buttonText || 'Search'} aria-label={(algoliaOptions.value as any).translations?.button?.buttonAriaLabel || 'Search'} aria-keyshortcuts="'/ control+k meta+k'" onclick={() => {
         showSearch.value = true;
       }} />
           {showSearch.value ? <VPLocalSearchBox onClose={() => {

@@ -41,20 +41,20 @@ export function VPDocFooter(props: VPDocFooterProps = {}) {
             Pager
           </span>
           <div class="pager">
-            {control.value.prev?.link ? <VPLink class="pager-link prev" href={control.value.prev.link}>
+            {control.value.prev?.link ? <VPLink class="pager-link prev" href={control.value.prev.link} target={control.value.prev.target} rel={control.value.prev.rel}>
                 {/* 原 v-html：文本渲染 */}
                 <span class="desc">
                   {theme.value.docFooter?.prev || 'Previous page'}
                 </span>
-                <span class="title">{control.value.prev.text}</span>
+                <span class="title"><bdi>{control.value.prev.text}</bdi></span>
               </VPLink> : null}
           </div>
           <div class="pager">
-            {control.value.next?.link ? <VPLink class="pager-link next" href={control.value.next.link}>
+            {control.value.next?.link ? <VPLink class="pager-link next" href={control.value.next.link} target={control.value.next.target} rel={control.value.next.rel}>
                 <span class="desc">
                   {theme.value.docFooter?.next || 'Next page'}
                 </span>
-                <span class="title">{control.value.next.text}</span>
+                <span class="title"><bdi>{control.value.next.text}</bdi></span>
               </VPLink> : null}
           </div>
         </nav> : null}
