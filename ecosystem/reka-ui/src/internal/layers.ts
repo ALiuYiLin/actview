@@ -36,6 +36,10 @@ interface DocLocks {
   previousPaddingRight: string
   previousScrollbarWidth: string
   previousScrollbarWidthPriority: string
+  previousRootScrollbarGutter: string
+  previousRootScrollbarGutterPriority: string
+  gutterChanged: boolean
+  scrollbarWidthVarApplied: boolean
   scrollbarWidthApplied: boolean
   previousPointerEvents: string
 }
@@ -52,6 +56,10 @@ function lockState(doc: Document): DocLocks {
       previousPaddingRight: '',
       previousScrollbarWidth: '',
       previousScrollbarWidthPriority: '',
+      previousRootScrollbarGutter: '',
+      previousRootScrollbarGutterPriority: '',
+      gutterChanged: false,
+      scrollbarWidthVarApplied: false,
       scrollbarWidthApplied: false,
       previousPointerEvents: '',
     }
@@ -96,18 +104,59 @@ export function acquireBodyScrollLock(doc: Document | undefined): () => void {
       root?.style.getPropertyValue('--scrollbar-width') ?? ''
     state.previousScrollbarWidthPriority =
       root?.style.getPropertyPriority('--scrollbar-width') ?? ''
-    state.scrollbarWidthApplied = scrollbarWidth > 0
+    state.previousRootScrollbarGutter =
+      root?.style.getPropertyValue('scrollbar-gutter') ?? ''
+    state.previousRootScrollbarGutterPriority =
+      root?.style.getPropertyPriority('scrollbar-gutter') ?? ''
+    state.gutterChanged = false
+    state.scrollbarWidthVarApplied = false
+    state.scrollbarWidthApplied = false
+    const bodyClientWidthBefore = body.clientWidth
 
-    if (state.scrollbarWidthApplied) {
-      const computedPadding = view?.getComputedStyle(body).paddingRight ?? ''
-      const existingPadding = Number.parseFloat(computedPadding)
-      body.style.paddingRight = `${
-        (Number.isFinite(existingPadding) ? existingPadding : 0) +
-        scrollbarWidth
-      }px`
-      root?.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
+    // Prefer reserving the scrollbar gutter. Unlike padding on the body, this
+    // keeps the viewport's client width unchanged, so `position: fixed`
+    // layouts that measure against the viewport (for example a VitePress
+    // sidebar) do not shift when the scrollbar disappears.
+    if (scrollbarWidth > 0 && root && view) {
+      const computedGutter =
+        view.getComputedStyle(root).getPropertyValue('scrollbar-gutter') ?? ''
+      if (!computedGutter.includes('stable')) {
+        root.style.setProperty('scrollbar-gutter', 'stable')
+        state.gutterChanged = true
+      }
     }
     body.style.overflow = 'hidden'
+
+    if (scrollbarWidth > 0 && root && view) {
+      // With a reserved gutter the root's reported clientWidth can still grow
+      // (for example in VitePress), while the body keeps its content width.
+      // Only fall back when the body itself actually grew.
+      if (body.clientWidth > bodyClientWidthBefore) {
+        // The engine ignored `scrollbar-gutter`; fall back to compensating the
+        // body so in-flow content still keeps its width.
+        if (state.gutterChanged) {
+          if (state.previousRootScrollbarGutter) {
+            root.style.setProperty(
+              'scrollbar-gutter',
+              state.previousRootScrollbarGutter,
+              state.previousRootScrollbarGutterPriority,
+            )
+          } else {
+            root.style.removeProperty('scrollbar-gutter')
+          }
+          state.gutterChanged = false
+        }
+        const computedPadding = view.getComputedStyle(body).paddingRight ?? ''
+        const existingPadding = Number.parseFloat(computedPadding)
+        body.style.paddingRight = `${
+          (Number.isFinite(existingPadding) ? existingPadding : 0) +
+          scrollbarWidth
+        }px`
+        state.scrollbarWidthApplied = true
+      }
+      root.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
+      state.scrollbarWidthVarApplied = true
+    }
   }
   state.scrollCount++
   return makeReleaser(() => {
@@ -115,9 +164,24 @@ export function acquireBodyScrollLock(doc: Document | undefined): () => void {
     if (state.scrollCount <= 0) {
       state.scrollCount = 0
       body.style.overflow = state.previousOverflow
+      const root = doc.documentElement
+      if (state.gutterChanged) {
+        if (state.previousRootScrollbarGutter) {
+          root.style.setProperty(
+            'scrollbar-gutter',
+            state.previousRootScrollbarGutter,
+            state.previousRootScrollbarGutterPriority,
+          )
+        } else {
+          root.style.removeProperty('scrollbar-gutter')
+        }
+        state.gutterChanged = false
+      }
       if (state.scrollbarWidthApplied) {
         body.style.paddingRight = state.previousPaddingRight
-        const root = doc.documentElement
+        state.scrollbarWidthApplied = false
+      }
+      if (state.scrollbarWidthVarApplied) {
         if (state.previousScrollbarWidth) {
           root.style.setProperty(
             '--scrollbar-width',
@@ -127,7 +191,7 @@ export function acquireBodyScrollLock(doc: Document | undefined): () => void {
         } else {
           root.style.removeProperty('--scrollbar-width')
         }
-        state.scrollbarWidthApplied = false
+        state.scrollbarWidthVarApplied = false
       }
     }
   })

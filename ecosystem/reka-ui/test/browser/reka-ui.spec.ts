@@ -689,10 +689,10 @@ test.describe('Wave 2 components in a real browser', () => {
 })
 
 test.describe('Body scroll lock in a real browser', () => {
-  test('compensates a classic scrollbar width while a modal locks the body', async ({ page }) => {
+  test('reserves the scrollbar gutter so the viewport width stays stable', async ({ page }) => {
     await page.goto('/?fixture=dialog')
-    // Headless Chrome uses overlay scrollbars, so emulate a 15px classic
-    // scrollbar gutter for this check.
+    // Headless Chrome uses overlay scrollbars, so emulate a classic scrollbar
+    // whose width stays reserved while the lock is held.
     await page.evaluate(() => {
       Object.defineProperty(document.documentElement, 'clientWidth', {
         configurable: true,
@@ -704,7 +704,14 @@ test.describe('Body scroll lock in a real browser', () => {
     await expect(page.getByTestId('content')).toBeVisible()
     await expect
       .poll(() => page.evaluate(() => document.body.style.paddingRight))
-      .toBe('15px')
+      .toBe('')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('scrollbar-gutter'),
+        ),
+      )
+      .toBe('stable')
     await expect
       .poll(() =>
         page.evaluate(() =>
@@ -715,6 +722,69 @@ test.describe('Body scroll lock in a real browser', () => {
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
       .toBe('hidden')
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('content')).toHaveCount(0)
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.paddingRight))
+      .toBe('')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('scrollbar-gutter'),
+        ),
+      )
+      .toBe('')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('--scrollbar-width'),
+        ),
+      )
+      .toBe('')
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .toBe('')
+  })
+
+  test('falls back to body padding when the browser reclaims the scrollbar width', async ({ page }) => {
+    await page.goto('/?fixture=dialog')
+    await page.evaluate(() => {
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        configurable: true,
+        get: () =>
+          document.body.style.overflow === 'hidden'
+            ? window.innerWidth
+            : window.innerWidth - 15,
+      })
+      Object.defineProperty(document.body, 'clientWidth', {
+        configurable: true,
+        get: () =>
+          document.body.style.overflow === 'hidden'
+            ? window.innerWidth
+            : window.innerWidth - 15,
+      })
+    })
+    const trigger = page.getByTestId('trigger')
+    await trigger.click()
+    await expect(page.getByTestId('content')).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.paddingRight))
+      .toBe('15px')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('scrollbar-gutter'),
+        ),
+      )
+      .toBe('')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('--scrollbar-width'),
+        ),
+      )
+      .toBe('15px')
 
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('content')).toHaveCount(0)
