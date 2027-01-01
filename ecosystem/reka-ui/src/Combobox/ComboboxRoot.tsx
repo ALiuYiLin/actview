@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   ref,
   useId,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { ListboxRoot } from '../Listbox/ListboxRoot'
 import type {
@@ -52,9 +50,39 @@ export interface ComboboxRootProps
   children?: VNodeChildren | ((scope: ComboboxRootScope) => any)
 }
 
-export const ComboboxRoot = defineComponent(function ComboboxRoot(
-  props: ComboboxRootProps,
-) {
+export function ComboboxRoot(props: ComboboxRootProps) {
+  const {
+    as,
+    asChild,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    open: _open,
+    defaultOpen: _defaultOpen,
+    disabled: _disabled,
+    dir: _dir,
+    multiple: _multiple,
+    max,
+    name,
+    required,
+    highlightOnHover: _highlightOnHover,
+    loop: _loop,
+    by,
+    resetSearchTermOnBlur: _resetSearchTermOnBlur,
+    resetSearchTermOnSelect: _resetSearchTermOnSelect,
+    openOnFocus: _openOnFocus,
+    openOnClick: _openOnClick,
+    ignoreFilter: _ignoreFilter,
+    resetModelValueOnClear: _resetModelValueOnClear,
+    clearValue: _clearValue,
+    unmountOnHide: _unmountOnHide,
+    onUpdateModelValue: _onUpdateModelValue,
+    onOpenChange: _onOpenChange,
+    onHighlight,
+    onInvalid,
+    style,
+    children,
+    ...rest
+  } = props
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -271,78 +299,47 @@ export const ComboboxRoot = defineComponent(function ComboboxRoot(
     unregisterGroup,
   }
 
-  return () => {
-    const {
-      as,
-      asChild,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      open: _open,
-      defaultOpen: _defaultOpen,
-      disabled: _disabled,
-      dir: _dir,
-      multiple: _multiple,
-      max,
-      name,
-      required,
-      highlightOnHover: _highlightOnHover,
-      loop: _loop,
-      by,
-      resetSearchTermOnBlur: _resetSearchTermOnBlur,
-      resetSearchTermOnSelect: _resetSearchTermOnSelect,
-      openOnFocus: _openOnFocus,
-      openOnClick: _openOnClick,
-      ignoreFilter: _ignoreFilter,
-      resetModelValueOnClear: _resetModelValueOnClear,
-      clearValue: _clearValue,
-      unmountOnHide: _unmountOnHide,
-      onUpdateModelValue: _onUpdateModelValue,
-      onOpenChange: _onOpenChange,
-      onHighlight,
-      onInvalid,
-      style,
-      children,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? children({ open: open.value, modelValue: modelValue.value })
-        : children
-    return createElement(PopperRoot, {
-      children: (
-        <ListboxRoot
-          {...rest}
-          as={as}
-          asChild={asChild}
-          elementRef={parentElement}
-          dir={dir.value}
-          multiple={multiple.value}
-          max={max}
-          name={name}
-          required={required}
-          disabled={disabled.value}
-          highlightOnHover={highlightOnHover.value}
-          loop={loop.value}
-          by={by}
-          modelValue={modelValue.value}
-          style={mergeStyle(style, {
-            pointerEvents: open.value ? 'auto' : undefined,
-          })}
-          onUpdateModelValue={(value: any) => {
-            modelValue.value = value
-          }}
-          onHighlight={onHighlight}
-          onInvalid={onInvalid}
-        >
-          {(scope: ListboxRootScope) => {
-            listboxController = scope
-            return createElement(ComboboxRootContext.Provider, {
-              value: context,
-              children: renderedChildren,
-            })
-          }}
-        </ListboxRoot>
-      ),
-    })
-  }
-}, 'ComboboxRoot')
+  const renderedChildren = computed(() =>
+    typeof children === 'function'
+      ? children({ open: open.value, modelValue: modelValue.value })
+      : children,
+  )
+
+  return (
+    <PopperRoot>
+      <ListboxRoot
+        {...rest}
+        as={as}
+        asChild={asChild}
+        elementRef={parentElement}
+        dir={dir.value}
+        multiple={multiple.value}
+        max={max}
+        name={name}
+        required={required}
+        disabled={disabled.value}
+        highlightOnHover={highlightOnHover.value}
+        loop={loop.value}
+        by={by}
+        modelValue={modelValue.value}
+        style={mergeStyle(style, {
+          pointerEvents: open.value ? 'auto' : undefined,
+        })}
+        onUpdateModelValue={(value: any) => {
+          modelValue.value = value
+        }}
+        onHighlight={onHighlight}
+        onInvalid={onInvalid}
+      >
+        {(scope: ListboxRootScope) => {
+          listboxController = scope
+          return (
+            <ComboboxRootContext.Provider value={context}>
+              {renderedChildren.value}
+            </ComboboxRootContext.Provider>
+          )
+        }}
+      </ListboxRoot>
+    </PopperRoot>
+  )
+}

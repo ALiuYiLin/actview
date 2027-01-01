@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -18,13 +18,30 @@ export interface AvatarImageProps extends PrimitiveProps {
   onLoadingStatusChange?: (status: ImageLoadingStatus) => void
 }
 
-export const AvatarImage = defineComponent(function AvatarImage(
-  props: AvatarImageProps,
-) {
+export function AvatarImage(props: AvatarImageProps) {
+  const {
+    as = 'img',
+    asChild = false,
+    src,
+    referrerPolicy,
+    crossOrigin,
+    onLoadingStatusChange: _onLoadingStatusChange,
+    onLoad,
+    onError,
+    style,
+    children,
+    ...rest
+  } = props
   const context = useAvatarContext('AvatarImage')
   const imageLoadingStatus = ref<ImageLoadingStatus>('idle')
   const imageElement = ref<HTMLImageElement | null>(null)
   const mounted = ref(false)
+  const imageStyle = computed(() =>
+    mergeStyle(
+      style,
+      imageLoadingStatus.value === 'loaded' ? undefined : 'display:none',
+    ),
+  )
 
   const updateFromImage = (): void => {
     if (!mounted.value) return
@@ -69,42 +86,21 @@ export const AvatarImage = defineComponent(function AvatarImage(
     context.imageLoadingStatus.value = 'idle'
   })
 
-  return () => {
-    const {
-      as = 'img',
-      asChild = false,
-      src,
-      referrerPolicy,
-      crossOrigin,
-      onLoadingStatusChange: _onLoadingStatusChange,
-      onLoad,
-      onError,
-      style,
-      children,
-      ...rest
-    } = props
-    const imageStyle = mergeStyle(
-      style,
-      imageLoadingStatus.value === 'loaded'
-        ? undefined
-        : 'display:none',
-    )
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={imageElement}
-        role="img"
-        src={src}
-        referrerpolicy={referrerPolicy}
-        crossorigin={crossOrigin}
-        style={imageStyle}
-        onLoad={mergeEventHandlers(onLoad, handleLoad)}
-        onError={mergeEventHandlers(onError, handleError)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'AvatarImage')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={imageElement}
+      role="img"
+      src={src}
+      referrerpolicy={referrerPolicy}
+      crossorigin={crossOrigin}
+      style={imageStyle.value}
+      onLoad={mergeEventHandlers(onLoad, handleLoad)}
+      onError={mergeEventHandlers(onError, handleError)}
+    >
+      {children}
+    </Primitive>
+  )
+}

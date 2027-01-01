@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -22,9 +21,15 @@ export interface SelectValueProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: SelectValueScope) => any)
 }
 
-export const SelectValue = defineComponent(function SelectValue(
-  props: SelectValueProps,
-) {
+export function SelectValue(props: SelectValueProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    placeholder = '',
+    children,
+    style,
+    ...rest
+  } = props
   const root = useSelectRootContext('SelectValue')
   const elementRef = ref<HTMLElement | null>(null)
   watch(
@@ -61,40 +66,28 @@ export const SelectValue = defineComponent(function SelectValue(
   const text = computed(() =>
     selectedLabel.value.length > 0
       ? selectedLabel.value.join(', ')
-      : (props.placeholder ?? ''),
+      : (placeholder ?? ''),
   )
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      placeholder = '',
-      children,
-      style,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      style={mergeStyle(style, { pointerEvents: 'none' })}
+      data-placeholder={
+        selectedLabel.value.length > 0
+          ? undefined
+          : placeholder
+      }
+    >
+      {typeof children === 'function'
         ? children({
             selectedLabel: selectedLabel.value,
             modelValue: root.modelValue.value,
           })
-        : (children ?? text.value)
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        style={mergeStyle(style, { pointerEvents: 'none' })}
-        data-placeholder={
-          selectedLabel.value.length > 0
-            ? undefined
-            : placeholder
-        }
-      >
-        {rendered}
-      </Primitive>
-    )
-  }
-}, 'SelectValue')
+        : (children ?? text.value)}
+    </Primitive>
+  )
+}

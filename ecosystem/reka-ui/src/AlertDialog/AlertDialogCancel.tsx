@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onUnmounted,
   ref,
   watch,
@@ -10,9 +9,8 @@ import { useAlertDialogContentContext } from './AlertDialogContent'
 
 export interface AlertDialogCancelProps extends DialogCloseProps {}
 
-export const AlertDialogCancel = defineComponent(function AlertDialogCancel(
-  props: AlertDialogCancelProps,
-) {
+export function AlertDialogCancel(props: AlertDialogCancelProps) {
+  const { elementRef: externalElementRef, ...rest } = props
   const context = useAlertDialogContentContext('AlertDialogCancel')
   const elementRef = ref<HTMLElement | null>(null)
   watch(
@@ -25,20 +23,17 @@ export const AlertDialogCancel = defineComponent(function AlertDialogCancel(
   onUnmounted(() => {
     context.setCancelElement(null)
   })
-  return () => {
-    const { elementRef: externalElementRef, ...rest } = props
-    return (
-      <DialogClose
-        {...rest}
-        elementRef={(element: any) => {
-          elementRef.value = element as HTMLElement | null
-          if (typeof externalElementRef === 'function') {
-            externalElementRef(element)
-          } else if (externalElementRef) {
-            externalElementRef.value = element
-          }
-        }}
-      />
-    )
-  }
-}, 'AlertDialogCancel')
+  return (
+    <DialogClose
+      {...rest}
+      elementRef={(element: any) => {
+        elementRef.value = element as HTMLElement | null
+        if (typeof externalElementRef === 'function') {
+          externalElementRef(element)
+        } else if (externalElementRef) {
+          externalElementRef.value = element
+        }
+      }}
+    />
+  )
+}

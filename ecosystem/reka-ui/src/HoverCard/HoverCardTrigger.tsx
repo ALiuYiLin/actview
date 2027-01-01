@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -15,9 +14,20 @@ export interface HoverCardTriggerProps extends PrimitiveProps {
   reference?: ReferenceElement
 }
 
-export const HoverCardTrigger = defineComponent(function HoverCardTrigger(
-  props: HoverCardTriggerProps,
-) {
+export function HoverCardTrigger(props: HoverCardTriggerProps) {
+  const {
+    as = 'a',
+    asChild = false,
+    reference: _reference,
+    children,
+    onPointerEnter,
+    onPointerLeave,
+    onPointerUp,
+    onFocus,
+    onBlur,
+    ...rest
+  } = props
+
   const root = useHoverCardContext('HoverCardTrigger')
   const elementRef = ref<HTMLElement | null>(null)
   const openRequester = {}
@@ -56,35 +66,21 @@ export const HoverCardTrigger = defineComponent(function HoverCardTrigger(
     root.onClose()
   }
 
-  return () => {
-    const {
-      as = 'a',
-      asChild = false,
-      reference: _reference,
-      children,
-      onPointerEnter,
-      onPointerLeave,
-      onPointerUp,
-      onFocus,
-      onBlur,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        data-grace-area-trigger=""
-        data-state={root.open.value ? 'open' : 'closed'}
-        onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
-        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
-        onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'HoverCardTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      data-grace-area-trigger=""
+      data-state={root.open.value ? 'open' : 'closed'}
+      onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
+      onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
+      onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+    >
+      {children}
+    </Primitive>
+  )
+}

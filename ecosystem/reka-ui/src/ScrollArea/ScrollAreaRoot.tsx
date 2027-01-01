@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   ref,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle, setRef } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -29,9 +27,17 @@ export interface ScrollAreaRootProps extends PrimitiveProps {
   children?: VNodeChildren
 }
 
-export const ScrollAreaRoot = defineComponent(function ScrollAreaRoot(
-  props: ScrollAreaRootProps,
-) {
+export function ScrollAreaRoot(props: ScrollAreaRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    type: _type,
+    dir: _dir,
+    scrollHideDelay: _scrollHideDelay,
+    style,
+    children,
+    ...rest
+  } = props
   const type = computed<ScrollAreaType>(() => props.type ?? 'hover')
   const dir = computed<ScrollAreaDirection>(() => props.dir ?? 'ltr')
   const scrollHideDelay = computed(() => props.scrollHideDelay ?? 600)
@@ -90,37 +96,26 @@ export const ScrollAreaRoot = defineComponent(function ScrollAreaRoot(
     setRef(props.elementRef, element)
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      type: _type,
-      dir: _dir,
-      scrollHideDelay: _scrollHideDelay,
-      style,
-      children,
-      ...rest
-    } = props
-    const rootStyle = mergeStyle(style, {
+  const rootStyle = computed(() =>
+    mergeStyle(style, {
       position: 'relative',
       '--reka-scroll-area-corner-width': `${cornerWidth.value}px`,
       '--reka-scroll-area-corner-height': `${cornerHeight.value}px`,
-    })
-    const root = (
+    }),
+  )
+
+  return (
+    <ScrollAreaRootContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
         asChild={asChild}
         elementRef={setScrollArea}
         dir={dir.value}
-        style={rootStyle}
+        style={rootStyle.value}
       >
         {children}
       </Primitive>
-    )
-    return createElement(ScrollAreaRootContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'ScrollAreaRoot')
+    </ScrollAreaRootContext.Provider>
+  )
+}

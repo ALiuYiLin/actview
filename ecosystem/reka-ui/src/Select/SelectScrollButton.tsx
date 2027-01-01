@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -71,25 +70,27 @@ function useScrollButton(side: ScrollSide, content: SelectContentContextValue) {
   }
 }
 
-function createScrollButton(side: ScrollSide, name: string) {
-  return defineComponent(function SelectScrollButton(
-    props: PrimitiveProps,
-  ) {
-    const content = useSelectContentContext()
-    const scroll = useScrollButton(side, content as SelectContentContextValue)
-    return () => {
-      if (!scroll.canScroll.value) return null
-      const {
-        as = 'div',
-        asChild = false,
-        children,
-        onPointerDown,
-        onPointerMove,
-        onPointerLeave,
-        style,
-        ...rest
-      } = props
-      return (
+export interface SelectScrollUpButtonProps extends PrimitiveProps {}
+export interface SelectScrollDownButtonProps extends PrimitiveProps {}
+
+export function SelectScrollUpButton(
+  props: SelectScrollUpButtonProps,
+) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    onPointerDown,
+    onPointerMove,
+    onPointerLeave,
+    style,
+    ...rest
+  } = props
+  const content = useSelectContentContext()
+  const scroll = useScrollButton('up', content as SelectContentContextValue)
+  return (
+    <>
+      {scroll.canScroll.value ? (
         <Primitive
           {...rest}
           as={as}
@@ -111,19 +112,54 @@ function createScrollButton(side: ScrollSide, name: string) {
         >
           {children}
         </Primitive>
-      )
-    }
-  }, name)
+      ) : null}
+    </>
+  )
 }
 
-export const SelectScrollUpButton = createScrollButton(
-  'up',
-  'SelectScrollUpButton',
-)
-export const SelectScrollDownButton = createScrollButton(
-  'down',
-  'SelectScrollDownButton',
-)
-
-export interface SelectScrollUpButtonProps extends PrimitiveProps {}
-export interface SelectScrollDownButtonProps extends PrimitiveProps {}
+export function SelectScrollDownButton(
+  props: SelectScrollDownButtonProps,
+) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    onPointerDown,
+    onPointerMove,
+    onPointerLeave,
+    style,
+    ...rest
+  } = props
+  const content = useSelectContentContext()
+  const scroll = useScrollButton(
+    'down',
+    content as SelectContentContextValue,
+  )
+  return (
+    <>
+      {scroll.canScroll.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          aria-hidden="true"
+          style={mergeStyle(style, { flexShrink: 0 })}
+          onPointerDown={mergeEventHandlers(
+            onPointerDown,
+            scroll.handlePointerDown,
+          )}
+          onPointerMove={mergeEventHandlers(
+            onPointerMove,
+            scroll.handlePointerMove,
+          )}
+          onPointerLeave={mergeEventHandlers(
+            onPointerLeave,
+            scroll.handlePointerLeave,
+          )}
+        >
+          {children}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}

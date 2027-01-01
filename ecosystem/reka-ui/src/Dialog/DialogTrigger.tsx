@@ -1,4 +1,3 @@
-import { defineComponent } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -8,9 +7,15 @@ export interface DialogTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const DialogTrigger = defineComponent(function DialogTrigger(
-  props: DialogTriggerProps,
-) {
+export function DialogTrigger(props: DialogTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled,
+    children,
+    onClick,
+    ...rest
+  } = props
   const context = useDialogContext('DialogTrigger')
   const setTrigger = (element: any): void => {
     context.triggerElement.value = element as HTMLElement | null
@@ -24,30 +29,20 @@ export const DialogTrigger = defineComponent(function DialogTrigger(
     void event
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled,
-      children,
-      onClick,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={setTrigger}
-        disabled={disabled || undefined}
-        aria-haspopup="dialog"
-        aria-expanded={context.open.value}
-        aria-controls={context.open.value ? context.contentId.value : undefined}
-        data-state={context.open.value ? 'open' : 'closed'}
-        onClick={mergeEventHandlers(handleOpen, onClick)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'DialogTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={setTrigger}
+      disabled={disabled || undefined}
+      aria-haspopup="dialog"
+      aria-expanded={context.open.value}
+      aria-controls={context.open.value ? context.contentId.value : undefined}
+      data-state={context.open.value ? 'open' : 'closed'}
+      onClick={mergeEventHandlers(handleOpen, onClick)}
+    >
+      {children}
+    </Primitive>
+  )
+}

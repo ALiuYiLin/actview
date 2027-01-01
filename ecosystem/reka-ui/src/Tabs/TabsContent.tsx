@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   watch,
 } from 'actview'
@@ -18,9 +17,18 @@ export interface TabsContentProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export const TabsContent = defineComponent(function TabsContent(
-  props: TabsContentProps,
-) {
+export function TabsContent(props: TabsContentProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    value: _value,
+    forceMount = false,
+    id: _id,
+    style,
+    children,
+    ...rest
+  } = props
+
   const context = useTabsContext('TabsContent')
   const selected = computed(() =>
     sameTabValue(context.modelValue.value, props.value),
@@ -57,40 +65,29 @@ export const TabsContent = defineComponent(function TabsContent(
   )
   onBeforeUnmount(unregisterId)
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      value: _value,
-      forceMount = false,
-      id: _id,
-      style,
-      children,
-      ...rest
-    } = props
-    const present = forceMount || selected.value
-    const showChildren =
-      forceMount || !context.unmountOnHide.value || selected.value
-    const panelStyle = mergeStyle(
-      style,
-      present ? undefined : { display: 'none' },
-    )
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        id={resolvedId.value}
-        role="tabpanel"
-        aria-labelledby={triggerId.value}
-        data-state={selected.value ? 'active' : 'inactive'}
-        data-orientation={context.orientation.value}
-        tabIndex={0}
-        hidden={!present}
-        style={panelStyle}
-      >
-        {showChildren ? children : null}
-      </Primitive>
-    )
-  }
-}, 'TabsContent')
+  const present = computed(() => forceMount || selected.value)
+  const showChildren = computed(
+    () => forceMount || !context.unmountOnHide.value || selected.value,
+  )
+  const panelStyle = computed(() =>
+    mergeStyle(style, present.value ? undefined : { display: 'none' }),
+  )
+
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      id={resolvedId.value}
+      role="tabpanel"
+      aria-labelledby={triggerId.value}
+      data-state={selected.value ? 'active' : 'inactive'}
+      data-orientation={context.orientation.value}
+      tabIndex={0}
+      hidden={!present.value}
+      style={panelStyle.value}
+    >
+      {showChildren.value ? children : null}
+    </Primitive>
+  )
+}

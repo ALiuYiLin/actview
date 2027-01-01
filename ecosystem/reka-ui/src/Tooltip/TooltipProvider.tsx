@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { TooltipProviderContext } from './context'
 import type { TooltipProviderContextValue } from './context'
@@ -22,9 +20,7 @@ export interface TooltipProviderProps {
   children?: VNodeChildren
 }
 
-export const TooltipProvider = defineComponent(function TooltipProvider(
-  props: TooltipProviderProps,
-) {
+export function TooltipProvider(props: TooltipProviderProps) {
   const isOpenDelayed = ref(true)
   let skipTimer: number | undefined
   const clearSkipTimer = (): void => {
@@ -62,9 +58,9 @@ export const TooltipProvider = defineComponent(function TooltipProvider(
     content: computed(() => props.content),
   }
 
-  return () =>
-    createElement(TooltipProviderContext.Provider, {
-      value: context,
-      children: props.children,
-    })
-}, 'TooltipProvider')
+  return (
+    <TooltipProviderContext.Provider value={context}>
+      {props.children}
+    </TooltipProviderContext.Provider>
+  )
+}

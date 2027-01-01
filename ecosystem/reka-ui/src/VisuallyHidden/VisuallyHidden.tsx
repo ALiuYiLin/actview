@@ -1,4 +1,4 @@
-import { defineComponent } from 'actview'
+import { computed } from 'actview'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -12,18 +12,16 @@ export interface VisuallyHiddenProps extends PrimitiveProps {
   feature?: 'focusable' | 'fully-hidden'
 }
 
-export const VisuallyHidden = defineComponent(function VisuallyHidden(
-  props: VisuallyHiddenProps,
-) {
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      feature = 'focusable',
-      children,
-      style,
-      ...rest
-    } = props
+export function VisuallyHidden(props: VisuallyHiddenProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    feature = 'focusable',
+    children,
+    style,
+    ...rest
+  } = props
+  const attrs = computed<Record<string, any>>(() => {
     const attrs: Record<string, any> = {
       ...rest,
       style: mergeStyle(style, VISUALLY_HIDDEN_STYLE),
@@ -43,10 +41,11 @@ export const VisuallyHidden = defineComponent(function VisuallyHidden(
       attrs['data-hidden'] = ''
       attrs.tabIndex = -1
     }
-    return (
-      <Primitive {...attrs} as={as} asChild={asChild}>
-        {children}
-      </Primitive>
-    )
-  }
-}, 'VisuallyHidden')
+    return attrs
+  })
+  return (
+    <Primitive {...attrs.value} as={as} asChild={asChild}>
+      {children}
+    </Primitive>
+  )
+}

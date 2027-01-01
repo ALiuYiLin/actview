@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue, containsValue } from '../internal/equality'
 import { Primitive } from '../internal/primitive'
@@ -24,9 +22,16 @@ export interface AccordionItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: AccordionItemScope) => any)
 }
 
-export const AccordionItem = defineComponent(function AccordionItem(
-  props: AccordionItemProps,
-) {
+export function AccordionItem(props: AccordionItemProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    value: _value,
+    disabled: _disabled,
+    unmountOnHide: _unmountOnHide,
+    children,
+    ...rest
+  } = props
   const root = useAccordionRootContext('AccordionItem')
   const open = computed(() => {
     if (root.isSingle.value) {
@@ -56,19 +61,8 @@ export const AccordionItem = defineComponent(function AccordionItem(
     generatedContentId,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      value: _value,
-      disabled: _disabled,
-      unmountOnHide: _unmountOnHide,
-      children,
-      ...rest
-    } = props
-    const content =
-      typeof children === 'function' ? children({ open: open.value }) : children
-    const rootNode = (
+  return (
+    <AccordionItemContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -77,12 +71,10 @@ export const AccordionItem = defineComponent(function AccordionItem(
         data-disabled={disabled.value ? '' : undefined}
         data-orientation={root.orientation.value}
       >
-        {content}
+        {typeof children === 'function'
+          ? children({ open: open.value })
+          : children}
       </Primitive>
-    )
-    return createElement(AccordionItemContext.Provider, {
-      value: context,
-      children: rootNode,
-    })
-  }
-}, 'AccordionItem')
+    </AccordionItemContext.Provider>
+  )
+}

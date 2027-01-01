@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
 } from 'actview'
@@ -14,9 +13,14 @@ export interface PopoverAnchorProps extends PrimitiveProps {
   reference?: ReferenceElement
 }
 
-export const PopoverAnchor = defineComponent(function PopoverAnchor(
-  props: PopoverAnchorProps,
-) {
+export function PopoverAnchor(props: PopoverAnchorProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    reference: _reference,
+    children,
+    ...rest
+  } = props
   const context = usePopoverContext('PopoverAnchor')
   context.hasCustomAnchor.value = true
   const elementRef = ref<HTMLElement | null>(null)
@@ -24,23 +28,14 @@ export const PopoverAnchor = defineComponent(function PopoverAnchor(
   onBeforeUnmount(() => {
     context.hasCustomAnchor.value = false
   })
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      reference: _reference,
-      children,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'PopoverAnchor')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+    >
+      {children}
+    </Primitive>
+  )
+}

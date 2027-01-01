@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useId,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -29,9 +27,7 @@ export interface TooltipRootProps {
   children?: VNodeChildren | ((scope: TooltipRootScope) => any)
 }
 
-export const TooltipRoot = defineComponent(function TooltipRoot(
-  props: TooltipRootProps,
-) {
+export function TooltipRoot(props: TooltipRootProps) {
   const provider = useTooltipProviderContext('TooltipRoot')
   const open = useControllableState<boolean>({
     value: () => props.open,
@@ -170,14 +166,13 @@ export const TooltipRoot = defineComponent(function TooltipRoot(
     generatedContentId,
   }
 
-  return () => {
-    const content =
-      typeof props.children === 'function'
-        ? props.children({ open: open.value })
-        : props.children
-    return createElement(TooltipContext.Provider, {
-      value: context,
-      children: createElement(PopperRoot, { children: content }),
-    })
-  }
-}, 'TooltipRoot')
+  return (
+    <TooltipContext.Provider value={context}>
+      <PopperRoot>
+        {typeof props.children === 'function'
+          ? props.children({ open: open.value })
+          : props.children}
+      </PopperRoot>
+    </TooltipContext.Provider>
+  )
+}

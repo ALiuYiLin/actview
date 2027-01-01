@@ -1,4 +1,4 @@
-import { defineComponent, Teleport } from 'actview'
+import { Teleport } from 'actview'
 
 export interface ToastPortalProps {
   /** The target to portal to. Defaults to `body`. */
@@ -8,12 +8,11 @@ export interface ToastPortalProps {
   children?: any
 }
 
-export const ToastPortal = defineComponent(function ToastPortal(
-  props: ToastPortalProps,
-) {
-  return () => (
-    <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
-      {props.children}
+export function ToastPortal(props: ToastPortalProps) {
+  const { to, disabled, children } = props
+  return (
+    <Teleport to={disabled ? null : (to ?? 'body')}>
+      {children}
     </Teleport>
   )
-}, 'ToastPortal')
+}

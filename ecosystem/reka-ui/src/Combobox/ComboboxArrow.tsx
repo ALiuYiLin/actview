@@ -1,4 +1,4 @@
-import { defineComponent } from 'actview'
+import { computed } from 'actview'
 import { PopperArrow } from '../internal/popper'
 import type { PopperArrowProps } from '../internal/popper'
 import {
@@ -8,15 +8,20 @@ import {
 
 export interface ComboboxArrowProps extends PopperArrowProps {}
 
-export const ComboboxArrow = defineComponent(function ComboboxArrow(
-  props: ComboboxArrowProps,
-) {
+export function ComboboxArrow(props: ComboboxArrowProps) {
   const root = useComboboxRootContext('ComboboxArrow')
   const content = useComboboxContentContext('ComboboxArrow')
-  return () => {
-    if (!root.open.value || !content || content.position.value !== 'popper') {
-      return null
-    }
-    return <PopperArrow width={10} height={5} as="svg" {...props} />
-  }
-}, 'ComboboxArrow')
+  const shouldRender = computed(
+    () =>
+      root.open.value &&
+      !!content &&
+      content.position.value === 'popper',
+  )
+  return (
+    <>
+      {shouldRender.value ? (
+        <PopperArrow width={10} height={5} as="svg" {...props} />
+      ) : null}
+    </>
+  )
+}

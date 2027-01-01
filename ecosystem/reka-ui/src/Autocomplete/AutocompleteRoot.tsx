@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { ComboboxRoot } from '../Combobox/ComboboxRoot'
 import type { ComboboxRootScope } from '../Combobox/ComboboxRoot'
@@ -43,9 +41,28 @@ export interface AutocompleteRootProps {
   [key: string]: any
 }
 
-export const AutocompleteRoot = defineComponent(function AutocompleteRoot(
-  props: AutocompleteRootProps,
-) {
+export function AutocompleteRoot(props: AutocompleteRootProps) {
+  const {
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    open,
+    defaultOpen,
+    disabled,
+    dir,
+    name,
+    required,
+    resetSearchTermOnBlur,
+    openOnFocus,
+    openOnClick,
+    ignoreFilter,
+    highlightOnHover,
+    loop,
+    onUpdateModelValue: _onUpdateModelValue,
+    onOpenChange,
+    onHighlight,
+    children,
+    ...rest
+  } = props
   const modelValue = useControllableState<string>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue ?? '',
@@ -71,65 +88,39 @@ export const AutocompleteRoot = defineComponent(function AutocompleteRoot(
 
   const context: AutocompleteRootContextValue = { modelValue }
 
-  return () => {
-    const {
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      open,
-      defaultOpen,
-      disabled,
-      dir,
-      name,
-      required,
-      resetSearchTermOnBlur,
-      openOnFocus,
-      openOnClick,
-      ignoreFilter,
-      highlightOnHover,
-      loop,
-      onUpdateModelValue: _onUpdateModelValue,
-      onOpenChange,
-      onHighlight,
-      children,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? (scope: ComboboxRootScope) =>
-            children({
-              open: scope.open,
-              modelValue: modelValue.value,
-            })
-        : children
-    return createElement(AutocompleteRootContext.Provider, {
-      value: context,
-      children: (
-        <ComboboxRoot
-          {...rest}
-          open={open}
-          defaultOpen={defaultOpen}
-          disabled={disabled}
-          dir={dir}
-          name={name}
-          required={required}
-          resetSearchTermOnBlur={resetSearchTermOnBlur === true}
-          resetSearchTermOnSelect={false}
-          openOnFocus={openOnFocus}
-          openOnClick={openOnClick}
-          ignoreFilter={ignoreFilter}
-          highlightOnHover={highlightOnHover !== false}
-          loop={loop}
-          resetModelValueOnClear
-          modelValue={contextModelValue.value}
-          onUpdateModelValue={(value: any) => {
-            contextModelValue.value = value
-          }}
-          onOpenChange={onOpenChange}
-          onHighlight={onHighlight}
-        >
-          {renderedChildren}
-        </ComboboxRoot>
-      ),
-    })
-  }
-}, 'AutocompleteRoot')
+  return (
+    <AutocompleteRootContext.Provider value={context}>
+      <ComboboxRoot
+        {...rest}
+        open={open}
+        defaultOpen={defaultOpen}
+        disabled={disabled}
+        dir={dir}
+        name={name}
+        required={required}
+        resetSearchTermOnBlur={resetSearchTermOnBlur === true}
+        resetSearchTermOnSelect={false}
+        openOnFocus={openOnFocus}
+        openOnClick={openOnClick}
+        ignoreFilter={ignoreFilter}
+        highlightOnHover={highlightOnHover !== false}
+        loop={loop}
+        resetModelValueOnClear
+        modelValue={contextModelValue.value}
+        onUpdateModelValue={(value: any) => {
+          contextModelValue.value = value
+        }}
+        onOpenChange={onOpenChange}
+        onHighlight={onHighlight}
+      >
+        {typeof children === 'function'
+          ? (scope: ComboboxRootScope) =>
+              children({
+                open: scope.open,
+                modelValue: modelValue.value,
+              })
+          : children}
+      </ComboboxRoot>
+    </AutocompleteRootContext.Provider>
+  )
+}

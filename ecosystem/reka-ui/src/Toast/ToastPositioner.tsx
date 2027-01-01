@@ -1,4 +1,4 @@
-import { computed, defineComponent } from 'actview'
+import { computed } from 'actview'
 import type { ReferenceElement } from '@floating-ui/dom'
 import { PopperContent, PopperRoot } from '../internal/popper'
 import type { PopperContentProps } from '../internal/popper'
@@ -29,9 +29,8 @@ const DEFAULTS: Record<string, any> = {
   dir: 'ltr',
 }
 
-export const ToastPositioner = defineComponent(function ToastPositioner(
-  props: ToastPositionerProps,
-) {
+export function ToastPositioner(props: ToastPositionerProps) {
+  const { children } = props
   const resolvedProps = computed(() => {
     const fromToast = (props.toast?.positionerProps ?? {}) as Record<string, any>
     const own = props as Record<string, any>
@@ -49,16 +48,16 @@ export const ToastPositioner = defineComponent(function ToastPositioner(
 
   const anchor = computed(() => props.anchor ?? props.toast?.positionerProps?.anchor ?? undefined)
 
-  return () => (
+  return (
     <ToastPositionerContext.Provider value={{}}>
       <PopperRoot>
         <PopperContent
           {...resolvedProps.value}
           reference={anchor.value as ReferenceElement | undefined}
         >
-          {props.children}
+          {children}
         </PopperContent>
       </PopperRoot>
     </ToastPositionerContext.Provider>
   )
-}, 'ToastPositioner')
+}

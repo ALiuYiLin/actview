@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   useId,
   watch,
 } from 'actview'
@@ -12,38 +11,34 @@ export interface SelectLabelProps extends PrimitiveProps {
   for?: string
 }
 
-export const SelectLabel = defineComponent(function SelectLabel(
-  props: SelectLabelProps,
-) {
+export function SelectLabel(props: SelectLabelProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    id,
+    children,
+    ...rest
+  } = props
   const group = useSelectGroupContext()
   const generatedId = useId()
   const resolvedId = computed(
-    () => props.id ?? group?.id.value ?? generatedId,
+    () => id ?? group?.id.value ?? generatedId,
   )
   watch(
     resolvedId,
-    (id) => {
-      if (group) group.id.value = id
+    (value) => {
+      if (group) group.id.value = value
     },
     { immediate: true, flush: 'sync' },
   )
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      id: _id,
-      children,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        id={resolvedId.value}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SelectLabel')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      id={resolvedId.value}
+    >
+      {children}
+    </Primitive>
+  )
+}

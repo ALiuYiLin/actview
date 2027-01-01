@@ -1,4 +1,4 @@
-import { defineComponent, onBeforeUnmount, onMounted, ref } from 'actview'
+import { onBeforeUnmount, onMounted, ref } from 'actview'
 import { VisuallyHidden } from '../VisuallyHidden'
 import { injectToastProviderContext } from './context'
 
@@ -13,9 +13,8 @@ export interface ToastAnnounceProps {
  * animation frames (to make NVDA announce it) or after one second, whichever
  * comes first, mirroring the upstream implementation.
  */
-export const ToastAnnounce = defineComponent(function ToastAnnounce(
-  props: ToastAnnounceProps,
-) {
+export function ToastAnnounce(props: ToastAnnounceProps) {
+  const { role, ariaLive, children } = props
   const providerContext = injectToastProviderContext('ToastAnnounce')
   const isAnnounced = ref(false)
   const renderAnnounceText = ref(false)
@@ -47,14 +46,17 @@ export const ToastAnnounce = defineComponent(function ToastAnnounce(
     }
   })
 
-  return () => {
-    if (!isAnnounced.value && !renderAnnounceText.value) return null
-    return (
-      <VisuallyHidden role={props.role} aria-live={props.ariaLive}>
-        {providerContext.label.value}
-        {' '}
-        {props.children}
-      </VisuallyHidden>
-    )
-  }
-}, 'ToastAnnounce')
+  return (
+    <>
+      {!isAnnounced.value && !renderAnnounceText.value
+        ? null
+        : (
+            <VisuallyHidden role={role} aria-live={ariaLive}>
+              {providerContext.label.value}
+              {' '}
+              {children}
+            </VisuallyHidden>
+          )}
+    </>
+  )
+}

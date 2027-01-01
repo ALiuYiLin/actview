@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   shallowRef,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { focusElement } from '../internal/dom'
 import { getFormInputDescriptors } from '../internal/form'
@@ -85,9 +83,38 @@ export interface SliderRootProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: SliderRootScope) => any)
 }
 
-export const SliderRoot = defineComponent(function SliderRoot(
-  props: SliderRootProps,
-) {
+export function SliderRoot(props: SliderRootProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    value: _value,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    disabled: _disabled,
+    orientation: _orientation,
+    dir: _dir,
+    inverted: _inverted,
+    min: _min,
+    max: _max,
+    step: _step,
+    stepMultiplier: _stepMultiplier,
+    minStepsBetweenThumbs: _minStepsBetweenThumbs,
+    thumbAlignment: _thumbAlignment,
+    name,
+    required,
+    getValueText: _getValueText,
+    onUpdateModelValue: _onUpdateModelValue,
+    onValueCommit: _onValueCommit,
+    children,
+    style,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    onLostPointerCapture,
+    onKeyDown,
+    ...rest
+  } = props
   const resolvedControlledValue = (): number[] | null | undefined =>
     props.value !== undefined ? props.value : props.modelValue
 
@@ -529,88 +556,54 @@ export const SliderRoot = defineComponent(function SliderRoot(
     getValueText: (value, index) => props.getValueText?.(value, index),
   }
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      value: _value,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      disabled: _disabled,
-      orientation: _orientation,
-      dir: _dir,
-      inverted: _inverted,
-      min: _min,
-      max: _max,
-      step: _step,
-      stepMultiplier: _stepMultiplier,
-      minStepsBetweenThumbs: _minStepsBetweenThumbs,
-      thumbAlignment: _thumbAlignment,
+  const hiddenInputs = computed(() => {
+    const inputs: any[] = []
+    if (!name) return inputs
+    const descriptors = getFormInputDescriptors(
       name,
-      required,
-      getValueText: _getValueText,
-      onUpdateModelValue: _onUpdateModelValue,
-      onValueCommit: _onValueCommit,
-      children,
-      style,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
-      onLostPointerCapture,
-      onKeyDown,
-      ...rest
-    } = props
-
-    const rawValue = modelValue.value
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: rawValue, value: rawValue })
-        : children
-
-    const hiddenInputs: any[] = []
-    if (name) {
-      const descriptors = getFormInputDescriptors(
-        name,
-        currentModelValue.value,
-      )
-      if (descriptors.length === 0 && required) {
-        descriptors.push({ name, value: '' })
-      }
-      for (const descriptor of descriptors) {
-        hiddenInputs.push(
-          <Primitive
-            as="input"
-            type="number"
-            name={descriptor.name}
-            value={descriptor.value == null ? '' : String(descriptor.value)}
-            step={step.value}
-            disabled={disabled.value}
-            required={required === true}
-            tabIndex={-1}
-            aria-hidden="true"
-            data-hidden=""
-            style={VISUALLY_HIDDEN_STYLE}
-          />,
-        )
-      }
+      currentModelValue.value,
+    )
+    if (descriptors.length === 0 && required) {
+      descriptors.push({ name, value: '' })
     }
+    for (const descriptor of descriptors) {
+      inputs.push(
+        <Primitive
+          as="input"
+          type="number"
+          name={descriptor.name}
+          value={descriptor.value == null ? '' : String(descriptor.value)}
+          step={step.value}
+          disabled={disabled.value}
+          required={required === true}
+          tabIndex={-1}
+          aria-hidden="true"
+          data-hidden=""
+          style={VISUALLY_HIDDEN_STYLE}
+        />,
+      )
+    }
+    return inputs
+  })
 
+  const thumbTransform = computed(() => {
+    const orientationValue = orientation.value
     const info = getSliderOrientationInfo(
-      orientation.value,
+      orientationValue,
       dir.value,
       inverted.value,
     )
-    const thumbTransform =
-      orientation.value === 'horizontal'
-        ? info.startEdge !== 'left' && thumbAlignment.value === 'overflow'
-          ? 'translateX(50%)'
-          : 'translateX(-50%)'
-        : info.startEdge === 'top' && thumbAlignment.value === 'overflow'
-          ? 'translateY(-50%)'
-          : 'translateY(50%)'
+    return orientationValue === 'horizontal'
+      ? info.startEdge !== 'left' && thumbAlignment.value === 'overflow'
+        ? 'translateX(50%)'
+        : 'translateX(-50%)'
+      : info.startEdge === 'top' && thumbAlignment.value === 'overflow'
+        ? 'translateY(-50%)'
+        : 'translateY(50%)'
+  })
 
-    const root = (
+  return (
+    <SliderRootContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -622,7 +615,7 @@ export const SliderRoot = defineComponent(function SliderRoot(
         data-disabled={disabled.value ? '' : undefined}
         aria-disabled={disabled.value ? true : undefined}
         style={mergeStyle(style, {
-          '--reka-slider-thumb-transform': thumbTransform,
+          '--reka-slider-thumb-transform': thumbTransform.value,
         })}
         onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
         onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
@@ -637,14 +630,11 @@ export const SliderRoot = defineComponent(function SliderRoot(
         )}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
       >
-        {rendered}
-        {hiddenInputs}
+        {typeof children === 'function'
+          ? children({ modelValue: modelValue.value, value: modelValue.value })
+          : children}
+        {hiddenInputs.value}
       </Primitive>
-    )
-
-    return createElement(SliderRootContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'SliderRoot')
+    </SliderRootContext.Provider>
+  )
+}

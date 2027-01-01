@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   ref,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { mergeEventHandlers } from '../internal/merge'
@@ -41,9 +39,26 @@ export interface SwitchRootProps<
     | ((scope: SwitchRootScope<TrueValue, FalseValue>) => any)
 }
 
-export const SwitchRoot = defineComponent(function SwitchRoot(
-  props: SwitchRootProps<any, any>,
-) {
+export function SwitchRoot(props: SwitchRootProps<any, any>) {
+  const {
+    as = 'button',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    trueValue: _trueValue,
+    falseValue: _falseValue,
+    disabled: _disabled,
+    value = 'on',
+    name,
+    required,
+    id,
+    onUpdateModelValue: _onUpdateModelValue,
+    children,
+    onClick,
+    onKeyDown,
+    ...rest
+  } = props
+
   const trueValue = computed(() =>
     props.trueValue !== undefined ? props.trueValue : true,
   )
@@ -88,30 +103,8 @@ export const SwitchRoot = defineComponent(function SwitchRoot(
 
   const context: SwitchContextValue = { checked, disabled, toggleCheck }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      trueValue: _trueValue,
-      falseValue: _falseValue,
-      disabled: _disabled,
-      value = 'on',
-      name,
-      required,
-      id,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      onClick,
-      onKeyDown,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: model.value, checked: checked.value })
-        : children
-    const root = (
+  return (
+    <SwitchContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -127,25 +120,19 @@ export const SwitchRoot = defineComponent(function SwitchRoot(
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({ modelValue: model.value, checked: checked.value })
+          : children}
       </Primitive>
-    )
-    const providerChildren: any[] = [root]
-    if (name) {
-      providerChildren.push(
+      {name ? (
         <HiddenInput
           name={name}
           value={value}
           checked={checked.value}
           disabled={disabled.value}
           required={required === true}
-        />,
-      )
-    }
-    return createElement(SwitchContext.Provider, {
-      value: context,
-      children:
-        providerChildren.length === 1 ? providerChildren[0] : providerChildren,
-    })
-  }
-}, 'SwitchRoot')
+        />
+      ) : null}
+    </SwitchContext.Provider>
+  )
+}

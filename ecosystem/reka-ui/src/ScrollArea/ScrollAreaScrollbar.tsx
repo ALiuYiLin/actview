@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   onUnmounted,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import type { PrimitiveProps } from '../internal/primitive'
 import {
@@ -30,9 +28,13 @@ export interface ScrollAreaScrollbarProps extends PrimitiveProps {
   children?: VNodeChildren
 }
 
-export const ScrollAreaScrollbar = defineComponent(function ScrollAreaScrollbar(
-  props: ScrollAreaScrollbarProps,
-) {
+export function ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) {
+  const {
+    orientation: _orientation,
+    forceMount: _forceMount,
+    children,
+    ...rest
+  } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaScrollbar')
   const orientation = computed<ScrollAreaOrientation>(
     () => props.orientation ?? 'vertical',
@@ -72,50 +74,50 @@ export const ScrollAreaScrollbar = defineComponent(function ScrollAreaScrollbar(
     forceMount,
   }
 
-  return () => {
-    const {
-      orientation: _orientation,
-      forceMount: _forceMount,
-      children,
-      ...rest
-    } = props
+  const mode = computed(() => {
     const type = rootContext.type.value
     const mount = forceMount.value
-    let mode: any = null
     if (type === 'hover') {
-      mode = (
+      return (
         <ScrollAreaScrollbarHover {...rest} forceMount={mount}>
           {children}
         </ScrollAreaScrollbarHover>
       )
-    } else if (type === 'scroll') {
-      mode = (
+    }
+    if (type === 'scroll') {
+      return (
         <ScrollAreaScrollbarScroll {...rest} forceMount={mount}>
           {children}
         </ScrollAreaScrollbarScroll>
       )
-    } else if (type === 'glimpse') {
-      mode = (
+    }
+    if (type === 'glimpse') {
+      return (
         <ScrollAreaScrollbarGlimpse {...rest} forceMount={mount}>
           {children}
         </ScrollAreaScrollbarGlimpse>
       )
-    } else if (type === 'auto') {
-      mode = (
+    }
+    if (type === 'auto') {
+      return (
         <ScrollAreaScrollbarAuto {...rest} forceMount={mount}>
           {children}
         </ScrollAreaScrollbarAuto>
       )
-    } else if (type === 'always') {
-      mode = (
+    }
+    if (type === 'always') {
+      return (
         <ScrollAreaScrollbarVisible {...rest} data-state="visible">
           {children}
         </ScrollAreaScrollbarVisible>
       )
     }
-    return createElement(ScrollAreaScrollbarContext.Provider, {
-      value: context,
-      children: mode,
-    })
-  }
-}, 'ScrollAreaScrollbar')
+    return null
+  })
+
+  return (
+    <ScrollAreaScrollbarContext.Provider value={context}>
+      {mode.value}
+    </ScrollAreaScrollbarContext.Provider>
+  )
+}

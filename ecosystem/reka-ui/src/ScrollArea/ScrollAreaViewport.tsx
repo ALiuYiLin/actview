@@ -1,4 +1,4 @@
-import { defineComponent, ref } from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle, setRef } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -19,9 +19,17 @@ const HIDE_NATIVE_SCROLLBARS = [
   '[data-reka-scroll-area-viewport]::-webkit-scrollbar{display:none;}',
 ].join('')
 
-export const ScrollAreaViewport = defineComponent(function ScrollAreaViewport(
-  props: ScrollAreaViewportProps,
-) {
+export function ScrollAreaViewport(props: ScrollAreaViewportProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    nonce,
+    style,
+    children,
+    tabIndex: _tabIndex,
+    tabindex: _tabindex,
+    ...rest
+  } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaViewport')
   const viewportElement = ref<HTMLElement | null>(null)
   const contentElement = ref<HTMLElement | null>(null)
@@ -38,55 +46,46 @@ export const ScrollAreaViewport = defineComponent(function ScrollAreaViewport(
     rootContext.onContentChange(element)
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      nonce,
-      style,
-      children,
-      tabIndex: _tabIndex,
-      tabindex: _tabindex,
-      ...rest
-    } = props
-    const tabIndex =
+  const tabIndex = computed(() =>
       'tabindex' in props
         ? props.tabindex
         : 'tabIndex' in props
           ? props.tabIndex
-          : 0
-    const viewportStyle = mergeStyle(style, {
+          : 0,
+  )
+  const viewportStyle = computed(() =>
+    mergeStyle(style, {
       overflowX: rootContext.scrollbarXEnabled.value ? 'scroll' : 'hidden',
       overflowY: rootContext.scrollbarYEnabled.value ? 'scroll' : 'hidden',
-    })
-    const contentStyle = {
-      minWidth: rootContext.scrollbarXEnabled.value ? 'fit-content' : undefined,
-    }
+    }),
+  )
+  const contentStyle = computed(() => ({
+    minWidth: rootContext.scrollbarXEnabled.value ? 'fit-content' : undefined,
+  }))
 
-    return (
-      <>
+  return (
+    <>
+      <Primitive
+        {...rest}
+        as="div"
+        asChild={false}
+        elementRef={setViewportElement}
+        data-reka-scroll-area-viewport=""
+        tabindex={tabIndex.value}
+        style={viewportStyle.value}
+      >
         <Primitive
-          {...rest}
-          as="div"
-          asChild={false}
-          elementRef={setViewportElement}
-          data-reka-scroll-area-viewport=""
-          tabindex={tabIndex}
-          style={viewportStyle}
+          as={as}
+          asChild={asChild}
+          elementRef={setContentElement}
+          style={contentStyle.value}
         >
-          <Primitive
-            as={as}
-            asChild={asChild}
-            elementRef={setContentElement}
-            style={contentStyle}
-          >
-            {children}
-          </Primitive>
+          {children}
         </Primitive>
-        <Primitive as="style" nonce={nonce}>
-          {HIDE_NATIVE_SCROLLBARS}
-        </Primitive>
-      </>
-    )
-  }
-}, 'ScrollAreaViewport')
+      </Primitive>
+      <Primitive as="style" nonce={nonce}>
+        {HIDE_NATIVE_SCROLLBARS}
+      </Primitive>
+    </>
+  )
+}

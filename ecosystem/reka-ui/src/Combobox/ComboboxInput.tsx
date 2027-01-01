@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -39,27 +38,45 @@ const FILTER_NAVIGATION_KEYS = new Set([
   'End',
 ])
 
-export const ComboboxInput = defineComponent(function ComboboxInput(
-  props: ComboboxInputProps,
-) {
+export function ComboboxInput(props: ComboboxInputProps) {
+  const {
+    as = 'input',
+    asChild = false,
+    modelValue,
+    defaultValue,
+    autoFocus,
+    disabled: disabledProp,
+    displayValue,
+    focusOnOpen,
+    onUpdateModelValue,
+    children,
+    onInput,
+    onKeyDown,
+    onFocus,
+    onClick,
+    onBlur,
+    onCompositionStart,
+    onCompositionEnd,
+    ...rest
+  } = props
   const root = useComboboxRootContext('ComboboxInput')
   const listbox = useListboxRootContext('ComboboxInput')
   const elementRef = ref<HTMLElement | null>(null)
   const isComposing = ref(false)
   const displayedLabel = ref<string | undefined>(undefined)
   const inputModel = useControllableState<string>({
-    value: () => props.modelValue,
-    defaultValue: props.defaultValue ?? '',
-    onChange: (value) => props.onUpdateModelValue?.(value),
+    value: () => modelValue,
+    defaultValue: defaultValue ?? '',
+    onChange: (value) => onUpdateModelValue?.(value),
   })
   const disabled = computed(
-    () => props.disabled === true || root.disabled.value,
+    () => disabledProp === true || root.disabled.value,
   )
   let focusTimer: ReturnType<typeof setTimeout> | undefined
   let blurTimer: ReturnType<typeof setTimeout> | undefined
 
   watch(
-    () => props.focusOnOpen !== false,
+    () => focusOnOpen !== false,
     (value) => {
       root.focusInputOnOpen.value = value
     },
@@ -80,7 +97,7 @@ export const ComboboxInput = defineComponent(function ComboboxInput(
 
   onMounted(() => {
     listbox.focusable.value = false
-    if (props.autoFocus === true) {
+    if (autoFocus === true) {
       focusTimer = setTimeout(() => {
         focusTimer = undefined
         elementRef.value?.focus()
@@ -98,7 +115,7 @@ export const ComboboxInput = defineComponent(function ComboboxInput(
 
   const getSelectedLabel = (): string => {
     const value = root.modelValue.value
-    if (props.displayValue) return props.displayValue(value)
+    if (displayValue) return displayValue(value)
     if (
       !root.multiple.value &&
       value != null &&
@@ -241,70 +258,46 @@ export const ComboboxInput = defineComponent(function ComboboxInput(
     }, 0)
   }
 
-  return () => {
-    const {
-      as = 'input',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      autoFocus: _autoFocus,
-      disabled: _disabled,
-      displayValue: _displayValue,
-      focusOnOpen: _focusOnOpen,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      onInput,
-      onKeyDown,
-      onFocus,
-      onClick,
-      onBlur,
-      onCompositionStart,
-      onCompositionEnd,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      type="text"
+      role="combobox"
+      aria-expanded={root.open.value}
+      aria-controls={
+        root.open.value ? root.contentId.value : undefined
+      }
+      aria-activedescendant={
+        root.open.value
+          ? listbox.highlightedElement.value?.id
+          : undefined
+      }
+      aria-autocomplete="list"
+      autocomplete="off"
+      value={inputModel.value}
+      disabled={disabled.value ? true : undefined}
+      data-disabled={disabled.value ? '' : undefined}
+      aria-disabled={disabled.value || undefined}
+      onInput={mergeEventHandlers(onInput, handleInput)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onCompositionStart={mergeEventHandlers(
+        onCompositionStart,
+        handleCompositionStart,
+      )}
+      onCompositionEnd={mergeEventHandlers(
+        onCompositionEnd,
+        handleCompositionEnd,
+      )}
+    >
+      {typeof children === 'function'
         ? children({ modelValue: inputModel.value })
-        : children
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        type="text"
-        role="combobox"
-        aria-expanded={root.open.value}
-        aria-controls={
-          root.open.value ? root.contentId.value : undefined
-        }
-        aria-activedescendant={
-          root.open.value
-            ? listbox.highlightedElement.value?.id
-            : undefined
-        }
-        aria-autocomplete="list"
-        autocomplete="off"
-        value={inputModel.value}
-        disabled={disabled.value ? true : undefined}
-        data-disabled={disabled.value ? '' : undefined}
-        aria-disabled={disabled.value || undefined}
-        onInput={mergeEventHandlers(onInput, handleInput)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onCompositionStart={mergeEventHandlers(
-          onCompositionStart,
-          handleCompositionStart,
-        )}
-        onCompositionEnd={mergeEventHandlers(
-          onCompositionEnd,
-          handleCompositionEnd,
-        )}
-      >
-        {rendered}
-      </Primitive>
-    )
-  }
-}, 'ComboboxInput')
+        : children}
+    </Primitive>
+  )
+}

@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   ref,
   watch,
@@ -56,9 +55,23 @@ function findNextFocusableElement(
   return candidate
 }
 
-export const PinInputInput = defineComponent(function PinInputInput(
-  props: PinInputInputProps,
-) {
+export function PinInputInput(props: PinInputInputProps) {
+  const {
+    as = 'input',
+    asChild = false,
+    index: _index,
+    disabled: _disabled,
+    children,
+    onInput,
+    onKeyDown,
+    onMouseDown,
+    onFocus,
+    onBlur,
+    onPaste,
+    onCompositionStart,
+    onCompositionEnd,
+    ...rest
+  } = props
   const context = injectPinInputRootContext('PinInputInput')
   const currentElement = ref<HTMLInputElement | null>(null)
 
@@ -385,64 +398,44 @@ export const PinInputInput = defineComponent(function PinInputInput(
     { flush: 'post' },
   )
 
-  return () => {
-    const {
-      as = 'input',
-      asChild = false,
-      index: _index,
-      disabled: _disabled,
-      children,
-      onInput,
-      onKeyDown,
-      onMouseDown,
-      onFocus,
-      onBlur,
-      onPaste,
-      onCompositionStart,
-      onCompositionEnd,
-      ...rest
-    } = props
-    const position = mountedPosition.value
-    const isDisabled = disabled.value
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={currentElement}
-        autocapitalize="none"
-        autocomplete={isOtpMode.value ? 'one-time-code' : 'off'}
-        type={isPasswordMode.value ? 'password' : 'text'}
-        inputmode={context.isNumericMode.value ? 'numeric' : 'text'}
-        pattern={context.isNumericMode.value ? '[0-9]*' : undefined}
-        placeholder={context.placeholder.value}
-        value={currentValue.value ?? ''}
-        disabled={isDisabled ? true : undefined}
-        data-disabled={isDisabled ? '' : undefined}
-        data-complete={context.isCompleted.value ? '' : undefined}
-        data-reka-pin-input=""
-        aria-label={
-          position < 0
-            ? 'pin input'
-            : `pin input ${position + 1} of ${inputElements.value.length}`
-        }
-        onInput={mergeEventHandlers(onInput, handleInput)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onPaste={mergeEventHandlers(onPaste, handlePaste)}
-        onCompositionStart={mergeEventHandlers(
-          onCompositionStart,
-          handleCompositionStart,
-        )}
-        onCompositionEnd={mergeEventHandlers(
-          onCompositionEnd,
-          handleCompositionEnd,
-        )}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'PinInputInput')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={currentElement}
+      autocapitalize="none"
+      autocomplete={isOtpMode.value ? 'one-time-code' : 'off'}
+      type={isPasswordMode.value ? 'password' : 'text'}
+      inputmode={context.isNumericMode.value ? 'numeric' : 'text'}
+      pattern={context.isNumericMode.value ? '[0-9]*' : undefined}
+      placeholder={context.placeholder.value}
+      value={currentValue.value ?? ''}
+      disabled={disabled.value ? true : undefined}
+      data-disabled={disabled.value ? '' : undefined}
+      data-complete={context.isCompleted.value ? '' : undefined}
+      data-reka-pin-input=""
+      aria-label={
+        mountedPosition.value < 0
+          ? 'pin input'
+          : `pin input ${mountedPosition.value + 1} of ${inputElements.value.length}`
+      }
+      onInput={mergeEventHandlers(onInput, handleInput)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onPaste={mergeEventHandlers(onPaste, handlePaste)}
+      onCompositionStart={mergeEventHandlers(
+        onCompositionStart,
+        handleCompositionStart,
+      )}
+      onCompositionEnd={mergeEventHandlers(
+        onCompositionEnd,
+        handleCompositionEnd,
+      )}
+    >
+      {children}
+    </Primitive>
+  )
+}

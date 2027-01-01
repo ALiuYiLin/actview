@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   onBeforeUnmount,
   ref,
   watch,
@@ -18,9 +18,8 @@ export interface ScrollAreaThumbProps extends PrimitiveProps {
   children?: VNodeChildren
 }
 
-export const ScrollAreaThumb = defineComponent(function ScrollAreaThumb(
-  props: ScrollAreaThumbProps,
-) {
+export function ScrollAreaThumb(props: ScrollAreaThumbProps) {
+  const { as = 'div', asChild = false, style, children, ...rest } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaThumb')
   const scrollbarContext = useScrollAreaScrollbarVisibleContext('ScrollAreaThumb')
   const thumbElement = ref<HTMLElement | null>(null)
@@ -65,23 +64,23 @@ export const ScrollAreaThumb = defineComponent(function ScrollAreaThumb(
     scrollbarContext.onThumbChange(null)
   })
 
-  return () => {
-    const { as = 'div', asChild = false, style, children, ...rest } = props
-    const thumbStyle = mergeStyle(style, {
+  const thumbStyle = computed(() =>
+    mergeStyle(style, {
       width: 'var(--reka-scroll-area-thumb-width)',
       height: 'var(--reka-scroll-area-thumb-height)',
-    })
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={setThumbElement}
-        data-state={scrollbarContext.hasThumb.value ? 'visible' : 'hidden'}
-        style={thumbStyle}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ScrollAreaThumb')
+    }),
+  )
+
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={setThumbElement}
+      data-state={scrollbarContext.hasThumb.value ? 'visible' : 'hidden'}
+      style={thumbStyle.value}
+    >
+      {children}
+    </Primitive>
+  )
+}

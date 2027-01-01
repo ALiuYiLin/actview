@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -25,9 +25,23 @@ export interface HoverCardContentProps
   onInteractOutside?: (event: PointerEvent | FocusEvent) => void
 }
 
-export const HoverCardContent = defineComponent(function HoverCardContent(
-  props: HoverCardContentProps,
-) {
+export function HoverCardContent(props: HoverCardContentProps) {
+  const {
+    forceMount: _forceMount,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onPointerDownOutside: _onPointerDownOutside,
+    onFocusOutside: _onFocusOutside,
+    onInteractOutside: _onInteractOutside,
+    id: _id,
+    style,
+    children,
+    onPointerEnter,
+    onPointerLeave,
+    onPointerDown,
+    onPointerUp,
+    ...rest
+  } = props
+
   const root = useHoverCardContext('HoverCardContent')
   const contentElement = ref<HTMLElement | null>(null)
   const presence = usePresence(() => root.open.value, contentElement)
@@ -119,29 +133,14 @@ export const HoverCardContent = defineComponent(function HoverCardContent(
     })
   }
 
-  return () => {
-    const shouldRender = props.forceMount || presence.mounted.value
-    if (!shouldRender) return null
-    const visible =
-      props.forceMount ||
-      root.open.value ||
-      presence.leaving.value
-    const {
-      forceMount: _forceMount,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      id: _id,
-      style,
-      children,
-      onPointerEnter,
-      onPointerLeave,
-      onPointerDown,
-      onPointerUp,
-      ...rest
-    } = props
-    const hoverStyle = mergeStyle(style, {
+  const shouldRender = computed(
+    () => props.forceMount || presence.mounted.value,
+  )
+  const visible = computed(
+    () => props.forceMount || root.open.value || presence.leaving.value,
+  )
+  const hoverStyle = computed(() =>
+    mergeStyle(style, {
       '--reka-hover-card-content-transform-origin':
         'var(--reka-popper-transform-origin)',
       '--reka-hover-card-content-available-width':
@@ -150,22 +149,27 @@ export const HoverCardContent = defineComponent(function HoverCardContent(
         'var(--reka-popper-available-height)',
       '--reka-hover-card-trigger-width': 'var(--reka-popper-anchor-width)',
       '--reka-hover-card-trigger-height': 'var(--reka-popper-anchor-height)',
-    })
-    return (
-      <PopperContent
-        {...rest}
-        contentElementRef={contentElement}
-        present={props.forceMount || root.open.value}
-        data-state={root.open.value ? 'open' : 'closed'}
-        hidden={!visible}
-        style={hoverStyle}
-        onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
-        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-        onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
-      >
-        {children}
-      </PopperContent>
-    )
-  }
-}, 'HoverCardContent')
+    }),
+  )
+
+  return (
+    <>
+      {shouldRender.value ? (
+        <PopperContent
+          {...rest}
+          contentElementRef={contentElement}
+          present={props.forceMount || root.open.value}
+          data-state={root.open.value ? 'open' : 'closed'}
+          hidden={!visible.value}
+          style={hoverStyle.value}
+          onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
+          onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
+          onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+          onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
+        >
+          {children}
+        </PopperContent>
+      ) : null}
+    </>
+  )
+}

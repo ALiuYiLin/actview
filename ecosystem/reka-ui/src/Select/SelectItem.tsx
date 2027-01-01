@@ -1,11 +1,9 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { focusElement, getActiveElement } from '../internal/dom'
 import { mergeEventHandlers } from '../internal/merge'
@@ -41,10 +39,27 @@ export interface SelectItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: SelectItemScope) => any)
 }
 
-export const SelectItem = defineComponent(function SelectItem(
-  props: SelectItemProps,
-) {
-  if (props.value === '') {
+export function SelectItem(props: SelectItemProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    value,
+    disabled: disabledProp,
+    textValue,
+    onSelect,
+    children,
+    onClick,
+    onKeyDown,
+    onKeyUp,
+    onPointerDown,
+    onPointerUp,
+    onPointerMove,
+    onPointerLeave,
+    onFocus,
+    onBlur,
+    ...rest
+  } = props
+  if (value === '') {
     throw new Error(
       '[reka-ui] SelectItem must not have an empty string value; Select reserves "" to clear the selection and show the placeholder.',
     )
@@ -55,19 +70,19 @@ export const SelectItem = defineComponent(function SelectItem(
   const textId = ref(`${useId()}-select-item-text`)
   const textRef = ref<HTMLElement | null>(null)
   const isSelected = computed(() =>
-    root.isSelectedValue(props.value),
+    root.isSelectedValue(value),
   )
   const disabled = computed(
-    () => root.disabled.value || props.disabled === true,
+    () => root.disabled.value || disabledProp === true,
   )
   const isFocused = ref(false)
 
   const record: SelectOptionRecord = {
-    value: props.value,
+    value,
     disabled: () => disabled.value,
     textContent: () =>
       (
-        props.textValue ||
+        textValue ||
         textRef.value?.textContent ||
         elementRef.value?.textContent ||
         ''
@@ -82,7 +97,7 @@ export const SelectItem = defineComponent(function SelectItem(
   })
 
   const itemContext: SelectItemContextValue = {
-    value: props.value,
+    value,
     textId,
     textRef,
     isSelected,
@@ -94,16 +109,16 @@ export const SelectItem = defineComponent(function SelectItem(
   ): SelectItemSelectEvent => {
     const event = new CustomEvent('select.select', {
       cancelable: true,
-      detail: { originalEvent, value: props.value },
+      detail: { originalEvent, value },
     }) as SelectItemSelectEvent
-    props.onSelect?.(event)
+    onSelect?.(event)
     return event
   }
   const handleSelect = (originalEvent: Event): void => {
     if (disabled.value) return
     const event = selectEvent(originalEvent)
     if (event.defaultPrevented) return
-    root.onValueChange(props.value)
+    root.onValueChange(value)
     if (!root.multiple.value) root.onOpenChange(false)
   }
   const handleSelectCustomEvent = (
@@ -115,7 +130,7 @@ export const SelectItem = defineComponent(function SelectItem(
   const typeaheadSelect = (originalEvent: KeyboardEvent): void => {
     if (disabled.value) return
     const event = selectEvent(originalEvent)
-    if (!event.defaultPrevented) root.onValueChange(props.value)
+    if (!event.defaultPrevented) root.onValueChange(value)
   }
   // Expose the typeahead entry on the record for the trigger.
   record.typeaheadSelect = typeaheadSelect
@@ -191,76 +206,52 @@ export const SelectItem = defineComponent(function SelectItem(
     }
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      value: _value,
-      disabled: _disabled,
-      textValue: _textValue,
-      onSelect: _onSelect,
-      children,
-      onClick,
-      onKeyDown,
-      onKeyUp,
-      onPointerDown,
-      onPointerUp,
-      onPointerMove,
-      onPointerLeave,
-      onFocus,
-      onBlur,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ selected: isSelected.value })
-        : children
-    return createElement(SelectItemContext.Provider, {
-      value: itemContext,
-      children: (
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          elementRef={elementRef}
-          role={content.hidden ? undefined : 'option'}
-          aria-labelledby={content.hidden ? undefined : textId.value}
-          aria-selected={
-            content.hidden ? undefined : isSelected.value
-          }
-          aria-disabled={
-            content.hidden ? undefined : disabled.value || undefined
-          }
-          data-highlighted={isFocused.value ? '' : undefined}
-          data-state={isSelected.value ? 'checked' : 'unchecked'}
-          data-disabled={disabled.value ? '' : undefined}
-          tabIndex={
-            content.hidden || disabled.value ? undefined : -1
-          }
-          onClick={mergeEventHandlers(onClick, handleClick)}
-          onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-          onKeyUp={mergeEventHandlers(onKeyUp, handleKeyUp)}
-          onPointerDown={mergeEventHandlers(
-            onPointerDown,
-            handlePointerDown,
-          )}
-          onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
-          onPointerMove={mergeEventHandlers(
-            onPointerMove,
-            handlePointerMove,
-          )}
-          onPointerLeave={mergeEventHandlers(
-            onPointerLeave,
-            handlePointerLeave,
-          )}
-          onFocus={mergeEventHandlers(onFocus, () => {
-            isFocused.value = true
-          })}
-          onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        >
-          {rendered}
-        </Primitive>
-      ),
-    })
-  }
-}, 'SelectItem')
+  return (
+    <SelectItemContext.Provider value={itemContext}>
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        elementRef={elementRef}
+        role={content.hidden ? undefined : 'option'}
+        aria-labelledby={content.hidden ? undefined : textId.value}
+        aria-selected={
+          content.hidden ? undefined : isSelected.value
+        }
+        aria-disabled={
+          content.hidden ? undefined : disabled.value || undefined
+        }
+        data-highlighted={isFocused.value ? '' : undefined}
+        data-state={isSelected.value ? 'checked' : 'unchecked'}
+        data-disabled={disabled.value ? '' : undefined}
+        tabIndex={
+          content.hidden || disabled.value ? undefined : -1
+        }
+        onClick={mergeEventHandlers(onClick, handleClick)}
+        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+        onKeyUp={mergeEventHandlers(onKeyUp, handleKeyUp)}
+        onPointerDown={mergeEventHandlers(
+          onPointerDown,
+          handlePointerDown,
+        )}
+        onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
+        onPointerMove={mergeEventHandlers(
+          onPointerMove,
+          handlePointerMove,
+        )}
+        onPointerLeave={mergeEventHandlers(
+          onPointerLeave,
+          handlePointerLeave,
+        )}
+        onFocus={mergeEventHandlers(onFocus, () => {
+          isFocused.value = true
+        })}
+        onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      >
+        {typeof children === 'function'
+          ? children({ selected: isSelected.value })
+          : children}
+      </Primitive>
+    </SelectItemContext.Provider>
+  )
+}

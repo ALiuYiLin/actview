@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -50,9 +48,20 @@ function defaultValueLabel(
     : undefined
 }
 
-export const ProgressRoot = defineComponent(function ProgressRoot(
-  props: ProgressRootProps,
-) {
+export function ProgressRoot(props: ProgressRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    max: _max,
+    getValueLabel,
+    getValueText,
+    onUpdateModelValue: _onUpdateModelValue,
+    onUpdateMax: _onUpdateMax,
+    children,
+    ...rest
+  } = props
+
   const model = useControllableState<number | null | undefined>({
     value: () => props.modelValue,
     defaultValue: undefined,
@@ -111,6 +120,12 @@ export const ProgressRoot = defineComponent(function ProgressRoot(
     if (validatedValue.value === effectiveMax.value) return 'complete'
     return 'loading'
   })
+  const label = computed(() =>
+    (getValueLabel ?? defaultValueLabel)(validatedValue.value, effectiveMax.value),
+  )
+  const text = computed(() =>
+    getValueText?.(validatedValue.value, effectiveMax.value),
+  )
 
   const context: ProgressContextValue = {
     modelValue: validatedValue,
@@ -118,46 +133,30 @@ export const ProgressRoot = defineComponent(function ProgressRoot(
     progressState,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      max: _max,
-      getValueLabel,
-      getValueText,
-      onUpdateModelValue: _onUpdateModelValue,
-      onUpdateMax: _onUpdateMax,
-      children,
-      ...rest
-    } = props
-    const value = validatedValue.value
-    const max = effectiveMax.value
-    const label = (getValueLabel ?? defaultValueLabel)(value, max)
-    const text = getValueText?.(value, max)
-    const content =
-      typeof children === 'function' ? children({ modelValue: value }) : children
-    const root = (
+  return (
+    <ProgressContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
         asChild={asChild}
         role="progressbar"
-        aria-valuemax={max}
+        aria-valuemax={effectiveMax.value}
         aria-valuemin={0}
-        aria-valuenow={typeof value === 'number' ? value : undefined}
-        aria-valuetext={text}
-        aria-label={props['aria-label'] ?? label}
+        aria-valuenow={
+          typeof validatedValue.value === 'number'
+            ? validatedValue.value
+            : undefined
+        }
+        aria-valuetext={text.value}
+        aria-label={props['aria-label'] ?? label.value}
         data-state={progressState.value}
-        data-value={value ?? undefined}
-        data-max={max}
+        data-value={validatedValue.value ?? undefined}
+        data-max={effectiveMax.value}
       >
-        {content}
+        {typeof children === 'function'
+          ? children({ modelValue: validatedValue.value })
+          : children}
       </Primitive>
-    )
-    return createElement(ProgressContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'ProgressRoot')
+    </ProgressContext.Provider>
+  )
+}

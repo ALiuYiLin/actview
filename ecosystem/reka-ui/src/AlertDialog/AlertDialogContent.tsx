@@ -1,6 +1,5 @@
 import {
   createContext,
-  defineComponent,
   nextTick,
   ref,
   useContext,
@@ -30,9 +29,13 @@ export function useAlertDialogContentContext(
 
 export interface AlertDialogContentProps extends DialogContentProps {}
 
-export const AlertDialogContent = defineComponent(function AlertDialogContent(
-  props: AlertDialogContentProps,
-) {
+export function AlertDialogContent(props: AlertDialogContentProps) {
+  const {
+    onPointerDownOutside,
+    onInteractOutside,
+    onOpenAutoFocus,
+    ...rest
+  } = props
   const cancelElement = ref<HTMLElement | null>(null)
   const context: AlertDialogContentContextValue = {
     cancelElement,
@@ -48,36 +51,28 @@ export const AlertDialogContent = defineComponent(function AlertDialogContent(
     },
   }
 
-  return () => {
-    const {
-      onPointerDownOutside,
-      onInteractOutside,
-      onOpenAutoFocus,
-      ...rest
-    } = props
-    return (
-      <AlertDialogContentContext.Provider value={context}>
-        <DialogContent
-          {...rest}
-          role="alertdialog"
-          onPointerDownOutside={(event) => {
-            onPointerDownOutside?.(event)
-            event.preventDefault()
-          }}
-          onInteractOutside={(event) => {
-            onInteractOutside?.(event)
-            event.preventDefault()
-          }}
-          onOpenAutoFocus={(event) => {
-            onOpenAutoFocus?.(event)
-            if (event.defaultPrevented) return
-            event.preventDefault()
-            nextTick(() => {
-              cancelElement.value?.focus({ preventScroll: true })
-            })
-          }}
-        />
-      </AlertDialogContentContext.Provider>
-    )
-  }
-}, 'AlertDialogContent')
+  return (
+    <AlertDialogContentContext.Provider value={context}>
+      <DialogContent
+        {...rest}
+        role="alertdialog"
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event)
+          event.preventDefault()
+        }}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          event.preventDefault()
+        }}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event)
+          if (event.defaultPrevented) return
+          event.preventDefault()
+          nextTick(() => {
+            cancelElement.value?.focus({ preventScroll: true })
+          })
+        }}
+      />
+    </AlertDialogContentContext.Provider>
+  )
+}

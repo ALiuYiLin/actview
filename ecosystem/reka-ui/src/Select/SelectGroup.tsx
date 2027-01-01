@@ -1,5 +1,4 @@
-import { defineComponent, ref, useId } from 'actview'
-import { createElement } from '@actview/jsx'
+import { ref, useId } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import {
@@ -10,21 +9,19 @@ import type { SelectGroupContextValue } from './context'
 
 export interface SelectGroupProps extends PrimitiveProps {}
 
-export const SelectGroup = defineComponent(function SelectGroup(
-  props: SelectGroupProps,
-) {
+export function SelectGroup(props: SelectGroupProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    ...rest
+  } = props
   const generatedId = useId()
   const context: SelectGroupContextValue = {
     id: ref(generatedId),
   }
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      children,
-      ...rest
-    } = props
-    const root = (
+  return (
+    <SelectGroupContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -34,12 +31,8 @@ export const SelectGroup = defineComponent(function SelectGroup(
       >
         {children}
       </Primitive>
-    )
-    return createElement(SelectGroupContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'SelectGroup')
+    </SelectGroupContext.Provider>
+  )
+}
 
 export { useSelectGroupContext }
