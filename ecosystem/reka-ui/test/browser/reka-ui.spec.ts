@@ -418,3 +418,272 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(content).toHaveCount(0, { timeout: 2_000 })
   })
 })
+
+test.describe('Wave 2 components in a real browser', () => {
+  test('Select positions its list, selects by click and keyboard and restores focus', async ({ page }) => {
+    await page.goto('/?fixture=select')
+    const trigger = page.getByTestId('select-trigger')
+    const content = page.getByTestId('select-content')
+    const value = page.getByTestId('select-value')
+    await expect(value).toHaveText('Apple')
+    await trigger.click()
+    await expect(content).toBeVisible()
+    await expect(content).toHaveAttribute('role', 'listbox')
+    await expect(content).toHaveAttribute('data-side', 'bottom')
+    await expect(page.getByTestId('select-apple')).toBeFocused()
+
+    const triggerBox = await trigger.boundingBox()
+    if (!triggerBox) throw new Error('Select trigger was not measurable')
+    await expect
+      .poll(async () => {
+        const box = await content.boundingBox()
+        if (!box) return -1
+        return Math.round(box.y - (triggerBox.y + triggerBox.height))
+      })
+      .toBeGreaterThanOrEqual(3)
+    const gap = await expect
+      .poll(async () => {
+        const box = await content.boundingBox()
+        if (!box) return -1
+        return Math.round(box.y - (triggerBox.y + triggerBox.height))
+      })
+      .toBeLessThanOrEqual(12)
+    void gap
+    const contentBox = await content.boundingBox()
+    if (!contentBox) throw new Error('Select content was not measurable')
+    expect(Math.abs(contentBox.width - triggerBox.width)).toBeLessThanOrEqual(2)
+
+    await page.getByTestId('select-banana').click()
+    await expect(content).toHaveCount(0)
+    await expect(value).toHaveText('Banana')
+    await expect(trigger).toBeFocused()
+    await expect(page.locator('select[name="fruit"]')).toHaveValue('Banana')
+
+    await page.keyboard.press('ArrowDown')
+    await expect(content).toBeVisible()
+    await expect(page.getByTestId('select-banana')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByTestId('select-cherry')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(content).toHaveCount(0)
+    await expect(value).toHaveText('Cherry')
+    await expect(trigger).toBeFocused()
+  })
+
+  test('Combobox positions its popup, filters while typing and selects with the keyboard', async ({ page }) => {
+    await page.goto('/?fixture=combobox')
+    const input = page.getByTestId('combo-input')
+    const trigger = page.getByTestId('combo-trigger')
+    const content = page.getByTestId('combo-content')
+    await expect(input).toHaveValue('Apple')
+    const anchor = page.getByTestId('combo-anchor')
+    await trigger.click()
+    await expect(content).toBeVisible()
+    await expect(content).toHaveAttribute('role', 'listbox')
+    await expect(input).toBeFocused()
+
+    const anchorBox = await anchor.boundingBox()
+    if (!anchorBox) throw new Error('Combobox anchor was not measurable')
+    await expect
+      .poll(async () => {
+        const box = await content.boundingBox()
+        if (!box) return -1
+        return Math.round(box.y - (anchorBox.y + anchorBox.height))
+      })
+      .toBeGreaterThanOrEqual(3)
+    const contentBox = await content.boundingBox()
+    if (!contentBox) throw new Error('Combobox content was not measurable')
+    expect(contentBox.width).toBeGreaterThanOrEqual(anchorBox.width - 2)
+
+    await input.fill('ban')
+    await expect(page.getByTestId('combo-banana')).toBeVisible()
+    await expect(page.getByTestId('combo-apple')).toHaveCount(0)
+    await expect(page.getByTestId('combo-cherry')).toHaveCount(0)
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(content).toHaveCount(0)
+    await expect(input).toHaveValue('Banana')
+    await expect(input).toBeFocused()
+
+    await page.keyboard.press('ArrowDown')
+    await expect(content).toBeVisible()
+    await expect(page.getByTestId('combo-banana')).toHaveAttribute('aria-selected', 'true')
+    await page.mouse.click(5, 5)
+    await expect(content).toHaveCount(0)
+  })
+
+  test('Slider responds to keyboard and pointer dragging in a real layout', async ({ page }) => {
+    await page.goto('/?fixture=slider')
+    const thumb = page.getByTestId('slider-thumb')
+    const track = page.getByTestId('slider-track')
+    await expect(thumb).toHaveAttribute('aria-valuenow', '30')
+    await thumb.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(thumb).toHaveAttribute('aria-valuenow', '40')
+    await page.keyboard.press('End')
+    await expect(thumb).toHaveAttribute('aria-valuenow', '100')
+    await page.keyboard.press('Home')
+    await expect(thumb).toHaveAttribute('aria-valuenow', '0')
+
+    const trackBox = await track.boundingBox()
+    if (!trackBox) throw new Error('Slider track was not measurable')
+    const thumbBox = await thumb.boundingBox()
+    if (!thumbBox) throw new Error('Slider thumb was not measurable')
+    await page.mouse.move(
+      thumbBox.x + thumbBox.width / 2,
+      thumbBox.y + thumbBox.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(
+      trackBox.x + trackBox.width * 0.75,
+      trackBox.y + trackBox.height / 2,
+      { steps: 4 },
+    )
+    await page.mouse.up()
+    await expect
+      .poll(() => thumb.getAttribute('aria-valuenow'))
+      .toBe('80')
+  })
+
+  test('ScrollArea shows its scrollbar and scrolls with wheel and thumb drag', async ({ page }) => {
+    await page.goto('/?fixture=scroll-area')
+    const viewport = page.getByTestId('scroll-viewport')
+    const thumb = page.getByTestId('scroll-thumb')
+    await expect(thumb).toBeVisible()
+    const metrics = await viewport.evaluate((element) => ({
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    }))
+    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight)
+    const viewportBox = await viewport.boundingBox()
+    if (!viewportBox) throw new Error('ScrollArea viewport was not measurable')
+    await page.mouse.move(
+      viewportBox.x + viewportBox.width / 2,
+      viewportBox.y + viewportBox.height / 2,
+    )
+    await page.mouse.wheel(0, 200)
+    await expect
+      .poll(() => viewport.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(0)
+
+    const thumbBox = await thumb.boundingBox()
+    if (!thumbBox) throw new Error('ScrollArea thumb was not measurable')
+    await page.mouse.move(
+      thumbBox.x + thumbBox.width / 2,
+      thumbBox.y + thumbBox.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(
+      thumbBox.x + thumbBox.width / 2,
+      viewportBox.y + viewportBox.height - 4,
+      { steps: 4 },
+    )
+    await page.mouse.up()
+    await expect
+      .poll(() => viewport.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(200)
+  })
+
+  test('Toast renders, pauses while hovered and closes from its action', async ({ page }) => {
+    await page.goto('/?fixture=toast')
+    const item = page.getByTestId('toast-item')
+    const region = page.getByTestId('toast-viewport')
+    await expect(region).toHaveCount(1)
+    await page.getByTestId('toast-add').click()
+    await expect(item).toBeVisible()
+    await expect(item).toContainText('Saved')
+    await expect(item).toContainText('Changes stored')
+    await page.getByTestId('toast-close').click()
+    await expect(item).toHaveCount(0)
+
+    await page.getByTestId('toast-add-timed').click()
+    await expect(item).toHaveCount(1)
+    await item.hover()
+    await page.waitForTimeout(700)
+    await expect(item).toHaveCount(1)
+    await page.mouse.move(5, 5)
+    await expect(item).toHaveCount(0, { timeout: 2_500 })
+  })
+
+  test('DropdownMenu opens from the trigger, skips disabled items and restores focus', async ({ page }) => {
+    await page.goto('/?fixture=dropdown-menu')
+    const trigger = page.getByTestId('menu-trigger')
+    const content = page.getByTestId('menu-content')
+    await trigger.click()
+    await expect(content).toBeVisible()
+    await expect(content).toHaveAttribute('data-side', 'bottom')
+    await expect(content).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByTestId('menu-first')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByTestId('menu-second')).toBeFocused()
+    await expect(page.getByTestId('menu-disabled')).not.toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(content).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+
+  test('ContextMenu opens on right click and closes on Escape', async ({ page }) => {
+    await page.goto('/?fixture=context-menu')
+    const area = page.getByTestId('context-area')
+    const content = page.getByTestId('context-content')
+    await area.click({ button: 'right' })
+    await expect(content).toBeVisible()
+    await expect(content).toHaveAttribute('role', 'menu')
+    await expect(content).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByTestId('context-first')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(content).toHaveCount(0)
+  })
+
+  test('Menubar roves between triggers and opens menus with the keyboard', async ({ page }) => {
+    await page.goto('/?fixture=menubar')
+    const file = page.getByTestId('menubar-file')
+    const edit = page.getByTestId('menubar-edit')
+    await file.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(edit).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(file).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('menubar-file-content')).toBeVisible()
+    await expect(page.getByTestId('menubar-new')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[role="menu"]')).toHaveCount(0)
+  })
+
+  test('PinInput accepts typed digits, moves focus and handles Backspace', async ({ page }) => {
+    await page.goto('/?fixture=pin-input')
+    const pin0 = page.getByTestId('pin-0')
+    const pin1 = page.getByTestId('pin-1')
+    const pin2 = page.getByTestId('pin-2')
+    const pin3 = page.getByTestId('pin-3')
+    await pin0.click()
+    await page.keyboard.type('1234')
+    await expect(pin0).toHaveValue('1')
+    await expect(pin1).toHaveValue('2')
+    await expect(pin2).toHaveValue('3')
+    await expect(pin3).toHaveValue('4')
+    await expect(page.locator('input[name="pin"]')).toHaveValue('1234')
+    await pin3.focus()
+    await page.keyboard.press('Backspace')
+    await expect(pin3).toHaveValue('')
+    await page.keyboard.press('ArrowLeft')
+    await expect(pin2).toBeFocused()
+  })
+
+  test('Field and Form validate and focus the first invalid control, then submit values', async ({ page }) => {
+    await page.goto('/?fixture=form-field')
+    const control = page.getByTestId('field-control')
+    await page.getByTestId('form-submit').click()
+    await expect(control).toBeFocused()
+    await expect(page.getByTestId('field-error')).toHaveText('Email is required')
+    const controlId = await control.getAttribute('id')
+    expect(controlId).toBeTruthy()
+    await expect(page.getByTestId('field-label')).toHaveAttribute('for', controlId ?? '')
+    await control.fill('jane@example.com')
+    await page.getByTestId('form-submit').click()
+    await expect(page.getByTestId('form-result')).toContainText('jane@example.com')
+  })
+})
