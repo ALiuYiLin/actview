@@ -43,6 +43,7 @@
     "module": "./dist/esm/index.mjs",
     "types": "./dist/types/index.d.ts",
     "exports": {
+      "./package.json": "./package.json",
       ".": {
         "types": "./dist/types/index.d.ts",
         "import": "./dist/esm/index.mjs",

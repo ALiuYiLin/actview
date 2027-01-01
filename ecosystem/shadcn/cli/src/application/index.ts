@@ -13,12 +13,17 @@ export type { ListCatalogResult } from './list-catalog/types.ts'
 export type {
   ComponentSourceFile,
   ComponentSourceProvider,
+  ProjectConfigStore,
+  ProjectPathResolver,
   ProjectFile,
   ProjectWriteOptions,
   ProjectWriteResult,
   ProjectWriter,
 } from './ports/index.ts'
 export type {
+  ProjectAliases,
+  ProjectConfig,
+  ProjectPaths,
   ThemeConfig,
   ThemeOverrides,
 } from '../domain/index.ts'

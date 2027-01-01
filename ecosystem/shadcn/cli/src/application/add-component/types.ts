@@ -1,13 +1,13 @@
 import type {
   ComponentName,
   ThemeConfig,
-  ThemeOverrides,
 } from '../../domain/index.ts'
 
-export type AddComponentInput = ThemeOverrides & {
+export type AddComponentInput = {
   component: ComponentName
   cwd: string
   force: boolean
+  overwriteTheme: boolean
 }
 
 export interface AddComponentResult {
@@ -16,4 +16,5 @@ export interface AddComponentResult {
   written: string[]
   skipped: string[]
   dependencies: readonly string[]
+  warnings: string[]
 }

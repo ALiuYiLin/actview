@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import type {
@@ -111,16 +112,64 @@ function sortByOrder(names: string[], order: string[]): string[] {
   })
 }
 
-function resolvePackageRoot(name: string): string {
-  try {
-    return path.dirname(require.resolve(`${name}/package.json`))
-  } catch (error) {
-    throw new CliError(`无法解析依赖包：${name}`, {
-      code: 'PACKAGE_NOT_FOUND',
-      hint: '请确认 CLI 的依赖已正确安装。',
-      cause: error,
-    })
+type ResolveSpecifier = (specifier: string) => string
+
+function describeResolutionError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error)
+  const code = (error as NodeJS.ErrnoException).code
+  const message = error.message.split('\n')[0]
+  return code ? `${code}: ${message}` : message
+}
+
+function findPackageRoot(entryFile: string, name: string): string | undefined {
+  let dir = path.dirname(entryFile)
+  while (true) {
+    try {
+      const contents = readFileSync(path.join(dir, 'package.json'), 'utf8')
+      const packageJson = JSON.parse(contents) as { name?: unknown }
+      if (packageJson.name === name) return dir
+    } catch {
+      // package.json 不存在或不可解析时继续向上查找
+    }
+    const parent = path.dirname(dir)
+    if (parent === dir) return undefined
+    dir = parent
   }
+}
+
+export function resolvePackageRoot(
+  name: string,
+  resolveSpecifier: ResolveSpecifier = (specifier) => require.resolve(specifier),
+): string {
+  let packageJsonError: unknown
+  try {
+    return path.dirname(resolveSpecifier(`${name}/package.json`))
+  } catch (error) {
+    packageJsonError = error
+  }
+
+  let entryError: unknown
+  try {
+    const entryFile = resolveSpecifier(name)
+    const root = findPackageRoot(entryFile, name)
+    if (root) return root
+    entryError = new Error(
+      `已解析入口 ${entryFile}，但未找到名称为 ${name} 的 package.json`,
+    )
+  } catch (error) {
+    entryError = error
+  }
+
+  const cause = entryError ?? packageJsonError
+  const reason =
+    cause === undefined ? '' : `原始错误：${describeResolutionError(cause)}`
+  throw new CliError(`无法解析依赖包：${name}`, {
+    code: 'PACKAGE_NOT_FOUND',
+    hint: reason
+      ? `请确认 CLI 的依赖已正确安装。${reason}`
+      : '请确认 CLI 的依赖已正确安装。',
+    cause,
+  })
 }
 
 async function readRequired(file: string, hint: string): Promise<string> {
@@ -220,7 +269,7 @@ export class PackageComponentSourceProvider
     const root = resolvePackageRoot('@actview/shadcn')
     const spec = getComponentSpec(component)
     const componentDir = path.join(root, 'src', spec.sourceDir)
-    const names = 'files' in spec ? spec.files : [spec.file]
+    const names = 'files' in spec ? spec.files : [spec.file, 'index.ts']
     return Promise.all(
       names.map(async (name) => ({
         name,

@@ -1,0 +1,196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://unpkg.com/@actview/shadcn-cli/schema/components.json",
+  "title": "actview-shadcn CLI configuration",
+  "description": "项目根目录 components.json 的配置。未填写或未改动的 token 轴使用当前 style 的默认 preset。",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema 地址。"
+    },
+    "style": {
+      "type": "string",
+      "description": "组件结构样式。",
+      "enum": [
+        "vega",
+        "nova",
+        "maia",
+        "lyra",
+        "mira",
+        "luma",
+        "sera",
+        "rhea"
+      ]
+    },
+    "baseColor": {
+      "type": "string",
+      "description": "基础中性色。",
+      "enum": [
+        "neutral",
+        "stone",
+        "zinc",
+        "mauve",
+        "olive",
+        "mist",
+        "taupe",
+        "slate"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "description": "强调色。",
+      "enum": [
+        "neutral",
+        "stone",
+        "zinc",
+        "mauve",
+        "olive",
+        "mist",
+        "taupe",
+        "amber",
+        "blue",
+        "cyan",
+        "emerald",
+        "fuchsia",
+        "green",
+        "indigo",
+        "lime",
+        "orange",
+        "pink",
+        "purple",
+        "red",
+        "rose",
+        "sky",
+        "teal",
+        "violet",
+        "yellow",
+        "rust"
+      ]
+    },
+    "chartColor": {
+      "type": "string",
+      "description": "图表调色板。",
+      "enum": [
+        "neutral",
+        "stone",
+        "zinc",
+        "mauve",
+        "olive",
+        "mist",
+        "taupe",
+        "amber",
+        "blue",
+        "cyan",
+        "emerald",
+        "fuchsia",
+        "green",
+        "indigo",
+        "lime",
+        "orange",
+        "pink",
+        "purple",
+        "red",
+        "rose",
+        "sky",
+        "teal",
+        "violet",
+        "yellow"
+      ]
+    },
+    "font": {
+      "type": "string",
+      "description": "正文字体。",
+      "enum": [
+        "geist-sans",
+        "inter",
+        "noto-sans",
+        "nunito-sans",
+        "figtree",
+        "roboto",
+        "raleway",
+        "dm-sans",
+        "public-sans",
+        "outfit",
+        "jetbrains-mono",
+        "playfair-display",
+        "oxanium",
+        "manrope",
+        "space-grotesk",
+        "montserrat",
+        "ibm-plex-sans",
+        "source-sans-3",
+        "instrument-sans",
+        "geist-mono",
+        "noto-serif",
+        "roboto-slab",
+        "merriweather",
+        "lora",
+        "geist",
+        "serif"
+      ]
+    },
+    "heading": {
+      "type": "string",
+      "description": "标题字体；same 表示跟随正文字体。",
+      "enum": [
+        "same",
+        "geist-sans",
+        "inter",
+        "noto-sans",
+        "nunito-sans",
+        "figtree",
+        "roboto",
+        "raleway",
+        "dm-sans",
+        "public-sans",
+        "outfit",
+        "jetbrains-mono",
+        "playfair-display",
+        "oxanium",
+        "manrope",
+        "space-grotesk",
+        "montserrat",
+        "ibm-plex-sans",
+        "source-sans-3",
+        "instrument-sans",
+        "geist-mono",
+        "noto-serif",
+        "roboto-slab",
+        "merriweather",
+        "lora",
+        "geist",
+        "serif"
+      ]
+    },
+    "radius": {
+      "type": "string",
+      "description": "圆角尺寸。",
+      "enum": [
+        "none",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "aliases": {
+      "type": "object",
+      "description": "导入路径别名；CLI 会通过 tsconfig.json 或 jsconfig.json 的 compilerOptions.baseUrl 与 paths 解析到项目目录。",
+      "additionalProperties": true,
+      "properties": {
+        "components": {
+          "type": "string",
+          "description": "组件根目录的路径别名，默认 @/components。",
+          "default": "@/components"
+        },
+        "ui": {
+          "type": "string",
+          "description": "UI 组件目录的路径别名，默认由 components 派生为 <components>/ui。",
+          "default": "@/components/ui"
+        }
+      }
+    }
+  }
+}

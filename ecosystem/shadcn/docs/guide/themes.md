@@ -60,13 +60,14 @@ import '@actview/shadcn-theme/themes/lyra.css'
 ## CLI 复制单组件
 
 ```bash
-npx shadcn-actview add button --style lyra
+npx @actview/shadcn-cli init --style lyra --theme violet
+npx @actview/shadcn-cli add button
 ```
 
-未指定的 token 轴会使用该 Style 的默认 preset。也可以显式覆盖：
+`init` 把 style 和各 token 轴写入项目根目录的 `components.json`，后续 `add` 直接读取，不再重复传主题参数。未指定的 token 轴会使用该 Style 的默认 preset；已有配置的值会优先保留。需要切换主题时重新执行 `init`：
 
 ```bash
-npx shadcn-actview add button \
+npx @actview/shadcn-cli init \
   --style lyra \
   --base-color taupe \
   --theme violet \
@@ -76,7 +77,9 @@ npx shadcn-actview add button \
   --radius none
 ```
 
-命令把组件 TSX、当前 Style 的单组件 CSS 和组合后的 tokens 写到项目 `components/` 目录。`button.tsx` import `./button.css`，`button.css` 引用 `./theme.css`。
+`components.json` 的 `aliases` 会通过 tsconfig/jsconfig 解析，例如 `@/*` → `./src/*` 时生成到 `src/components/ui/button/`。组件 TSX、当前 Style 的单组件 CSS 写到 `components/ui/<component>/`，主题写入 `components/theme.css`；`Button.tsx` import `./button.css`，`button.css` 引用 `../../theme.css`。
+
+主题文件不存在时生成，已存在时默认跳过；`--overwrite-theme` 才会按当前配置重建。`--force` 只覆盖组件文件。
 
 复制后的文件完全归项目所有，可以修改选择器、增加变体或删除不需要的规则。
 

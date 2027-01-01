@@ -25,8 +25,9 @@ const TOKEN_FIELDS: readonly {
 export async function resolveThemeConfig(
   overrides: ThemeOverrides,
   provider: ComponentSourceProvider,
+  base: ThemeOverrides = {},
 ): Promise<ThemeConfig> {
-  const style = overrides.style ?? DEFAULT_STYLE
+  const style = overrides.style ?? base.style ?? DEFAULT_STYLE
   const styles = await provider.listStyles()
   if (!styles.includes(style)) {
     throw new CliError(`样式 "${style}" 不存在`, {
@@ -38,12 +39,13 @@ export async function resolveThemeConfig(
   const defaults = await provider.readPresetConfig(style)
   const config: ThemeConfig = {
     style,
-    baseColor: overrides.baseColor ?? defaults.baseColor,
-    theme: overrides.theme ?? defaults.theme,
-    chartColor: overrides.chartColor ?? defaults.chartColor,
-    font: overrides.font ?? defaults.font,
-    heading: overrides.heading ?? defaults.heading,
-    radius: overrides.radius ?? defaults.radius,
+    baseColor: overrides.baseColor ?? base.baseColor ?? defaults.baseColor,
+    theme: overrides.theme ?? base.theme ?? defaults.theme,
+    chartColor:
+      overrides.chartColor ?? base.chartColor ?? defaults.chartColor,
+    font: overrides.font ?? base.font ?? defaults.font,
+    heading: overrides.heading ?? base.heading ?? defaults.heading,
+    radius: overrides.radius ?? base.radius ?? defaults.radius,
   }
 
   for (const entry of TOKEN_FIELDS) {

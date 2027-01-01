@@ -17,10 +17,10 @@ import { Combobox, ComboboxPortal, ComboboxAnchor, ComboboxInput } from '@actvie
 import '@actview/shadcn-theme/themes/luma.css'
 ```
 
-通过 CLI 复制到项目：
+通过 CLI 复制到项目（首次使用先执行一次 `npx @actview/shadcn-cli init`）：
 
 ```bash
-npx shadcn-actview add combobox
+npx @actview/shadcn-cli add combobox
 ```
 
 ## 导出

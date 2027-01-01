@@ -17,10 +17,10 @@ import { Accordion, AccordionItem, AccordionHeader, AccordionTrigger } from '@ac
 import '@actview/shadcn-theme/themes/luma.css'
 ```
 
-通过 CLI 复制到项目（生成到 `components/accordion/` 目录，每个组件独立成文件）：
+通过 CLI 复制到项目（先执行 `init`，随后生成到 `components/ui/accordion/` 目录，每个组件独立成文件）：
 
 ```bash
-npx shadcn-actview add accordion
+npx @actview/shadcn-cli add accordion
 ```
 
 ## 导出
