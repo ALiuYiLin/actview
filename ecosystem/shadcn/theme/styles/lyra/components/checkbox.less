@@ -8,14 +8,12 @@
   justify-content: center;
   box-sizing: border-box;
   padding: 0;
-  border: 1.5px solid var(--sd-ring);
-  border-radius: calc(var(--sd-radius, 0.625rem) - 0.35rem);
+  border: 1px solid var(--sd-ring);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
   background: var(--sd-background);
   color: var(--sd-primary-foreground);
   cursor: pointer;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .sd-checkbox:hover {
@@ -23,11 +21,12 @@
 }
 
 .sd-checkbox:focus-visible {
-  outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sd-ring) 35%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
-.sd-checkbox[data-state='checked'],
-.sd-checkbox[data-state='indeterminate'] {
+.sd-checkbox[data-state=checked],
+.sd-checkbox[data-state=indeterminate] {
   border-color: var(--sd-primary);
   background: var(--sd-primary);
 }

@@ -5,7 +5,7 @@
   box-sizing: border-box;
   padding: 1.5rem 0;
   border: 1px solid var(--sd-border);
-  border-radius: calc(var(--sd-radius, 0.625rem) + 0.125rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 2.4));
   background: var(--sd-background);
   color: var(--sd-foreground);
   font-family: var(--sd-font-sans);
@@ -38,7 +38,7 @@
 
 .sd-card-action {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1/span 2;
   align-self: start;
   justify-self: end;
 }

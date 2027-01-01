@@ -1,0 +1,41 @@
+.sd-alert {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3675rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.945rem 1.05rem;
+  border: 1px solid var(--sd-border);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 1.6));
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font-family: var(--sd-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.sd-alert[data-variant=destructive] {
+  border-color: color-mix(in srgb, var(--sd-destructive) 45%, var(--sd-border));
+  background: color-mix(in srgb, var(--sd-destructive) 7%, var(--sd-background));
+  color: var(--sd-destructive);
+}
+
+.sd-alert-title {
+  font-family: var(--sd-font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.sd-alert-description {
+  color: var(--sd-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.sd-alert[data-variant=destructive] .sd-alert-description {
+  color: color-mix(in srgb, var(--sd-destructive) 80%, var(--sd-foreground));
+}

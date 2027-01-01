@@ -22,7 +22,7 @@ features:
     details: Dialog 的焦点陷阱、Escape 关闭、遮罩、滚动锁和焦点恢复全部来自 @actview/reka-ui。
   - icon: 🎨
     title: 主题即组件样式包
-    details: luma、lyra、sera 使用 CSS、SCSS、Less，经 PostCSS 构建为单组件与整套 CSS，不依赖 Tailwind、cn 或 cva。
+    details: vega、nova、maia、lyra、mira、luma、sera、rhea 八套 style 使用 CSS、SCSS、Less，经 PostCSS 构建为单组件与整套 CSS，不依赖 Tailwind、cn 或 cva。
   - icon: 📦
     title: 复制后归你所有
     details: CLI 把组件 TSX 与本地 CSS 写入项目，随时可以修改；也可以直接导入完整主题 CSS。

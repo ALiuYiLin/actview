@@ -43,7 +43,9 @@ describe('shadcn-actview', () => {
     expect(css).toContain("@import './theme.css';")
     expect(css).toContain('.sd-button')
     expect(css).toContain('@layer sd.components')
-    expect(css).toContain('border-radius: var(--sd-radius, 0.625rem)')
+    expect(css).toContain(
+      'border-radius: min(2rem, var(--sd-radius, 0.625rem) * 3.2)',
+    )
     expect(tokens).toContain('--sd-primary')
   })
 
@@ -74,7 +76,8 @@ describe('shadcn-actview', () => {
     expect(exitCode).toBe(0)
     const css = await fs.readFile(path.join(cwd, 'components', 'button.css'), 'utf8')
     const tokens = await fs.readFile(path.join(cwd, 'components', 'theme.css'), 'utf8')
-    expect(css).toContain('border: 1.5px solid transparent')
+    expect(css).toContain('text-transform: uppercase')
+    expect(css).toContain('letter-spacing: 0.08em')
     expect(tokens).toContain('style: sera')
     expect(tokens).toContain('--sd-muted-foreground: #64748b;')
     expect(tokens).toContain('--sd-primary: #6d28d9;')
@@ -107,10 +110,12 @@ describe('shadcn-actview', () => {
     const originalTokens = await fs.readFile(tokensPath, 'utf8')
     await fs.writeFile(tokensPath, '/* project tokens */', 'utf8')
 
-    expect(buttonCss).toContain('border-radius: 999px')
+    expect(buttonCss).toContain(
+      'border-radius: calc(var(--sd-radius, 0.625rem) * 0.06)',
+    )
     expect(dialogTsx.startsWith("import './dialog.css'")).toBe(true)
     expect(dialogTsx).toContain('export function DialogContent')
-    expect(dialogCss).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(dialogCss).toContain('justify-content: flex-end')
 
     expect(await cli.run(['add', 'button', '--style', 'lyra'], { cwd })).toBe(1)
     expect(await fs.readFile(tokensPath, 'utf8')).toBe('/* project tokens */')
@@ -214,5 +219,89 @@ describe('shadcn-actview', () => {
       expect(css).toContain('@layer sd.components')
       expect(css).toContain(`.sd-${name}`)
     }
+  })
+
+  it('lists and copies all eight theme styles', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const log = vi.mocked(console.log)
+
+    expect(await cli.run(['list'], { cwd })).toBe(0)
+    const output = log.mock.calls
+      .map((call) => call.map((part) => String(part)).join(' '))
+      .join('\n')
+
+    for (const style of [
+      'vega',
+      'nova',
+      'maia',
+      'lyra',
+      'mira',
+      'luma',
+      'sera',
+      'rhea',
+    ]) {
+      expect(output).toContain(style)
+      expect(await cli.run(['add', 'button', '--style', style, '--force'], { cwd })).toBe(0)
+      expect(
+        await fs.readFile(path.join(cwd, 'components', 'button.css'), 'utf8'),
+      ).toContain('.sd-button')
+    }
+  })
+
+  it('supports the expanded shadcn-style token options', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const log = vi.mocked(console.log)
+
+    expect(await cli.run(['list'], { cwd })).toBe(0)
+    const output = log.mock.calls
+      .map((call) => call.map((part) => String(part)).join(' '))
+      .join('\n')
+    for (const token of [
+      'mauve',
+      'neutral',
+      'pink',
+      'rose',
+      'jetbrains-mono',
+      'playfair-display',
+    ]) {
+      expect(output).toContain(token)
+    }
+
+    expect(
+      await cli.run(
+        [
+          'add',
+          'button',
+          '--style',
+          'maia',
+          '--base-color',
+          'mauve',
+          '--theme',
+          'pink',
+          '--chart-color',
+          'rose',
+          '--font',
+          'jetbrains-mono',
+          '--heading',
+          'playfair-display',
+          '--radius',
+          'lg',
+        ],
+        { cwd },
+      ),
+    ).toBe(0)
+    const tokens = await fs.readFile(
+      path.join(cwd, 'components', 'theme.css'),
+      'utf8',
+    )
+    expect(tokens).toContain('style: maia')
+    expect(tokens).toContain('baseColor: mauve')
+    expect(tokens).toContain('--sd-primary: oklch(0.525 0.223 3.958);')
+    expect(tokens).toContain('--sd-chart-1: oklch(0.81 0.117 11.638);')
+    expect(tokens).toContain("--sd-font-sans: 'JetBrains Mono Variable', monospace;")
+    expect(tokens).toContain("--sd-font-heading: 'Playfair Display Variable', serif;")
+    expect(tokens).toContain('--sd-radius: 0.875rem;')
   })
 })

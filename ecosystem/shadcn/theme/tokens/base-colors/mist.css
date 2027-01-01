@@ -1,0 +1,29 @@
+:root {
+  --sd-background: oklch(1 0 0);
+  --sd-foreground: oklch(0.148 0.004 228.8);
+  --sd-secondary: oklch(0.963 0.002 197.1);
+  --sd-secondary-foreground: oklch(0.218 0.008 223.9);
+  --sd-muted: oklch(0.963 0.002 197.1);
+  --sd-muted-foreground: oklch(0.56 0.021 213.5);
+  --sd-accent: oklch(0.963 0.002 197.1);
+  --sd-accent-foreground: oklch(0.218 0.008 223.9);
+  --sd-popover: oklch(1 0 0);
+  --sd-popover-foreground: oklch(0.148 0.004 228.8);
+  --sd-border: oklch(0.925 0.005 214.3);
+  --sd-ring: oklch(0.723 0.014 214.4);
+}
+
+.dark {
+  --sd-background: oklch(0.148 0.004 228.8);
+  --sd-foreground: oklch(0.987 0.002 197.1);
+  --sd-secondary: oklch(0.275 0.011 216.9);
+  --sd-secondary-foreground: oklch(0.987 0.002 197.1);
+  --sd-muted: oklch(0.275 0.011 216.9);
+  --sd-muted-foreground: oklch(0.723 0.014 214.4);
+  --sd-accent: oklch(0.275 0.011 216.9);
+  --sd-accent-foreground: oklch(0.987 0.002 197.1);
+  --sd-popover: oklch(0.218 0.008 223.9);
+  --sd-popover-foreground: oklch(0.987 0.002 197.1);
+  --sd-border: oklch(1 0 0 / 10%);
+  --sd-ring: oklch(0.56 0.021 213.5);
+}

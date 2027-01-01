@@ -9,7 +9,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 1.2);
   background: transparent;
   color: var(--sd-foreground);
   font: inherit;
@@ -21,7 +21,8 @@
 }
 
 .sd-collapsible-trigger:focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 .sd-collapsible-trigger > svg {
@@ -31,7 +32,7 @@
   transition: transform 150ms ease;
 }
 
-.sd-collapsible-trigger[data-state='open'] > svg {
+.sd-collapsible-trigger[data-state=open] > svg {
   transform: rotate(180deg);
 }
 
@@ -47,10 +48,10 @@
   line-height: 1.55;
 }
 
-.sd-collapsible-content[data-state='open'] {
+.sd-collapsible-content[data-state=open] {
   padding-top: 0.5rem;
 }
 
-.sd-collapsible-content[data-state='closed'] {
+.sd-collapsible-content[data-state=closed] {
   display: none;
 }

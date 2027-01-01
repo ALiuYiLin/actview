@@ -1,8 +1,8 @@
 {
   "style": "luma",
-  "baseColor": "zinc",
+  "baseColor": "neutral",
   "theme": "neutral",
-  "chartColor": "emerald",
+  "chartColor": "neutral",
   "font": "inter",
   "heading": "same",
   "radius": "md"

@@ -1,5 +1,6 @@
 .sd-toggle-group {
   display: inline-flex;
+  width: -moz-fit-content;
   width: fit-content;
   align-items: center;
   gap: 0.25rem;
@@ -15,7 +16,7 @@
   height: 2.25rem;
   padding: 0 0.9rem;
   border: 1px solid transparent;
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: transparent;
   color: var(--sd-foreground);
   font: inherit;
@@ -25,10 +26,7 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .sd-toggle-group-item:hover {
@@ -36,13 +34,14 @@
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle-group-item[data-state='on'] {
+.sd-toggle-group-item[data-state=on] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
 
 .sd-toggle-group-item:focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 .sd-toggle-group-item:disabled,
@@ -57,30 +56,30 @@
   flex-shrink: 0;
 }
 
-.sd-toggle-group[data-variant='outline'] .sd-toggle-group-item,
-.sd-toggle-group-item[data-variant='outline'] {
+.sd-toggle-group[data-variant=outline] .sd-toggle-group-item,
+.sd-toggle-group-item[data-variant=outline] {
   border-color: var(--sd-border);
   background: var(--sd-background);
   box-shadow: var(--sd-shadow-sm);
 }
 
-.sd-toggle-group[data-variant='outline'] .sd-toggle-group-item:hover,
-.sd-toggle-group[data-variant='outline'] .sd-toggle-group-item[data-state='on'],
-.sd-toggle-group-item[data-variant='outline']:hover,
-.sd-toggle-group-item[data-variant='outline'][data-state='on'] {
+.sd-toggle-group[data-variant=outline] .sd-toggle-group-item:hover,
+.sd-toggle-group[data-variant=outline] .sd-toggle-group-item[data-state=on],
+.sd-toggle-group-item[data-variant=outline]:hover,
+.sd-toggle-group-item[data-variant=outline][data-state=on] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle-group[data-size='sm'] .sd-toggle-group-item,
-.sd-toggle-group-item[data-size='sm'] {
+.sd-toggle-group[data-size=sm] .sd-toggle-group-item,
+.sd-toggle-group-item[data-size=sm] {
   height: 2rem;
   padding: 0 0.65rem;
   font-size: 0.75rem;
 }
 
-.sd-toggle-group[data-size='lg'] .sd-toggle-group-item,
-.sd-toggle-group-item[data-size='lg'] {
+.sd-toggle-group[data-size=lg] .sd-toggle-group-item,
+.sd-toggle-group-item[data-size=lg] {
   height: 2.6rem;
   padding: 0 1.15rem;
   font-size: 0.9375rem;

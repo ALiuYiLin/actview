@@ -7,7 +7,7 @@
   min-height: 2.25rem;
   padding: 0 0.9rem;
   border: 1px solid var(--sd-border);
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: var(--sd-background);
   color: var(--sd-foreground);
   font: inherit;
@@ -17,10 +17,7 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 :where(.sd-sheet-trigger):hover {
@@ -29,7 +26,8 @@
 }
 
 :where(.sd-sheet-trigger):focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 :where(.sd-sheet-trigger):disabled,
@@ -53,7 +51,7 @@
   min-height: 2.25rem;
   padding: 0 0.9rem;
   border: 1px solid var(--sd-border);
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: var(--sd-background);
   color: var(--sd-foreground);
   font: inherit;
@@ -63,10 +61,7 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 :where(.sd-sheet-close):hover {
@@ -75,7 +70,8 @@
 }
 
 :where(.sd-sheet-close):focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 :where(.sd-sheet-close):disabled,
@@ -95,12 +91,11 @@
   inset: 0;
   z-index: 90;
   background: var(--sd-overlay);
-
   opacity: 0;
   transition: opacity 150ms ease;
 }
 
-.sd-sheet-overlay[data-state='open'] {
+.sd-sheet-overlay[data-state=open] {
   opacity: 1;
 }
 
@@ -120,7 +115,7 @@
   transition: transform 150ms ease;
 }
 
-.sd-sheet-content[data-side='right'] {
+.sd-sheet-content[data-side=right] {
   top: 0;
   right: 0;
   bottom: 0;
@@ -129,7 +124,7 @@
   transform: translateX(100%);
 }
 
-.sd-sheet-content[data-side='left'] {
+.sd-sheet-content[data-side=left] {
   top: 0;
   left: 0;
   bottom: 0;
@@ -138,7 +133,7 @@
   transform: translateX(-100%);
 }
 
-.sd-sheet-content[data-side='top'] {
+.sd-sheet-content[data-side=top] {
   top: 0;
   right: 0;
   left: 0;
@@ -148,7 +143,7 @@
   transform: translateY(-100%);
 }
 
-.sd-sheet-content[data-side='bottom'] {
+.sd-sheet-content[data-side=bottom] {
   right: 0;
   bottom: 0;
   left: 0;
@@ -158,7 +153,7 @@
   transform: translateY(100%);
 }
 
-.sd-sheet-content[data-state='open'] {
+.sd-sheet-content[data-state=open] {
   transform: translate(0, 0);
 }
 

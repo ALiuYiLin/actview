@@ -4,7 +4,7 @@
 
 - 首版 37 个组件全部实现，并在组件侧提供独立子路径入口（如 `@actview/shadcn/accordion`、`@actview/shadcn/select`、`@actview/shadcn/command`）；各组件页包含实时示例与导出说明。
 - 基础展示、表单输入、折叠切换、浮层菜单、选择与命令面板均有对应组件。
-- 样式：`luma`、`lyra`、`sera` 三套完整组件样式，不只是一组颜色变量；每个 style 都包含 37 个组件的 CSS。
+- 样式：`vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea` 八套完整组件样式，不只是一组颜色变量；每个 style 都包含 37 个组件的 CSS。
 - 主题 tokens：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 可独立组合。
 - 无法完整实现或与 shadcn-vue 不一致的部分集中记录在[能力限制与后续事项](./limitations.md)。
 

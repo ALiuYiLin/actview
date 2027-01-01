@@ -14,7 +14,7 @@
   padding: 0 0.9rem;
   padding-right: 4.25rem;
   border: 1px solid var(--sd-border);
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: var(--sd-background);
   color: var(--sd-foreground);
   font: inherit;
@@ -22,9 +22,11 @@
   font-size: 0.875rem;
   letter-spacing: normal;
   outline: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-combobox-input::-moz-placeholder {
+  color: var(--sd-muted-foreground);
 }
 
 .sd-combobox-input::placeholder {
@@ -32,7 +34,8 @@
 }
 
 .sd-combobox-input:focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
   border-color: var(--sd-ring);
 }
 
@@ -87,7 +90,7 @@
   max-height: var(--reka-combobox-content-available-height, 20rem);
   overflow: hidden;
   border: 1px solid var(--sd-border);
-  border-radius: calc(var(--sd-radius, 0.625rem) + 0.125rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 2.4));
   background: var(--sd-popover);
   color: var(--sd-popover-foreground);
   font-family: var(--sd-font-sans);
@@ -130,13 +133,15 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.5rem;
-  border-radius: calc(var(--sd-radius, 0.625rem) - 0.25rem);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 1.2);
   color: var(--sd-foreground);
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.3;
   cursor: default;
-  user-select: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
   outline: none;
 }
 
