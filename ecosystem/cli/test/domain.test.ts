@@ -59,13 +59,13 @@ describe('scaffold plan', () => {
     })
 
     expect(none.dependencies.dependencies).toEqual({
-      actview: '^5.0.0',
-      '@actview/jsx': '^1.1.1',
+      actview: '^5.0.1',
+      '@actview/jsx': '^2.0.0',
     })
     expect(all.dependencies.dependencies).toMatchObject({
-      actview: '^5.0.0',
-      '@actview/jsx': '^1.1.1',
-      '@actview/router': '^1.0.0',
+      actview: '^5.0.1',
+      '@actview/jsx': '^2.0.0',
+      '@actview/router': '^1.0.20',
       '@actview/store': '^1.0.0',
     })
     expect(all.dependencies.devDependencies).toMatchObject({

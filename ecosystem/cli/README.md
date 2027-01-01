@@ -88,6 +88,8 @@ actview init my-app --no-router --store --pm npm --no-install --yes
 
 生成项目使用的依赖版本来自 CLI 内置的 `src/config/versions.json`。这份清单在构建时复制到 `dist/config/versions.json` 并随 npm 包发布，模板只接收解析后的版本上下文。CLI 创建项目时不会向 registry 查询最新版本，因此同样的版本清单会得到确定的生成结果。
 
+发布新的依赖版本时需要同步更新这份清单，尤其是发生主版本升级时（例如 `@actview/jsx` 2.x）。否则生成项目可能继续锁定旧主版本，或者在 pnpm 的发布龄策略下解析到更旧的版本。
+
 ## 模板结构
 
 ```text

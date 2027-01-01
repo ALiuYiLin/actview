@@ -71,10 +71,18 @@ describe('HandlebarsTemplateRenderer', () => {
         dependencies: Record<string, string>
         devDependencies: Record<string, string>
       }
-      expect(pkg.dependencies).toHaveProperty('actview', '^5.0.0')
-      expect(pkg.dependencies).toHaveProperty('@actview/jsx', '^1.1.1')
-      expect(Object.hasOwn(pkg.dependencies, '@actview/router')).toBe(features.router)
-      expect(Object.hasOwn(pkg.dependencies, '@actview/store')).toBe(features.store)
+      expect(pkg.dependencies).toHaveProperty('actview', '^5.0.1')
+      expect(pkg.dependencies).toHaveProperty('@actview/jsx', '^2.0.0')
+      if (features.router) {
+        expect(pkg.dependencies).toHaveProperty('@actview/router', '^1.0.20')
+      } else {
+        expect(Object.hasOwn(pkg.dependencies, '@actview/router')).toBe(false)
+      }
+      if (features.store) {
+        expect(pkg.dependencies).toHaveProperty('@actview/store', '^1.0.0')
+      } else {
+        expect(Object.hasOwn(pkg.dependencies, '@actview/store')).toBe(false)
+      }
       expect(
         Object.values({ ...pkg.dependencies, ...pkg.devDependencies }).some((version) =>
           version.startsWith('workspace:'),

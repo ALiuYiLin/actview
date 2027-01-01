@@ -19,6 +19,6 @@ describe('package layout', () => {
     expect(
       new BundledVersionProvider(layout.versionsManifestPath).getManifest()
         .dependencies.actview,
-    ).toBe('^5.0.0')
+    ).toBe('^5.0.1')
   })
 })
