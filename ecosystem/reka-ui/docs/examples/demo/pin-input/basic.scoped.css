@@ -1,0 +1,21 @@
+.rv-pin-root {
+  display: flex;
+  gap: 8px;
+}
+
+.rv-pin-input {
+  width: 42px;
+  height: 48px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+}
+
+.rv-pin-input:focus {
+  border-color: var(--vp-c-brand-1);
+  outline: none;
+}

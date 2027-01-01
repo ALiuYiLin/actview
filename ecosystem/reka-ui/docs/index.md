@@ -4,7 +4,7 @@ layout: home
 hero:
   name: ActView Reka UI
   text: 无障碍组件，ActView 原生
-  tagline: 源自 Reka UI 的原生 JSX 移植：无 Vue 运行时、无样式捆绑，覆盖浮层、导航、表单切换与基础布局反馈控件。
+  tagline: 源自 Reka UI 的原生 JSX 移植：无 Vue 运行时、无样式捆绑，覆盖浮层、菜单选择、表单输入与布局反馈控件。
   image:
     src: /actview-logo.svg
     alt: ActView
@@ -52,12 +52,21 @@ features:
     details: "把 Vue 的作用域插槽映射为函数 children，将 asChild 限定在单个原生元素，自定义组件通过显式属性组合。"
   - icon: 📦
     title: 小体积与可验证
-    details: "发布内容只有 ESM 与类型声明；当前 20 个组件族的消费端 gzip 增量约 1.6–14.7 KB，并有树摇隔离与体积守卫。"
+    details: "发布内容只有 ESM 与类型声明；当前 33 个组件族的消费端 gzip 增量约 1.6–21.1 KB，并有树摇隔离与体积守卫。"
+  - icon: 🧾
+    title: 菜单与选择
+    details: "DropdownMenu、ContextMenu、Menubar 共享 Menu 状态机；Select、Combobox、Autocomplete 复用 Listbox 选择与键盘语义，提供 Portal、typeahead 与隐藏表单值。"
+  - icon: 🧮
+    title: 表单输入
+    details: "Field/Form 提供校验与提交语义，PinInput 支持逐格输入、粘贴与 OTP，Slider 支持多 thumb 拖动与键盘步进。"
+  - icon: 🪟
+    title: 滚动与通知
+    details: "ScrollArea 提供自定义滚动条（无虚拟滚动），Toast 提供队列、暂停恢复、滑动关闭与无障碍播报。"
 ---
 
 ## 当前范围
 
-当前文档对应 `@actview/reka-ui@0.4.0`，包含 P1 核心切片与 Wave 1 批次 1、2、3：
+当前文档对应 `@actview/reka-ui@0.5.0`，包含 P1 核心切片、Wave 1 与 Wave 2：
 
 - **Dialog**：Root、Trigger、Portal、Overlay、Content、Title、Description、Close。
 - **AlertDialog**：Root、Trigger、Portal、Overlay、Content、Title、Description、Action、Cancel。
@@ -71,8 +80,11 @@ features:
 - **Toggle**：独立双态按钮。
 - **Collapsible、Accordion**：单面板折叠与手风琴、方向键、动画退出等待。
 - **布局与反馈**：AspectRatio、Avatar（Root/Image/Fallback）、Label、Progress（Root/Indicator）、Separator、VisuallyHidden、VisuallyHiddenInput。
+- **菜单**：DropdownMenu、ContextMenu、Menubar 共享同一 Menu 状态机，支持键盘、typeahead、复选/单选、子菜单与 Portal。
+- **选择与输入**：Listbox、Select、Combobox、Autocomplete 提供键盘高亮/选择与受控状态；Field、Form 提供标签/描述/错误与表单校验提交；PinInput 支持 OTP 与逐格输入；Slider 支持单/多 thumb 拖动。
+- **滚动与通知**：ScrollArea（无虚拟滚动）与 Toast（Provider 队列、暂停恢复、滑动关闭与 announce）。
 
-Menu、Select、Combobox、日期、颜色、虚拟化等后续 Wave 组件不在当前范围内。完整路线见仓库的 `docs/plans/reka-ui-port.md`。
+日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族不在默认首发范围内；虚拟化选项也未包含。完整路线见仓库的 `docs/plans/reka-ui-port.md`。
 
 ## 安装
 
@@ -109,4 +121,4 @@ function App() {
 }
 ```
 
-继续阅读[安装与使用](/guide/)，或直接查看 [AlertDialog](/components/alert-dialog)、[Popover](/components/popover)、[HoverCard](/components/hover-card)、[Tooltip](/components/tooltip)、[CheckboxGroup](/components/checkbox) 与[Toolbar](/components/toolbar)。
+继续阅读[安装与使用](/guide/)，或直接查看 [Select](/components/select)、[Combobox](/components/combobox)、[DropdownMenu](/components/dropdown-menu)、[Field](/components/field)、[Slider](/components/slider) 与 [Toast](/components/toast)。

@@ -1,0 +1,21 @@
+.rv-field-root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.rv-field-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rv-field-description {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+
+.rv-field-error {
+  color: var(--vp-c-danger-1);
+  font-size: 13px;
+}

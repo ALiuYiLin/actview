@@ -2,7 +2,7 @@
 
 ActView 原生无障碍 UI 基础组件，移植自 [Reka UI](https://github.com/unovue/reka-ui)。
 
-当前版本 **0.4.0** 包含 P1 核心切片与 Wave 1 批次 1、2、3：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput）。组件不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
+当前版本 **0.5.0** 包含 P1 核心切片、Wave 1 与 Wave 2：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput），以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。组件不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
 
 ## 安装
 
@@ -275,6 +275,34 @@ import { VisuallyHidden, VisuallyHiddenInput } from '@actview/reka-ui/visually-h
 - `Separator`：水平/垂直语义分隔线；`decorative` 时仅保留视觉与 `role="none"`。
 - `VisuallyHidden`：`focusable` 仅视觉隐藏，`fully-hidden` 同时移出无障碍树与 Tab 顺序；`VisuallyHiddenInput` 为标量表单值提供隐藏原生输入。
 
+## Wave 2：菜单、选择与输入
+
+```tsx
+import { ListboxRoot, ListboxContent, ListboxItem } from '@actview/reka-ui/listbox'
+import { SelectRoot, SelectTrigger, SelectContent, SelectItem } from '@actview/reka-ui/select'
+import { ComboboxRoot, ComboboxAnchor, ComboboxInput, ComboboxContent, ComboboxItem } from '@actview/reka-ui/combobox'
+import { AutocompleteRoot, AutocompleteInput, AutocompleteContent, AutocompleteItem } from '@actview/reka-ui/autocomplete'
+import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@actview/reka-ui/dropdown-menu'
+import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@actview/reka-ui/context-menu'
+import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@actview/reka-ui/menubar'
+import { FieldRoot, FieldLabel, FieldControl, FieldError } from '@actview/reka-ui/field'
+import { FormRoot } from '@actview/reka-ui/form'
+import { PinInputRoot, PinInputInput } from '@actview/reka-ui/pin-input'
+import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from '@actview/reka-ui/slider'
+import { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaScrollbar, ScrollAreaThumb } from '@actview/reka-ui/scroll-area'
+import { ToastProvider, ToastRoot, ToastTitle, ToastViewport } from '@actview/reka-ui/toast'
+```
+
+- **Listbox**：单选/多选、`max`、`selectionBehavior`、方向键/Home-End/typeahead/loop、`by` 比较、Group/Label、Filter、Indicator 与隐藏表单输入。未包含虚拟滚动。
+- **Select**：受控值/打开状态、键盘选择与 typeahead、Portal、`position="item-aligned" | "popper"`、分组/分隔/滚动按钮、隐藏原生 `<select>`（`name` 时）与 `nullableValue`。
+- **Combobox / Autocomplete**：输入过滤、`aria-activedescendant` 虚拟高亮、`ComboboxEmpty`、清除、`displayValue`、多选、`openOnFocus/openOnClick`；Autocomplete 以输入文本为字符串模型。复用 Listbox 与 Popper。
+- **DropdownMenu / ContextMenu / Menubar**：三族共享内部 Menu 状态机，支持键盘导航、typeahead、复选/单选项、子菜单、Portal、右键/长按与 Menubar roving focus。
+- **Field / Form**：标签/描述/错误与 `aria-describedby`、原生+自定义同步/异步校验、`validationMode`、服务器错误、Form 提交/重置/首错聚焦与字段值收集。
+- **PinInput**：逐格输入、粘贴、键盘导航、OTP/密码模式、数字模型与隐藏提交值。
+- **Slider**：单/多 thumb、键盘步进、指针拖动、RTL/垂直/倒序、`minStepsBetweenThumbs` 与隐藏数字输入。
+- **ScrollArea**：自定义滚动条、Viewport、Thumb 拖动、Corner、RTL 与多种显示类型；不含虚拟滚动。
+- **Toast**：Provider 队列、时长与暂停恢复、Viewport 快捷键、滑动关闭、Portal/Positioner/Arrow 与 `createToastManager` / `useToastManager`。
+
 ## 与 Reka UI 的 API 差异
 
 ActView 没有 Vue 的具名插槽、emit、attrs fallthrough 和组件 expose，因此：
@@ -308,12 +336,13 @@ pnpm --filter @actview/reka-ui docs:build
 ## 限制
 
 - 仅支持 ActView JSX，不提供 Vue 兼容层。
-- 当前 0.4.0 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；Menu、Select、Combobox、日期、颜色与虚拟化组件尚未实现。
+- 当前 0.5.0 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族与虚拟化选项尚未实现。
 - 无样式、无图标；消费方负责视觉样式。独立文档站位于 `ecosystem/reka-ui/docs`。
 - 初始 SSR 标记与 ARIA 关联已覆盖；带自定义部件 `id` 的首次服务端输出可能与客户端校准值不同，涉及自定义 ID 的场景应在水合后确认关联属性。
 - `TabsIndicator` 依赖客户端布局，SSR 与首次客户端渲染不输出；Collapsible / Accordion 不提供自动内容高度 CSS 变量或 `beforematch` / `until-found` 模式；`CheckboxGroupRoot` 不自动创建 `role="group"`。
 - `@floating-ui/dom` 是唯一运行时依赖。共享 Popper 只实现核心定位 props，不包含 `sideFlip`、`fallbackAxisSideDirection`、`alignFlip`、`prioritizePosition`、`disableUpdateOnLayoutShift` 与 `memoDependencies`；定位直接写在 Content 根节点上。
 - Popover / HoverCard / Tooltip 共享内部 FocusScope、DismissableLayer 与 Popper，但这些底座不单独发布子路径。HoverCard 没有 `disabled` / `unmountOnHide`；Tooltip 需要 Provider，离开后的悬停保持使用固定约 150ms 窗口。
+- **Wave 2 限制**：未移植 `ListboxVirtualizer` / `ComboboxVirtualizer` / `AutocompleteVirtualizer` 与 ScrollArea 虚拟滚动；Combobox/Autocomplete 过滤为简单不区分大小写包含匹配；`position="popper"` 需要 Combobox/Autocomplete Anchor；Select 的 `item-aligned` 为贴触发器下方的简化定位；菜单子菜单无指针 grace area、无 `onEntryFocus`，Filter 无 IME 保护；Field/Form 不复制 Vue 表单集成且 SSR `aria-describedby` 在客户端补齐；Slider 不继承全局方向且自动标签为英文；Toast 使用 `type`/`status`（无 `severity`），`limit` 采用 `data-limited` + `inert`。详细说明见包内文档。
 
 ## License
 

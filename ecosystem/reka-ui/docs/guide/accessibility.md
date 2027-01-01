@@ -225,6 +225,33 @@ description: 当前 ActView Reka UI 组件的 ARIA 语义、键盘操作、rovin
 - 图片加载完成前使用 `display: none` 保留节点，Fallback 文字是实际可见与可读的内容；失败时 Fallback 继续保留。
 - 加载状态通过 Root Context 传播，不需要把加载状态重复写入消费者的 `aria-live` 区域。
 
+## Listbox、Select、Combobox 与 Autocomplete
+
+- `ListboxContent` 是 `role="listbox"`，项是 `role="option"`，并输出 `aria-selected`、`aria-multiselectable`、`aria-orientation`；整体需要可读名称（`aria-label` / `aria-labelledby`）。
+- Listbox 使用 roving tabindex：只有一个项进入 Tab 顺序。方向键（按 orientation 与 RTL）、Home/End、PageUp/PageDown、Enter、Space 与 typeahead 改变高亮或选择；`ListboxFilter` 挂载后焦点留在输入框，通过 `aria-activedescendant` 指向高亮项。
+- `SelectTrigger` 是 `role="combobox"`，打开后焦点在选中项/首个可用项；方向键移动、Enter/Space 选择、Escape 关闭并把焦点还给 Trigger；Tab 在打开列表内被阻止，请使用 Enter 或 Escape 离开。
+- Combobox/Autocomplete 的输入框是 `role="combobox"`，使用 `aria-expanded`、`aria-controls`、`aria-activedescendant` 与 `aria-autocomplete="list"`；高亮不移动焦点。`ComboboxEmpty` 是禁用选项，会在读屏中作为提示出现。
+- 过滤只能隐藏不匹配项；请为输入框提供标签（`aria-label` 或外部 `<label>`），并确保 `ComboboxItem` 的 `textValue` 与可见文本一致。
+- 当列表关闭且仍有隐藏选项宿主时，不要把它当成可交互区域；`SelectItemText` 用于可读标签，复杂内容请配合 `textValue`。
+- 选择被 `onSelect` 阻止时，项仍是按钮语义的一部分；不要依赖阻止选择来替代禁用或受控校验。
+
+## 菜单三族
+
+- DropdownMenu / ContextMenu / Menubar 的 Content 是 `role="menu"`，项是 `role="menuitem"`（复选/单选项为 `menuitemcheckbox` / `menuitemradio`），并输出 `aria-checked`、`aria-disabled`、`aria-haspopup` 与 `aria-expanded`。
+- 指针打开聚焦菜单内容；键盘打开聚焦首个可用项。方向键、Home/End、Enter/Space、Escape 与 typeahead 按 WAI-ARIA 菜单模式工作。
+- Menubar 触发器使用 roving focus：左右方向键切换菜单，Home/End 定位边界，跳过禁用项；打开菜单后左右方向键切换相邻菜单。
+- ContextMenu 触发器必须能通过键盘触发（`ContextMenu` 键 / Shift+F10）；请为触发区域提供可读文本或 `aria-label`。禁用时保留浏览器原生菜单。
+- 子菜单与 Esc 关闭整棵菜单；焦点返回触发链。复选/单选状态由 `aria-checked` 与 `data-state` 表达，不要只用视觉勾选图标。
+
+## Field、Form、PinInput、Slider、ScrollArea 与 Toast
+
+- `FieldLabel` 通过 `for` 关联控制；`FieldDescription` 与 `FieldError` 会追加到 `aria-describedby`。错误容器与字段状态通过 `data-invalid` 或 `aria-invalid` 暴露。
+- `FormRoot` 提交失败时聚焦第一个无效控件；请保留清晰可见的错误文本，并在表单顶部或字段附近提供错误摘要（如需要）。原生 `<form>` 的 `novalidate` 由组件设置。
+- `PinInputInput` 是文本输入框；`type="number"` 时仍使用字符串/数字模型值。`otp` 会设置 `autocomplete="one-time-code"`，`mask` 使用密码类型；请为整组输入提供可读标签与足够的点击/焦点区域。
+- Slider thumb 是 `role="slider"`，带 `aria-valuemin/max/now/valuetext`、`aria-orientation` 与 `aria-disabled`；多 thumb 请提供各自的 `aria-label` 或 `getValueText`，不要依赖自动英文标签。
+- ScrollArea Viewport 保留原生滚动语义并可聚焦；自定义滚动条是 `aria-hidden` 的视觉控件，不提供键盘操作，请依赖原生滚动或额外按钮。
+- Toast Viewport 是 `role="region"` 并带 F8 热键与焦点循环；ToastRoot 是 `role="status"` / `role="alert"`（按 `type` 与 live 设置）并通过 `ToastAnnounce` 播报。请用 `altText` 为滑动/动作提供替代文本，并保证关闭按钮有可读名称。
+
 ## 通用建议
 
 - 库不提供默认样式，请为 `:focus-visible`、`[aria-invalid]`、禁用状态与选中状态提供清晰可见的样式。

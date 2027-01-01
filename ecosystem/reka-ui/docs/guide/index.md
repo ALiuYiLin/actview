@@ -4,7 +4,7 @@ description: 安装 @actview/reka-ui，在 ActView 应用中使用当前组件�
 
 # 安装与使用 {#installation}
 
-`@actview/reka-ui` 是 Reka UI 的 ActView 原生移植。当前 0.4.0 提供 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 Indicator）、Checkbox（含 Group）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden；组件是无样式的，只提供行为、状态与 ARIA 语义。
+`@actview/reka-ui` 是 Reka UI 的 ActView 原生移植。当前 0.5.0 提供 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 Indicator）、Checkbox（含 Group）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden，以及 Wave 2 的 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar；组件是无样式的，只提供行为、状态与 ARIA 语义。
 
 ## 安装
 
@@ -26,7 +26,7 @@ export default defineConfig({
 
 `@actview/reka-ui` 的组件已经预编译，消费方不需要为组件库注册额外插件；上面的编译器配置用于你自己的 `.tsx` 页面组件。
 
-包的运行时依赖只有 `@floating-ui/dom`（供 Popover、HoverCard、Tooltip 的共享 Popper 定位使用）；它不依赖 Vue、VueUse 或任何 Vue 生态包。`actview` 与 `@actview/jsx` 是 peer 依赖。
+包的运行时依赖只有 `@floating-ui/dom`（供 Popover、HoverCard、Tooltip、Select、Combobox、菜单与 ToastPositioner 的共享 Popper 定位使用）；它不依赖 Vue、VueUse 或任何 Vue 生态包。`actview` 与 `@actview/jsx` 是 peer 依赖。
 
 ## 导入方式
 
@@ -50,15 +50,28 @@ import { Toggle } from '@actview/reka-ui/toggle'
 import { ProgressRoot, ProgressIndicator } from '@actview/reka-ui/progress'
 import { Label } from '@actview/reka-ui/label'
 import { Separator } from '@actview/reka-ui/separator'
+import { ListboxRoot, ListboxContent, ListboxItem } from '@actview/reka-ui/listbox'
+import { SelectRoot, SelectTrigger, SelectContent, SelectItem } from '@actview/reka-ui/select'
+import { ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxItem } from '@actview/reka-ui/combobox'
+import { AutocompleteRoot, AutocompleteInput, AutocompleteContent, AutocompleteItem } from '@actview/reka-ui/autocomplete'
+import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@actview/reka-ui/dropdown-menu'
+import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@actview/reka-ui/context-menu'
+import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@actview/reka-ui/menubar'
+import { FieldRoot, FieldLabel, FieldControl, FieldError } from '@actview/reka-ui/field'
+import { FormRoot } from '@actview/reka-ui/form'
+import { PinInputRoot, PinInputInput } from '@actview/reka-ui/pin-input'
+import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from '@actview/reka-ui/slider'
+import { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaScrollbar, ScrollAreaThumb } from '@actview/reka-ui/scroll-area'
+import { ToastProvider, ToastRoot, ToastTitle, ToastViewport } from '@actview/reka-ui/toast'
 ```
 
 根入口也导出全部当前组件：
 
 ```tsx
-import { DialogRoot, TabsRoot, CheckboxRoot, SwitchRoot, Toggle, ToggleGroupRoot, ToolbarRoot, AlertDialogRoot, PopoverRoot } from '@actview/reka-ui'
+import { DialogRoot, TabsRoot, CheckboxRoot, SwitchRoot, Toggle, ToggleGroupRoot, ToolbarRoot, AlertDialogRoot, PopoverRoot, SelectRoot, ComboboxRoot, DropdownMenuRoot, FieldRoot, SliderRoot, ToastProvider } from '@actview/reka-ui'
 ```
 
-根入口经过树摇后只包含实际使用的组件族；Toolbar 会带上其复用的 Separator 与 ToggleGroup 实现。子路径适合希望明确依赖边界的应用。
+根入口经过树摇后只包含实际使用的组件族；Toolbar 会带上其复用的 Separator 与 ToggleGroup 实现，Combobox 会带上 Listbox，Autocomplete 会带上 Combobox 与 Listbox，Field 会带上 Form 与 Label，PinInput/Toast 会带上 VisuallyHidden。子路径适合希望明确依赖边界的应用。
 
 ## 第一个 Dialog
 
