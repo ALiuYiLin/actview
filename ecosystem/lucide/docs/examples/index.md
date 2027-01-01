@@ -12,17 +12,17 @@ demo/icon-playground
 
 ## 示例要点
 
-- 图标通过 `@actview/lucide/icons/*` 深导入，不加载整个图标入口；
+- 图标像 `lucide-react` 一样从 `@actview/lucide` 根入口命名导入，未使用的图标会被构建工具 tree-shake；
 - `size` / `strokeWidth` / `color` 是普通 ref，读取它们的 render 会自动追踪依赖；
 - 受控输入使用 `value` 与 `onChange`，把用户输入写回 ref；
+- 示例样式放在同目录的 `icon-playground.scoped.css`，由 `@10coding/jsx-scoped` 处理，不在 JSX 中写内联样式；
 - 图标组件是预编译的 `defineComponent`，示例页面本身仍由 ActView 编译器转换。
 
 ## 在项目中使用
 
 ```tsx
 import { ref } from 'actview'
-import Camera from '@actview/lucide/icons/camera'
-import Heart from '@actview/lucide/icons/heart'
+import { Heart } from '@actview/lucide'
 
 export function Like() {
   const active = ref(false)
@@ -36,4 +36,4 @@ export function Like() {
 }
 ```
 
-更多 props 说明见[安装与使用](/guide/)，Provider 用法见[Provider 与上下文](/guide/provider)。
+更多 props 说明见[安装与使用](/guide/)，Provider 用法见[Provider 与上下文](/guide/provider)，按名称或分类查找图标见[图标浏览器](/icons/)。

@@ -37,6 +37,11 @@ export interface LucideProps extends ActViewSVGAttributes {
   color?: string;
   strokeWidth?: string | number;
   absoluteStrokeWidth?: boolean;
+  /**
+   * 可选的作用域属性名（例如 `@10coding/jsx-scoped` 注入的 `data-v-*`）。
+   * 传入后会以空字符串绑定到根 `<svg>`，方便作用域样式选择图标。
+   */
+  scopedId?: string;
 }
 
 export type LucideIcon = Component<LucideProps>;

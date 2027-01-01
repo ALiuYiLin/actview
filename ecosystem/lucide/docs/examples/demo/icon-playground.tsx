@@ -1,16 +1,20 @@
 import { ref } from 'actview'
-import Camera from '@actview/lucide/icons/camera'
-import Heart from '@actview/lucide/icons/heart'
-import Search from '@actview/lucide/icons/search'
-import Star from '@actview/lucide/icons/star'
-import Bell from '@actview/lucide/icons/bell'
-import Settings from '@actview/lucide/icons/settings'
-import Moon from '@actview/lucide/icons/moon'
-import Sun from '@actview/lucide/icons/sun'
-import House from '@actview/lucide/icons/house'
-import Music from '@actview/lucide/icons/music'
-import MapPin from '@actview/lucide/icons/map-pin'
-import Coffee from '@actview/lucide/icons/coffee'
+import {
+  Bell,
+  Camera,
+  Coffee,
+  Heart,
+  House,
+  MapPin,
+  Moon,
+  Music,
+  Search,
+  Settings,
+  SquareSquare,
+  Star,
+  Sun,
+} from '@actview/lucide'
+import './icon-playground.scoped.css'
 
 const iconItems = [
   { name: 'Camera', Icon: Camera },
@@ -25,25 +29,8 @@ const iconItems = [
   { name: 'Music', Icon: Music },
   { name: 'MapPin', Icon: MapPin },
   { name: 'Coffee', Icon: Coffee },
+  { name: 'SquareSquare', Icon: SquareSquare },
 ]
-
-const panelStyle =
-  'padding:16px;border:1px solid var(--vp-c-border);border-radius:8px;' +
-  'background:var(--vp-c-bg-soft);color:var(--vp-c-text-1)'
-
-const controlsStyle =
-  'display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:18px'
-
-const labelStyle =
-  'display:flex;align-items:center;gap:8px;font-size:13px;color:var(--vp-c-text-2)'
-
-const gridStyle =
-  'display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px'
-
-const itemStyle =
-  'display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;' +
-  'border:1px solid var(--vp-c-divider);border-radius:8px;background:var(--vp-c-bg);' +
-  'font-size:12px;color:var(--vp-c-text-2)'
 
 export default function IconPlayground() {
   const size = ref(32)
@@ -51,9 +38,9 @@ export default function IconPlayground() {
   const color = ref('#2563eb')
 
   return (
-    <div style={panelStyle}>
-      <div style={controlsStyle}>
-        <label style={labelStyle}>
+    <div class="lucide-playground">
+      <div class="lucide-playground__controls">
+        <label class="lucide-playground__control">
           尺寸
           <input
             type="range"
@@ -66,7 +53,7 @@ export default function IconPlayground() {
           />
           <strong>{size.value}px</strong>
         </label>
-        <label style={labelStyle}>
+        <label class="lucide-playground__control">
           描边
           <input
             type="range"
@@ -80,7 +67,7 @@ export default function IconPlayground() {
           />
           <strong>{strokeWidth.value}</strong>
         </label>
-        <label style={labelStyle}>
+        <label class="lucide-playground__control">
           颜色
           <input
             type="color"
@@ -93,9 +80,9 @@ export default function IconPlayground() {
         </label>
       </div>
 
-      <div style={gridStyle}>
+      <div class="lucide-playground__grid">
         {iconItems.map(({ name, Icon }) => (
-          <div key={name} style={itemStyle}>
+          <div key={name} class="lucide-playground__item">
             <Icon
               size={size.value}
               strokeWidth={strokeWidth.value}

@@ -2,6 +2,8 @@
   "extends": "../../../tsconfig.base.json",
   "include": [
     "examples/**/*.tsx",
+    ".vitepress/components/**/*.tsx",
+    "data/**/*.ts",
     "env.d.ts",
     "../../../packages/reactivity/src/env.d.ts"
   ]

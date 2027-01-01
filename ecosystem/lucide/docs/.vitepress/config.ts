@@ -23,6 +23,7 @@ export default defineConfig({
     siteTitle: 'ActView Lucide',
 
     nav: [
+      { text: '图标', link: '/icons/', activeMatch: '/icons/' },
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: 'API', link: '/api/', activeMatch: '/api/' },
       { text: '示例', link: '/examples/', activeMatch: '/examples/' },

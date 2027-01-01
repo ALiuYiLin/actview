@@ -1,10 +1,12 @@
 ---
-description: 安装 @actview/lucide，在 ActView 应用中使用图标、深导入、图标 props 与自定义图标。
+description: 安装 @actview/lucide，在 ActView 应用中使用图标、图标搜索与分类、根入口命名导入、图标 props 与自定义图标。
 ---
 
 # 安装与使用 {#installation}
 
 `@actview/lucide` 是 Lucide 的 ActView 适配包。每个图标都是已经通过 `defineComponent` 创建的 ActView 组件；消费方不需要额外配置图标专用插件。
+
+想按名称或分类找图标？打开[图标浏览器](/icons/)即可搜索全部图标并复制导入语句。
 
 ## 安装
 
@@ -46,22 +48,26 @@ createApp(App).mount('#app')
 
 每个图标默认渲染为 `24 × 24` 的 SVG，`stroke="currentColor"`、`stroke-width="2"`，并带有 `lucide` / `lucide-icon` 类名。
 
-## 三种导入方式
+## 导入方式
+
+推荐像 `lucide-react` 一样从包根入口命名导入。图标模块是 ESM，构建工具可以对未使用的命名导出做 tree-shaking：
 
 ```tsx
-// 1. 根入口：命名导出
-import { Camera, House, Search } from '@actview/lucide'
+import { Camera, House, Search, SquareSquare } from '@actview/lucide'
+```
 
-// 2. icons 命名空间
+根入口同时导出全部图标、常用别名和 `LucideProvider` 等运行时 API。此外还支持：
+
+```tsx
+// icons 命名空间：适合按名称动态查找
 import * as icons from '@actview/lucide/icons'
 
-// 3. 深导入单个图标
+// 深导入：显式加载单个图标模块
 import Camera from '@actview/lucide/icons/camera'
 ```
 
-- **根入口**同时导出全部图标、常用别名和 `LucideProvider` 等运行时 API。
-- **命名空间**适合需要动态按名称查找图标的场景，例如 `icons.Camera`。
-- **深导入**只引入单个图标模块，适合大型应用，能减少开发期的模块加载量，也有利于构建工具做按需打包。
+- **命名空间**适合需要按名称访问图标的场景，例如 `icons.Camera`。
+- **深导入**只引入单个图标模块，适合希望显式控制模块加载粒度的场景。
 
 无论使用哪种方式，每个图标模块的默认导出都是同一个 `defineComponent` 组件。
 
@@ -100,8 +106,7 @@ function AlertIcon() {
 `LucideProvider` 通过 ActView Context 为后代图标提供默认配置：
 
 ```tsx
-import { LucideProvider } from '@actview/lucide'
-import { Camera, House } from '@actview/lucide'
+import { Camera, House, LucideProvider } from '@actview/lucide'
 
 function Toolbar() {
   return (
@@ -188,9 +193,11 @@ type IconNode = [
 - 图标快照约 2,030 个模块，包含 Lucide 图标定义与别名表。
 - 不要手工编辑 `src/icons/*`、`src/aliases/aliases.ts`、`prefixed.ts`、`suffixed.ts`。
 - 更新图标集时，应从 Lucide 上游重新生成并整体替换快照；相关基线记录在该包的 README 中。
+- 文档站的图标名称、标签与分类数据由 `scripts/generate-docs-metadata.mjs` 从同一 Lucide 基线生成。
 
 ## 下一步
 
+- [图标浏览器](/icons/)：按名称或标签搜索图标，按分类筛选并复制导入语句
 - [Provider 与上下文](/guide/provider)：默认配置、`useLucideContext()` 与响应式更新
 - [API 参考](/api/)：全部导出、props 与类型
 - [图标实验室](/examples/)：实时调整尺寸、描边与颜色

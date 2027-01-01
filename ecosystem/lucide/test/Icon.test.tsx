@@ -97,4 +97,14 @@ describe('Icon', () => {
 
     expect(renderIcon(App).getAttribute('aria-hidden')).toBe('false')
   })
+
+  it('binds a jsx-scoped scope id to the svg element', () => {
+    const App = defineComponent(() => () => (
+      <Icon iconNode={airVent} scopedId="data-v-test" />
+    ))
+    const svg = renderIcon(App)
+
+    expect(svg.getAttribute('data-v-test')).toBe('')
+    expect(svg.hasAttribute('scopedId')).toBe(false)
+  })
 })

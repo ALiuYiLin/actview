@@ -4,6 +4,14 @@ description: "@actview/lucide API：图标 props、LucideProvider、useLucideCon
 
 # API 参考 {#api}
 
+图标像 `lucide-react` 一样从根入口命名导入：
+
+```tsx
+import { SquareSquare } from '@actview/lucide'
+```
+
+运行时 API 同样从根入口导入：
+
 ```ts
 import {
   Icon,
@@ -13,6 +21,8 @@ import {
   useLucideContext,
 } from '@actview/lucide'
 ```
+
+按名称动态查找或显式加载单图标模块时，可以使用 `icons` 命名空间或深导入。
 
 ## 导出总览
 
@@ -48,6 +58,7 @@ interface LucideProps extends SVGAttributes {
   className?: string
   title?: string
   children?: VNodeChildren
+  scopedId?: string
 }
 ```
 
@@ -63,6 +74,7 @@ interface LucideProps extends SVGAttributes {
 | `className` | React 风格别名，与 `class` 合并 |
 | `title` | SVG 属性；同时作为无障碍属性，阻止默认 `aria-hidden` |
 | `children` | 追加到 SVG 内部的节点，例如 `<desc>` |
+| `scopedId` | 可选的 `@10coding/jsx-scoped` 作用域属性名，会绑定到根 `<svg>`，方便作用域样式选择图标 |
 
 ActView SVG 属性不会自动把 camelCase 转成 kebab-case，因此包会把常见 SVG 属性名（`strokeWidth`、`strokeLinecap`、`strokeLinejoin`、`strokeDasharray`、`fillOpacity`、`fillRule`、`clipPath`、`clipRule` 等）规范化为真实 SVG 属性名。
 
@@ -203,18 +215,21 @@ type IconNode = [
 | `LucideContextValue` | `ComputedRef<LucideConfig>` |
 | `LucideProviderProps` | Provider 组件 props |
 
-## 深导入
+## 图标入口
+
+推荐从根入口命名导入；以下入口也指向同一个图标组件：
 
 ```ts
-import Camera from '@actview/lucide/icons/camera'
-import { Camera as CameraFromIndex, icons } from '@actview/lucide/icons'
-import { Camera as CameraFromRoot } from '@actview/lucide'
+import { Camera } from '@actview/lucide'
+import * as icons from '@actview/lucide/icons'
+import CameraDefault from '@actview/lucide/icons/camera'
 ```
 
-- 三种方式指向同一个组件。
+- 根入口按名称静态导入，构建工具可以 tree-shake 未使用的图标。
 - `@actview/lucide/icons` 是全部图标的索引。
 - `@actview/lucide/icons/*` 是单图标模块；生成别名文件（例如 `activity-square`）会重导出目标图标。
-- 如果只使用少量图标，优先使用深导入，避免加载完整图标索引。
+- 深导入适合希望显式控制模块加载粒度的场景。
+- 每个图标模块的默认导出都是同一个 `defineComponent` 组件。
 
 ## 当前范围
 
@@ -226,6 +241,7 @@ import { Camera as CameraFromRoot } from '@actview/lucide'
 
 ## 下一步
 
+- [图标浏览器](/icons/)：搜索、分类与复制导入语句
 - [安装与使用](/guide/)：完整用法与 props
 - [Provider 与上下文](/guide/provider)：配置、嵌套与 `useLucideContext`
 - [可访问性](/guide/accessibility)：ARIA 与 SVG children

@@ -5,7 +5,8 @@ Lucide icon library for [ActView](https://github.com/actview/actview) applicatio
 - **1,768 icons** plus Lucide's common aliases
 - **Precompiled** `defineComponent` icons — consumers do not need an extra compiler plugin for the icons
 - **`LucideProvider`** via ActView Context (reactive, nestable, SSR-friendly)
-- **Tree-shakeable deep imports** (`@actview/lucide/icons/camera`)
+- **Named imports from the package root** — `import { SquareSquare } from '@actview/lucide'`; tree-shakeable ESM with deep imports (`@actview/lucide/icons/camera`) also available
+- Searchable docs icon browser with Lucide categories and tags
 - TypeScript types for icons, props, and custom `IconNode` definitions
 
 文档位于仓库的 [`ecosystem/lucide/docs`](https://github.com/actview/actview/tree/main/ecosystem/lucide/docs) 目录；本地运行方式见 [docs/README.md](https://github.com/actview/actview/blob/main/ecosystem/lucide/docs/README.md)。
@@ -52,13 +53,13 @@ createApp(App).mount('#app')
 ### Imports
 
 ```tsx
-// Main entry
-import { Camera, House } from '@actview/lucide'
+// Main entry: named imports from the package root (recommended)
+import { Camera, House, SquareSquare } from '@actview/lucide'
 
 // Namespace
 import * as icons from '@actview/lucide/icons'
 
-// Deep import (recommended when using a small set of icons)
+// Deep import (optional; load a single icon module explicitly)
 import Camera from '@actview/lucide/icons/camera'
 
 // Custom icons
@@ -76,6 +77,7 @@ import { Icon, createLucideIcon, type IconNode } from '@actview/lucide'
 | `class` | `string` | Merged into the SVG classes |
 | `className` | `string` | React-style alias merged into `class` |
 | `children` | `VNodeChildren` | Additional SVG children, e.g. `<desc>` |
+| `scopedId` | `string` | Optional `@10coding/jsx-scoped` attribute name bound to the root `<svg>` |
 
 Other valid SVG attributes are forwarded to the root `<svg>`. Common camelCase SVG prop names (`strokeLinecap`, `strokeLinejoin`, `strokeDasharray`, `fillOpacity`, `clipPath`, etc.) are normalized to kebab-case attribute names.
 
@@ -147,6 +149,9 @@ pnpm exec vitest run ecosystem/lucide/test
 pnpm --filter @actview/lucide docs:dev
 pnpm --filter @actview/lucide docs:build
 pnpm --filter @actview/lucide docs:typecheck
+
+# Regenerate the docs icon browser data from a Lucide checkout
+node scripts/generate-docs-metadata.mjs <path-to-lucide-repository>
 ```
 
 From the repository root, the docs can also be started with `pnpm lucide:docs:dev`.
@@ -157,6 +162,7 @@ From the repository root, the docs can also be started with `pnpm lucide:docs:de
 
 - Baseline: migrated from Lucide's `packages/lucide-actview` (adapter version `0.0.1`, Lucide workspace HEAD `883bd57b`).
 - The package currently contains about 2,030 generated modules.
+- The docs icon browser metadata is generated from the same Lucide baseline's `icons/*.json` and `categories/*.json`.
 - To update icons, regenerate from Lucide upstream and replace the snapshot as a whole.
 
 ### Build layout
@@ -171,6 +177,7 @@ From the repository root, the docs can also be started with `pnpm lucide:docs:de
 - `ref` on an icon component points to the component instance, following ActView component semantics. ActView component refs are not forwarded to the underlying `<svg>` element; use DOM queries or a wrapper element if you need the SVG node itself.
 - `useLucideContext()` returns a computed ref because ActView component setups run once. Read `.value` inside the render function to stay reactive.
 - `LucideProvider` uses ActView 5's `createContext` / `useContext`, so its defaults participate in SSR when a Provider is present.
+- The optional `scopedId` prop (used by `@10coding/jsx-scoped`) is bound to the root `<svg>` as a scope attribute, so scoped styles can target icon elements.
 
 ## License
 

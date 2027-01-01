@@ -4,7 +4,7 @@ layout: home
 hero:
   name: ActView Lucide
   text: Lucide 图标，JSX 即用
-  tagline: 为 ActView 优化的 Lucide 图标包：海量图标、响应式 Provider、预编译组件与按需深导入。
+  tagline: 为 ActView 优化的 Lucide 图标包：图标搜索与分类、根入口命名导入、响应式 Provider 与预编译组件。
   image:
     src: /actview-logo.svg
     alt: ActView
@@ -12,6 +12,9 @@ hero:
     - theme: brand
       text: 快速开始
       link: /guide/
+    - theme: alt
+      text: 浏览图标
+      link: /icons/
     - theme: alt
       text: 图标实验室
       link: /examples/
@@ -33,8 +36,8 @@ features:
     title: SSR 友好
     details: "LucideProvider 使用 ActView Context，可在 renderToString 与 renderToStringAsync 中渲染默认配置。"
   - icon: 📦
-    title: 按需加载
-    details: "深导入单个图标，避免在大型应用里加载整个图标入口；保留完整 TypeScript 类型。"
+    title: 图标浏览器
+    details: "站内图标浏览器支持按名称或标签搜索，并按 42 个分类筛选；同时保留根入口命名导入与 icons/* 深导入。"
 ---
 
 ## 安装
@@ -59,4 +62,4 @@ function App() {
 createApp(App).mount('#app')
 ```
 
-继续阅读[安装与使用](/guide/)了解 props、深导入、自定义图标和 Provider。
+到[图标浏览器](/icons/)按名称、标签或分类查找图标；继续阅读[安装与使用](/guide/)了解导入方式、props、自定义图标和 Provider。

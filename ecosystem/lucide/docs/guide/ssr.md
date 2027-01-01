@@ -41,13 +41,12 @@ createApp(App).mount('#app', { hydrate: true })
 
 Provider、图标 props 和服务器端保持一致即可。图标 props 是响应式的，水合后更新仍由 ActView 的渲染系统处理。
 
-## 推荐使用深导入
+## 导入方式
 
-SSR 通常按请求打包或动态加载页面。推荐在服务端组件中使用深导入，避免入口加载全部图标：
+服务端组件也可以像客户端一样从根入口命名导入，构建工具会 tree-shake 未使用的图标：
 
 ```tsx
-import Camera from '@actview/lucide/icons/camera'
-import Search from '@actview/lucide/icons/search'
+import { Camera, Search } from '@actview/lucide'
 
 function PageHeader() {
   return (
@@ -59,6 +58,8 @@ function PageHeader() {
 }
 ```
 
+如果希望显式按单图标模块加载，也可以使用 `import Camera from '@actview/lucide/icons/camera'` 深导入。
+
 ## Provider 与请求隔离
 
 `LucideProvider` 只保存当前组件树的图标默认配置，不包含请求级可变状态。每个请求创建自己的 VNode 树和 Provider 即可，不存在跨请求共享的模块级配置。
@@ -67,11 +68,11 @@ function PageHeader() {
 
 - 图标本身没有浏览器专属 API，DOM 挂载只发生在客户端的普通渲染 / 水合阶段。
 - 当前 SVG 标签白名单不包含 `<title>`；SSR 中同样建议使用 `aria-label` / `aria-labelledby` 或 `<desc>`。
-- 生成图标快照约 2,030 个模块，服务端构建时按需深导入可以减少构建体积。
+- 生成图标快照约 2,030 个模块；根入口命名导入由构建工具 tree-shake，也可以使用深导入显式加载单图标模块。
 - 与服务端渲染器相关的通用限制，请以 ActView 文档为准。
 
 ## 下一步
 
-- [安装与使用](/guide/)：props、深导入与自定义图标
+- [安装与使用](/guide/)：导入方式、props 与自定义图标
 - [Provider 与上下文](/guide/provider)：Context 的响应式语义
 - [可访问性](/guide/accessibility)：SSR 中同样生效的无障碍属性

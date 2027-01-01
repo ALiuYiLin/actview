@@ -47,6 +47,7 @@ const Icon = defineComponent(
         children,
         iconNode,
         name,
+        scopedId,
         class: className,
         className: classNameAlias,
         ...rest
@@ -93,6 +94,7 @@ const Icon = defineComponent(
           'aria-hidden':
             children || hasA11yProp(rest) ? undefined : 'true',
           ...normalizeSvgProps(rest),
+          ...(scopedId ? { [scopedId]: '' } : {}),
         },
         childNodes,
       );
