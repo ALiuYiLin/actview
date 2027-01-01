@@ -458,9 +458,7 @@ export async function createVitePressPlugin(
   return [
     vitePressPlugin,
     rewritesPlugin(siteConfig),
-    jsxScopedPlugin({
-      scopedAttr: (hash) => ['scopedId', `data-v-${hash}`]
-    }),
+    jsxScopedPlugin(),
     actview,
     hmrFix,
     webFontsPlugin(siteConfig.useWebFonts),
