@@ -687,3 +687,49 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(page.getByTestId('form-result')).toContainText('jane@example.com')
   })
 })
+
+test.describe('Body scroll lock in a real browser', () => {
+  test('compensates a classic scrollbar width while a modal locks the body', async ({ page }) => {
+    await page.goto('/?fixture=dialog')
+    // Headless Chrome uses overlay scrollbars, so emulate a 15px classic
+    // scrollbar gutter for this check.
+    await page.evaluate(() => {
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        configurable: true,
+        get: () => window.innerWidth - 15,
+      })
+    })
+    const trigger = page.getByTestId('trigger')
+    await trigger.click()
+    await expect(page.getByTestId('content')).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.paddingRight))
+      .toBe('15px')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('--scrollbar-width'),
+        ),
+      )
+      .toBe('15px')
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .toBe('hidden')
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('content')).toHaveCount(0)
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.paddingRight))
+      .toBe('')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.style.getPropertyValue('--scrollbar-width'),
+        ),
+      )
+      .toBe('')
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .toBe('')
+  })
+})

@@ -7,8 +7,8 @@
       "budgetKB": 15
     },
     "alert-dialog": {
-      "gzipBytes": 6732,
-      "gzipKB": 6.57,
+      "gzipBytes": 7029,
+      "gzipKB": 6.86,
       "budgetKB": 10
     },
     "aspect-ratio": {
@@ -32,13 +32,13 @@
       "budgetKB": 8
     },
     "dialog": {
-      "gzipBytes": 6182,
-      "gzipKB": 6.04,
+      "gzipBytes": 6473,
+      "gzipKB": 6.32,
       "budgetKB": 30
     },
     "hover-card": {
-      "gzipBytes": 13803,
-      "gzipKB": 13.48,
+      "gzipBytes": 13841,
+      "gzipKB": 13.52,
       "budgetKB": 20
     },
     "label": {
@@ -52,8 +52,8 @@
       "budgetKB": 8
     },
     "popover": {
-      "gzipBytes": 15058,
-      "gzipKB": 14.71,
+      "gzipBytes": 15319,
+      "gzipKB": 14.96,
       "budgetKB": 20
     },
     "radio-group": {
@@ -92,8 +92,8 @@
       "budgetKB": 18
     },
     "tooltip": {
-      "gzipBytes": 14440,
-      "gzipKB": 14.1,
+      "gzipBytes": 14476,
+      "gzipKB": 14.14,
       "budgetKB": 20
     },
     "visually-hidden": {
@@ -102,23 +102,23 @@
       "budgetKB": 8
     },
     "autocomplete": {
-      "gzipBytes": 21573,
-      "gzipKB": 21.07,
+      "gzipBytes": 21832,
+      "gzipKB": 21.32,
       "budgetKB": 26
     },
     "combobox": {
-      "gzipBytes": 21103,
-      "gzipKB": 20.61,
+      "gzipBytes": 21360,
+      "gzipKB": 20.86,
       "budgetKB": 25
     },
     "context-menu": {
-      "gzipBytes": 19412,
-      "gzipKB": 18.96,
+      "gzipBytes": 19674,
+      "gzipKB": 19.21,
       "budgetKB": 22
     },
     "dropdown-menu": {
-      "gzipBytes": 19476,
-      "gzipKB": 19.02,
+      "gzipBytes": 19738,
+      "gzipKB": 19.28,
       "budgetKB": 22
     },
     "field": {
@@ -137,8 +137,8 @@
       "budgetKB": 10
     },
     "menubar": {
-      "gzipBytes": 21093,
-      "gzipKB": 20.6,
+      "gzipBytes": 21353,
+      "gzipKB": 20.85,
       "budgetKB": 24
     },
     "pin-input": {
@@ -152,8 +152,8 @@
       "budgetKB": 10
     },
     "select": {
-      "gzipBytes": 19838,
-      "gzipKB": 19.37,
+      "gzipBytes": 20090,
+      "gzipKB": 19.62,
       "budgetKB": 22
     },
     "slider": {
