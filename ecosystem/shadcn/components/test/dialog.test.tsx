@@ -5,12 +5,14 @@ import {
   Button,
   Dialog,
   DialogContent,
+  DialogClose,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogOverlay,
   DialogPortal,
   DialogTitle,
+  DialogTrigger,
 } from '@actview/shadcn'
 import { cleanupMounted, flush, mountView } from './render'
 
@@ -104,5 +106,44 @@ describe('Dialog', () => {
 
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('wraps DialogTrigger and DialogClose with theme slots', async () => {
+    const user = userEvent.setup()
+    function TriggerExample() {
+      const open = ref(false)
+      return (
+        <Dialog
+          open={open.value}
+          onOpenChange={(next: boolean) => {
+            open.value = next
+          }}
+        >
+          <DialogTrigger data-testid="dialog-trigger">打开对话框</DialogTrigger>
+          <DialogPortal>
+            <DialogContent>
+              <DialogTitle>标题</DialogTitle>
+              <DialogClose data-testid="dialog-close">关闭</DialogClose>
+            </DialogContent>
+          </DialogPortal>
+        </Dialog>
+      )
+    }
+
+    const { host } = mountView(() => <TriggerExample />)
+    const trigger = host.querySelector<HTMLElement>('[data-testid="dialog-trigger"]')!
+    expect(trigger.classList.contains('sd-dialog-trigger')).toBe(true)
+    expect(trigger.getAttribute('data-slot')).toBe('dialog-trigger')
+
+    await user.click(trigger)
+    await flush()
+    const close = document.querySelector<HTMLElement>('[data-testid="dialog-close"]')!
+    expect(close.classList.contains('sd-dialog-close')).toBe(true)
+    expect(close.getAttribute('data-slot')).toBe('dialog-close')
+
+    await user.click(close)
+    await flush()
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 })

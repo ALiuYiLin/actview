@@ -1,0 +1,50 @@
+.sd-checkbox {
+  position: relative;
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1.5px solid var(--sd-ring);
+  border-radius: calc(var(--sd-radius, 0.625rem) - 0.35rem);
+  background: var(--sd-background);
+  color: var(--sd-primary-foreground);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.sd-checkbox:hover {
+  border-color: var(--sd-primary);
+}
+
+.sd-checkbox:focus-visible {
+  outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sd-ring) 35%, transparent);
+}
+
+.sd-checkbox[data-state='checked'],
+.sd-checkbox[data-state='indeterminate'] {
+  border-color: var(--sd-primary);
+  background: var(--sd-primary);
+}
+
+.sd-checkbox[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sd-checkbox-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.sd-checkbox-indicator > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}

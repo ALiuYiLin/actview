@@ -1,0 +1,56 @@
+.sd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  padding: 1.4rem 1.5rem 0;
+  border: 1.5px solid var(--sd-border);
+  border-radius: var(--sd-radius, 0.35rem);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font-family: var(--sd-font-sans);
+  box-shadow: none;
+}
+
+.sd-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 0.3rem 0.75rem;
+  padding: 0 1.4rem 1.5rem;
+}
+
+.sd-card-title {
+  font-family: var(--sd-font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+}
+
+.sd-card-description {
+  grid-column: 1;
+  color: var(--sd-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.sd-card-action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  justify-self: end;
+}
+
+.sd-card-content {
+  padding: 0 1.4rem 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.sd-card-footer {
+  display: flex;
+  align-items: center;
+  padding: 0 1.4rem 1.5rem;
+}

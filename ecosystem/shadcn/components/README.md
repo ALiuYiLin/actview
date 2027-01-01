@@ -1,6 +1,6 @@
 # @actview/shadcn
 
-ActView 原生 shadcn 风格组件的最小验证包。当前只实现 `Button` 与 `Dialog`。组件包只包含行为、组合和类型，不捆绑样式，也不绑定具体主题。
+ActView 原生 shadcn 风格组件包。首版 37 个组件已全部实现，组件包只包含行为、组合和类型，不捆绑样式，也不绑定具体主题。
 
 - ActView JSX 组件与 `@actview/reka-ui` 无头组件组合；
 - 通过主题包提供完整组件 CSS，支持复制到用户项目后自由修改；
@@ -26,6 +26,19 @@ export function SaveButton() {
 ```
 
 Dialog 由 `Dialog`、`DialogPortal`、`DialogOverlay`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogHeader`、`DialogFooter` 组成。`Dialog` 是受控或非受控的根组件，事件使用 `onOpenChange` 回调。
+
+首版组件族（均支持独立子路径导入，例如 `@actview/shadcn/accordion`）：
+
+```text
+accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb,
+button, card, checkbox, collapsible, combobox, command, context-menu,
+dialog, dropdown-menu, hover-card, input, label, menubar, pin-input,
+popover, progress, radio-group, scroll-area, select, separator, sheet,
+skeleton, slider, switch, table, tabs, textarea, toggle, toggle-group,
+tooltip
+```
+
+根入口同样导出全部组件。无法完整支持的能力（主要是 `asChild` 与自定义组件组合、Accordion/Collapsible 高度动画、Command 空分组隐藏依赖 `:has()` 等）记录在[能力限制与后续事项](../docs/guide/limitations.md)。
 
 ## 样式与主题
 

@@ -10,4 +10,4 @@ pnpm shadcn:docs:build
 pnpm shadcn:docs:preview
 ```
 
-当前只包含 Button 和 Dialog 两个组件的示例与 API 说明。组件源码位于 `../components`。
+首版 37 个组件均包含实时示例与 API 说明。组件源码位于 `../components`，尚未支持的能力记录在 `guide/limitations.md`。

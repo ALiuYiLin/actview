@@ -28,6 +28,16 @@ const external = (id) =>
 
 fs.rmSync(dist, { recursive: true, force: true })
 
+const componentEntries = Object.fromEntries(
+  fs
+    .readdirSync(srcRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .filter((name) => fs.existsSync(path.join(srcRoot, name, 'index.ts')))
+    .sort()
+    .map((name) => [name, path.join(srcRoot, name, 'index.ts')]),
+)
+
 console.log('[build] shadcn (js)')
 await build({
   configFile: false,
@@ -43,8 +53,7 @@ await build({
     lib: {
       entry: {
         index: path.join(srcRoot, 'index.ts'),
-        button: path.join(srcRoot, 'button', 'index.ts'),
-        dialog: path.join(srcRoot, 'dialog', 'index.ts'),
+        ...componentEntries,
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.mjs`,
@@ -63,8 +72,7 @@ await build({
 
 const requiredOutputs = [
   'index.mjs',
-  'button.mjs',
-  'dialog.mjs',
+  ...Object.keys(componentEntries).map((name) => `${name}.mjs`),
 ]
 const missingOutputs = requiredOutputs
   .map((file) => path.join(esmOut, file))

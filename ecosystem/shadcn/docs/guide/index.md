@@ -2,12 +2,11 @@
 
 本目录验证 shadcn 风格组件移植到 ActView 的技术路线，而不是完整的 shadcn-vue 组件集。
 
-## 当前范围
-
-- `Button`：6 种 variant、4 种 size，透传原生按钮属性和事件。
-- `Dialog`：`Dialog`、`DialogPortal`、`DialogOverlay`、`DialogContent`、`DialogHeader`、`DialogTitle`、`DialogDescription`、`DialogFooter`；`DialogTrigger` 与 `DialogClose` 直接复用 Reka 无头部件。
-- 样式：`luma`、`lyra`、`sera` 三套完整组件样式，不只是一组颜色变量。
+- 首版 37 个组件全部实现，并在组件侧提供独立子路径入口（如 `@actview/shadcn/accordion`、`@actview/shadcn/select`、`@actview/shadcn/command`）；各组件页包含实时示例与导出说明。
+- 基础展示、表单输入、折叠切换、浮层菜单、选择与命令面板均有对应组件。
+- 样式：`luma`、`lyra`、`sera` 三套完整组件样式，不只是一组颜色变量；每个 style 都包含 37 个组件的 CSS。
 - 主题 tokens：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 可独立组合。
+- 无法完整实现或与 shadcn-vue 不一致的部分集中记录在[能力限制与后续事项](./limitations.md)。
 
 ## 依赖
 

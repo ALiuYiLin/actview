@@ -145,4 +145,74 @@ describe('shadcn-actview', () => {
     expect(await cli.run(['add', 'button', '--style', 'missing'], { cwd })).toBe(1)
     expect(await cli.run(['add', 'button', '--theme', 'missing'], { cwd })).toBe(1)
   })
+
+  it('lists all first-batch components and copies complex component families', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const log = vi.mocked(console.log)
+
+    expect(await cli.run(['list'], { cwd })).toBe(0)
+    const output = log.mock.calls
+      .map((call) => call.map((part) => String(part)).join(' '))
+      .join('\n')
+    const expected = [
+      'accordion',
+      'alert',
+      'alert-dialog',
+      'aspect-ratio',
+      'avatar',
+      'badge',
+      'breadcrumb',
+      'button',
+      'card',
+      'checkbox',
+      'collapsible',
+      'combobox',
+      'command',
+      'context-menu',
+      'dialog',
+      'dropdown-menu',
+      'hover-card',
+      'input',
+      'label',
+      'menubar',
+      'pin-input',
+      'popover',
+      'progress',
+      'radio-group',
+      'scroll-area',
+      'select',
+      'separator',
+      'sheet',
+      'skeleton',
+      'slider',
+      'switch',
+      'table',
+      'tabs',
+      'textarea',
+      'toggle',
+      'toggle-group',
+      'tooltip',
+    ]
+
+    for (const name of expected) {
+      expect(output).toContain(name)
+    }
+    expect(output).toContain('组件：')
+
+    for (const name of ['accordion', 'command', 'toggle-group', 'aspect-ratio']) {
+      expect(await cli.run(['add', name, '--style', 'sera'], { cwd })).toBe(0)
+      const tsx = await fs.readFile(
+        path.join(cwd, 'components', `${name}.tsx`),
+        'utf8',
+      )
+      const css = await fs.readFile(
+        path.join(cwd, 'components', `${name}.css`),
+        'utf8',
+      )
+      expect(tsx.startsWith(`import './${name}.css'`)).toBe(true)
+      expect(css).toContain('@layer sd.components')
+      expect(css).toContain(`.sd-${name}`)
+    }
+  })
 })

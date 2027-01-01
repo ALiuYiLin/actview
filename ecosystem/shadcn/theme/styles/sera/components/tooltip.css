@@ -1,0 +1,65 @@
+:where(.sd-tooltip-trigger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  min-height: 2.3rem;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.35rem) - 0.05rem);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+:where(.sd-tooltip-trigger):hover {
+  background: var(--sd-accent);
+  color: var(--sd-accent-foreground);
+}
+
+:where(.sd-tooltip-trigger):focus-visible {
+  outline: 2px solid var(--sd-ring); outline-offset: 2px;
+}
+
+:where(.sd-tooltip-trigger):disabled,
+:where(.sd-tooltip-trigger)[data-disabled] {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+:where(.sd-tooltip-trigger) > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.sd-tooltip-content {
+  z-index: 93;
+  box-sizing: border-box;
+  max-width: 20rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: calc(var(--sd-radius, 0.35rem) - 0.05rem);
+  background: var(--sd-foreground);
+  color: var(--sd-background);
+  font-family: var(--sd-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  box-shadow: var(--sd-shadow-sm);
+}
+
+.sd-tooltip-arrow {
+  fill: var(--sd-foreground);
+}

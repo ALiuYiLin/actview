@@ -1,8 +1,12 @@
-import type { ClassValue, HTMLAttributes } from '@actview/jsx'
+import { defineComponent } from 'actview'
+import { createElement } from '@actview/jsx'
+import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
 import {
+  DialogClose as RekaDialogClose,
   DialogContent as RekaDialogContent,
   DialogDescription as RekaDialogDescription,
   DialogOverlay as RekaDialogOverlay,
+  DialogTrigger as RekaDialogTrigger,
   DialogTitle as RekaDialogTitle,
 } from '@actview/reka-ui/dialog'
 import type {
@@ -11,13 +15,29 @@ import type {
   DialogOverlayProps as RekaDialogOverlayProps,
   DialogTitleProps as RekaDialogTitleProps,
 } from '@actview/reka-ui/dialog'
-export { DialogRoot as Dialog, DialogPortal, DialogTrigger, DialogClose } from '@actview/reka-ui/dialog'
+export { DialogRoot as Dialog, DialogPortal } from '@actview/reka-ui/dialog'
 export type {
   DialogRootProps as DialogProps,
   DialogPortalProps,
   DialogTriggerProps,
   DialogCloseProps,
 } from '@actview/reka-ui/dialog'
+
+function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+  return defineComponent(function StyledPart(props: P) {
+    return () => {
+      const { class: className, ...rest } = props as P & { class?: ClassValue }
+      return createElement(base, {
+        ...rest,
+        'data-slot': slot,
+        class: ['sd-' + slot, className],
+      })
+    }
+  }, slot)
+}
+
+export const DialogTrigger = styled(RekaDialogTrigger, 'dialog-trigger')
+export const DialogClose = styled(RekaDialogClose, 'dialog-close')
 
 export interface DialogContentProps extends RekaDialogContentProps {
   class?: ClassValue

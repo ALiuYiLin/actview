@@ -8,8 +8,7 @@
   "source": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./button": "./src/button/index.ts",
-    "./dialog": "./src/dialog/index.ts",
+    "./*": "./src/*/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -49,15 +48,10 @@
         "import": "./dist/esm/index.mjs",
         "default": "./dist/esm/index.mjs"
       },
-      "./button": {
-        "types": "./dist/types/button/index.d.ts",
-        "import": "./dist/esm/button.mjs",
-        "default": "./dist/esm/button.mjs"
-      },
-      "./dialog": {
-        "types": "./dist/types/dialog/index.d.ts",
-        "import": "./dist/esm/dialog.mjs",
-        "default": "./dist/esm/dialog.mjs"
+      "./*": {
+        "types": "./dist/types/*/index.d.ts",
+        "import": "./dist/esm/*.mjs",
+        "default": "./dist/esm/*.mjs"
       }
     },
     "registry": "https://registry.npmjs.org/"

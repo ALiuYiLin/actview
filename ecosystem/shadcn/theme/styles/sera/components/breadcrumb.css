@@ -1,0 +1,57 @@
+.sd-breadcrumb {
+  font-family: var(--sd-font-sans);
+  font-size: 0.875rem;
+  color: var(--sd-muted-foreground);
+}
+
+.sd-breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sd-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.sd-breadcrumb-link {
+  color: var(--sd-muted-foreground);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.sd-breadcrumb-link:hover {
+  color: var(--sd-foreground);
+}
+
+.sd-breadcrumb-page {
+  color: var(--sd-foreground);
+  font-weight: 600;
+}
+
+.sd-breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sd-muted-foreground);
+}
+
+.sd-breadcrumb-separator > svg,
+.sd-breadcrumb-ellipsis > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.sd-breadcrumb-ellipsis {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--sd-muted-foreground);
+}
