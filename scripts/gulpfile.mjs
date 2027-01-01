@@ -19,7 +19,7 @@ const packages = [
   ['actview', 'packages/actview'],
   ['lucide', 'ecosystem/lucide'],
   ['reka-ui', 'ecosystem/reka-ui'],
-  ['shadcn-theme', 'ecosystem/shadcn/theme'],
+  ['shadcn-theme', 'ecosystem/shadcn/theme', 'scripts/build.mjs'],
   ['shadcn', 'ecosystem/shadcn/components'],
   ['shadcn-cli', 'ecosystem/shadcn/cli'],
   ['store', 'ecosystem/store'],
@@ -27,10 +27,10 @@ const packages = [
   ['cli', 'ecosystem/cli'],
 ]
 
-const makeTask = (name, dir) => {
+const makeTask = (name, dir, entry = 'build/index.mjs') => {
   const task = (done) => {
     const cwd = path.join(repoRoot, dir)
-    execFileSync(process.execPath, ['build/index.mjs'], {
+    execFileSync(process.execPath, [entry], {
       cwd,
       stdio: 'inherit',
     })
@@ -41,6 +41,6 @@ const makeTask = (name, dir) => {
 }
 
 export const build = series(
-  ...packages.map(([name, dir]) => makeTask(name, dir)),
+  ...packages.map(([name, dir, entry]) => makeTask(name, dir, entry)),
 )
 export default build
