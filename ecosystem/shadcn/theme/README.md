@@ -7,9 +7,14 @@ ActView shadcn 的样式与主题包。源码拆分为组件 Style、可组合 t
 ```text
 theme/
 ├─ styles/
-│  ├─ luma/components/button.scss
+│  ├─ vega/components/button.css
+│  ├─ nova/components/button.css
+│  ├─ maia/components/button.css
 │  ├─ lyra/components/button.less
-│  └─ sera/components/button.css
+│  ├─ mira/components/button.css
+│  ├─ luma/components/button.scss
+│  ├─ sera/components/button.css
+│  └─ rhea/components/button.css
 ├─ tokens/
 │  ├─ shared.css
 │  ├─ base-colors/*.css
@@ -46,7 +51,7 @@ Style 决定组件结构、布局和变体；主题 tokens 决定颜色、字体
 - `radius`：`--sd-radius`。
 - `shared`：destructive、overlay、阴影。
 
-预构建 preset：`luma`、`lyra`、`sera`。可以用 `--style` 和各 token 参数组合自己的配置。
+预构建 preset：`vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea`。可以用 `--style` 和各 token 参数组合自己的配置。
 
 ## 构建
 

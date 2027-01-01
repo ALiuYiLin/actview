@@ -1,0 +1,189 @@
+:where(.sd-sheet-trigger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.6);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+:where(.sd-sheet-trigger):hover {
+  background: var(--sd-accent);
+  color: var(--sd-accent-foreground);
+}
+
+:where(.sd-sheet-trigger):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+:where(.sd-sheet-trigger):disabled,
+:where(.sd-sheet-trigger)[data-disabled] {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+:where(.sd-sheet-trigger) > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+:where(.sd-sheet-close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.6);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+:where(.sd-sheet-close):hover {
+  background: var(--sd-accent);
+  color: var(--sd-accent-foreground);
+}
+
+:where(.sd-sheet-close):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+:where(.sd-sheet-close):disabled,
+:where(.sd-sheet-close)[data-disabled] {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+:where(.sd-sheet-close) > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.sd-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--sd-overlay);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.sd-sheet-overlay[data-state=open] {
+  opacity: 1;
+}
+
+.sd-sheet-content {
+  position: fixed;
+  z-index: 91;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: var(--sd-popover);
+  color: var(--sd-popover-foreground);
+  font-family: var(--sd-font-sans);
+  box-shadow: var(--sd-shadow-xl);
+  outline: none;
+  transition: transform 150ms ease;
+}
+
+.sd-sheet-content[data-side=right] {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(24rem, 100vw);
+  border-left: 1px solid var(--sd-border);
+  transform: translateX(100%);
+}
+
+.sd-sheet-content[data-side=left] {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(24rem, 100vw);
+  border-right: 1px solid var(--sd-border);
+  transform: translateX(-100%);
+}
+
+.sd-sheet-content[data-side=top] {
+  top: 0;
+  right: 0;
+  left: 0;
+  max-height: 100dvh;
+  overflow: auto;
+  border-bottom: 1px solid var(--sd-border);
+  transform: translateY(-100%);
+}
+
+.sd-sheet-content[data-side=bottom] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 100dvh;
+  overflow: auto;
+  border-top: 1px solid var(--sd-border);
+  transform: translateY(100%);
+}
+
+.sd-sheet-content[data-state=open] {
+  transform: translate(0, 0);
+}
+
+.sd-sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-right: 2rem;
+  text-align: left;
+}
+
+.sd-sheet-title {
+  margin: 0;
+  font-family: var(--sd-font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.sd-sheet-description {
+  margin: 0;
+  color: var(--sd-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.sd-sheet-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+}

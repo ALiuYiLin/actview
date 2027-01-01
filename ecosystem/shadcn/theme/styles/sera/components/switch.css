@@ -8,18 +8,19 @@
   box-sizing: border-box;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.08);
   background: var(--sd-border);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 150ms ease;
 }
 
-.sd-switch[data-state='checked'] {
+.sd-switch[data-state=checked] {
   background: var(--sd-primary);
 }
 
 .sd-switch:focus-visible {
-  outline: 2px solid var(--sd-ring); outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 .sd-switch[data-disabled] {
@@ -31,13 +32,17 @@
   display: block;
   width: 0.9rem;
   height: 0.9rem;
-  border-radius: 999px;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.08);
   background: var(--sd-background);
   box-shadow: var(--sd-shadow-sm);
-  transform: translateX(0.125rem);
-  transition: transform 120ms ease;
+  transform: translateX(0.1313rem);
+  transition: transform 150ms ease;
 }
 
-.sd-switch[data-state='checked'] .sd-switch-thumb {
-  transform: translateX(0.85rem);
+.sd-switch[data-state=checked] .sd-switch-thumb {
+  transform: translateX(0.8925rem);
 }
+
+.sd-switch { width: 2.0625rem; height: 1.125rem; }
+.sd-switch-thumb { width: 0.875rem; height: 0.875rem; }
+.sd-switch[data-state='checked'] .sd-switch-thumb { transform: translateX(0.9375rem); }

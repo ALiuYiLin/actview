@@ -12,6 +12,17 @@ import { CliError } from '../../shared/index.ts'
 
 const require = createRequire(import.meta.url)
 
+const STYLE_ORDER = [
+  'vega',
+  'nova',
+  'maia',
+  'lyra',
+  'mira',
+  'luma',
+  'sera',
+  'rhea',
+]
+
 function resolvePackageRoot(name: string): string {
   try {
     return path.dirname(require.resolve(`${name}/package.json`))
@@ -62,7 +73,13 @@ export class PackageComponentSourceProvider
       return entries
         .filter((file) => file.endsWith('.json'))
         .map((file) => path.basename(file, '.json'))
-        .sort()
+        .sort((left, right) => {
+          const leftIndex = STYLE_ORDER.indexOf(left)
+          const rightIndex = STYLE_ORDER.indexOf(right)
+          const leftRank = leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
+          const rightRank = rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
+          return leftRank - rightRank || left.localeCompare(right)
+        })
     } catch (error) {
       throw new CliError('缺少样式预设构建产物', {
         code: 'MISSING_THEME_BUILD',

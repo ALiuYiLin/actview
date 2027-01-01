@@ -1,0 +1,9 @@
+{
+  "style": "vega",
+  "baseColor": "zinc",
+  "theme": "neutral",
+  "chartColor": "emerald",
+  "font": "inter",
+  "heading": "same",
+  "radius": "md"
+}

@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: calc(var(--sd-radius, 0.625rem) + 0.5rem);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
   background: var(--sd-muted);
 }
 
@@ -14,5 +14,6 @@
 .sd-aspect-ratio-content > * {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
 }

@@ -9,22 +9,24 @@
 .sd-combobox-input {
   display: flex;
   width: 100%;
-  height: 2.5rem;
+  height: 2.025rem;
   box-sizing: border-box;
-  padding: 0 1.1rem;
-  padding-right: 4.25rem;
-  border: 1.5px solid var(--sd-border);
-  border-radius: 999px;
+  padding: 0 0.765rem;
+  padding-right: 3.6125rem;
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
   background: var(--sd-background);
   color: var(--sd-foreground);
   font: inherit;
   font-family: var(--sd-font-sans);
-  font-size: 0.875rem;
-  letter-spacing: 0.01em;
+  font-size: 0.7875rem;
+  letter-spacing: normal;
   outline: none;
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-combobox-input::-moz-placeholder {
+  color: var(--sd-muted-foreground);
 }
 
 .sd-combobox-input::placeholder {
@@ -32,7 +34,8 @@
 }
 
 .sd-combobox-input:focus-visible {
-  outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sd-ring) 35%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
   border-color: var(--sd-ring);
 }
 
@@ -41,8 +44,8 @@
   top: 0;
   right: 0;
   display: inline-flex;
-  width: 2.25rem;
-  height: 2.5rem;
+  width: 2.025rem;
+  height: 2.025rem;
   align-items: center;
   justify-content: center;
   border: 0;
@@ -55,10 +58,10 @@
 .sd-combobox-cancel {
   position: absolute;
   top: 0;
-  right: 2.1rem;
+  right: 1.785rem;
   display: inline-flex;
-  width: 2rem;
-  height: 2.5rem;
+  width: 1.8rem;
+  height: 2.025rem;
   align-items: center;
   justify-content: center;
   border: 0;
@@ -70,8 +73,8 @@
 
 .sd-combobox-trigger > svg,
 .sd-combobox-cancel > svg {
-  width: 1rem;
-  height: 1rem;
+  width: 0.9rem;
+  height: 0.9rem;
 }
 
 .sd-combobox-trigger:hover,
@@ -83,11 +86,11 @@
   z-index: 92;
   display: flex;
   box-sizing: border-box;
-  min-width: var(--reka-combobox-trigger-width, 12rem);
-  max-height: var(--reka-combobox-content-available-height, 20rem);
+  min-width: var(--reka-combobox-trigger-width, 10.8rem);
+  max-height: var(--reka-combobox-content-available-height, 18rem);
   overflow: hidden;
-  border: 1.5px solid var(--sd-border);
-  border-radius: calc(var(--sd-radius, 0.625rem) + 0.5rem);
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
   background: var(--sd-popover);
   color: var(--sd-popover-foreground);
   font-family: var(--sd-font-sans);
@@ -98,28 +101,28 @@
   box-sizing: border-box;
   flex: 1;
   min-height: 0;
-  padding: 0.25rem;
+  padding: 0.2125rem;
   overflow-x: hidden;
   overflow-y: auto;
 }
 
 .sd-combobox-empty {
-  padding: 1.25rem 0;
+  padding: 1.0625rem 0;
   color: var(--sd-muted-foreground);
-  font-size: 0.8125rem;
+  font-size: 0.7313rem;
   text-align: center;
 }
 
 .sd-combobox-group {
   overflow: hidden;
-  padding: 0.125rem 0;
+  padding: 0.1062rem 0;
 }
 
 .sd-combobox-label {
-  padding: 0.4rem 0.5rem;
+  padding: 0.34rem 0.425rem;
   color: var(--sd-muted-foreground);
-  font-size: 0.6875rem;
-  font-weight: 700;
+  font-size: 0.6188rem;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -128,15 +131,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.5rem;
-  border-radius: calc(var(--sd-radius, 0.625rem) + 0.1rem);
+  gap: 0.425rem;
+  padding: 0.3825rem 0.425rem;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
   color: var(--sd-foreground);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.7875rem;
+  font-weight: 500;
   line-height: 1.3;
   cursor: default;
-  user-select: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
   outline: none;
 }
 
@@ -151,28 +156,28 @@
 }
 
 .sd-combobox-item > svg {
-  width: 1rem;
-  height: 1rem;
+  width: 0.9rem;
+  height: 0.9rem;
   flex-shrink: 0;
 }
 
 .sd-combobox-item-indicator {
   display: inline-flex;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.7875rem;
+  height: 0.7875rem;
   align-items: center;
   justify-content: center;
   color: var(--sd-primary);
 }
 
 .sd-combobox-item-indicator > svg {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.675rem;
+  height: 0.675rem;
 }
 
 .sd-combobox-separator {
   height: 1px;
-  margin: 0.25rem 0;
+  margin: 0.2125rem 0;
   background: var(--sd-border);
 }
 

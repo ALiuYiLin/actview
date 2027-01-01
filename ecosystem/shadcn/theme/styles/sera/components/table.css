@@ -14,7 +14,7 @@
 
 .sd-table-row {
   border-bottom: 1px solid var(--sd-border);
-  transition: background-color 120ms ease;
+  transition: background-color 150ms ease;
 }
 
 .sd-table-body .sd-table-row:hover {
@@ -24,12 +24,12 @@
 .sd-table-footer {
   border-top: 1px solid var(--sd-border);
   background: color-mix(in srgb, var(--sd-muted) 50%, transparent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sd-table-head {
   height: 2.5rem;
-  padding: 0 0.75rem;
+  padding: 0 0.7875rem;
   color: var(--sd-foreground);
   font-weight: 600;
   text-align: left;
@@ -38,12 +38,12 @@
 }
 
 .sd-table-cell {
-  padding: 0.75rem;
+  padding: 0.7875rem;
   vertical-align: middle;
 }
 
 .sd-table-caption {
-  margin-top: 1rem;
+  margin-top: 1.05rem;
   color: var(--sd-muted-foreground);
   font-size: 0.8125rem;
 }

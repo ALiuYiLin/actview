@@ -4,7 +4,7 @@
 
 - **Style**：组件的结构、布局、变体和尺寸，例如 Button 的圆角策略、Dialog 的 Header/Footer 排列。
 - **Tokens**：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 等可组合变量。
-- **Preset**：某个 Style 的默认 token 组合，例如 `luma`、`lyra`、`sera` 三套预构建主题。
+- **Preset**：某个 Style 的默认 token 组合，例如 `vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea` 八套预构建主题。
 
 文档站顶部导航右侧的滑块按钮可以打开“站点预设”面板，实时切换下面这些配置并持久化到浏览器本地存储，面板中会同步生成对应的 CLI 参数。
 
@@ -12,9 +12,16 @@
 
 | Style | 组件源码 | 特点 |
 |---|---|---|
-| `luma` | SCSS | 紧凑、中性，Dialog 标题左对齐、底部操作横向排列 |
-| `lyra` | Less | 胶囊按钮。Dialog 标题居中，底部操作两列等宽 |
-| `sera` | CSS | 衬线倾向。Dialog 使用堆叠按钮、顶部操作区和硬边阴影 |
+| `vega` | CSS | 经典 shadcn 外观，中性、规整，中等圆角 |
+| `nova` | CSS | 减少内边距和间距，适合紧凑布局 |
+| `maia` | CSS | 柔和的大圆角，间距宽松 |
+| `lyra` | Less | 直角硬朗，小字号，适合搭配等宽字体 |
+| `mira` | CSS | 高密度紧凑界面，尺寸和间距更小 |
+| `luma` | SCSS | 流体、发光、偏玻璃质感，使用大圆角和填充输入 |
+| `sera` | CSS | 编辑与排版风格，直角、大写按钮与下划线输入 |
+| `rhea` | CSS | 现代默认观感，均衡间距与较大圆角 |
+
+八套 Style 对齐 shadcn-vue 的命名和视觉方向，并通过本包的 `.sd-*` 结构重新实现圆角、间距、尺寸、描边和字体表现；不依赖 Tailwind，也不保证与 shadcn-vue 逐像素一致。
 
 ## Token 轴
 
@@ -33,9 +40,14 @@ Base Color 负责背景、中性色、边框等；Theme 只覆盖 `--sd-primary`
 
 | Preset | Style | Base Color | Theme | Chart Color | Font | Heading | Radius |
 |---|---|---|---|---|---|---|---|
-| `luma` | luma | zinc | neutral | emerald | inter | same | md |
+| `vega` | vega | zinc | neutral | emerald | inter | same | md |
+| `nova` | nova | zinc | neutral | emerald | inter | same | md |
+| `maia` | maia | zinc | neutral | emerald | inter | same | md |
 | `lyra` | lyra | taupe | violet | emerald | roboto | roboto | none |
+| `mira` | mira | zinc | neutral | emerald | inter | same | md |
+| `luma` | luma | zinc | neutral | emerald | inter | same | md |
 | `sera` | sera | stone | rust | amber | serif | serif | sm |
+| `rhea` | rhea | zinc | neutral | emerald | inter | same | md |
 
 可以直接导入预构建主题：
 

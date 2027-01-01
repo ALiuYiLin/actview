@@ -1,0 +1,79 @@
+.sd-accordion {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font-family: var(--sd-font-sans);
+}
+
+.sd-accordion-item {
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-accordion-header {
+  display: flex;
+}
+
+.sd-accordion-trigger {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6375rem;
+  width: 100%;
+  padding: 0.68rem 0;
+  border: 0;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.4);
+  background: transparent;
+  color: var(--sd-foreground);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sd-accordion-trigger:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.17rem;
+}
+
+.sd-accordion-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+.sd-accordion-trigger > svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  color: var(--sd-muted-foreground);
+  transition: transform 150ms ease;
+}
+
+.sd-accordion-trigger[data-state=open] > svg {
+  transform: rotate(180deg);
+}
+
+.sd-accordion-trigger[data-disabled] {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.sd-accordion-content {
+  overflow: hidden;
+  color: var(--sd-foreground);
+  font-family: var(--sd-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.sd-accordion-content[data-state=open] {
+  padding-bottom: 0.7225rem;
+}
+
+.sd-accordion-content[data-state=closed] {
+  display: none;
+}

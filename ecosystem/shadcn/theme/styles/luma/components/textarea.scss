@@ -5,7 +5,7 @@
   box-sizing: border-box;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--sd-border);
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: var(--sd-background);
   color: var(--sd-foreground);
   font: inherit;
@@ -14,9 +14,11 @@
   line-height: 1.5;
   letter-spacing: normal;
   resize: vertical;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-textarea::-moz-placeholder {
+  color: var(--sd-muted-foreground);
 }
 
 .sd-textarea::placeholder {
@@ -28,7 +30,8 @@
 }
 
 .sd-textarea:focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
   border-color: var(--sd-ring);
 }
 
@@ -37,6 +40,6 @@
   opacity: 0.5;
 }
 
-.sd-textarea[aria-invalid='true'] {
+.sd-textarea[aria-invalid=true] {
   border-color: var(--sd-destructive);
 }

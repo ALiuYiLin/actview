@@ -13,7 +13,7 @@ npx shadcn-actview add button
 npx shadcn-actview add dialog --style lyra --theme violet
 ```
 
-默认样式为 `luma`。执行后生成：
+默认样式为 `luma`，可用样式包括 `vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea`。执行后生成：
 
 ```text
 components/button.tsx       # import './button.css'

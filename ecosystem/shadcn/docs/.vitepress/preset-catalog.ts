@@ -5,6 +5,27 @@ import type { PresetCatalog, PresetConfig } from './preset-types.ts'
 
 const require = createRequire(import.meta.url)
 
+const STYLE_ORDER = [
+  'vega',
+  'nova',
+  'maia',
+  'lyra',
+  'mira',
+  'luma',
+  'sera',
+  'rhea',
+]
+
+function sortStyles(names: string[]): string[] {
+  return [...names].sort((left, right) => {
+    const leftIndex = STYLE_ORDER.indexOf(left)
+    const rightIndex = STYLE_ORDER.indexOf(right)
+    const leftRank = leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
+    const rightRank = rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
+    return leftRank - rightRank || left.localeCompare(right)
+  })
+}
+
 function themeRoot(): string {
   return path.dirname(require.resolve('@actview/shadcn-theme/package.json'))
 }
@@ -26,12 +47,14 @@ function readCssGroup(dir: string): Record<string, string> {
 
 function readStyles(root: string): PresetCatalog['styles'] {
   const stylesRoot = path.join(root, 'dist', 'styles')
-  return Object.fromEntries(
+  const styleNames = sortStyles(
     fs
       .readdirSync(stylesRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort()
+      .map((entry) => entry.name),
+  )
+  return Object.fromEntries(
+    styleNames
       .map((style) => [
         style,
         {
@@ -43,12 +66,14 @@ function readStyles(root: string): PresetCatalog['styles'] {
 
 function readPresets(root: string): Record<string, PresetConfig> {
   const presetsRoot = path.join(root, 'dist', 'presets')
-  return Object.fromEntries(
+  const presetNames = sortStyles(
     fs
       .readdirSync(presetsRoot, { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-      .map((entry) => entry.name.replace(/\.json$/, ''))
-      .sort()
+      .map((entry) => entry.name.replace(/\.json$/, '')),
+  )
+  return Object.fromEntries(
+    presetNames
       .map((name) => [
         name,
         JSON.parse(read(path.join(presetsRoot, `${name}.json`))) as PresetConfig,

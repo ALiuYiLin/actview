@@ -7,7 +7,7 @@
   height: 2.25rem;
   padding: 0 0.9rem;
   border: 1px solid transparent;
-  border-radius: var(--sd-radius, 0.625rem);
+  border-radius: min(2rem, calc(var(--sd-radius, 0.625rem) * 3.2));
   background: transparent;
   color: var(--sd-foreground);
   font: inherit;
@@ -17,10 +17,7 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .sd-toggle:hover {
@@ -28,26 +25,27 @@
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle[data-state='on'],
-.sd-toggle[aria-pressed='true'] {
+.sd-toggle[data-state=on],
+.sd-toggle[aria-pressed=true] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle[data-variant='outline'] {
+.sd-toggle[data-variant=outline] {
   border-color: var(--sd-border);
   background: var(--sd-background);
   box-shadow: var(--sd-shadow-sm);
 }
 
-.sd-toggle[data-variant='outline']:hover,
-.sd-toggle[data-variant='outline'][data-state='on'] {
+.sd-toggle[data-variant=outline]:hover,
+.sd-toggle[data-variant=outline][data-state=on] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
 
 .sd-toggle:focus-visible {
-  outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
 .sd-toggle:disabled,
@@ -62,13 +60,13 @@
   flex-shrink: 0;
 }
 
-.sd-toggle[data-size='sm'] {
+.sd-toggle[data-size=sm] {
   height: 2rem;
   padding: 0 0.65rem;
   font-size: 0.75rem;
 }
 
-.sd-toggle[data-size='lg'] {
+.sd-toggle[data-size=lg] {
   height: 2.6rem;
   padding: 0 1.15rem;
   font-size: 0.9375rem;
