@@ -1,6 +1,6 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import {
   DialogClose,
   DialogContent,
@@ -13,7 +13,7 @@ import {
 } from '@actview/reka-ui/dialog'
 import type { DialogContentProps } from '@actview/reka-ui/dialog'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

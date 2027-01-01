@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import { PopoverAnchor as RekaPopoverAnchor, PopoverArrow as RekaPopoverArrow, PopoverClose as RekaPopoverClose, PopoverContent as RekaPopoverContent, PopoverPortal as RekaPopoverPortal, PopoverRoot, PopoverTrigger as RekaPopoverTrigger } from '@actview/reka-ui/popover'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }
