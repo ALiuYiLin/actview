@@ -143,6 +143,8 @@ pnpm --filter @actview/reka-ui build
 pnpm --filter @actview/reka-ui check
 pnpm exec vitest run ecosystem/reka-ui/test
 pnpm test:reka:browser
+pnpm --filter @actview/reka-ui docs:dev
+pnpm --filter @actview/reka-ui docs:build
 ```
 
 `check` 会验证依赖禁用项、发布文件白名单、依赖/源码/产物 import、每个组件族的 gzip 预算，以及根入口树摇后不能带入其他组件族。发布包只包含 `dist`、`README.md`、`LICENSE` 和包元数据。

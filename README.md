@@ -81,6 +81,7 @@ createApp(Counter).mount('#app')
 
 - **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
 - **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
+- **Reka UI 文档**：[ecosystem/reka-ui/docs](./ecosystem/reka-ui/docs)（Dialog / Tabs / Checkbox，使用 `vitepress-actview` 构建）
 - **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
 
 ## 包结构
@@ -116,6 +117,8 @@ pnpm docs:dev       # ActView 文档站开发
 pnpm docs:build     # 构建文档站
 pnpm lucide:docs:dev   # @actview/lucide 文档站开发
 pnpm lucide:docs:build # 构建 @actview/lucide 文档站
+pnpm reka-ui:docs:dev   # @actview/reka-ui 文档站开发
+pnpm reka-ui:docs:build # 构建 @actview/reka-ui 文档站
 ```
 
 ## 性能基准（js-framework-benchmark）

@@ -149,6 +149,12 @@ importers:
       '@actview/jsx':
         specifier: workspace:*
         version: link:../../packages/jsx
+      '@actview/vitepress':
+        specifier: workspace:*
+        version: link:../vitepress
+      '@actview/vitepress-plugin-demo':
+        specifier: workspace:*
+        version: link:../vitepress-plugins/demo
       '@types/node':
         specifier: ^26.0.1
         version: 26.0.1

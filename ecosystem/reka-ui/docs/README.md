@@ -1,0 +1,53 @@
+# @actview/reka-ui 文档
+
+本目录是 `@actview/reka-ui` 的独立文档站，使用仓库内的 **`@actview/vitepress`** 与 `vitepress-actview` CLI 构建，并使用 `@actview/vitepress-plugin-demo` 运行实时 JSX 示例。
+
+## 本地开发
+
+在仓库根目录执行：
+
+```bash
+pnpm reka-ui:docs:dev
+pnpm reka-ui:docs:build
+pnpm reka-ui:docs:preview
+```
+
+也可以直接通过 workspace 过滤：
+
+```bash
+pnpm --filter @actview/reka-ui docs:dev
+pnpm --filter @actview/reka-ui docs:build
+pnpm --filter @actview/reka-ui docs:preview
+pnpm --filter @actview/reka-ui docs:typecheck
+```
+
+这些脚本会先构建 `@actview/vitepress` 的 Node 层，再进入 `docs` 目录执行 `vitepress-actview dev|build|preview .`。
+
+## 目录结构
+
+```text
+docs/
+├─ .vitepress/
+│  ├─ config.ts             导航、侧边栏与 demo 插件
+│  └─ theme/
+│     ├─ index.ts           默认主题 + 示例组件注册
+│     └─ custom.css         示例用样式（rv-* 前缀）
+├─ guide/                   安装、与 Reka UI 的差异、可访问性
+├─ components/              Dialog、Tabs、Checkbox 当前支持范围
+├─ examples/
+│  ├─ index.md              所有实时示例
+│  └─ demo/                 :::demo 引用的 TSX 组件
+├─ public/                  静态资源
+├─ env.d.ts                 Vite 客户端类型
+├─ tsconfig.json            文档站 TypeScript 配置
+└─ index.md                 首页
+```
+
+## 内容约定
+
+- 只描述 `@actview/reka-ui` 当前已实现的部件与行为，不复制 Reka 上游的 Vue 示例与未实现组件。
+- 示例组件使用 ActView JSX 和公开导出：`@actview/reka-ui/dialog`、`@actview/reka-ui/tabs`、`@actview/reka-ui/checkbox`。
+- 事件 props 使用 camelCase，例如 `onOpenChange`、`onUpdateModelValue`、`onClick`。
+- 可交互示例通过 `:::demo` 引用 `examples/demo` 中的 TSX 文件。
+- 当前范围：Dialog（Root/Trigger/Portal/Overlay/Content/Title/Description/Close）、Tabs（Root/List/Trigger/Content）、Checkbox（Root/Indicator）。
+- 文档站依赖 `@actview/reka-ui` 的公开导出，根依赖由仓库主 `package.json` 提供。

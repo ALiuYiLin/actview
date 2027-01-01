@@ -11,7 +11,7 @@ ActView 是一个把 **Vue 风格响应式系统**与 **JSX 组件模型**结合
 - **`@actview/router`**：vue-router 风格的 history、路径匹配、导航守卫、重定向、`RouterLink` 与 `RouterView`。
 - **`@actview/store`**：Pinia 风格的 setup / options store、插件、`$patch`、`$subscribe`、`$onAction` 与 `storeToRefs`。
 - **`@actview/lucide`**：Lucide 图标组件、`LucideProvider`、深导入与自定义图标，独立文档位于 `ecosystem/lucide/docs`。
-- **`@actview/reka-ui`**：源自 Reka UI 的 ActView 原生无障碍 UI 组件。P1 已提供 Dialog、Tabs、Checkbox，API 与 Vue 版本的差异见包内 README。
+- **`@actview/reka-ui`**：源自 Reka UI 的 ActView 原生无障碍 UI 组件。P1 已提供 Dialog、Tabs、Checkbox，独立文档位于 `ecosystem/reka-ui/docs`。
 
 - **Act**：借鉴 React 的 JSX 写法。条件、列表、事件都是 JavaScript 表达式，不需要 `v-if`、`v-for`、`v-model` 等模板指令。
 - **View**：借鉴 Vue 的响应式体验。`ref`、`reactive`、`computed`、`watch` 自动追踪依赖并驱动视图更新。
