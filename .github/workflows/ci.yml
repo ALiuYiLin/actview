@@ -1,8 +1,8 @@
 # PR CI —— 只验证，不发布
 #   - 只在 pull_request → main / master 时触发（分支 push 不再跑 CI）
-#   - 只有 packages/ plugins/ test/ 及根配置变更时才跑「构建 + 测试」重活；
+#   - 只有 packages/ ecosystem/ test/ scripts/ 及根配置变更时才跑「构建 + 测试」重活；
 #     纯文档 / .changeset 等改动只做变更检测，job 仍快速成功上报
-#   - Version Packages PR（changeset-release/*）不跑重活：发布时 Release 的
+#   - Version Packages PR（changeset-release/*）不跑重活（含类型检查）：发布时 Release 的
 #     pack 阶段会再构建 + 测试一次
 #   - job 始终运行并上报 "Build & test" 这个名字，因此分支保护里的
 #     required status check 不会出现「等待上报」而卡住 PR
@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
 
       # 判断这次 PR 需不需要跑重活。只认代码/测试/构建配置；
-      # 想再收紧成「只 packages + plugins」，把测试与根配置那几项从正则里删掉即可。
+      # 想再收紧成「只 packages + ecosystem」，把测试与根配置那几项从正则里删掉即可。
       - name: Detect changed paths
         id: changes
         env:
@@ -53,7 +53,7 @@ jobs:
             exit 0
           fi
           if git diff --name-only "$BASE_SHA" "$HEAD_SHA" \
-              | grep -qE '^(packages|plugins|test)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vite\.config\.ts|tsconfig[^/]*\.json|\.github/workflows/ci\.yml)$'; then
+              | grep -qE '^(packages|ecosystem|plugins|test|scripts)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vite\.config\.ts|vitest\.config\.ts|tsconfig[^/]*\.json|\.github/workflows/ci\.yml)$'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             echo "命中代码 / 测试 / 构建配置变更，执行构建 + 测试"
           else
@@ -83,12 +83,15 @@ jobs:
         run: pnpm build:packages
 
       - name: Type check
+        if: steps.changes.outputs.relevant == 'true'
         run: pnpm exec tsc -p tsconfig.json
 
       - name: Type check tests
+        if: steps.changes.outputs.relevant == 'true'
         run: pnpm exec tsc -p tsconfig.test.json
 
       - name: Build CSR playground
+        if: steps.changes.outputs.relevant == 'true'
         run: pnpm build:csr
 
       - name: Run tests
