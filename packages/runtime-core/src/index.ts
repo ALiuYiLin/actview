@@ -105,6 +105,12 @@ export {
   type BuiltinHandler,
 } from './builtins'
 export {
+  joinSsrSerializedNodes,
+  SSR_TEXT_SEPARATOR,
+  SSR_TEXT_SEPARATOR_DATA,
+  type SsrSerializedNode,
+} from './ssr'
+export {
   DEFAULT_INHERIT_ATTRS,
   resolveInheritAttrs,
   applyInheritAttrsToRoot,

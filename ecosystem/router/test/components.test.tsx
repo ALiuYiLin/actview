@@ -579,7 +579,7 @@ describe('@actview/router 组件', () => {
       </routerContext.Provider>,
     )
 
-    expect(html).toContain('path: /users/7?tab=posts')
-    expect(html).toContain('SSR User 7 / posts')
+    expect(html).toContain('path: <!-- -->/users/7?tab=posts')
+    expect(html).toContain('SSR User <!-- -->7<!-- --> / <!-- -->posts')
   })
 })

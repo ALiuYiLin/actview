@@ -31,6 +31,6 @@ describe('@actview/store SSR', () => {
       </piniaContext.Provider>,
     )
 
-    expect(html).toContain('count: 3')
+    expect(html).toContain('count: <!-- -->3')
   })
 })

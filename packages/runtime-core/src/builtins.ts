@@ -9,6 +9,7 @@
 
 import type { InternalVNode } from './vnode'
 import type { InternalComponentInstance } from './instance-types'
+import type { SsrSerializedNode } from './ssr'
 
 export interface BuiltinHandler {
   mount(
@@ -34,6 +35,22 @@ export interface BuiltinHandler {
     vnode: InternalVNode,
     serialize: (node: InternalVNode) => Promise<string>,
   ): Promise<string>
+  /**
+   * 结构化 SSR 序列化（推荐）：返回 HTML 与首尾文本节点边界，
+   * 供 SSR 在相邻文本节点之间插入分隔注释。回调返回子节点的结构化结果，
+   * 可用 joinSsrSerializedNodes 拼接。
+   *
+   * 未实现时 SSR 回退到 serialize / serializeAsync，并把输出视为非文本边界
+   * （内部相邻文本无法自动判定）。
+   */
+  serializeResult?(
+    vnode: InternalVNode,
+    serialize: (node: InternalVNode) => SsrSerializedNode,
+  ): SsrSerializedNode
+  serializeResultAsync?(
+    vnode: InternalVNode,
+    serialize: (node: InternalVNode) => Promise<SsrSerializedNode>,
+  ): Promise<SsrSerializedNode>
   /** 为 true 时，该内置组件不参与父容器的 nextSibling 锚点搜索（Teleport） */
   passthroughHost?: boolean
 }

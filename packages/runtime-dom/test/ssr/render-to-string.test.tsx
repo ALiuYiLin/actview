@@ -96,7 +96,7 @@ describe('场景 22：renderToString 构建期静态序列化', () => {
       return <p class="greet">Hi, {props.name}</p>
     }
     const html = renderToString(<Greet name="actview" />)
-    expect(html).toBe('<p class="greet">Hi, actview</p>')
+    expect(html).toBe('<p class="greet">Hi, <!-- -->actview</p>')
   })
 
   it('Text VNode 序列化为转义文本', () => {
@@ -129,7 +129,9 @@ describe('场景 22：renderToString 构建期静态序列化', () => {
         ))}
       </ul>,
     )
-    expect(html).toBe('<ul><li>item1</li><li>item2</li></ul>')
+    expect(html).toBe(
+      '<ul><li>item<!-- -->1</li><li>item<!-- -->2</li></ul>',
+    )
   })
 })
 
@@ -147,7 +149,7 @@ describe('场景 28：renderToString 生命周期上下文', () => {
       return <p class="greet">Hi, {props.name}</p>
     }
     const html = renderToString(<Greet name="actview" />)
-    expect(html).toBe('<p class="greet">Hi, actview</p>')
+    expect(html).toBe('<p class="greet">Hi, <!-- -->actview</p>')
     // 不再输出「生命周期钩子只能在组件 setup 中调用」
     expect(warn).not.toHaveBeenCalled()
     // SSR 语义：mounted 钩子不执行

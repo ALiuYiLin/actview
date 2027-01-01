@@ -3,6 +3,7 @@ import type {
   ComponentContextValues,
   ComponentSetupState,
   InheritAttrs,
+  SsrSerializedNode,
 } from '@actview/runtime-core'
 import {
   createComponentProps,
@@ -11,8 +12,10 @@ import {
   runComponentRender,
   getBuiltin,
   isComponentVNode,
+  joinSsrSerializedNodes,
   resolveDynamicVNode,
   resolveVNodeKind,
+  SSR_TEXT_SEPARATOR,
   applyInheritAttrsToRoot,
   resolveInheritAttrs,
 } from '@actview/runtime-core'
@@ -54,6 +57,29 @@ const VOID_ELEMENTS = new Set([
   'track',
   'wbr'
 ])
+
+/**
+ * raw text / RCDATA 元素：其内容中的 HTML 注释不会成为 DOM Comment，
+ * 因此不能插入文本节点分隔注释（否则注释会变成元素文本内容）。
+ */
+const RAW_TEXT_ELEMENTS = new Set([
+  'script',
+  'style',
+  'textarea',
+  'title',
+  'iframe',
+  'xmp',
+  'noembed',
+  'noframes',
+  'plaintext',
+  'noscript'
+])
+
+const EMPTY_SSR_NODE: SsrSerializedNode = {
+  html: '',
+  startsWithText: false,
+  endsWithText: false,
+}
 
 /** SSR 渲染上下文状态：每次 renderToString 调用新建（无模块级共享 →
  *  并发请求安全）。uid 按树遍历序分配（与客户端 mountComponent 遍历序一致，
@@ -135,20 +161,48 @@ function isVNode(node: any): node is VNode {
   return !!node && typeof node === 'object' && typeof node.$$typeof === 'symbol'
 }
 
+/** 文本节点 → 结构化序列化结果；空文本不产生 DOM 节点，也不参与边界判断 */
+function createTextSsrNode(text: string): SsrSerializedNode {
+  if (text === '') return EMPTY_SSR_NODE
+  return {
+    html: escapeHtml(text),
+    startsWithText: true,
+    endsWithText: true,
+  }
+}
+
+/** raw text / RCDATA 元素中的分隔注释会被解析为文本，序列化完成后移除 */
+function stripTextSeparators(html: string): string {
+  return html.split(SSR_TEXT_SEPARATOR).join('')
+}
+
+/** 同一 DOM 父级下的 children：相邻文本节点之间插入分隔注释 */
+function serializeChildren(
+  children: any,
+  parentContextValues: ComponentContextValues | undefined,
+  idState: SsrState,
+): SsrSerializedNode {
+  return joinSsrSerializedNodes(
+    toChildrenArray(children).map((n) =>
+      serializeNode(n, parentContextValues, idState)
+    ),
+  )
+}
+
 /** 递归序列化单个节点；parentContextValues 沿树向下传递（子组件共享父 Context 表，对齐运行时） */
 function serializeNode(
   node: any,
   parentContextValues: ComponentContextValues | undefined,
   idState: SsrState,
-): string {
-  if (node == null || typeof node === 'boolean') return ''
+): SsrSerializedNode {
+  if (node == null || typeof node === 'boolean') return EMPTY_SSR_NODE
   if (typeof node === 'string' || typeof node === 'number') {
-    return escapeHtml(String(node))
+    return createTextSsrNode(String(node))
   }
   if (Array.isArray(node)) {
-    return node.map((n) => serializeNode(n, parentContextValues, idState)).join('')
+    return serializeChildren(node, parentContextValues, idState)
   }
-  if (!isVNode(node)) return ''
+  if (!isVNode(node)) return EMPTY_SSR_NODE
 
   // 动态组件在序列化前解析；使用非变异模式保持 renderToString 的纯序列化语义。
   node = resolveDynamicVNode(node, { clone: true })
@@ -158,23 +212,32 @@ function serializeNode(
 
   // Fragment：拼接子节点
   if (kind === 'fragment') {
-    return toChildrenArray(props?.children)
-      .map((n) => serializeNode(n, parentContextValues, idState))
-      .join('')
+    return serializeChildren(props?.children, parentContextValues, idState)
   }
   if (kind === 'text') {
-    return escapeHtml(String(node.props?.text ?? ''))
+    return createTextSsrNode(String(node.props?.text ?? ''))
   }
 
   // 内置组件：按注册协议序列化
   if (kind === 'builtin') {
     const builtin = getBuiltin(type)
-    if (builtin?.serialize) {
-      return builtin.serialize(node, (n) =>
+    if (builtin?.serializeResult) {
+      return builtin.serializeResult(node, (n) =>
         serializeNode(n, parentContextValues, idState)
       )
     }
-    if (!isComponentVNode(node)) return ''
+    if (builtin?.serialize) {
+      return {
+        html: builtin.serialize(node, (n) =>
+          serializeNode(n, parentContextValues, idState).html
+        ),
+        // 旧协议只返回字符串，无法可靠判断首尾节点类型；官方内置组件使用
+        // serializeResult 保留边界信息。
+        startsWithText: false,
+        endsWithText: false,
+      }
+    }
+    if (!isComponentVNode(node)) return EMPTY_SSR_NODE
   }
 
   // 组件：__setup(props) 拿 render =》 render() 递归（构建期静态，无响应式上下文）
@@ -211,14 +274,25 @@ function serializeNode(
   }
 
   // 原生标签
-  if (kind !== 'element') return ''
+  if (kind !== 'element') return EMPTY_SSR_NODE
   const tag = type as string
   const attrs = serializeAttrs(props, tag)
-  const children = toChildrenArray(props?.children)
-    .map((n) => serializeNode(n, parentContextValues, idState))
-    .join('')
-  if (VOID_ELEMENTS.has(tag)) return `<${tag}${attrs}>`
-  return `<${tag}${attrs}>${children}</${tag}>`
+  const children = serializeChildren(
+    props?.children,
+    parentContextValues,
+    idState,
+  ).html
+  const body = RAW_TEXT_ELEMENTS.has(tag.toLowerCase())
+    ? stripTextSeparators(children)
+    : children
+  const html = VOID_ELEMENTS.has(tag)
+    ? `<${tag}${attrs}>`
+    : `<${tag}${attrs}>${body}</${tag}>`
+  return {
+    html,
+    startsWithText: false,
+    endsWithText: false,
+  }
 }
 
 /** 属性 → 属性字符串（事件跳过、React 分组决策 resolveAttr 双端同源） */
@@ -266,7 +340,7 @@ function serializeAttrs(
 
 /** VNode 树 → HTML 字符串 */
 export function renderToString(vnode: VNode | VNodeChild): string {
-  return serializeNode(vnode, undefined, createSsrState(vnode))
+  return serializeNode(vnode, undefined, createSsrState(vnode)).html
 }
 
 // ============================================================
@@ -277,23 +351,34 @@ export function renderToString(vnode: VNode | VNodeChild): string {
 //   渲染状态按调用隔离（SsrState 参数传递，无模块级共享）→ 并发请求安全。
 // ============================================================
 
+/** 异步同一 DOM 父级下的 children：相邻文本节点之间插入分隔注释 */
+async function serializeChildrenAsync(
+  children: any,
+  parentContextValues: ComponentContextValues | undefined,
+  idState: SsrState,
+): Promise<SsrSerializedNode> {
+  const parts = await Promise.all(
+    toChildrenArray(children).map((n) =>
+      serializeNodeAsync(n, parentContextValues, idState)
+    ),
+  )
+  return joinSsrSerializedNodes(parts)
+}
+
 /** 递归异步序列化（与 serializeNode 同构；组件分支 await serverPrefetch） */
 async function serializeNodeAsync(
   node: any,
   parentContextValues: ComponentContextValues | undefined,
   idState: SsrState,
-): Promise<string> {
-  if (node == null || typeof node === 'boolean') return ''
+): Promise<SsrSerializedNode> {
+  if (node == null || typeof node === 'boolean') return EMPTY_SSR_NODE
   if (typeof node === 'string' || typeof node === 'number') {
-    return escapeHtml(String(node))
+    return createTextSsrNode(String(node))
   }
   if (Array.isArray(node)) {
-    const parts = await Promise.all(
-      node.map((n) => serializeNodeAsync(n, parentContextValues, idState))
-    )
-    return parts.join('')
+    return serializeChildrenAsync(node, parentContextValues, idState)
   }
-  if (!isVNode(node)) return ''
+  if (!isVNode(node)) return EMPTY_SSR_NODE
 
   // 动态组件在序列化前解析；使用非变异模式保持 renderToStringAsync 的纯序列化语义。
   node = resolveDynamicVNode(node, { clone: true })
@@ -302,26 +387,31 @@ async function serializeNodeAsync(
   const kind = resolveVNodeKind(node)
 
   if (kind === 'fragment') {
-    const parts = await Promise.all(
-      toChildrenArray(props?.children).map((n) =>
-        serializeNodeAsync(n, parentContextValues, idState)
-      )
-    )
-    return parts.join('')
+    return serializeChildrenAsync(props?.children, parentContextValues, idState)
   }
   if (kind === 'text') {
-    return escapeHtml(String(node.props?.text ?? ''))
+    return createTextSsrNode(String(node.props?.text ?? ''))
   }
 
   // 内置组件：按注册协议序列化
   if (kind === 'builtin') {
     const builtin = getBuiltin(type)
-    if (builtin?.serializeAsync) {
-      return builtin.serializeAsync(node, (n) =>
+    if (builtin?.serializeResultAsync) {
+      return builtin.serializeResultAsync(node, (n) =>
         serializeNodeAsync(n, parentContextValues, idState)
       )
     }
-    if (!isComponentVNode(node)) return ''
+    if (builtin?.serializeAsync) {
+      return {
+        html: await builtin.serializeAsync(node, async (n) =>
+          (await serializeNodeAsync(n, parentContextValues, idState)).html
+        ),
+        // 旧协议只返回字符串，无法可靠判断首尾节点类型。
+        startsWithText: false,
+        endsWithText: false,
+      }
+    }
+    if (!isComponentVNode(node)) return EMPTY_SSR_NODE
   }
 
   const isComponent =
@@ -353,22 +443,30 @@ async function serializeNodeAsync(
     })
   }
 
-  if (kind !== 'element') return ''
+  if (kind !== 'element') return EMPTY_SSR_NODE
   const tag = type as string
   const attrs = serializeAttrs(props, tag)
-  const children = await Promise.all(
-    toChildrenArray(props?.children).map((n) =>
-      serializeNodeAsync(n, parentContextValues, idState)
-    )
+  const children = await serializeChildrenAsync(
+    props?.children,
+    parentContextValues,
+    idState,
   )
-  const body = children.join('')
-  if (VOID_ELEMENTS.has(tag)) return `<${tag}${attrs}>`
-  return `<${tag}${attrs}>${body}</${tag}>`
+  const body = RAW_TEXT_ELEMENTS.has(tag.toLowerCase())
+    ? stripTextSeparators(children.html)
+    : children.html
+  const html = VOID_ELEMENTS.has(tag)
+    ? `<${tag}${attrs}>`
+    : `<${tag}${attrs}>${body}</${tag}>`
+  return {
+    html,
+    startsWithText: false,
+    endsWithText: false,
+  }
 }
 
 /** VNode 树 → HTML 字符串（异步：await onServerPrefetch 数据预取） */
 export async function renderToStringAsync(
   vnode: VNode | VNodeChild
 ): Promise<string> {
-  return serializeNodeAsync(vnode, undefined, createSsrState(vnode))
+  return (await serializeNodeAsync(vnode, undefined, createSsrState(vnode))).html
 }

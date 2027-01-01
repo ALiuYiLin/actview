@@ -62,6 +62,7 @@ createApp(App).mount('#app', { hydrate: true })
 - **事件 prop**：`onClick`、`onInput` 等 `on*` 事件不会输出到 HTML；事件会在客户端水合时绑定。
 - **文本与属性**：文本会进行 HTML 转义；`class` / `className`、`style` 对象、布尔属性和 void 元素的处理与客户端渲染共用规范化规则。
 - **Fragment**：拼接所有子节点，不产生额外的包裹元素。
+- **相邻文本节点**：同一 DOM 父级下相邻的文本 VNode 之间会输出内部注释分隔符（形如 `<!-- -->`），避免浏览器解析 HTML 时把多个文本节点合并成一个；hydration 会识别并移除这些注释。文本节点与元素节点相邻时不会插入分隔符。
 - **根节点属性透传**：默认开启，SSR 与客户端使用同一套透传逻辑；白名单中的 `class`、`style`、`data-v-*` 会镜像合并到组件唯一根节点，同时仍保留在组件的 props 中。参见[根节点属性透传](/guide/components/attrs-fallthrough)。
 - **一次性快照**：SSR 只输出调用时刻的状态；之后对响应式数据的修改不会改变已经生成的字符串。
 

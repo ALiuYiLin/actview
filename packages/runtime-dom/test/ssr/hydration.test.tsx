@@ -285,7 +285,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     const html = renderToString(<App />)
     // SSR 内联：modal 内容在 app 内（SSR 无 DOM，不输出到 target）
     expect(html).toContain(
-      '<div class="app"><span class="before">b</span><button class="modal">m0</button><span class="after">a</span></div>'
+      '<div class="app"><span class="before">b</span><button class="modal">m<!-- -->0</button><span class="after">a</span></div>'
     )
     host.innerHTML = html
 
