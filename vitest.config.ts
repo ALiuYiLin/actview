@@ -11,6 +11,7 @@ export default defineConfig({
     include: [
       'packages/*/test/**/*.test.{ts,tsx}',
       'ecosystem/router/test/**/*.test.{ts,tsx}',
+      'ecosystem/lucide/test/**/*.test.{ts,tsx}',
       'ecosystem/store/test/**/*.test.{ts,tsx}',
     ],
   },

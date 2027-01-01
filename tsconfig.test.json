@@ -16,6 +16,7 @@
   "include": [
     "packages/*/test",
     "ecosystem/router/test",
+    "ecosystem/lucide/test",
     "ecosystem/store/test",
     "packages/reactivity/src/env.d.ts"
   ]

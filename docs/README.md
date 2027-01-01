@@ -50,7 +50,7 @@ docs/
 - 文档描述当前仓库 HEAD 的实现；不以旧版 API 为准。
 - 自动组件示例使用当前编译器接受的 `function` 声明和直接 JSX `return`。
 - 事件 props 使用 camelCase 命名（如 `onClick`、`onChange`）。
-- 路由与 Store 由仓库内 `ecosystem/router`（`@actview/router`）与 `ecosystem/store`（`@actview/store`）提供；DevTools 与独立测试工具包当前不存在。
+- 路由与 Store 由仓库内 `ecosystem/router`（`@actview/router`）与 `ecosystem/store`（`@actview/store`）提供；Lucide 图标包位于 `ecosystem/lucide`（`@actview/lucide`），拥有独立的 [docs](../ecosystem/lucide/docs) 文档站。DevTools 与独立测试工具包当前不存在。
 - 代码块直接展示当前公共 API；可运行示例使用 `:::demo` 引用 `examples/demo` 中的 TSX。
 
 ## 插件使用

@@ -80,6 +80,7 @@ createApp(Counter).mount('#app')
 ## 文档
 
 - **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
+- **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
 - **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
 
 ## 包结构
@@ -97,6 +98,7 @@ createApp(Counter).mount('#app')
 | `@actview/components` | 内置组件（Teleport / Transition / KeepAlive / ErrorBoundary / Suspense / lazy） |
 | `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
 | `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
+| `@actview/lucide` | 官方 Lucide 图标包（图标组件 / LucideProvider / 深导入） |
 
 ## 开发与贡献
 
@@ -110,6 +112,8 @@ pnpm build:csr      # 构建 playground
 pnpm test           # 回归测试（vitest + happy-dom）
 pnpm docs:dev       # ActView 文档站开发
 pnpm docs:build     # 构建文档站
+pnpm lucide:docs:dev   # @actview/lucide 文档站开发
+pnpm lucide:docs:build # 构建 @actview/lucide 文档站
 ```
 
 ## 性能基准（js-framework-benchmark）

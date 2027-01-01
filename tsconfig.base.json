@@ -39,6 +39,8 @@
       "@actview/compiler/*": ["./packages/compiler/src/*"],
       "@actview/router": ["./ecosystem/router/src/index.ts"],
       "@actview/store": ["./ecosystem/store/src/index.ts"],
+      "@actview/lucide": ["./ecosystem/lucide/src/lucide-actview.ts"],
+      "@actview/lucide/*": ["./ecosystem/lucide/src/*"],
       "actview": ["./packages/actview/src/index.ts"]
     },
 

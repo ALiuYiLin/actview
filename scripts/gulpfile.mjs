@@ -17,6 +17,7 @@ const packages = [
   ['components', 'packages/components'],
   ['compiler', 'packages/compiler'],
   ['actview', 'packages/actview'],
+  ['lucide', 'ecosystem/lucide'],
   ['store', 'ecosystem/store'],
   ['router', 'ecosystem/router'],
 ]

@@ -35,4 +35,7 @@ features:
   - icon: 🧭
     title: 官方路由与 Store
     details: "`@actview/router` 提供 vue-router 风格的导航、守卫、嵌套视图与导航失败；`@actview/store` 提供 Pinia 风格的状态、插件与订阅。"
+  - icon: 🎨
+    title: Lucide 图标库
+    details: "`@actview/lucide` 提供完整 Lucide 图标、LucideProvider、深导入与 SSR 支持；独立文档位于 ecosystem/lucide/docs。"
 ---
