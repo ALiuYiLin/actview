@@ -1,18 +1,15 @@
 // ============================================================
-// 受控 input 光标保位（拆分自 test/verify.test.tsx）
+// 受控 input 值写入与光标行为
 // 运行：pnpm exec vitest run test/renderer/input-caret.test.tsx
+//
+// 对齐 React / Vue 等主流框架：值变化时只写 el.value，不恢复旧选区；
+// 值未变化时不写 DOM，光标不受影响。
 // ============================================================
 
-import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, nextTick, computed, ref, isRef, unref, toRef, toRefs, watch, watchEffect } from '@actview/reactivity'
-import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, defineComponent } from '@actview/runtime-dom'
-import { renderToString } from '@actview/server-renderer'
-import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
-import { jsx } from '@actview/jsx'
-import { patch } from '@actview/runtime-dom'
-import { runEffect } from '@actview/reactivity'
+import { describe, it, expect } from 'vitest'
+import { reactive, nextTick } from '@actview/reactivity'
+import { createApp } from '@actview/runtime-dom'
 
-/** 创建带 id 的宿主元素并挂载组件 */
 function mount(containerId: string, component: any) {
   const host = document.createElement('div')
   host.id = containerId.slice(1)
@@ -21,46 +18,43 @@ function mount(containerId: string, component: any) {
   return host
 }
 
-/** 收集元素文本（含文本节点） */
-function collectText(el: any): string {
-  if (el == null) return ''
-  if (el.nodeType === 3) return el.textContent ?? ''
-  return Array.from(el.childNodes).map(collectText).join('')
-}
+describe('受控 input 值写入与光标行为', () => {
+  it('值变化时只写 el.value，光标交给浏览器；值未变化时不动 DOM', async () => {
+    const state = reactive({ text: 'abc', tick: 0 })
 
-// ------------------------------------------------------------
-// 场景 9：受控 input 光标保位（来源 verify 场景 9）
-// ------------------------------------------------------------
-describe('场景 9：受控 input 光标保位', () => {
-  it('聚焦时赋值后恢复光标，未聚焦不干预', async () => {
-    const state = reactive({ text: 'abc' })
     function InputApp() {
       return (
         <div class="input-app">
-          <input value={state.text} onInput={(e) => { state.text = e.target.value }} />
+          <input
+            value={state.text}
+            onInput={(event) => {
+              state.text = event.target.value
+            }}
+          />
+          <span>{state.tick}</span>
         </div>
       )
     }
+
     const host = mount('#s9', InputApp)
-    const inputEl = host.children[0].children[0] as HTMLInputElement
+    const inputEl = host.querySelector('input') as HTMLInputElement
     expect(inputEl.value).toBe('abc')
 
-    // 聚焦：光标在位置 1，state 值变化 => patch 赋值后光标保持
     inputEl.focus()
     inputEl.setSelectionRange(1, 1)
+
+    // 只改变无关状态：受控值未变化，不写 DOM，选区保持不变。
+    state.tick += 1
+    await nextTick()
+    expect(inputEl.selectionStart).toBe(1)
+    expect(inputEl.selectionEnd).toBe(1)
+
+    // 整体替换受控值：只写 el.value，不恢复旧选区；
+    // happy-dom / 主流浏览器会把光标放到新值末尾。
     state.text = 'aXc'
     await nextTick()
     expect(inputEl.value).toBe('aXc')
-    expect(inputEl.selectionStart).toBe(1)
-
-    // 未聚焦：value 更新但光标不被恢复逻辑干预（happy-dom 与真实浏览器一致：
-    // 赋值后光标重置，此处为末尾 4；关键是未被还原成记录值 2）
-    ;(document.activeElement as HTMLElement)?.blur()
-    inputEl.value = 'aXc'
-    inputEl.setSelectionRange(2, 2)
-    state.text = 'abXc'
-    await nextTick()
-    expect(inputEl.value).toBe('abXc')
-    expect(inputEl.selectionStart).not.toBe(2)
+    expect(inputEl.selectionStart).toBe(3)
+    expect(inputEl.selectionEnd).toBe(3)
   })
 })
