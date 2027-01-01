@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "description": "ActView-powered VitePress fork: Markdown-first static site generator for the ActView ecosystem.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/vitepress"
+  },
   "main": "./dist/node/index.js",
   "types": "./types/index.d.ts",
   "files": [

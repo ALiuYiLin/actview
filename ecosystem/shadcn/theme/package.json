@@ -4,6 +4,15 @@
   "description": "ActView shadcn 主题样式包，按组件拆分并构建为单组件与整包 CSS",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/shadcn/theme"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
     "dist",
     "README.md",

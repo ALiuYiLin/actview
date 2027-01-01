@@ -8,6 +8,7 @@ function withScope<T extends Record<string, any>>(props: T): Record<string, any>
 export interface AspectRatioProps extends HTMLAttributes {
   ratio?: number
   class?: any
+  scopedId?: string
 }
 
 export function AspectRatio(props: AspectRatioProps) {

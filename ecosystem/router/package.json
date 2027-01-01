@@ -1,6 +1,6 @@
 {
   "name": "@actview/router",
-  "version": "1.0.0",
+  "version": "1.0.19",
   "description": "ActView 官方路由：vue-router 风格的 history、匹配、导航守卫、RouterLink 与 RouterView",
   "type": "module",
   "license": "MIT",

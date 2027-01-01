@@ -1,11 +1,13 @@
 import type { HTMLAttributes } from '@actview/jsx'
 
+type ScopedHTMLAttributes = HTMLAttributes & { scopedId?: string }
+
 function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
   const { scopedId, ...rest } = props as T & { scopedId?: string }
   return scopedId ? { ...rest, [scopedId]: '' } : rest
 }
 
-export function Table(props: HTMLAttributes) {
+export function Table(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <div data-slot="table-container" class="sd-table-container">
@@ -20,7 +22,7 @@ export function Table(props: HTMLAttributes) {
   )
 }
 
-export function TableHeader(props: HTMLAttributes) {
+export function TableHeader(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <thead {...withScope(rest)} data-slot="table-header" class={['sd-table-header', className]}>
@@ -29,7 +31,7 @@ export function TableHeader(props: HTMLAttributes) {
   )
 }
 
-export function TableBody(props: HTMLAttributes) {
+export function TableBody(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <tbody {...withScope(rest)} data-slot="table-body" class={['sd-table-body', className]}>
@@ -38,7 +40,7 @@ export function TableBody(props: HTMLAttributes) {
   )
 }
 
-export function TableFooter(props: HTMLAttributes) {
+export function TableFooter(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <tfoot {...withScope(rest)} data-slot="table-footer" class={['sd-table-footer', className]}>
@@ -47,7 +49,7 @@ export function TableFooter(props: HTMLAttributes) {
   )
 }
 
-export function TableRow(props: HTMLAttributes) {
+export function TableRow(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <tr {...withScope(rest)} data-slot="table-row" class={['sd-table-row', className]}>
@@ -59,6 +61,7 @@ export function TableRow(props: HTMLAttributes) {
 export interface TableCellProps extends HTMLAttributes {
   colSpan?: number
   rowSpan?: number
+  scopedId?: string
 }
 
 export function TableHead(props: TableCellProps) {
@@ -79,7 +82,7 @@ export function TableCell(props: TableCellProps) {
   )
 }
 
-export function TableCaption(props: HTMLAttributes) {
+export function TableCaption(props: ScopedHTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <caption {...withScope(rest)} data-slot="table-caption" class={['sd-table-caption', className]}>

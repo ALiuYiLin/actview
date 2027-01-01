@@ -4,6 +4,11 @@
   "description": "ActView VitePress 的 :::markmap 思维导图块：可缩放、可折叠、可切换主题与布局并跟随明暗模式",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/vitepress-plugins/markmap"
+  },
   "sideEffects": [
     "**/*.css"
   ],

@@ -16,6 +16,7 @@ export type BadgeVariant =
 export interface BadgeProps extends HTMLAttributes {
   variant?: BadgeVariant
   class?: any
+  scopedId?: string
 }
 
 export function Badge(props: BadgeProps) {

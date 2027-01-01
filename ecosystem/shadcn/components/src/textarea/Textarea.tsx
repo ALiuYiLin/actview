@@ -7,6 +7,7 @@ function withScope<T extends Record<string, any>>(props: T): Record<string, any>
 
 export interface TextareaProps extends TextareaHTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function Textarea(props: TextareaProps) {

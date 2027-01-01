@@ -4,6 +4,11 @@
   "description": "ActView VitePress 的 :::mermaid 图表块：客户端渲染 SVG、缩放、拖动、全屏与主题跟随",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/vitepress-plugins/mermaid"
+  },
   "sideEffects": [
     "**/*.css"
   ],

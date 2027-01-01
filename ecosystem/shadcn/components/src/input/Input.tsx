@@ -7,6 +7,7 @@ function withScope<T extends Record<string, any>>(props: T): Record<string, any>
 
 export interface InputProps extends InputHTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function Input(props: InputProps) {

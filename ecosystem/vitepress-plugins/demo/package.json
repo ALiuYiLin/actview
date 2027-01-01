@@ -4,6 +4,11 @@
   "description": "ActView VitePress 的 :::demo 示例块：渲染示例组件、描述、可折叠源码与复制按钮",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/vitepress-plugins/demo"
+  },
   "sideEffects": [
     "**/*.css"
   ],

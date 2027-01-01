@@ -7,6 +7,7 @@ function withScope<T extends Record<string, any>>(props: T): Record<string, any>
 
 export interface SkeletonProps extends HTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function Skeleton(props: SkeletonProps) {

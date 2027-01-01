@@ -7,6 +7,7 @@ function withScope<T extends Record<string, any>>(props: T): Record<string, any>
 
 export interface BreadcrumbProps extends HTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function Breadcrumb(props: BreadcrumbProps) {
@@ -23,7 +24,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
   )
 }
 
-export function BreadcrumbList(props: HTMLAttributes) {
+export function BreadcrumbList(props: HTMLAttributes & { scopedId?: string }) {
   const { class: className, children, ...rest } = props
   return (
     <ol {...withScope(rest)} data-slot="breadcrumb-list" class={['sd-breadcrumb-list', className]}>
@@ -32,7 +33,7 @@ export function BreadcrumbList(props: HTMLAttributes) {
   )
 }
 
-export function BreadcrumbItem(props: HTMLAttributes) {
+export function BreadcrumbItem(props: HTMLAttributes & { scopedId?: string }) {
   const { class: className, children, ...rest } = props
   return (
     <li {...withScope(rest)} data-slot="breadcrumb-item" class={['sd-breadcrumb-item', className]}>
@@ -43,6 +44,7 @@ export function BreadcrumbItem(props: HTMLAttributes) {
 
 export interface BreadcrumbLinkProps extends AnchorHTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function BreadcrumbLink(props: BreadcrumbLinkProps) {
@@ -54,7 +56,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   )
 }
 
-export function BreadcrumbPage(props: HTMLAttributes) {
+export function BreadcrumbPage(props: HTMLAttributes & { scopedId?: string }) {
   const { class: className, children, ...rest } = props
   return (
     <span
@@ -70,7 +72,7 @@ export function BreadcrumbPage(props: HTMLAttributes) {
   )
 }
 
-export function BreadcrumbSeparator(props: HTMLAttributes) {
+export function BreadcrumbSeparator(props: HTMLAttributes & { scopedId?: string }) {
   const { class: className, children, ...rest } = props
   return (
     <li
@@ -85,7 +87,7 @@ export function BreadcrumbSeparator(props: HTMLAttributes) {
   )
 }
 
-export function BreadcrumbEllipsis(props: HTMLAttributes) {
+export function BreadcrumbEllipsis(props: HTMLAttributes & { scopedId?: string }) {
   const { class: className, children, ...rest } = props
   return (
     <span

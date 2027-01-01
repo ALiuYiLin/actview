@@ -10,6 +10,7 @@ export type AlertVariant = 'default' | 'destructive'
 export interface AlertProps extends HTMLAttributes {
   variant?: AlertVariant
   class?: any
+  scopedId?: string
 }
 
 export function Alert(props: AlertProps) {
@@ -34,6 +35,7 @@ export function Alert(props: AlertProps) {
 
 export interface AlertTitleProps extends HTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function AlertTitle(props: AlertTitleProps) {
@@ -47,6 +49,7 @@ export function AlertTitle(props: AlertTitleProps) {
 
 export interface AlertDescriptionProps extends HTMLAttributes {
   class?: any
+  scopedId?: string
 }
 
 export function AlertDescription(props: AlertDescriptionProps) {
