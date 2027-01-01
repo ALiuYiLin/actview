@@ -60,14 +60,14 @@ import '@actview/shadcn-theme/themes/lyra.css'
 ## CLI 复制单组件
 
 ```bash
-npx shadcn-actview init --style lyra --theme violet
-npx shadcn-actview add button
+npx @actview/shadcn-cli init --style lyra --theme violet
+npx @actview/shadcn-cli add button
 ```
 
 `init` 把 style 和各 token 轴写入项目根目录的 `components.json`，后续 `add` 直接读取，不再重复传主题参数。未指定的 token 轴会使用该 Style 的默认 preset；已有配置的值会优先保留。需要切换主题时重新执行 `init`：
 
 ```bash
-npx shadcn-actview init \
+npx @actview/shadcn-cli init \
   --style lyra \
   --base-color taupe \
   --theme violet \

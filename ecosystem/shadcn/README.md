@@ -56,8 +56,8 @@ import '@actview/shadcn-theme/themes/luma.css'
 复制组件后自行修改：
 
 ```bash
-npx shadcn-actview init --style lyra --theme violet
-npx shadcn-actview add button
+npx @actview/shadcn-cli init --style lyra --theme violet
+npx @actview/shadcn-cli add button
 ```
 
 生成：

@@ -34,8 +34,8 @@ export function SaveButton() {
 使用 CLI 复制组件时，先初始化项目配置，再执行 `add`：
 
 ```bash
-npx shadcn-actview init --style luma
-npx shadcn-actview add button
+npx @actview/shadcn-cli init --style luma
+npx @actview/shadcn-cli add button
 ```
 
 生成的 `components/ui/button/Button.tsx` 会从本地 `./button.css` 加载样式；`components.json` 保存主题和路径别名，输出目录可通过 `tsconfig.json` 的 `paths` 改变。

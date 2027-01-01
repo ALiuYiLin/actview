@@ -28,8 +28,8 @@
 ## 复制模式
 
 ```bash
-npx shadcn-actview init --style lyra --base-color taupe --theme violet
-npx shadcn-actview add button
+npx @actview/shadcn-cli init --style lyra --base-color taupe --theme violet
+npx @actview/shadcn-cli add button
 ```
 
 `init` 在项目根目录生成 `components.json`，保存 style、Base Color、Theme、Chart Color、Font、Heading、Radius 和路径别名；后续 `add` 只传组件名。默认生成 `components/theme.css` 与 `components/ui/button/{Button.tsx,button.css,index.ts}`。`Button.tsx` import 本地 `button.css`，用户可以自行修改样式；组件 CSS 按最终位置引用 `../../theme.css`。

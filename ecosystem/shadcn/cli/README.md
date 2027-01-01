@@ -1,6 +1,6 @@
 # @actview/shadcn-cli
 
-命令行入口名为 `shadcn-actview`，用于把组件和相关样式复制到用户项目中。项目内按标准 CLI 分层：`bin`、`cli`（parser/output/run）、`application`、`domain`、`infrastructure`、`shared`、`bootstrap`。
+npm 包名为 `@actview/shadcn-cli`，命令行入口（bin）名为 `shadcn-actview`，用于把组件和相关样式复制到用户项目中。项目内按标准 CLI 分层：`bin`、`cli`（parser/output/run）、`application`、`domain`、`infrastructure`、`shared`、`bootstrap`。文档中的命令统一通过 `npx @actview/shadcn-cli` 调用。
 
 在仓库中构建：
 
@@ -11,9 +11,9 @@ pnpm --filter @actview/shadcn-cli build
 ## 快速开始
 
 ```bash
-npx shadcn-actview init --style lyra --theme violet
-npx shadcn-actview add dialog
-npx shadcn-actview add button
+npx @actview/shadcn-cli init --style lyra --theme violet
+npx @actview/shadcn-cli add dialog
+npx @actview/shadcn-cli add button
 ```
 
 `init` 会在项目根目录写入 `components.json`，后续 `add` 直接读取其中的主题、token 与路径别名，不再需要重复传入 `--style` 和 token 参数。
@@ -92,11 +92,11 @@ components/
 ## 命令与选项
 
 ```bash
-shadcn-actview init [--style luma] [--theme violet] [--overwrite-theme]
-shadcn-actview add button [--force] [--overwrite-theme]
-shadcn-actview add dialog --force
-shadcn-actview list
-shadcn-actview --version
+npx @actview/shadcn-cli init [--style luma] [--theme violet] [--overwrite-theme]
+npx @actview/shadcn-cli add button [--force] [--overwrite-theme]
+npx @actview/shadcn-cli add dialog --force
+npx @actview/shadcn-cli list
+npx @actview/shadcn-cli --version
 ```
 
 `init` 可用 `--style`、`--base-color`、`--theme`、`--chart-color`、`--font`、`--heading`、`--radius` 指定主题；未指定项优先保留已有 `components.json` 的值，否则使用当前 style 的默认 preset。`add` 只接收组件名以及 `--force`、`--overwrite-theme`、`--help`。

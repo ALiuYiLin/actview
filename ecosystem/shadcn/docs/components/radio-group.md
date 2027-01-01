@@ -17,10 +17,10 @@ import { RadioGroup, RadioGroupItem, RadioGroupIndicator } from '@actview/shadcn
 import '@actview/shadcn-theme/themes/luma.css'
 ```
 
-通过 CLI 复制到项目（首次使用先执行一次 `npx shadcn-actview init`）：
+通过 CLI 复制到项目（首次使用先执行一次 `npx @actview/shadcn-cli init`）：
 
 ```bash
-npx shadcn-actview add radio-group
+npx @actview/shadcn-cli add radio-group
 ```
 
 ## 导出

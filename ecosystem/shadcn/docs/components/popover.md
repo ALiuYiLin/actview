@@ -17,10 +17,10 @@ import { Popover, PopoverPortal, PopoverAnchor, PopoverTrigger } from '@actview/
 import '@actview/shadcn-theme/themes/luma.css'
 ```
 
-通过 CLI 复制到项目（首次使用先执行一次 `npx shadcn-actview init`）：
+通过 CLI 复制到项目（首次使用先执行一次 `npx @actview/shadcn-cli init`）：
 
 ```bash
-npx shadcn-actview add popover
+npx @actview/shadcn-cli add popover
 ```
 
 ## 导出
