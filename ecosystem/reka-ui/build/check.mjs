@@ -49,6 +49,43 @@ const FAMILIES = {
   },
   tooltip: { directory: 'Tooltip', budgetKB: 20 },
   'visually-hidden': { directory: 'VisuallyHidden', budgetKB: 8 },
+  autocomplete: {
+    directory: 'Autocomplete',
+    budgetKB: 26,
+    allowed: ['Autocomplete', 'Combobox', 'Listbox'],
+  },
+  combobox: {
+    directory: 'Combobox',
+    budgetKB: 25,
+    allowed: ['Combobox', 'Listbox'],
+  },
+  'context-menu': { directory: 'ContextMenu', budgetKB: 22 },
+  'dropdown-menu': { directory: 'DropdownMenu', budgetKB: 22 },
+  field: {
+    directory: 'Field',
+    budgetKB: 10,
+    allowed: ['Field', 'Form', 'Label'],
+  },
+  form: {
+    directory: 'Form',
+    budgetKB: 6,
+    allowed: ['Form', 'Field'],
+  },
+  listbox: { directory: 'Listbox', budgetKB: 10 },
+  menubar: { directory: 'Menubar', budgetKB: 24 },
+  'pin-input': {
+    directory: 'PinInput',
+    budgetKB: 8,
+    allowed: ['PinInput', 'VisuallyHidden'],
+  },
+  'scroll-area': { directory: 'ScrollArea', budgetKB: 10 },
+  select: { directory: 'Select', budgetKB: 22 },
+  slider: { directory: 'Slider', budgetKB: 9 },
+  toast: {
+    directory: 'Toast',
+    budgetKB: 24,
+    allowed: ['Toast', 'VisuallyHidden'],
+  },
 }
 
 const FAMILY_ENTRIES = {
@@ -88,6 +125,31 @@ const FAMILY_ENTRIES = {
     "export { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipPortal, TooltipContent, TooltipArrow } from '@actview/reka-ui/tooltip'",
   'visually-hidden':
     "export { VisuallyHidden, VisuallyHiddenInput } from '@actview/reka-ui/visually-hidden'",
+  autocomplete:
+    "export { AutocompleteRoot, AutocompleteInput, AutocompleteTrigger, AutocompletePortal, AutocompleteContent, AutocompleteViewport, AutocompleteItem, AutocompleteItemIndicator, AutocompleteEmpty, AutocompleteGroup, AutocompleteLabel, AutocompleteSeparator, AutocompleteArrow } from '@actview/reka-ui/autocomplete'",
+  combobox:
+    "export { ComboboxRoot, ComboboxAnchor, ComboboxInput, ComboboxTrigger, ComboboxCancel, ComboboxPortal, ComboboxContent, ComboboxViewport, ComboboxItem, ComboboxItemIndicator, ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator, ComboboxArrow } from '@actview/reka-ui/combobox'",
+  'context-menu':
+    "export { ContextMenuRoot, ContextMenuTrigger, ContextMenuPortal, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuItemIndicator, ContextMenuSeparator, ContextMenuLabel, ContextMenuGroup, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent, ContextMenuArrow } from '@actview/reka-ui/context-menu'",
+  'dropdown-menu':
+    "export { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuItemIndicator, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuArrow, DropdownMenuFilter } from '@actview/reka-ui/dropdown-menu'",
+  field:
+    "export { FieldRoot, FieldControl, FieldLabel, FieldDescription, FieldError, FieldValidity } from '@actview/reka-ui/field'",
+  form: "export { FormRoot } from '@actview/reka-ui/form'",
+  listbox:
+    "export { ListboxRoot, ListboxContent, ListboxItem, ListboxItemIndicator, ListboxFilter, ListboxGroup, ListboxGroupLabel } from '@actview/reka-ui/listbox'",
+  menubar:
+    "export { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarPortal, MenubarContent, MenubarItem, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarItemIndicator, MenubarSeparator, MenubarLabel, MenubarGroup, MenubarSub, MenubarSubTrigger, MenubarSubContent, MenubarArrow } from '@actview/reka-ui/menubar'",
+  'pin-input':
+    "export { PinInputRoot, PinInputInput } from '@actview/reka-ui/pin-input'",
+  'scroll-area':
+    "export { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaCorner, ScrollAreaScrollbarGlimpse } from '@actview/reka-ui/scroll-area'",
+  select:
+    "export { SelectRoot, SelectTrigger, SelectPortal, SelectContent, SelectViewport, SelectItem, SelectItemText, SelectItemIndicator, SelectValue, SelectGroup, SelectLabel, SelectSeparator, SelectIcon, SelectArrow, SelectScrollUpButton, SelectScrollDownButton } from '@actview/reka-ui/select'",
+  slider:
+    "export { SliderRoot, SliderTrack, SliderRange, SliderThumb } from '@actview/reka-ui/slider'",
+  toast:
+    "export { ToastProvider, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose, ToastViewport, ToastPortal, ToastPositioner, ToastArrow } from '@actview/reka-ui/toast'",
 }
 
 const ROOT_EXPORTS = {
@@ -111,6 +173,19 @@ const ROOT_EXPORTS = {
   Toolbar: 'ToolbarRoot',
   Tooltip: 'TooltipRoot',
   VisuallyHidden: 'VisuallyHidden',
+  Autocomplete: 'AutocompleteRoot',
+  Combobox: 'ComboboxRoot',
+  ContextMenu: 'ContextMenuRoot',
+  DropdownMenu: 'DropdownMenuRoot',
+  Field: 'FieldRoot',
+  Form: 'FormRoot',
+  Listbox: 'ListboxRoot',
+  Menubar: 'MenubarRoot',
+  PinInput: 'PinInputRoot',
+  ScrollArea: 'ScrollAreaRoot',
+  Select: 'SelectRoot',
+  Slider: 'SliderRoot',
+  Toast: 'ToastProvider',
 }
 
 const FRAMEWORK_EXTERNALS = [

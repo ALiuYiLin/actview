@@ -2,7 +2,7 @@
   "method": "Published-package consumer bundle via esbuild (bundle, minify, treeShaking; ActView peers external), gzip level 9.",
   "entries": {
     "accordion": {
-      "gzipBytes": 4158,
+      "gzipBytes": 4157,
       "gzipKB": 4.06,
       "budgetKB": 15
     },
@@ -12,7 +12,7 @@
       "budgetKB": 10
     },
     "aspect-ratio": {
-      "gzipBytes": 1722,
+      "gzipBytes": 1723,
       "gzipKB": 1.68,
       "budgetKB": 8
     },
@@ -27,8 +27,8 @@
       "budgetKB": 14
     },
     "collapsible": {
-      "gzipBytes": 2759,
-      "gzipKB": 2.69,
+      "gzipBytes": 2760,
+      "gzipKB": 2.7,
       "budgetKB": 8
     },
     "dialog": {
@@ -42,7 +42,7 @@
       "budgetKB": 20
     },
     "label": {
-      "gzipBytes": 1651,
+      "gzipBytes": 1652,
       "gzipKB": 1.61,
       "budgetKB": 8
     },
@@ -72,7 +72,7 @@
       "budgetKB": 8
     },
     "tabs": {
-      "gzipBytes": 4214,
+      "gzipBytes": 4215,
       "gzipKB": 4.12,
       "budgetKB": 18
     },
@@ -97,9 +97,74 @@
       "budgetKB": 20
     },
     "visually-hidden": {
-      "gzipBytes": 1948,
+      "gzipBytes": 1947,
       "gzipKB": 1.9,
       "budgetKB": 8
+    },
+    "autocomplete": {
+      "gzipBytes": 21573,
+      "gzipKB": 21.07,
+      "budgetKB": 26
+    },
+    "combobox": {
+      "gzipBytes": 21103,
+      "gzipKB": 20.61,
+      "budgetKB": 25
+    },
+    "context-menu": {
+      "gzipBytes": 19412,
+      "gzipKB": 18.96,
+      "budgetKB": 22
+    },
+    "dropdown-menu": {
+      "gzipBytes": 19476,
+      "gzipKB": 19.02,
+      "budgetKB": 22
+    },
+    "field": {
+      "gzipBytes": 6220,
+      "gzipKB": 6.07,
+      "budgetKB": 10
+    },
+    "form": {
+      "gzipBytes": 2207,
+      "gzipKB": 2.16,
+      "budgetKB": 6
+    },
+    "listbox": {
+      "gzipBytes": 7070,
+      "gzipKB": 6.9,
+      "budgetKB": 10
+    },
+    "menubar": {
+      "gzipBytes": 21093,
+      "gzipKB": 20.6,
+      "budgetKB": 24
+    },
+    "pin-input": {
+      "gzipBytes": 4676,
+      "gzipKB": 4.57,
+      "budgetKB": 8
+    },
+    "scroll-area": {
+      "gzipBytes": 6799,
+      "gzipKB": 6.64,
+      "budgetKB": 10
+    },
+    "select": {
+      "gzipBytes": 19838,
+      "gzipKB": 19.37,
+      "budgetKB": 22
+    },
+    "slider": {
+      "gzipBytes": 6038,
+      "gzipKB": 5.9,
+      "budgetKB": 9
+    },
+    "toast": {
+      "gzipBytes": 18618,
+      "gzipKB": 18.18,
+      "budgetKB": 24
     }
   }
 }
