@@ -11,6 +11,7 @@ import {
   runComponentRender,
   getBuiltin,
   isComponentVNode,
+  resolveDynamicVNode,
   resolveVNodeKind,
   applyInheritAttrsToRoot,
   resolveInheritAttrs,
@@ -148,6 +149,9 @@ function serializeNode(
     return node.map((n) => serializeNode(n, parentContextValues, idState)).join('')
   }
   if (!isVNode(node)) return ''
+
+  // 动态组件在序列化前解析；使用非变异模式保持 renderToString 的纯序列化语义。
+  node = resolveDynamicVNode(node, { clone: true })
 
   const { type, props } = node
   const kind = resolveVNodeKind(node)
@@ -290,6 +294,9 @@ async function serializeNodeAsync(
     return parts.join('')
   }
   if (!isVNode(node)) return ''
+
+  // 动态组件在序列化前解析；使用非变异模式保持 renderToStringAsync 的纯序列化语义。
+  node = resolveDynamicVNode(node, { clone: true })
 
   const { type, props } = node
   const kind = resolveVNodeKind(node)

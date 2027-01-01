@@ -47,4 +47,24 @@ describe('场景 14：插槽与动态组件', () => {
     await nextTick()
     expect(collectText(host)).toContain('CompA')
   })
+
+  it('is 支持裸函数组件（setup 返回 render）', async () => {
+    const state = reactive({ msg: 'hi' })
+    const Bare = (props: any) => () => <span class="bare">{props['data-msg']}</span>
+
+    function App() {
+      return (
+        <div>
+          <component is={Bare} data-msg={state.msg} />
+        </div>
+      )
+    }
+
+    const host = mount('#s14c', App)
+    expect(host.querySelector('.bare')?.textContent).toBe('hi')
+
+    state.msg = 'bye'
+    await nextTick()
+    expect(host.querySelector('.bare')?.textContent).toBe('bye')
+  })
 })

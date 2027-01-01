@@ -101,17 +101,51 @@ export function normalizeChildren(children: any): VNodeChild[] {
   return Array.isArray(children) ? children.flat(Infinity) : [children]
 }
 
-/** 动态组件：type === 'component'（`<component is={...} />`）时解析 props.is 为真实类型 */
-export function resolveDynamicVNode(vnode: any): any {
-  if (vnode && vnode.type === 'component') {
-    const is = vnode.props?.is
-    vnode.type =
-      is && typeof is === 'object' ? is : typeof is === 'string' ? is : 'div'
+export interface ResolveDynamicVNodeOptions {
+  /**
+   * 非变异模式：返回浅克隆，不修改传入 VNode 及其 props。
+   * 仅动态组件节点需要克隆，其他节点原样返回。SSR 等纯序列化场景使用。
+   */
+  clone?: boolean
+}
+
+function resolveDynamicVNodeType(is: any): any {
+  if (typeof is === 'string' || typeof is === 'function') return is
+  if (is && typeof is === 'object') return is
+  return 'div'
+}
+
+/**
+ * 动态组件：type === 'component'（`<component is={...} />`）时解析 props.is 为真实类型。
+ *
+ * 默认原地修改（客户端 patch 需要在 VNode 上记录解析结果）；
+ * `{ clone: true }` 返回浅克隆，保持调用方 VNode 不被修改。
+ */
+export function resolveDynamicVNode(
+  vnode: any,
+  options: ResolveDynamicVNodeOptions = {},
+): any {
+  if (!vnode || vnode.type !== 'component') return vnode
+
+  const is = vnode.props?.is
+  const type = resolveDynamicVNodeType(is)
+
+  if (!options.clone) {
+    vnode.type = type
     // 剥离 is 元键：避免残留进目标组件 props（对齐 React 动态组件语义）。
     // keepAlive 在 render 期（本函数之前）读 props.is，每次渲染新 vnode，先读后删安全
     if (vnode.props) delete vnode.props.is
+    return vnode
   }
-  return vnode
+
+  const props = vnode.props ? { ...vnode.props } : vnode.props
+  if (props) delete props.is
+
+  return {
+    ...vnode,
+    type,
+    props,
+  }
 }
 
 /** 读取 VNode children：优先 __children（babel 编译产物，children 与静态 props 分离），

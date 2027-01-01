@@ -65,6 +65,7 @@ export {
   toVNode,
   normalizeChildren,
   resolveDynamicVNode,
+  type ResolveDynamicVNodeOptions,
   getChildren,
 } from './vnode'
 export { resolveVNodeKind, type VNodeKind } from './vnodeKind'
