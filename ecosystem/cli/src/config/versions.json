@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "actview": "^5.0.0",
+    "@actview/jsx": "^1.1.1"
+  },
+  "featureDependencies": {
+    "router": {
+      "@actview/router": "^1.0.0"
+    },
+    "store": {
+      "@actview/store": "^1.0.0"
+    }
+  },
+  "devDependencies": {
+    "@actview/compiler": "^1.0.0",
+    "@types/node": "^26.0.1",
+    "typescript": "~6.0.2",
+    "vite": "^6.4.3"
+  }
+}

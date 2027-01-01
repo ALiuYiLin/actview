@@ -1,0 +1,37 @@
+import { Counter } from './components/Counter'
+{{#if router}}
+import { RouterLink, RouterView } from '@actview/router'
+{{/if}}
+
+export function App() {
+  return (
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">A</span>
+          <span>ActView</span>
+        </div>
+{{#if router}}
+        <nav class="nav" aria-label="主导航">
+          <RouterLink class="nav-link" to="/">首页</RouterLink>
+          <RouterLink class="nav-link" to="/about">关于</RouterLink>
+        </nav>
+{{/if}}
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">{{projectName}}</p>
+        <h1>用 JSX 构建响应式界面</h1>
+        <p class="lead">
+          ActView 将 Vue 风格的响应式系统与 JSX 结合。修改代码，保存后即可看到界面更新。
+        </p>
+      </section>
+
+      <Counter />
+{{#if router}}
+
+      <RouterView />
+{{/if}}
+    </main>
+  )
+}

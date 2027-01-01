@@ -12,7 +12,8 @@
     "packages/compiler",
     "ecosystem/router/src",
     "ecosystem/lucide/src",
-    "ecosystem/store/src"
+    "ecosystem/store/src",
+    "ecosystem/cli/src"
   ],
   "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]
 }

@@ -16,13 +16,20 @@
 ### 方式一：脚手架创建（推荐）
 
 ```bash
-npm create @actview/cli@latest my-app
+npx @actview/cli init my-app
 cd my-app
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-> 脚手架文档：[actview-cli/README.md](https://github.com/actview/actview-cli)
+初始化过程会询问是否启用 router、是否启用 store、使用哪个包管理器，以及是否立即安装依赖。也可以全局安装后使用 `actview init`：
+
+```bash
+npm install -g @actview/cli
+actview init my-app
+```
+
+> 脚手架文档：[ecosystem/cli/README.md](./ecosystem/cli/README.md)
 
 ### 方式二：手动引入
 
@@ -81,7 +88,7 @@ createApp(Counter).mount('#app')
 
 - **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
 - **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
-- **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
+- **快速创建项目**：[ecosystem/cli/README.md](./ecosystem/cli/README.md)
 
 ## 包结构
 
@@ -99,6 +106,7 @@ createApp(Counter).mount('#app')
 | `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
 | `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
 | `@actview/lucide` | 官方 Lucide 图标包（图标组件 / LucideProvider / 深导入） |
+| `@actview/cli` | 官方脚手架（`actview init`，Handlebars 模板） |
 
 ## 开发与贡献
 

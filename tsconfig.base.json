@@ -12,6 +12,7 @@
     "types": ["vite/client", "node"],
     "skipLibCheck": true,
     "strict": true,
+    "esModuleInterop": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
