@@ -1,13 +1,11 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { useDismissableLayer } from '../internal/dismissableLayer'
 import { getActiveElement } from '../internal/dom'
@@ -41,24 +39,54 @@ export interface ComboboxContentProps
   children?: VNodeChildren
 }
 
-export const ComboboxContent = defineComponent(function ComboboxContent(
-  props: ComboboxContentProps,
-) {
+export function ComboboxContent(props: ComboboxContentProps) {
+  const {
+    forceMount,
+    position,
+    bodyLock,
+    hideWhenEmpty,
+    disableOutsidePointerEvents,
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    onFocusOutside,
+    onInteractOutside,
+    style,
+    children,
+    id,
+    side,
+    sideOffset,
+    align,
+    alignOffset,
+    avoidCollisions,
+    collisionBoundary,
+    collisionPadding,
+    arrowPadding,
+    hideShiftedArrow,
+    sticky,
+    hideWhenDetached,
+    positionStrategy,
+    updatePositionStrategy,
+    reference,
+    dir: _dir,
+    as,
+    asChild,
+    ...rest
+  } = props
   const root = useComboboxRootContext('ComboboxContent')
   const listbox = useListboxRootContext('ComboboxContent')
   const contentElement = ref<HTMLElement | null>(null)
-  const position = computed<ComboboxPosition>(() =>
-    props.position === 'popper' ? 'popper' : 'inline',
+  const resolvedPosition = computed<ComboboxPosition>(() =>
+    position === 'popper' ? 'popper' : 'inline',
   )
   const presence = usePresence(
-    () => props.forceMount === true || root.open.value,
+    () => forceMount === true || root.open.value,
     contentElement,
   )
-  const resolvedId = computed(() => props.id ?? root.contentId.value)
+  const resolvedId = computed(() => id ?? root.contentId.value)
   watch(
     resolvedId,
-    (id) => {
-      if (props.id) root.contentId.value = id
+    (value) => {
+      if (id) root.contentId.value = value
     },
     { immediate: true, flush: 'sync' },
   )
@@ -75,25 +103,25 @@ export const ComboboxContent = defineComponent(function ComboboxContent(
 
   useDismissableLayer({
     element: contentElement,
-    present: () => props.forceMount === true || root.open.value,
+    present: () => forceMount === true || root.open.value,
     disableOutsidePointerEvents: () =>
-      props.disableOutsidePointerEvents === true,
+      disableOutsidePointerEvents === true,
     trackFocusOutside: () => true,
     isPointerDownIgnored: (event) =>
       isEventTargetWithinCombobox(event.target),
     isFocusOutsideIgnored: (event) =>
       isEventTargetWithinCombobox(event.target),
     onEscapeKeyDown: (event) => {
-      props.onEscapeKeyDown?.(event)
+      onEscapeKeyDown?.(event)
     },
     onPointerDownOutside: (event) => {
-      props.onPointerDownOutside?.(event)
+      onPointerDownOutside?.(event)
     },
     onFocusOutside: (event) => {
-      props.onFocusOutside?.(event)
+      onFocusOutside?.(event)
     },
     onInteractOutside: (event) => {
-      props.onInteractOutside?.(event)
+      onInteractOutside?.(event)
     },
     onDismiss: () => {
       root.onOpenChange(false)
@@ -102,9 +130,9 @@ export const ComboboxContent = defineComponent(function ComboboxContent(
 
   watch(
     [
-      () => props.forceMount === true || root.open.value,
+      () => forceMount === true || root.open.value,
       contentElement,
-      () => props.bodyLock === true,
+      () => bodyLock === true,
     ],
     ([present, element, lock], _old, onCleanup) => {
       if (!present || !element || !lock) return
@@ -120,7 +148,7 @@ export const ComboboxContent = defineComponent(function ComboboxContent(
       isInputWithinContent.value =
         contentElement.value?.contains(root.inputElement.value) ?? false
       if (
-        (props.forceMount === true || root.open.value) &&
+        (forceMount === true || root.open.value) &&
         isInputWithinContent.value &&
         root.focusInputOnOpen.value
       ) {
@@ -146,56 +174,27 @@ export const ComboboxContent = defineComponent(function ComboboxContent(
     }
   })
 
-  return () => {
-    const present = props.forceMount === true || root.open.value
-    if (
-      props.forceMount !== true &&
-      root.unmountOnHide.value &&
-      !presence.mounted.value
-    ) {
-      return null
-    }
-    const visible = present || presence.leaving.value
-    const {
-      forceMount: _forceMount,
-      position: _position,
-      bodyLock: _bodyLock,
-      hideWhenEmpty,
-      disableOutsidePointerEvents: _disableOutsidePointerEvents,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      style,
-      children,
-      id: _id,
-      side,
-      sideOffset,
-      align,
-      alignOffset,
-      avoidCollisions,
-      collisionBoundary,
-      collisionPadding,
-      arrowPadding,
-      hideShiftedArrow,
-      sticky,
-      hideWhenDetached,
-      positionStrategy,
-      updatePositionStrategy,
-      reference,
-      dir: _dir,
-      as,
-      asChild,
-      ...rest
-    } = props
-    const isEmpty = root.isEmpty.value
-    const contentStyle = mergeStyle(style, {
+  const present = computed(
+    () => forceMount === true || root.open.value,
+  )
+  const visible = computed(
+    () => present.value || presence.leaving.value,
+  )
+  const shouldRender = computed(
+    () =>
+      forceMount === true ||
+      !root.unmountOnHide.value ||
+      presence.mounted.value,
+  )
+  const isEmpty = computed(() => root.isEmpty.value)
+  const contentStyle = computed(() =>
+    mergeStyle(style, {
       display:
-        hideWhenEmpty === true && isEmpty ? 'none' : 'flex',
+        hideWhenEmpty === true && isEmpty.value ? 'none' : 'flex',
       flexDirection: 'column',
       outline: 'none',
       boxSizing: 'border-box',
-      ...(position.value === 'popper'
+      ...(resolvedPosition.value === 'popper'
         ? {
             '--reka-combobox-content-transform-origin':
               'var(--reka-popper-transform-origin)',
@@ -210,66 +209,68 @@ export const ComboboxContent = defineComponent(function ComboboxContent(
           }
         : {}),
       pointerEvents:
-        visible && props.disableOutsidePointerEvents === true
+        visible.value && disableOutsidePointerEvents === true
           ? 'auto'
           : undefined,
-    })
-    const sharedAttrs: Record<string, any> = {
-      id: resolvedId.value,
-      role: 'listbox',
-      'data-state': root.open.value ? 'open' : 'closed',
-      'data-empty': isEmpty ? '' : undefined,
-      'aria-multiselectable': root.multiple.value,
-      'aria-orientation': listbox.orientation.value,
-      'data-orientation': listbox.orientation.value,
-      dir: root.dir.value,
-      hidden: props.forceMount === true ? undefined : !visible,
-      style: contentStyle,
-    }
-    let content: any
-    if (position.value === 'popper') {
-      content = (
-        <PopperContent
-          {...rest}
-          {...sharedAttrs}
-          as={as}
-          asChild={asChild}
-          side={side}
-          sideOffset={sideOffset}
-          align={align}
-          alignOffset={alignOffset}
-          avoidCollisions={avoidCollisions}
-          collisionBoundary={collisionBoundary}
-          collisionPadding={collisionPadding}
-          arrowPadding={arrowPadding}
-          hideShiftedArrow={hideShiftedArrow}
-          sticky={sticky}
-          hideWhenDetached={hideWhenDetached}
-          positionStrategy={positionStrategy}
-          updatePositionStrategy={updatePositionStrategy}
-          reference={reference}
-          contentElementRef={contentElement}
-          present={present}
+    }),
+  )
+  const sharedAttrs = computed<Record<string, any>>(() => ({
+    id: resolvedId.value,
+    role: 'listbox',
+    'data-state': root.open.value ? 'open' : 'closed',
+    'data-empty': isEmpty.value ? '' : undefined,
+    'aria-multiselectable': root.multiple.value,
+    'aria-orientation': listbox.orientation.value,
+    'data-orientation': listbox.orientation.value,
+    dir: root.dir.value,
+    hidden: forceMount === true ? undefined : !visible.value,
+    style: contentStyle.value,
+  }))
+
+  return (
+    <>
+      {shouldRender.value ? (
+        <ComboboxContentContext.Provider
+          value={{ position: resolvedPosition }}
         >
-          {children}
-        </PopperContent>
-      )
-    } else {
-      content = (
-        <Primitive
-          {...rest}
-          {...sharedAttrs}
-          as={as ?? 'div'}
-          asChild={asChild}
-          elementRef={contentElement}
-        >
-          {children}
-        </Primitive>
-      )
-    }
-    return createElement(ComboboxContentContext.Provider, {
-      value: { position },
-      children: content,
-    })
-  }
-}, 'ComboboxContent')
+          {resolvedPosition.value === 'popper' ? (
+            <PopperContent
+              {...rest}
+              {...sharedAttrs.value}
+              as={as}
+              asChild={asChild}
+              side={side}
+              sideOffset={sideOffset}
+              align={align}
+              alignOffset={alignOffset}
+              avoidCollisions={avoidCollisions}
+              collisionBoundary={collisionBoundary}
+              collisionPadding={collisionPadding}
+              arrowPadding={arrowPadding}
+              hideShiftedArrow={hideShiftedArrow}
+              sticky={sticky}
+              hideWhenDetached={hideWhenDetached}
+              positionStrategy={positionStrategy}
+              updatePositionStrategy={updatePositionStrategy}
+              reference={reference}
+              contentElementRef={contentElement}
+              present={present.value}
+            >
+              {children}
+            </PopperContent>
+          ) : (
+            <Primitive
+              {...rest}
+              {...sharedAttrs.value}
+              as={as ?? 'div'}
+              asChild={asChild}
+              elementRef={contentElement}
+            >
+              {children}
+            </Primitive>
+          )}
+        </ComboboxContentContext.Provider>
+      ) : null}
+    </>
+  )
+}

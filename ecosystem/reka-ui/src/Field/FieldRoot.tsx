@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   getCurrentInstance,
   onBeforeUnmount,
   onMounted,
@@ -10,7 +9,6 @@ import {
   watch,
 } from 'actview'
 import type { ComputedRef } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -93,9 +91,23 @@ export interface FieldRootProps extends PrimitiveProps {
 
 export type FieldRootEmits = {}
 
-export const FieldRoot = defineComponent(function FieldRoot(
-  props: FieldRootProps,
-) {
+export function FieldRoot(props: FieldRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    name: _name,
+    disabled: _disabled,
+    required: _required,
+    invalid: _invalid,
+    dirty: _dirty,
+    touched: _touched,
+    validate: _validate,
+    validationMode: _validationMode,
+    validationDebounceTime: _validationDebounceTime,
+    children,
+    ...rest
+  } = props
+
   const fieldId = ref(`reka-field-${useId()}`)
   const labelIdBase = `reka-field-label-${useId()}`
 
@@ -458,39 +470,18 @@ export const FieldRoot = defineComponent(function FieldRoot(
     resetField,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      name: _name,
-      disabled: _disabled,
-      required: _required,
-      invalid: _invalid,
-      dirty: _dirty,
-      touched: _touched,
-      validate: _validate,
-      validationMode: _validationMode,
-      validationDebounceTime: _validationDebounceTime,
-      children,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ invalid: invalid.value, errors: errors.value })
-        : children
-    const root = (
+  return (
+    <FieldContext.Provider value={context}>
       <Primitive
         {...rest}
         {...dataAttributes.value}
         as={as}
         asChild={asChild}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({ invalid: invalid.value, errors: errors.value })
+          : children}
       </Primitive>
-    )
-    return createElement(FieldContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'FieldRoot')
+    </FieldContext.Provider>
+  )
+}

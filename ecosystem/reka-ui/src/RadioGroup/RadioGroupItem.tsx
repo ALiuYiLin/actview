@@ -1,8 +1,6 @@
 import {
   computed,
-  defineComponent,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
@@ -27,9 +25,19 @@ export interface RadioGroupItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: RadioGroupItemScope) => any)
 }
 
-export const RadioGroupItem = defineComponent(function RadioGroupItem(
-  props: RadioGroupItemProps,
-) {
+export function RadioGroupItem(props: RadioGroupItemProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    value,
+    disabled: _disabled,
+    children,
+    onClick,
+    onKeyDown,
+    onFocus,
+    ...rest
+  } = props
+
   const group = useRadioGroupContext('RadioGroupItem')
   const checked = computed(() =>
     isEqualValue(group.modelValue.value, props.value),
@@ -76,37 +84,21 @@ export const RadioGroupItem = defineComponent(function RadioGroupItem(
   }
   const itemContext: RadioGroupItemContextValue = { checked, disabled }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      value,
-      disabled: _disabled,
-      children,
-      onClick,
-      onKeyDown,
-      onFocus,
-      ...rest
-    } = props
-    const rovingAttrs = roving.attrs()
+  const rovingLayout = computed(() => {
     const {
       onKeyDown: rovingKeyDown,
       onFocus: rovingFocus,
       tabindex: rovingTabIndex,
       ...rovingProps
-    } = rovingAttrs
-    const rendered =
-      typeof children === 'function'
-        ? children({
-            checked: checked.value,
-            disabled: disabled.value,
-            required: required.value,
-          })
-        : children
-    const root = (
+    } = roving.attrs()
+    return { rovingKeyDown, rovingFocus, rovingTabIndex, rovingProps }
+  })
+
+  return (
+    <RadioGroupItemContext.Provider value={itemContext}>
       <Primitive
         {...rest}
-        {...rovingProps}
+        {...rovingLayout.value.rovingProps}
         as={as}
         asChild={asChild}
         role="radio"
@@ -116,20 +108,25 @@ export const RadioGroupItem = defineComponent(function RadioGroupItem(
         data-state={checked.value ? 'checked' : 'unchecked'}
         data-disabled={disabled.value ? '' : undefined}
         disabled={disabled.value ? true : undefined}
-        tabIndex={rovingTabIndex}
+        tabIndex={rovingLayout.value.rovingTabIndex}
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(
-          mergeEventHandlers(onKeyDown, rovingKeyDown),
+          mergeEventHandlers(onKeyDown, rovingLayout.value.rovingKeyDown),
           handleOwnKeyDown,
         )}
-        onFocus={mergeEventHandlers(mergeEventHandlers(onFocus, rovingFocus), handleFocus)}
+        onFocus={mergeEventHandlers(
+          mergeEventHandlers(onFocus, rovingLayout.value.rovingFocus),
+          handleFocus,
+        )}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({
+              checked: checked.value,
+              disabled: disabled.value,
+              required: required.value,
+            })
+          : children}
       </Primitive>
-    )
-    return createElement(RadioGroupItemContext.Provider, {
-      value: itemContext,
-      children: root,
-    })
-  }
-}, 'RadioGroupItem')
+    </RadioGroupItemContext.Provider>
+  )
+}

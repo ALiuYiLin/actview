@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   ref,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
@@ -32,9 +30,23 @@ export interface AccordionRootProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: AccordionRootScope) => any)
 }
 
-export const AccordionRoot = defineComponent(function AccordionRoot(
-  props: AccordionRootProps,
-) {
+export function AccordionRoot(props: AccordionRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    type: _type,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    collapsible: _collapsible,
+    disabled: _disabled,
+    orientation: _orientation,
+    dir: _dir,
+    unmountOnHide: _unmountOnHide,
+    children,
+    onKeyDown,
+    ...rest
+  } = props
   const state = useSingleOrMultiple({
     type: () => props.type,
     modelValue: () => props.modelValue,
@@ -119,28 +131,8 @@ export const AccordionRoot = defineComponent(function AccordionRoot(
     next.focus({ preventScroll: true })
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      type: _type,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      collapsible: _collapsible,
-      disabled: _disabled,
-      orientation: _orientation,
-      dir: _dir,
-      unmountOnHide: _unmountOnHide,
-      children,
-      onKeyDown,
-      ...rest
-    } = props
-    const content =
-      typeof children === 'function'
-        ? children({ modelValue: state.modelValue.value })
-        : children
-    const root = (
+  return (
+    <AccordionRootContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -148,12 +140,10 @@ export const AccordionRoot = defineComponent(function AccordionRoot(
         elementRef={parentElement}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
       >
-        {content}
+        {typeof children === 'function'
+          ? children({ modelValue: state.modelValue.value })
+          : children}
       </Primitive>
-    )
-    return createElement(AccordionRootContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'AccordionRoot')
+    </AccordionRootContext.Provider>
+  )
+}

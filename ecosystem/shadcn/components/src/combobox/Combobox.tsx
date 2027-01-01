@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction } from '@actview/jsx'
 import { ComboboxAnchor as RekaComboboxAnchor, ComboboxArrow as RekaComboboxArrow, ComboboxCancel as RekaComboboxCancel, ComboboxContent as RekaComboboxContent, ComboboxEmpty as RekaComboboxEmpty, ComboboxGroup as RekaComboboxGroup, ComboboxInput as RekaComboboxInput, ComboboxItem as RekaComboboxItem, ComboboxItemIndicator as RekaComboboxItemIndicator, ComboboxLabel as RekaComboboxLabel, ComboboxPortal as RekaComboboxPortal, ComboboxRoot, ComboboxSeparator as RekaComboboxSeparator, ComboboxTrigger as RekaComboboxTrigger, ComboboxViewport as RekaComboboxViewport } from '@actview/reka-ui/combobox'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

@@ -1,9 +1,7 @@
 import {
   computed,
-  defineComponent,
   ref,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { getFormInputDescriptors } from '../internal/form'
@@ -37,9 +35,25 @@ export interface CheckboxGroupRootProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: CheckboxGroupRootScope) => any)
 }
 
-export const CheckboxGroupRoot = defineComponent(function CheckboxGroupRoot(
-  props: CheckboxGroupRootProps,
-) {
+export function CheckboxGroupRoot(props: CheckboxGroupRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    disabled: _disabled,
+    required: _required,
+    name,
+    rovingFocus: _rovingFocus,
+    orientation: _orientation,
+    dir: _dir,
+    loop: _loop,
+    max: _max,
+    allValues: _allValues,
+    children,
+    ...rest
+  } = props
   const modelValue = useControllableState<any[]>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue ?? [],
@@ -81,77 +95,72 @@ export const CheckboxGroupRoot = defineComponent(function CheckboxGroupRoot(
     },
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      disabled: _disabled,
-      required: _required,
-      name,
-      rovingFocus: _rovingFocus,
-      orientation: _orientation,
-      dir: _dir,
-      loop: _loop,
-      max: _max,
-      allValues: _allValues,
-      children,
-      ...rest
-    } = props
-    const content =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    const groupChildren: any[] = [content]
-    const emptyRequired =
-      required.value && modelValue.value.length === 0
+  const hiddenInputs = computed(() => {
+    const result: Array<{
+      name: string
+      value: any
+      required?: boolean
+    }> = []
+    const emptyRequired = required.value && modelValue.value.length === 0
     if (name || emptyRequired) {
-      const inputs = name
-        ? getFormInputDescriptors(name, modelValue.value)
-        : []
-      for (const input of inputs) {
-        groupChildren.push(
-          <HiddenInput
-            type="text"
-            name={input.name}
-            value={input.value}
-            disabled={disabled.value}
-          />,
-        )
+      if (name) {
+        for (const input of getFormInputDescriptors(
+          name,
+          modelValue.value,
+        )) {
+          result.push({ name: input.name, value: input.value })
+        }
       }
       if (emptyRequired) {
-        groupChildren.push(
-          <HiddenInput
-            type="text"
-            name={name ?? ''}
-            value=""
-            required={true}
-            disabled={disabled.value}
-          />,
-        )
+        result.push({ name: name ?? '', value: '', required: true })
       }
     }
-    const baseProps = {
-      ...rest,
-      as,
-      asChild,
-      dir: dir.value,
-      children: groupChildren,
-    }
-    const root = rovingFocus.value
-      ? createElement(RovingFocusGroup, {
-          ...baseProps,
-          orientation: orientation.value,
-          dir: dir.value,
-          loop: loop.value,
-          noActiveItem: () => true,
-        })
-      : createElement(Primitive, baseProps)
-    return createElement(CheckboxGroupContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'CheckboxGroupRoot')
+    return result
+  })
+
+  return (
+    <CheckboxGroupContext.Provider value={context}>
+      {rovingFocus.value ? (
+        <RovingFocusGroup
+          {...rest}
+          as={as}
+          asChild={asChild}
+          dir={dir.value}
+          orientation={orientation.value}
+          loop={loop.value}
+          noActiveItem={() => true}
+        >
+          {typeof children === 'function'
+            ? children({ modelValue: modelValue.value })
+            : children}
+          {hiddenInputs.value.map((input, index) => (
+            <HiddenInput
+              key={index}
+              type="text"
+              name={input.name}
+              value={input.value}
+              required={input.required}
+              disabled={disabled.value}
+            />
+          ))}
+        </RovingFocusGroup>
+      ) : (
+        <Primitive {...rest} as={as} asChild={asChild} dir={dir.value}>
+          {typeof children === 'function'
+            ? children({ modelValue: modelValue.value })
+            : children}
+          {hiddenInputs.value.map((input, index) => (
+            <HiddenInput
+              key={index}
+              type="text"
+              name={input.name}
+              value={input.value}
+              required={input.required}
+              disabled={disabled.value}
+            />
+          ))}
+        </Primitive>
+      )}
+    </CheckboxGroupContext.Provider>
+  )
+}

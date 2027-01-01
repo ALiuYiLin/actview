@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -31,9 +30,21 @@ const FILTER_NAVIGATION_KEYS = new Set([
   'End',
 ])
 
-export const ListboxFilter = defineComponent(function ListboxFilter(
-  props: ListboxFilterProps,
-) {
+export function ListboxFilter(props: ListboxFilterProps) {
+  const {
+    as = 'input',
+    asChild = false,
+    modelValue: _modelValue,
+    autoFocus: _autoFocus,
+    disabled: _disabled,
+    onUpdateModelValue: _onUpdateModelValue,
+    children,
+    onInput,
+    onKeyDown,
+    onCompositionStart,
+    onCompositionEnd,
+    ...rest
+  } = props
   const root = useListboxRootContext('ListboxFilter')
   const modelValue = useControllableState<string>({
     value: () => props.modelValue,
@@ -96,50 +107,36 @@ export const ListboxFilter = defineComponent(function ListboxFilter(
     }
   }
 
-  return () => {
-    const {
-      as = 'input',
-      asChild = false,
-      modelValue: _modelValue,
-      autoFocus: _autoFocus,
-      disabled: _disabled,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      onInput,
-      onKeyDown,
-      onCompositionStart,
-      onCompositionEnd,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        type="text"
-        value={modelValue.value}
-        disabled={disabled.value ? true : undefined}
-        data-disabled={disabled.value ? '' : undefined}
-        aria-disabled={disabled.value || undefined}
-        aria-activedescendant={activedescendant.value}
-        onInput={mergeEventHandlers(onInput, handleInput)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onCompositionStart={mergeEventHandlers(
-          onCompositionStart,
-          handleCompositionStart,
-        )}
-        onCompositionEnd={mergeEventHandlers(
-          onCompositionEnd,
-          handleCompositionEnd,
-        )}
-      >
-        {rendered}
-      </Primitive>
-    )
-  }
-}, 'ListboxFilter')
+  const rendered = computed(() =>
+    typeof children === 'function'
+      ? children({ modelValue: modelValue.value })
+      : children,
+  )
+
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      type="text"
+      value={modelValue.value}
+      disabled={disabled.value ? true : undefined}
+      data-disabled={disabled.value ? '' : undefined}
+      aria-disabled={disabled.value || undefined}
+      aria-activedescendant={activedescendant.value}
+      onInput={mergeEventHandlers(onInput, handleInput)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onCompositionStart={mergeEventHandlers(
+        onCompositionStart,
+        handleCompositionStart,
+      )}
+      onCompositionEnd={mergeEventHandlers(
+        onCompositionEnd,
+        handleCompositionEnd,
+      )}
+    >
+      {rendered.value}
+    </Primitive>
+  )
+}

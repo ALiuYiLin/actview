@@ -1,4 +1,4 @@
-import { defineComponent } from 'actview'
+import { computed } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -15,36 +15,31 @@ export interface AspectRatioProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: AspectRatioScope) => any)
 }
 
-export const AspectRatio = defineComponent(function AspectRatio(
-  props: AspectRatioProps,
-) {
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      ratio = 1,
-      style,
-      children,
-      ...rest
-    } = props
-    const aspect = (1 / ratio) * 100
-    const content =
-      typeof children === 'function' ? children({ aspect }) : children
-    const innerStyle = mergeStyle(style, 'position:absolute;inset:0px')
-    return (
-      <div
-        data-reka-aspect-ratio-wrapper=""
-        style={`position:relative;width:100%;padding-bottom:${aspect}%`}
+export function AspectRatio(props: AspectRatioProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    ratio = 1,
+    style,
+    children,
+    ...rest
+  } = props
+  const aspect = computed(() => (1 / ratio) * 100)
+  return (
+    <div
+      data-reka-aspect-ratio-wrapper=""
+      style={`position:relative;width:100%;padding-bottom:${aspect.value}%`}
+    >
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        style={mergeStyle(style, 'position:absolute;inset:0px')}
       >
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          style={innerStyle}
-        >
-          {content}
-        </Primitive>
-      </div>
-    )
-  }
-}, 'AspectRatio')
+        {typeof children === 'function'
+          ? children({ aspect: aspect.value })
+          : children}
+      </Primitive>
+    </div>
+  )
+}

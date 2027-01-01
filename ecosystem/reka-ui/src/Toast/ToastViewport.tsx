@@ -1,4 +1,4 @@
-import { computed, defineComponent, onBeforeUnmount, onMounted, ref, watch } from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'actview'
 import {
   focusElement,
   getActiveElement,
@@ -40,9 +40,16 @@ function isHotkeyEntryPressed(event: KeyboardEvent, key: string) {
   return event.code === key || event.key === key
 }
 
-export const ToastViewport = defineComponent(function ToastViewport(
-  props: ToastViewportProps,
-) {
+export function ToastViewport(props: ToastViewportProps) {
+  const {
+    as = 'ol',
+    asChild = false,
+    hotkey: _hotkey,
+    label: _label,
+    children,
+    style,
+    ...rest
+  } = props
   const providerContext = injectToastProviderContext('ToastViewport')
   const hasToasts = computed(() => providerContext.toastCount.value > 0)
   const viewportElement = ref<HTMLElement | null>(null)
@@ -315,74 +322,58 @@ export const ToastViewport = defineComponent(function ToastViewport(
     window.removeEventListener('keydown', handleHotkey)
   })
 
-  return () => {
-    const {
-      as = 'ol',
-      asChild = false,
-      hotkey: _hotkey,
-      label: _label,
-      children,
-      style,
-      ...rest
-    } = props
-
-    const headProxy = hasToasts.value
-      ? (
-          <span
-            ref={headFocusProxyRef}
-            tabIndex={0}
-            style={FOCUS_PROXY_STYLE}
-            onFocus={(event: FocusEvent) => {
-              const previous = event.relatedTarget as HTMLElement | null
-              const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
-              if (isFocusFromOutsideViewport)
-                focusFromOutsideViewport('forwards')
-            }}
-          />
-        )
-      : null
-
-    const tailProxy = hasToasts.value
-      ? (
-          <span
-            ref={tailFocusProxyRef}
-            tabIndex={0}
-            style={FOCUS_PROXY_STYLE}
-            onFocus={(event: FocusEvent) => {
-              const previous = event.relatedTarget as HTMLElement | null
-              const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
-              if (isFocusFromOutsideViewport)
-                focusFromOutsideViewport('backwards')
-            }}
-          />
-        )
-      : null
-
-    return (
-      <div
-        role="region"
-        aria-label={resolvedLabel.value}
+  return (
+    <div
+      role="region"
+      aria-label={resolvedLabel.value}
+      tabIndex={-1}
+      style={{ pointerEvents: hasToasts.value ? undefined : 'none' }}
+    >
+      {hasToasts.value
+        ? (
+            <span
+              ref={headFocusProxyRef}
+              tabIndex={0}
+              style={FOCUS_PROXY_STYLE}
+              onFocus={(event: FocusEvent) => {
+                const previous = event.relatedTarget as HTMLElement | null
+                const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
+                if (isFocusFromOutsideViewport)
+                  focusFromOutsideViewport('forwards')
+              }}
+            />
+          )
+        : null}
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        elementRef={viewportElement}
         tabIndex={-1}
-        style={{ pointerEvents: hasToasts.value ? undefined : 'none' }}
+        data-expanded={providerContext.expanded.value ? '' : undefined}
+        style={mergeStyle(style, {
+          '--reka-toast-frontmost-height': providerContext.frontmostHeight.value
+            ? `${providerContext.frontmostHeight.value}px`
+            : undefined,
+        })}
       >
-        {headProxy}
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          elementRef={viewportElement}
-          tabIndex={-1}
-          data-expanded={providerContext.expanded.value ? '' : undefined}
-          style={mergeStyle(style, {
-            '--reka-toast-frontmost-height': providerContext.frontmostHeight.value
-              ? `${providerContext.frontmostHeight.value}px`
-              : undefined,
-          })}
-        >
-          {children}
-        </Primitive>
-        {tailProxy}
-      </div>
-    )
-  }
-}, 'ToastViewport')
+        {children}
+      </Primitive>
+      {hasToasts.value
+        ? (
+            <span
+              ref={tailFocusProxyRef}
+              tabIndex={0}
+              style={FOCUS_PROXY_STYLE}
+              onFocus={(event: FocusEvent) => {
+                const previous = event.relatedTarget as HTMLElement | null
+                const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
+                if (isFocusFromOutsideViewport)
+                  focusFromOutsideViewport('backwards')
+              }}
+            />
+          )
+        : null}
+    </div>
+  )
+}

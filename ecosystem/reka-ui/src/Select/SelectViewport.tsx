@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -13,9 +12,15 @@ export interface SelectViewportProps extends PrimitiveProps {
   nonce?: string
 }
 
-export const SelectViewport = defineComponent(function SelectViewport(
-  props: SelectViewportProps,
-) {
+export function SelectViewport(props: SelectViewportProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    nonce: _nonce,
+    children,
+    style,
+    ...rest
+  } = props
   const content = useSelectContentContext()
   const elementRef = ref<HTMLElement | null>(null)
   watch(
@@ -30,31 +35,21 @@ export const SelectViewport = defineComponent(function SelectViewport(
       content.onViewportChange(null)
     }
   })
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      nonce: _nonce,
-      children,
-      style,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        data-reka-select-viewport=""
-        role="presentation"
-        style={mergeStyle(style, {
-          position: 'relative',
-          flex: 1,
-          overflow: 'hidden auto',
-        })}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SelectViewport')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      data-reka-select-viewport=""
+      role="presentation"
+      style={mergeStyle(style, {
+        position: 'relative',
+        flex: 1,
+        overflow: 'hidden auto',
+      })}
+    >
+      {children}
+    </Primitive>
+  )
+}

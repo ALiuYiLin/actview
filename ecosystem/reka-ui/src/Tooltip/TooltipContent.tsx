@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -31,19 +30,32 @@ export interface TooltipContentProps
   onInteractOutside?: (event: PointerEvent | FocusEvent) => void
 }
 
-export const TooltipContent = defineComponent(function TooltipContent(
-  props: TooltipContentProps,
-) {
+export function TooltipContent(props: TooltipContentProps) {
+  const {
+    forceMount,
+    ariaLabel,
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    onFocusOutside,
+    onInteractOutside,
+    id,
+    style,
+    children,
+    onPointerEnter,
+    onPointerLeave,
+    ...rest
+  } = props
+
   const root = useTooltipContext('TooltipContent')
   const provider = useTooltipProviderContext('TooltipContent')
   const contentElement = ref<HTMLElement | null>(null)
-  const resolvedId = computed(() => props.id ?? root.generatedContentId)
+  const resolvedId = computed(() => id ?? root.generatedContentId)
   const presence = usePresence(() => root.open.value, contentElement)
 
   watch(
     resolvedId,
-    (id) => {
-      root.contentId.value = id
+    (nextId) => {
+      root.contentId.value = nextId
     },
     { immediate: true, flush: 'sync' },
   )
@@ -60,17 +72,17 @@ export const TooltipContent = defineComponent(function TooltipContent(
     isFocusOutsideIgnored: (event) =>
       containsTarget(root.trigger.value, event.target),
     onEscapeKeyDown: (event) => {
-      props.onEscapeKeyDown?.(event)
+      onEscapeKeyDown?.(event)
     },
     onPointerDownOutside: (event) => {
-      props.onPointerDownOutside?.(event)
+      onPointerDownOutside?.(event)
     },
     onFocusOutside: (event) => {
-      props.onFocusOutside?.(event)
+      onFocusOutside?.(event)
       event.preventDefault()
     },
     onInteractOutside: (event) => {
-      props.onInteractOutside?.(event)
+      onInteractOutside?.(event)
     },
     onDismiss: () => {
       root.onClose()
@@ -114,28 +126,13 @@ export const TooltipContent = defineComponent(function TooltipContent(
     root.onContentLeave()
   }
 
-  return () => {
-    const shouldRender = props.forceMount || presence.mounted.value
-    if (!shouldRender) return null
-    const visible =
-      props.forceMount ||
-      root.open.value ||
-      presence.leaving.value
-    const {
-      forceMount: _forceMount,
-      ariaLabel,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      id: _id,
-      style,
-      children,
-      onPointerEnter,
-      onPointerLeave,
-      ...rest
-    } = props
-
+  const shouldRender = computed(
+    () => forceMount || presence.mounted.value,
+  )
+  const visible = computed(
+    () => forceMount || root.open.value || presence.leaving.value,
+  )
+  const popperProps = computed<Record<string, any>>(() => {
     const providerDefaults = provider.content.value ?? {}
     const defaults: Record<string, any> = {
       side: 'top',
@@ -174,7 +171,10 @@ export const TooltipContent = defineComponent(function TooltipContent(
       const value = (rest as Record<string, any>)[key]
       if (value !== undefined) popperProps[key] = value
     }
-    const tooltipStyle = mergeStyle(style, {
+    return popperProps
+  })
+  const tooltipStyle = computed(() =>
+    mergeStyle(style, {
       '--reka-tooltip-content-transform-origin':
         'var(--reka-popper-transform-origin)',
       '--reka-tooltip-content-available-width':
@@ -183,24 +183,34 @@ export const TooltipContent = defineComponent(function TooltipContent(
         'var(--reka-popper-available-height)',
       '--reka-tooltip-trigger-width': 'var(--reka-popper-anchor-width)',
       '--reka-tooltip-trigger-height': 'var(--reka-popper-anchor-height)',
-    })
+    }),
+  )
 
-    return (
-      <PopperContent
-        {...popperProps}
-        contentElementRef={contentElement}
-        present={props.forceMount || root.open.value}
-        id={resolvedId.value}
-        role="tooltip"
-        aria-label={ariaLabel}
-        data-state={root.stateAttribute.value}
-        hidden={!visible}
-        style={tooltipStyle}
-        onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
-        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
-      >
-        {children}
-      </PopperContent>
-    )
-  }
-}, 'TooltipContent')
+  return (
+    <>
+      {shouldRender.value ? (
+        <PopperContent
+          {...popperProps.value}
+          contentElementRef={contentElement}
+          present={forceMount || root.open.value}
+          id={resolvedId.value}
+          role="tooltip"
+          aria-label={ariaLabel}
+          data-state={root.stateAttribute.value}
+          hidden={!visible.value}
+          style={tooltipStyle.value}
+          onPointerEnter={mergeEventHandlers(
+            onPointerEnter,
+            handlePointerEnter,
+          )}
+          onPointerLeave={mergeEventHandlers(
+            onPointerLeave,
+            handlePointerLeave,
+          )}
+        >
+          {children}
+        </PopperContent>
+      ) : null}
+    </>
+  )
+}

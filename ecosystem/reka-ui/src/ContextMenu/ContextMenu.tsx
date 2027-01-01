@@ -1,7 +1,6 @@
 import {
   computed,
   createContext,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   ref,
@@ -9,7 +8,6 @@ import {
   watch,
 } from 'actview'
 import type { ComputedRef } from 'actview'
-import { createElement } from '@actview/jsx'
 import { containsTarget } from '../internal/dom'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import {
@@ -81,37 +79,34 @@ export interface ContextMenuRootProps extends MenuRootProps {
   pressOpenDelay?: number
 }
 
-export const ContextMenuRoot = defineComponent(function ContextMenuRoot(
-  props: ContextMenuRootProps,
-) {
+export function ContextMenuRoot(props: ContextMenuRootProps) {
+  const {
+    children,
+    open,
+    defaultOpen,
+    modal,
+    dir,
+    unmountOnHide,
+    onOpenChange,
+  } = props
   const context: ContextMenuRootContextValue = {
     pressOpenDelay: computed(() => props.pressOpenDelay ?? 700),
   }
-  return () => {
-    const {
-      children,
-      open,
-      defaultOpen,
-      modal,
-      dir,
-      unmountOnHide,
-      onOpenChange,
-    } = props
-    const menu = createElement(MenuRoot, {
-      open,
-      defaultOpen,
-      modal,
-      dir,
-      unmountOnHide,
-      onOpenChange,
-      children,
-    })
-    return createElement(ContextMenuRootContext.Provider, {
-      value: context,
-      children: menu,
-    })
-  }
-}, 'ContextMenuRoot')
+  return (
+    <ContextMenuRootContext.Provider value={context}>
+      <MenuRoot
+        open={open}
+        defaultOpen={defaultOpen}
+        modal={modal}
+        dir={dir}
+        unmountOnHide={unmountOnHide}
+        onOpenChange={onOpenChange}
+      >
+        {children}
+      </MenuRoot>
+    </ContextMenuRootContext.Provider>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Trigger
@@ -123,9 +118,22 @@ export interface ContextMenuTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const ContextMenuTrigger = defineComponent(function ContextMenuTrigger(
-  props: ContextMenuTriggerProps,
-) {
+export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    disabled,
+    id: _id,
+    children,
+    onContextMenu,
+    onKeyDown,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    style,
+    ...rest
+  } = props
   const menu = useMenuContext('ContextMenuTrigger')
   const context = useContextMenuRootContext('ContextMenuTrigger')
   const elementRef = ref<HTMLElement | null>(null)
@@ -257,52 +265,35 @@ export const ContextMenuTrigger = defineComponent(function ContextMenuTrigger(
     if (isTouchOrPenEvent(event)) clearLongPress()
   }
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      disabled,
-      id: _id,
-      children,
-      onContextMenu,
-      onKeyDown,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
-      style,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        aria-haspopup="menu"
-        data-state={menu.open.value ? 'open' : 'closed'}
-        data-disabled={disabled === true ? '' : undefined}
-        aria-disabled={disabled === true ? true : undefined}
-        style={mergeStyle(style, {
-          WebkitTouchCallout: 'none',
-          // Only while open: a right click on the trigger then moves the menu
-          // instead of closing and reopening it. Closed, it must not catch
-          // clicks while another layer disables pointer events.
-          pointerEvents: menu.open.value ? 'auto' : undefined,
-        })}
-        onContextMenu={mergeEventHandlers(onContextMenu, handleContextMenu)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-        onPointerMove={mergeEventHandlers(onPointerMove, handlePointerEnd)}
-        onPointerUp={mergeEventHandlers(onPointerUp, handlePointerEnd)}
-        onPointerCancel={mergeEventHandlers(onPointerCancel, handlePointerEnd)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ContextMenuTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      aria-haspopup="menu"
+      data-state={menu.open.value ? 'open' : 'closed'}
+      data-disabled={disabled === true ? '' : undefined}
+      aria-disabled={disabled === true ? true : undefined}
+      style={mergeStyle(style, {
+        WebkitTouchCallout: 'none',
+        // Only while open: a right click on the trigger then moves the menu
+        // instead of closing and reopening it. Closed, it must not catch
+        // clicks while another layer disables pointer events.
+        pointerEvents: menu.open.value ? 'auto' : undefined,
+      })}
+      onContextMenu={mergeEventHandlers(onContextMenu, handleContextMenu)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+      onPointerMove={mergeEventHandlers(onPointerMove, handlePointerEnd)}
+      onPointerUp={mergeEventHandlers(onPointerUp, handlePointerEnd)}
+      onPointerCancel={mergeEventHandlers(onPointerCancel, handlePointerEnd)}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Content
@@ -314,9 +305,14 @@ export interface ContextMenuContentProps
     'side' | 'sideOffset' | 'align' | 'arrowPadding' | 'updatePositionStrategy'
   > {}
 
-export const ContextMenuContent = defineComponent(function ContextMenuContent(
-  props: ContextMenuContentProps,
-) {
+export function ContextMenuContent(props: ContextMenuContentProps) {
+  const {
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onInteractOutside: _onInteractOutside,
+    style,
+    children,
+    ...rest
+  } = props
   const menu = useMenuContext('ContextMenuContent')
   const rootContext = useMenuRootContext('ContextMenuContent')
   const hasInteractedOutside = ref(false)
@@ -354,114 +350,88 @@ export const ContextMenuContent = defineComponent(function ContextMenuContent(
     }
   }
 
-  return () => {
-    const {
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onInteractOutside: _onInteractOutside,
-      style,
-      children,
-      ...rest
-    } = props
-    const menuStyle = mergeStyle(style, {
-      '--reka-context-menu-content-transform-origin':
-        'var(--reka-popper-transform-origin)',
-      '--reka-context-menu-content-available-width':
-        'var(--reka-popper-available-width)',
-      '--reka-context-menu-content-available-height':
-        'var(--reka-popper-available-height)',
-      '--reka-context-menu-trigger-width':
-        'var(--reka-popper-anchor-width)',
-      '--reka-context-menu-trigger-height':
-        'var(--reka-popper-anchor-height)',
-    })
-    return (
-      <MenuContent
-        {...rest}
-        side="right"
-        sideOffset={2}
-        align="start"
-        alignOffset={props.alignOffset ?? 0}
-        avoidCollisions={props.avoidCollisions !== false}
-        collisionBoundary={props.collisionBoundary ?? []}
-        collisionPadding={props.collisionPadding ?? 0}
-        sticky={props.sticky ?? 'partial'}
-        hideWhenDetached={props.hideWhenDetached === true}
-        updatePositionStrategy="always"
-        style={menuStyle}
-        onCloseAutoFocus={handleCloseAutoFocus}
-        onInteractOutside={handleInteractOutside}
-      >
-        {children}
-      </MenuContent>
-    )
-  }
-}, 'ContextMenuContent')
+  return (
+    <MenuContent
+      {...rest}
+      side="right"
+      sideOffset={2}
+      align="start"
+      alignOffset={props.alignOffset ?? 0}
+      avoidCollisions={props.avoidCollisions !== false}
+      collisionBoundary={props.collisionBoundary ?? []}
+      collisionPadding={props.collisionPadding ?? 0}
+      sticky={props.sticky ?? 'partial'}
+      hideWhenDetached={props.hideWhenDetached === true}
+      updatePositionStrategy="always"
+      style={mergeStyle(style, {
+        '--reka-context-menu-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-context-menu-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-context-menu-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-context-menu-trigger-width':
+          'var(--reka-popper-anchor-width)',
+        '--reka-context-menu-trigger-height':
+          'var(--reka-popper-anchor-height)',
+      })}
+      onCloseAutoFocus={handleCloseAutoFocus}
+      onInteractOutside={handleInteractOutside}
+    >
+      {children}
+    </MenuContent>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Thin part wrappers
 // ---------------------------------------------------------------------------
 
 export interface ContextMenuItemProps extends MenuItemProps {}
-export const ContextMenuItem = defineComponent(function ContextMenuItem(
-  props: ContextMenuItemProps,
-) {
-  return () => createElement(MenuItem, props)
-}, 'ContextMenuItem')
+export function ContextMenuItem(props: ContextMenuItemProps) {
+  return <MenuItem {...props} />
+}
 
 export interface ContextMenuCheckboxItemProps extends MenuCheckboxItemProps {}
-export const ContextMenuCheckboxItem = defineComponent(function ContextMenuCheckboxItem(
-  props: ContextMenuCheckboxItemProps,
-) {
-  return () => createElement(MenuCheckboxItem, props)
-}, 'ContextMenuCheckboxItem')
+export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
+  return <MenuCheckboxItem {...props} />
+}
 
 export interface ContextMenuRadioGroupProps extends MenuRadioGroupProps {}
-export const ContextMenuRadioGroup = defineComponent(function ContextMenuRadioGroup(
-  props: ContextMenuRadioGroupProps,
-) {
-  return () => createElement(MenuRadioGroup, props)
-}, 'ContextMenuRadioGroup')
+export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
+  return <MenuRadioGroup {...props} />
+}
 
 export interface ContextMenuRadioItemProps extends MenuRadioItemProps {}
-export const ContextMenuRadioItem = defineComponent(function ContextMenuRadioItem(
-  props: ContextMenuRadioItemProps,
-) {
-  return () => createElement(MenuRadioItem, props)
-}, 'ContextMenuRadioItem')
+export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
+  return <MenuRadioItem {...props} />
+}
 
 export interface ContextMenuItemIndicatorProps extends MenuItemIndicatorProps {}
-export const ContextMenuItemIndicator = defineComponent(function ContextMenuItemIndicator(
+export function ContextMenuItemIndicator(
   props: ContextMenuItemIndicatorProps,
 ) {
-  return () => createElement(MenuItemIndicator, props)
-}, 'ContextMenuItemIndicator')
+  return <MenuItemIndicator {...props} />
+}
 
 export interface ContextMenuGroupProps extends MenuGroupProps {}
-export const ContextMenuGroup = defineComponent(function ContextMenuGroup(
-  props: ContextMenuGroupProps,
-) {
-  return () => createElement(MenuGroup, props)
-}, 'ContextMenuGroup')
+export function ContextMenuGroup(props: ContextMenuGroupProps) {
+  return <MenuGroup {...props} />
+}
 
 export interface ContextMenuLabelProps extends MenuLabelProps {}
-export const ContextMenuLabel = defineComponent(function ContextMenuLabel(
-  props: ContextMenuLabelProps,
-) {
-  return () => createElement(MenuLabel, props)
-}, 'ContextMenuLabel')
+export function ContextMenuLabel(props: ContextMenuLabelProps) {
+  return <MenuLabel {...props} />
+}
 
 export interface ContextMenuSeparatorProps extends MenuSeparatorProps {}
-export const ContextMenuSeparator = defineComponent(function ContextMenuSeparator(
-  props: ContextMenuSeparatorProps,
-) {
-  return () => createElement(MenuSeparator, props)
-}, 'ContextMenuSeparator')
+export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
+  return <MenuSeparator {...props} />
+}
 
 export interface ContextMenuArrowProps extends MenuArrowProps {}
-export const ContextMenuArrow = defineComponent(function ContextMenuArrow(
-  props: ContextMenuArrowProps,
-) {
-  return () => (
+export function ContextMenuArrow(props: ContextMenuArrowProps) {
+  return (
     <MenuArrow
       {...props}
       width={props.width ?? 10}
@@ -469,53 +439,43 @@ export const ContextMenuArrow = defineComponent(function ContextMenuArrow(
       as={props.as ?? 'svg'}
     />
   )
-}, 'ContextMenuArrow')
+}
 
 export interface ContextMenuPortalProps extends MenuPortalProps {}
-export const ContextMenuPortal = defineComponent(function ContextMenuPortal(
-  props: ContextMenuPortalProps,
-) {
-  return () => createElement(MenuPortal, props)
-}, 'ContextMenuPortal')
+export function ContextMenuPortal(props: ContextMenuPortalProps) {
+  return <MenuPortal {...props} />
+}
 
 export interface ContextMenuSubProps extends MenuSubProps {}
-export const ContextMenuSub = defineComponent(function ContextMenuSub(
-  props: ContextMenuSubProps,
-) {
-  return () => createElement(MenuSub, props)
-}, 'ContextMenuSub')
+export function ContextMenuSub(props: ContextMenuSubProps) {
+  return <MenuSub {...props} />
+}
 
 export interface ContextMenuSubTriggerProps extends MenuSubTriggerProps {}
-export const ContextMenuSubTrigger = defineComponent(function ContextMenuSubTrigger(
-  props: ContextMenuSubTriggerProps,
-) {
-  return () => createElement(MenuSubTrigger, props)
-}, 'ContextMenuSubTrigger')
+export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
+  return <MenuSubTrigger {...props} />
+}
 
 export interface ContextMenuSubContentProps extends MenuSubContentProps {}
-export const ContextMenuSubContent = defineComponent(function ContextMenuSubContent(
-  props: ContextMenuSubContentProps,
-) {
-  return () => {
-    const { style, ...rest } = props
-    return (
-      <MenuSubContent
-        {...rest}
-        style={mergeStyle(style, {
-          '--reka-context-menu-content-transform-origin':
-            'var(--reka-popper-transform-origin)',
-          '--reka-context-menu-content-available-width':
-            'var(--reka-popper-available-width)',
-          '--reka-context-menu-content-available-height':
-            'var(--reka-popper-available-height)',
-          '--reka-context-menu-trigger-width':
-            'var(--reka-popper-anchor-width)',
-          '--reka-context-menu-trigger-height':
-            'var(--reka-popper-anchor-height)',
-        })}
-      >
-        {props.children}
-      </MenuSubContent>
-    )
-  }
-}, 'ContextMenuSubContent')
+export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
+  const { style, ...rest } = props
+  return (
+    <MenuSubContent
+      {...rest}
+      style={mergeStyle(style, {
+        '--reka-context-menu-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-context-menu-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-context-menu-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-context-menu-trigger-width':
+          'var(--reka-popper-anchor-width)',
+        '--reka-context-menu-trigger-height':
+          'var(--reka-popper-anchor-height)',
+      })}
+    >
+      {props.children}
+    </MenuSubContent>
+  )
+}

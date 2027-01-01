@@ -154,7 +154,8 @@ children 先被规范化为一层 VNode 列表。若新旧 children 引用相同
 - 对 `input` / `textarea`，`onChange` 监听的是 `input` 事件；`select` 使用 `change`。
 - `class` / `className` 先归一化再写入；SVG 元素的 class 走属性设置，避免只读 `className` 报错。
 - `style` 支持字符串与对象，CSS 变量走 `setProperty`；对象中消失的样式键会被清理。
-- `value` / `checked` / `disabled` / `readonly` / `defaultValue` / `defaultChecked` 走 property 语义，并处理受控表单与输入光标恢复。
+- `value` / `checked` / `disabled` / `readonly` / `defaultValue` / `defaultChecked` 走 property 语义，并处理受控表单。
+- 受控输入仅在值变化时写入 `el.value`，框架不保存或恢复旧选区；光标按浏览器默认行为处理（通常移到末尾）。需要保留选区时由组件自行记录并恢复。
 - `aria-*` / `data-*` 的布尔值输出为 `"true"` / `"false"`；其余属性统一由共享的 `resolveAttr` 规则决定输出方式。
 - `dangerouslySetInnerHTML` 直接写入 HTML，并忽略 children。
 

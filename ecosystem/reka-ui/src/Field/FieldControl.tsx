@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -43,9 +42,27 @@ function mergeIds(consumerValue: unknown, fieldValue: string | undefined) {
   )
 }
 
-export const FieldControl = defineComponent(function FieldControl(
-  props: FieldControlProps,
-) {
+export function FieldControl(props: FieldControlProps) {
+  const {
+    as = 'input',
+    asChild = false,
+    id: _id,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    children,
+    'aria-describedby': describedBy,
+    'aria-labelledby': labelledBy,
+    'aria-invalid': ariaInvalid,
+    'name': name,
+    'disabled': disabled,
+    'required': required,
+    onFocus,
+    onBlur,
+    onInput,
+    ...rest
+  } = props
+
   const fieldContext = injectFieldRootContext()
   const currentElement = ref<HTMLElement | null>(null)
 
@@ -123,59 +140,41 @@ export const FieldControl = defineComponent(function FieldControl(
   })
   onBeforeUnmount(() => unregister?.())
 
-  return () => {
-    const {
-      as = 'input',
-      asChild = false,
-      id: _id,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      'aria-describedby': describedBy,
-      'aria-labelledby': labelledBy,
-      'aria-invalid': ariaInvalid,
-      'name': name,
-      'disabled': disabled,
-      'required': required,
-      onFocus,
-      onBlur,
-      onInput,
-      ...rest
-    } = props
-    const isDisabled = fieldContext.disabled.value || isAttrSet(disabled)
-    // Read during render so updates to attributes and field state are reflected.
-    const bindings: Record<string, unknown> = {
-      ...fieldContext.dataAttributes.value,
-      ...rest,
-      ...valueBinding.value,
-      'name': fieldContext.name.value ?? (name as string | undefined),
-      'disabled': isDisabled || undefined,
-      'required':
-        (fieldContext.required.value || isAttrSet(required)) || undefined,
-      'aria-labelledby': mergeIds(labelledBy, fieldContext.labelId.value),
-      'aria-describedby': mergeIds(describedBy, fieldContext.describedBy.value),
-      'aria-invalid':
-        ariaInvalid ??
-        ((fieldContext.invalid.value && !isDisabled) || undefined),
-    }
-    return (
-      <Primitive
-        {...bindings}
-        as={as}
-        asChild={asChild}
-        id={controlId.value}
-        elementRef={currentElement}
-        onFocus={mergeEventHandlers(onFocus, () =>
-          fieldContext.handleControlFocus(),
-        )}
-        onBlur={mergeEventHandlers(onBlur, () =>
-          fieldContext.handleControlBlur(),
-        )}
-        onInput={mergeEventHandlers(onInput, handleInput)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'FieldControl')
+  const isDisabled = computed(
+    () => fieldContext.disabled.value || isAttrSet(disabled),
+  )
+  // Read during render so updates to attributes and field state are reflected.
+  const bindings = computed<Record<string, unknown>>(() => ({
+    ...fieldContext.dataAttributes.value,
+    ...rest,
+    ...valueBinding.value,
+    'name': fieldContext.name.value ?? (name as string | undefined),
+    'disabled': isDisabled.value || undefined,
+    'required':
+      (fieldContext.required.value || isAttrSet(required)) || undefined,
+    'aria-labelledby': mergeIds(labelledBy, fieldContext.labelId.value),
+    'aria-describedby': mergeIds(describedBy, fieldContext.describedBy.value),
+    'aria-invalid':
+      ariaInvalid ??
+      ((fieldContext.invalid.value && !isDisabled.value) || undefined),
+  }))
+
+  return (
+    <Primitive
+      {...bindings.value}
+      as={as}
+      asChild={asChild}
+      id={controlId.value}
+      elementRef={currentElement}
+      onFocus={mergeEventHandlers(onFocus, () =>
+        fieldContext.handleControlFocus(),
+      )}
+      onBlur={mergeEventHandlers(onBlur, () =>
+        fieldContext.handleControlBlur(),
+      )}
+      onInput={mergeEventHandlers(onInput, handleInput)}
+    >
+      {children}
+    </Primitive>
+  )
+}

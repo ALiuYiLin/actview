@@ -153,7 +153,7 @@ function setProp(el: InternalElement, key: string, value: any, skipControlled?: 
         // select 受控值：value → option selected（multiple 支持数组）
         setSelectValue(el as HTMLSelectElement, value)
       } else {
-        // 受控 input：赋值可能重置光标到末尾，更新前后记录并恢复
+        // 受控 input：仅在值变化时写入；选区由浏览器或组件自身处理
         setInputValue(el, value)
         // 对齐 SSR/React 契约：INPUT 的 value 渲染 attribute（serializeAttrs
         // 经 resolveAttr 的 enumerated 分支已输出 value 属性；客户端补上——

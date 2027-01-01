@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   ref,
   watch,
 } from 'actview'
@@ -31,15 +30,40 @@ export interface PopoverContentProps
   onInteractOutside?: (event: PointerEvent | FocusEvent) => void
 }
 
-export const PopoverContent = defineComponent(function PopoverContent(
-  props: PopoverContentProps,
-) {
+export function PopoverContent(props: PopoverContentProps) {
+  const {
+    forceMount: _forceMount,
+    disableOutsidePointerEvents: _disableOutsidePointerEvents,
+    onOpenAutoFocus: _onOpenAutoFocus,
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onPointerDownOutside: _onPointerDownOutside,
+    onFocusOutside: _onFocusOutside,
+    onInteractOutside: _onInteractOutside,
+    id: _id,
+    style,
+    tabIndex,
+    children,
+    ...rest
+  } = props
   const root = usePopoverContext('PopoverContent')
   const popper = usePopperContext('PopoverContent')
   const contentElement = ref<HTMLElement | null>(null)
   const interactedOutside = ref(false)
   const resolvedId = computed(() => props.id ?? root.generatedContentId)
   const presence = usePresence(() => root.open.value, contentElement)
+  const shouldRender = computed(
+    () =>
+      props.forceMount ||
+      !root.unmountOnHide.value ||
+      presence.mounted.value,
+  )
+  const visible = computed(
+    () =>
+      !!props.forceMount ||
+      root.open.value ||
+      presence.leaving.value,
+  )
 
   watch(
     () => root.open.value,
@@ -70,6 +94,20 @@ export const PopoverContent = defineComponent(function PopoverContent(
     () =>
       root.modal.value ||
       props.disableOutsidePointerEvents === true,
+  )
+  const popoverStyle = computed(() =>
+    mergeStyle(style, {
+      '--reka-popover-content-transform-origin':
+        'var(--reka-popper-transform-origin)',
+      '--reka-popover-content-available-width':
+        'var(--reka-popper-available-width)',
+      '--reka-popover-content-available-height':
+        'var(--reka-popper-available-height)',
+      '--reka-popover-trigger-width': 'var(--reka-popper-anchor-width)',
+      '--reka-popover-trigger-height': 'var(--reka-popper-anchor-height)',
+      pointerEvents:
+        pointerBlocked.value && root.open.value ? 'auto' : undefined,
+    }),
   )
 
   const dismissable = useDismissableLayer({
@@ -142,61 +180,25 @@ export const PopoverContent = defineComponent(function PopoverContent(
     { immediate: true, flush: 'post' },
   )
 
-  return () => {
-    const shouldRender =
-      props.forceMount ||
-      !root.unmountOnHide.value ||
-      presence.mounted.value
-    if (!shouldRender) return null
-    const visible =
-      props.forceMount ||
-      root.open.value ||
-      presence.leaving.value
-    const {
-      forceMount: _forceMount,
-      disableOutsidePointerEvents: _disableOutsidePointerEvents,
-      onOpenAutoFocus: _onOpenAutoFocus,
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      id: _id,
-      style,
-      tabIndex,
-      children,
-      ...rest
-    } = props
-
-    const popoverStyle = mergeStyle(style, {
-      '--reka-popover-content-transform-origin':
-        'var(--reka-popper-transform-origin)',
-      '--reka-popover-content-available-width':
-        'var(--reka-popper-available-width)',
-      '--reka-popover-content-available-height':
-        'var(--reka-popper-available-height)',
-      '--reka-popover-trigger-width': 'var(--reka-popper-anchor-width)',
-      '--reka-popover-trigger-height': 'var(--reka-popper-anchor-height)',
-      pointerEvents:
-        pointerBlocked.value && root.open.value ? 'auto' : undefined,
-    })
-
-    return (
-      <PopperContent
-        {...rest}
-        contentElementRef={contentElement}
-        present={props.forceMount || root.open.value}
-        id={resolvedId.value}
-        role="dialog"
-        aria-modal={root.modal.value ? true : undefined}
-        aria-labelledby={root.triggerId.value}
-        data-state={root.open.value ? 'open' : 'closed'}
-        tabIndex={tabIndex ?? -1}
-        hidden={!visible}
-        style={popoverStyle}
-      >
-        {children}
-      </PopperContent>
-    )
-  }
-}, 'PopoverContent')
+  return (
+    <>
+      {shouldRender.value ? (
+        <PopperContent
+          {...rest}
+          contentElementRef={contentElement}
+          present={props.forceMount || root.open.value}
+          id={resolvedId.value}
+          role="dialog"
+          aria-modal={root.modal.value ? true : undefined}
+          aria-labelledby={root.triggerId.value}
+          data-state={root.open.value ? 'open' : 'closed'}
+          tabIndex={tabIndex ?? -1}
+          hidden={!visible.value}
+          style={popoverStyle.value}
+        >
+          {children}
+        </PopperContent>
+      ) : null}
+    </>
+  )
+}

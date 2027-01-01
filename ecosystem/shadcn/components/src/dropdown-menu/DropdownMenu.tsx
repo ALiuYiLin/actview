@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import { DropdownMenuArrow as RekaDropdownMenuArrow, DropdownMenuCheckboxItem as RekaDropdownMenuCheckboxItem, DropdownMenuContent as RekaDropdownMenuContent, DropdownMenuGroup as RekaDropdownMenuGroup, DropdownMenuItem as RekaDropdownMenuItem, DropdownMenuItemIndicator as RekaDropdownMenuItemIndicator, DropdownMenuLabel as RekaDropdownMenuLabel, DropdownMenuPortal as RekaDropdownMenuPortal, DropdownMenuRadioGroup as RekaDropdownMenuRadioGroup, DropdownMenuRadioItem as RekaDropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuSeparator as RekaDropdownMenuSeparator, DropdownMenuSub as RekaDropdownMenuSub, DropdownMenuSubContent as RekaDropdownMenuSubContent, DropdownMenuSubTrigger as RekaDropdownMenuSubTrigger, DropdownMenuTrigger as RekaDropdownMenuTrigger } from '@actview/reka-ui/dropdown-menu'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

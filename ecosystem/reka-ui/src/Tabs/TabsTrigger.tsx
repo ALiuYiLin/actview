@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   watch,
 } from 'actview'
@@ -17,9 +16,22 @@ export interface TabsTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const TabsTrigger = defineComponent(function TabsTrigger(
-  props: TabsTriggerProps,
-) {
+export function TabsTrigger(props: TabsTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    value: _value,
+    disabled,
+    id: _id,
+    children,
+    onClick,
+    onKeyDown,
+    onFocus,
+    onBlur,
+    onPointerDown,
+    ...rest
+  } = props
+
   const context = useTabsContext('TabsTrigger')
   const selected = computed(() =>
     sameTabValue(context.modelValue.value, props.value),
@@ -104,43 +116,27 @@ export const TabsTrigger = defineComponent(function TabsTrigger(
     if (!selected.value) context.setValue(props.value)
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      value: _value,
-      disabled,
-      id: _id,
-      children,
-      onClick,
-      onKeyDown,
-      onFocus,
-      onBlur,
-      onPointerDown,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        id={resolvedId.value}
-        role="tab"
-        aria-selected={selected.value ? 'true' : 'false'}
-        aria-controls={contentId.value}
-        data-state={selected.value ? 'active' : 'inactive'}
-        data-orientation={context.orientation.value}
-        data-disabled={disabled ? '' : undefined}
-        disabled={disabled ? true : undefined}
-        tabIndex={tabbable.value ? 0 : -1}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'TabsTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      id={resolvedId.value}
+      role="tab"
+      aria-selected={selected.value ? 'true' : 'false'}
+      aria-controls={contentId.value}
+      data-state={selected.value ? 'active' : 'inactive'}
+      data-orientation={context.orientation.value}
+      data-disabled={disabled ? '' : undefined}
+      disabled={disabled ? true : undefined}
+      tabIndex={tabbable.value ? 0 : -1}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+    >
+      {children}
+    </Primitive>
+  )
+}

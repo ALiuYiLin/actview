@@ -1,7 +1,4 @@
-import {
-  computed,
-  defineComponent,
-} from 'actview'
+import { computed } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { containsValue, isEqualValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
@@ -23,9 +20,18 @@ export interface ToggleGroupItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: ToggleGroupItemScope) => any)
 }
 
-export const ToggleGroupItem = defineComponent(function ToggleGroupItem(
-  props: ToggleGroupItemProps,
-) {
+export function ToggleGroupItem(props: ToggleGroupItemProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    value: _value,
+    disabled: _disabled,
+    children,
+    onClick,
+    onKeyDown,
+    ...rest
+  } = props
+
   const group = useToggleGroupContext('ToggleGroupItem')
   const pressed = computed(() => {
     if (group.isSingle.value) {
@@ -63,53 +69,41 @@ export const ToggleGroupItem = defineComponent(function ToggleGroupItem(
     event.preventDefault()
     toggle()
   }
-
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      value: _value,
-      disabled: _disabled,
-      children,
-      onClick,
-      onKeyDown,
-      ...rest
-    } = props
-    const rovingAttrs = roving.attrs()
+  const rovingLayout = computed(() => {
     const {
       onKeyDown: rovingKeyDown,
       tabindex: rovingTabIndex,
       ...rovingProps
-    } = rovingAttrs
-    const state = pressed.value ? 'on' : 'off'
-    const rendered =
-      typeof children === 'function'
+    } = roving.attrs()
+    return { rovingKeyDown, rovingTabIndex, rovingProps }
+  })
+  const state = computed(() => (pressed.value ? 'on' : 'off'))
+
+  return (
+    <Primitive
+      {...rest}
+      {...rovingLayout.value.rovingProps}
+      as={as}
+      asChild={asChild}
+      aria-pressed={pressed.value}
+      data-state={state.value}
+      data-disabled={disabled.value ? '' : undefined}
+      disabled={disabled.value ? true : undefined}
+      tabIndex={rovingLayout.value.rovingTabIndex}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onKeyDown={mergeEventHandlers(
+        mergeEventHandlers(onKeyDown, rovingLayout.value.rovingKeyDown),
+        handleOwnKeyDown,
+      )}
+    >
+      {typeof children === 'function'
         ? children({
             modelValue: pressed.value,
             pressed: pressed.value,
-            state,
+            state: state.value,
             disabled: disabled.value,
           })
-        : children
-    return (
-      <Primitive
-        {...rest}
-        {...rovingProps}
-        as={as}
-        asChild={asChild}
-        aria-pressed={pressed.value}
-        data-state={state}
-        data-disabled={disabled.value ? '' : undefined}
-        disabled={disabled.value ? true : undefined}
-        tabIndex={rovingTabIndex}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onKeyDown={mergeEventHandlers(
-          mergeEventHandlers(onKeyDown, rovingKeyDown),
-          handleOwnKeyDown,
-        )}
-      >
-        {rendered}
-      </Primitive>
-    )
-  }
-}, 'ToggleGroupItem')
+        : children}
+    </Primitive>
+  )
+}

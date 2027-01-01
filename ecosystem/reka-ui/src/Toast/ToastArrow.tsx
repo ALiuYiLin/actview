@@ -1,4 +1,3 @@
-import { defineComponent } from 'actview'
 import { PopperArrow } from '../internal/popper'
 import type { PrimitiveProps } from '../internal/primitive'
 
@@ -15,8 +14,7 @@ export interface ToastArrowProps extends PrimitiveProps {
   height?: number
 }
 
-export const ToastArrow = defineComponent(function ToastArrow(
-  props: ToastArrowProps,
-) {
-  return () => <PopperArrow {...props} />
-}, 'ToastArrow')
+export function ToastArrow(props: ToastArrowProps) {
+  const { ...rest } = props
+  return <PopperArrow {...rest} />
+}

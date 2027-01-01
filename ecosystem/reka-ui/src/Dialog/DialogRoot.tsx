@@ -1,5 +1,4 @@
-import { computed, defineComponent, ref, useId, watch } from 'actview'
-import { createElement } from '@actview/jsx'
+import { computed, ref, useId, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { getActiveElement } from '../internal/dom'
 import { useControllableState } from '../internal/state'
@@ -25,9 +24,7 @@ export interface DialogRootProps {
   children?: VNodeChildren | ((scope: DialogRootScope) => any)
 }
 
-export const DialogRoot = defineComponent(function DialogRoot(
-  props: DialogRootProps,
-) {
+export function DialogRoot(props: DialogRootProps) {
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -91,14 +88,11 @@ export const DialogRoot = defineComponent(function DialogRoot(
     { flush: 'sync' },
   )
 
-  return () => {
-    const children =
-      typeof props.children === 'function'
+  return (
+    <DialogContext.Provider value={context}>
+      {typeof props.children === 'function'
         ? props.children({ open: open.value, close: () => close('trigger') })
-        : props.children
-    return createElement(DialogContext.Provider, {
-      value: context,
-      children,
-    })
-  }
-}, 'DialogRoot')
+        : props.children}
+    </DialogContext.Provider>
+  )
+}

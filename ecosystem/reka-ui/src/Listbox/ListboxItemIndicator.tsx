@@ -1,4 +1,4 @@
-import { defineComponent, ref } from 'actview'
+import { ref } from 'actview'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -8,25 +8,24 @@ export interface ListboxItemIndicatorProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export const ListboxItemIndicator = defineComponent(
-  function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
-    const item = useListboxItemContext('ListboxItemIndicator')
-    const elementRef = ref<Element | null>(null)
-    const presence = usePresence(
-      () => props.forceMount === true || item.isSelected.value,
-      elementRef,
-    )
+export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    forceMount = false,
+    children,
+    ...rest
+  } = props
+  const item = useListboxItemContext('ListboxItemIndicator')
+  const elementRef = ref<Element | null>(null)
+  const presence = usePresence(
+    () => props.forceMount === true || item.isSelected.value,
+    elementRef,
+  )
 
-    return () => {
-      const {
-        as = 'span',
-        asChild = false,
-        forceMount = false,
-        children,
-        ...rest
-      } = props
-      if (!forceMount && !presence.mounted.value) return null
-      return (
+  return (
+    <>
+      {forceMount || presence.mounted.value ? (
         <Primitive
           {...rest}
           as={as}
@@ -37,8 +36,7 @@ export const ListboxItemIndicator = defineComponent(
         >
           {children}
         </Primitive>
-      )
-    }
-  },
-  'ListboxItemIndicator',
-)
+      ) : null}
+    </>
+  )
+}

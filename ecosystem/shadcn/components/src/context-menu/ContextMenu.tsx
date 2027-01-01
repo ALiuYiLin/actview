@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import { ContextMenuArrow as RekaContextMenuArrow, ContextMenuCheckboxItem as RekaContextMenuCheckboxItem, ContextMenuContent as RekaContextMenuContent, ContextMenuGroup as RekaContextMenuGroup, ContextMenuItem as RekaContextMenuItem, ContextMenuItemIndicator as RekaContextMenuItemIndicator, ContextMenuLabel as RekaContextMenuLabel, ContextMenuPortal as RekaContextMenuPortal, ContextMenuRadioGroup as RekaContextMenuRadioGroup, ContextMenuRadioItem as RekaContextMenuRadioItem, ContextMenuRoot, ContextMenuSeparator as RekaContextMenuSeparator, ContextMenuSub as RekaContextMenuSub, ContextMenuSubContent as RekaContextMenuSubContent, ContextMenuSubTrigger as RekaContextMenuSubTrigger, ContextMenuTrigger as RekaContextMenuTrigger } from '@actview/reka-ui/context-menu'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

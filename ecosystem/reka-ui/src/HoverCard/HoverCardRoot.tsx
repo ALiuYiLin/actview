@@ -1,11 +1,9 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -26,9 +24,7 @@ export interface HoverCardRootProps {
   children?: VNodeChildren | ((scope: HoverCardRootScope) => any)
 }
 
-export const HoverCardRoot = defineComponent(function HoverCardRoot(
-  props: HoverCardRootProps,
-) {
+export function HoverCardRoot(props: HoverCardRootProps) {
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -113,14 +109,13 @@ export const HoverCardRoot = defineComponent(function HoverCardRoot(
     enableTouch,
   }
 
-  return () => {
-    const content =
-      typeof props.children === 'function'
-        ? props.children({ open: open.value })
-        : props.children
-    return createElement(HoverCardContext.Provider, {
-      value: context,
-      children: createElement(PopperRoot, { children: content }),
-    })
-  }
-}, 'HoverCardRoot')
+  return (
+    <HoverCardContext.Provider value={context}>
+      <PopperRoot>
+        {typeof props.children === 'function'
+          ? props.children({ open: open.value })
+          : props.children}
+      </PopperRoot>
+    </HoverCardContext.Provider>
+  )
+}

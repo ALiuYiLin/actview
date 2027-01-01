@@ -1,5 +1,4 @@
 import { jsx } from '@actview/jsx'
-import { defineComponent } from 'actview'
 import {
   mergeProps,
   mergeRefs,
@@ -120,6 +119,6 @@ export function renderPrimitive(input: PrimitiveProps): any {
 }
 
 /** Public primitive: prefer `<Primitive as="button">` over a bare tag. */
-export const Primitive = defineComponent(function Primitive(props: PrimitiveProps) {
-  return () => renderPrimitive(props)
-}, 'Primitive')
+export function Primitive(props: PrimitiveProps) {
+  return <>{renderPrimitive(props)}</>
+}

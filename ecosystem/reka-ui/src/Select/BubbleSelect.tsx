@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -22,9 +21,15 @@ export interface BubbleSelectProps {
  * A visually hidden native select twin used for form submission and autofill.
  * Its options mirror the registered SelectItem descriptors.
  */
-export const BubbleSelect = defineComponent(function BubbleSelect(
-  props: BubbleSelectProps,
-) {
+export function BubbleSelect(props: BubbleSelectProps) {
+  const {
+    name,
+    autocomplete,
+    disabled,
+    multiple,
+    required,
+    nullableValue,
+  } = props
   const root = useSelectRootContext('BubbleSelect')
   const selectElement = ref<HTMLSelectElement | null>(null)
   let lastValue: unknown = root.modelValue.value
@@ -49,12 +54,12 @@ export const BubbleSelect = defineComponent(function BubbleSelect(
 
   const selectValue = computed(() => {
     const value = root.modelValue.value
-    if (props.multiple) {
+    if (multiple) {
       if (Array.isArray(value)) return value.map((entry) => String(entry))
       return value == null ? [] : [String(value)]
     }
     if (shouldShowPlaceholder(value)) {
-      return props.nullableValue ?? ''
+      return nullableValue ?? ''
     }
     return String(value)
   })
@@ -80,53 +85,47 @@ export const BubbleSelect = defineComponent(function BubbleSelect(
     selectElement.value = null
   })
 
-  return () => {
-    const showNullable =
-      !props.multiple && shouldShowPlaceholder(root.modelValue.value)
-    const options: any[] = []
-    if (showNullable) {
-      options.push(
-        <option
-          value={props.nullableValue ?? ''}
-          selected
-        />,
-      )
-    }
-    for (const option of optionList.value) {
-      options.push(
-        <option
-          value={option.value}
-          disabled={option.disabled || undefined}
-          selected={
-            props.multiple ? option.selected || undefined : undefined
-          }
-        >
-          {option.text}
-        </option>,
-      )
-    }
-    return (
-      <span
+  const showNullable = computed(
+    () => !multiple && shouldShowPlaceholder(root.modelValue.value),
+  )
+
+  return (
+    <span
+      aria-hidden="true"
+      data-hidden=""
+      style={VISUALLY_HIDDEN_STYLE}
+    >
+      <select
+        ref={selectElement}
+        name={name}
+        autoComplete={autocomplete}
+        disabled={disabled === true ? true : undefined}
+        required={required === true ? true : undefined}
+        multiple={multiple === true ? true : undefined}
         aria-hidden="true"
-        data-hidden=""
-        style={VISUALLY_HIDDEN_STYLE}
+        aria-label={name}
+        tabIndex={-1}
+        value={selectValue.value}
+        onInput={handleInput}
       >
-        <select
-          ref={selectElement}
-          name={props.name}
-          autoComplete={props.autocomplete}
-          disabled={props.disabled === true ? true : undefined}
-          required={props.required === true ? true : undefined}
-          multiple={props.multiple === true ? true : undefined}
-          aria-hidden="true"
-          aria-label={props.name}
-          tabIndex={-1}
-          value={selectValue.value}
-          onInput={handleInput}
-        >
-          {options}
-        </select>
-      </span>
-    )
-  }
-}, 'BubbleSelect')
+        {showNullable.value ? (
+          <option
+            value={nullableValue ?? ''}
+            selected
+          />
+        ) : null}
+        {optionList.value.map((option) => (
+          <option
+            value={option.value}
+            disabled={option.disabled || undefined}
+            selected={
+              multiple ? option.selected || undefined : undefined
+            }
+          >
+            {option.text}
+          </option>
+        ))}
+      </select>
+    </span>
+  )
+}

@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   ref,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { useDismissableLayer } from '../internal/dismissableLayer'
 import { focusElement, getActiveElement } from '../internal/dom'
@@ -53,9 +51,24 @@ function wrapArray<T>(array: T[], startIndex: number): T[] {
   )
 }
 
-export const SelectContent = defineComponent(function SelectContent(
-  props: SelectContentProps,
-) {
+export function SelectContent(props: SelectContentProps) {
+  const {
+    forceMount,
+    position,
+    bodyLock,
+    loop,
+    disableOutsidePointerEvents,
+    onCloseAutoFocus,
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    onFocusOutside,
+    onInteractOutside,
+    style,
+    children,
+    onKeyDown,
+    onContextMenu,
+    ...rest
+  } = props
   const root = useSelectRootContext('SelectContent')
   const contentElement = ref<HTMLElement | null>(null)
   const viewport = ref<HTMLElement | null>(null)
@@ -67,11 +80,11 @@ export const SelectContent = defineComponent(function SelectContent(
   let searchTimer: ReturnType<typeof setTimeout> | undefined
   let hasFocusedOnce = false
 
-  const position = computed<SelectPosition>(() =>
-    props.position === 'popper' ? 'popper' : 'item-aligned',
+  const resolvedPosition = computed<SelectPosition>(() =>
+    position === 'popper' ? 'popper' : 'item-aligned',
   )
   const presence = usePresence(
-    () => props.forceMount === true || root.open.value,
+    () => forceMount === true || root.open.value,
     contentElement,
   )
   const resolvedId = computed(() => props.id ?? root.contentId.value)
@@ -157,20 +170,20 @@ export const SelectContent = defineComponent(function SelectContent(
     element: contentElement,
     present: () => root.open.value,
     disableOutsidePointerEvents: () =>
-      props.disableOutsidePointerEvents !== false,
+      disableOutsidePointerEvents !== false,
     trackFocusOutside: () => true,
     onEscapeKeyDown: (event) => {
-      props.onEscapeKeyDown?.(event)
+      onEscapeKeyDown?.(event)
     },
     onPointerDownOutside: (event) => {
-      props.onPointerDownOutside?.(event)
+      onPointerDownOutside?.(event)
     },
     onFocusOutside: (event) => {
-      props.onFocusOutside?.(event)
+      onFocusOutside?.(event)
       event.preventDefault()
     },
     onInteractOutside: (event) => {
-      props.onInteractOutside?.(event)
+      onInteractOutside?.(event)
       if (!event.defaultPrevented) interactedOutside.value = true
     },
     onDismiss: () => {
@@ -187,7 +200,7 @@ export const SelectContent = defineComponent(function SelectContent(
     restoreFocus: () => true,
     restoreFocusTarget: () => root.triggerElement.value,
     onUnmountAutoFocus: (event) => {
-      props.onCloseAutoFocus?.(event)
+      onCloseAutoFocus?.(event)
       if (event.defaultPrevented) {
         interactedOutside.value = false
         return
@@ -203,7 +216,7 @@ export const SelectContent = defineComponent(function SelectContent(
     [
       () => root.open.value,
       contentElement,
-      () => props.bodyLock !== false,
+      () => bodyLock !== false,
     ],
     ([open, element, lock], _old, onCleanup) => {
       if (!open || !element || !lock) return
@@ -264,7 +277,7 @@ export const SelectContent = defineComponent(function SelectContent(
         const currentIndex = candidates.indexOf(
           event.target as HTMLElement,
         )
-        candidates = props.loop
+        candidates = loop
           ? wrapArray(candidates, currentIndex + 1)
           : candidates.slice(currentIndex + 1)
       }
@@ -290,44 +303,20 @@ export const SelectContent = defineComponent(function SelectContent(
     onItemLeave: () => {
       contentElement.value?.focus()
     },
-    position: position.value,
+    position: resolvedPosition.value,
     isPositioned,
     searchRef,
     hidden: false,
   }
 
-  return () => {
-    const present = props.forceMount === true || root.open.value
-    const shouldRenderContent = present || presence.mounted.value
-    const {
-      forceMount: _forceMount,
-      position: _position,
-      bodyLock: _bodyLock,
-      loop: _loop,
-      disableOutsidePointerEvents: _disableOutsidePointerEvents,
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      style,
-      children,
-      onKeyDown,
-      onContextMenu,
-      ...rest
-    } = props
-    if (!shouldRenderContent) {
-      return (
-        <div
-          style={{ display: 'none' }}
-          aria-hidden="true"
-          data-reka-select-hidden=""
-        >
-          {children}
-        </div>
-      )
-    }
-    const contentStyle = mergeStyle(style, {
+  const present = computed(
+    () => forceMount === true || root.open.value,
+  )
+  const shouldRenderContent = computed(
+    () => present.value || presence.mounted.value,
+  )
+  const contentStyle = computed(() =>
+    mergeStyle(style, {
       '--reka-select-content-transform-origin':
         'var(--reka-popper-transform-origin)',
       '--reka-select-content-available-width':
@@ -341,36 +330,46 @@ export const SelectContent = defineComponent(function SelectContent(
       outline: 'none',
       boxSizing: 'border-box',
       pointerEvents:
-        root.open.value &&
-        props.disableOutsidePointerEvents !== false
+        root.open.value && disableOutsidePointerEvents !== false
           ? 'auto'
           : undefined,
-    })
-    const content = (
-      <PopperContent
-        {...rest}
-        align={props.align ?? 'start'}
-        collisionPadding={props.collisionPadding ?? CONTENT_MARGIN}
-        contentElementRef={contentElement}
-        present={present}
-        id={resolvedId.value}
-        role="listbox"
-        data-state={root.open.value ? 'open' : 'closed'}
-        dir={root.dir.value}
-        style={contentStyle}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onContextMenu={mergeEventHandlers(
-          onContextMenu,
-          (event: MouseEvent) => event.preventDefault(),
-        )}
-        onPlaced={handlePlaced}
-      >
-        {children}
-      </PopperContent>
-    )
-    return createElement(SelectContentContext.Provider, {
-      value: contentContext,
-      children: content,
-    })
-  }
-}, 'SelectContent')
+    }),
+  )
+
+  return (
+    <>
+      {shouldRenderContent.value ? (
+        <SelectContentContext.Provider value={contentContext}>
+          <PopperContent
+            {...rest}
+            align={props.align ?? 'start'}
+            collisionPadding={props.collisionPadding ?? CONTENT_MARGIN}
+            contentElementRef={contentElement}
+            present={present.value}
+            id={resolvedId.value}
+            role="listbox"
+            data-state={root.open.value ? 'open' : 'closed'}
+            dir={root.dir.value}
+            style={contentStyle.value}
+            onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+            onContextMenu={mergeEventHandlers(
+              onContextMenu,
+              (event: MouseEvent) => event.preventDefault(),
+            )}
+            onPlaced={handlePlaced}
+          >
+            {children}
+          </PopperContent>
+        </SelectContentContext.Provider>
+      ) : (
+        <div
+          style={{ display: 'none' }}
+          aria-hidden="true"
+          data-reka-select-hidden=""
+        >
+          {children}
+        </div>
+      )}
+    </>
+  )
+}

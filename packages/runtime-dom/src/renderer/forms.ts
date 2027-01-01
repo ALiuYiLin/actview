@@ -93,27 +93,13 @@ export function setSelectValue(el: HTMLSelectElement, value: any) {
 }
 
 /**
- * 受控 input 赋值：浏览器对 value 赋值会把光标移到末尾，
- * 赋值前记录 selectionStart/End，赋值后恢复（截断到新值长度内）。
- * 仅当元素聚焦且值确实变化时处理，避免无谓操作。
+ * 受控 input 赋值：仅在值确实变化时写 el.value。
+ *
+ * 对齐 React / Vue 等主流框架：框架不保存或恢复旧选区。值变化后由浏览器
+ * 处理光标（通常移到末尾）；需要保留选区的组件应自行记录并恢复。
  */
 export function setInputValue(el: any, value: any) {
   const str = String(value)
   if (el.value === str) return
-
-  const active =
-    typeof document !== 'undefined' && document.activeElement === el
-  const start = active ? el.selectionStart : null
-  const end = active ? el.selectionEnd : null
-
   el.value = str
-
-  if (
-    active &&
-    typeof start === 'number' &&
-    typeof el.selectionStart === 'number'
-  ) {
-    el.selectionStart = Math.min(start, str.length)
-    el.selectionEnd = Math.min(end ?? start, str.length)
-  }
 }

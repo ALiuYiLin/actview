@@ -1,7 +1,6 @@
 import {
   computed,
   createContext,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useContext,
@@ -9,7 +8,6 @@ import {
   watch,
 } from 'actview'
 import type { ComputedRef, Ref } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { focusElement } from '../internal/dom'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
@@ -101,9 +99,21 @@ export interface MenubarRootProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: MenubarRootScope) => any)
 }
 
-export const MenubarRoot = defineComponent(function MenubarRoot(
-  props: MenubarRootProps,
-) {
+export function MenubarRoot(props: MenubarRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    dir: _dir,
+    loop: _loop,
+    unmountOnHide: _unmountOnHide,
+    orientation: _orientation,
+    style,
+    children,
+    ...rest
+  } = props
   const modelValue = useControllableState<string>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue ?? '',
@@ -136,26 +146,8 @@ export const MenubarRoot = defineComponent(function MenubarRoot(
     },
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      dir: _dir,
-      loop: _loop,
-      unmountOnHide: _unmountOnHide,
-      orientation: _orientation,
-      style,
-      children,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    const bar = (
+  return (
+    <MenubarRootContext.Provider value={context}>
       <RovingFocusGroup
         {...rest}
         as={as}
@@ -173,15 +165,13 @@ export const MenubarRoot = defineComponent(function MenubarRoot(
         noActiveItem={() => true}
         style={style}
       >
-        {renderedChildren}
+        {typeof children === 'function'
+          ? children({ modelValue: modelValue.value })
+          : children}
       </RovingFocusGroup>
-    )
-    return createElement(MenubarRootContext.Provider, {
-      value: context,
-      children: bar,
-    })
-  }
-}, 'MenubarRoot')
+    </MenubarRootContext.Provider>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // One menu of the bar
@@ -211,9 +201,8 @@ export interface MenubarMenuProps {
   children?: any
 }
 
-export const MenubarMenu = defineComponent(function MenubarMenu(
-  props: MenubarMenuProps,
-) {
+export function MenubarMenu(props: MenubarMenuProps) {
+  const { children } = props
   const root = useMenubarRootContext('MenubarMenu')
   const generatedValue = useId()
   const value = computed(() => props.value ?? generatedValue)
@@ -231,22 +220,23 @@ export const MenubarMenu = defineComponent(function MenubarMenu(
     wasKeyboardTriggerOpen,
   }
 
-  return () =>
-    createElement(MenuRoot, {
-      open: open.value,
-      modal: false,
-      dir: root.dir.value,
-      unmountOnHide: root.unmountOnHide.value,
-      onOpenChange: (next: boolean) => {
+  return (
+    <MenuRoot
+      open={open.value}
+      modal={false}
+      dir={root.dir.value}
+      unmountOnHide={root.unmountOnHide.value}
+      onOpenChange={(next: boolean) => {
         if (next) root.onMenuOpen(value.value)
         else root.onMenuClose()
-      },
-      children: createElement(MenubarMenuContext.Provider, {
-        value: context,
-        children: props.children,
-      }),
-    })
-}, 'MenubarMenu')
+      }}
+    >
+      <MenubarMenuContext.Provider value={context}>
+        {children}
+      </MenubarMenuContext.Provider>
+    </MenuRoot>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Trigger
@@ -256,9 +246,21 @@ export interface MenubarTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const MenubarTrigger = defineComponent(function MenubarTrigger(
-  props: MenubarTriggerProps,
-) {
+export function MenubarTrigger(props: MenubarTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled,
+    id: _id,
+    children,
+    onPointerDown,
+    onPointerEnter,
+    onKeyDown,
+    onFocus,
+    onBlur,
+    onMouseDown,
+    ...rest
+  } = props
   const root = useMenubarRootContext('MenubarTrigger')
   const menubarMenu = useMenubarMenuContext('MenubarTrigger')
   const menu = useMenuContext('MenubarTrigger')
@@ -276,6 +278,22 @@ export const MenubarTrigger = defineComponent(function MenubarTrigger(
     enabled: () => props.disabled !== true,
     disabled: () => props.disabled === true,
     active: () => false,
+  })
+  const rovingParts = computed(() => {
+    const {
+      onKeyDown: rovingKeyDown,
+      onFocus: rovingFocus,
+      onMouseDown: rovingMouseDown,
+      tabindex: rovingTabIndex,
+      ...rovingProps
+    } = roving.attrs()
+    return {
+      onKeyDown: rovingKeyDown,
+      onFocus: rovingFocus,
+      onMouseDown: rovingMouseDown,
+      tabindex: rovingTabIndex,
+      rovingProps,
+    }
   })
 
   usePopperAnchor(elementRef)
@@ -349,66 +367,45 @@ export const MenubarTrigger = defineComponent(function MenubarTrigger(
     isFocused.value = false
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled,
-      id: _id,
-      children,
-      onPointerDown,
-      onPointerEnter,
-      onKeyDown,
-      onFocus,
-      onBlur,
-      onMouseDown,
-      ...rest
-    } = props
-    const rovingAttrs = roving.attrs()
-    const {
-      onKeyDown: rovingKeyDown,
-      onFocus: rovingFocus,
-      onMouseDown: rovingMouseDown,
-      tabindex: rovingTabIndex,
-      ...rovingProps
-    } = rovingAttrs
-    return (
-      <Primitive
-        {...rest}
-        {...rovingProps}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        role="menuitem"
-        aria-haspopup="menu"
-        aria-expanded={open.value}
-        aria-controls={open.value ? menu.contentId.value : undefined}
-        aria-disabled={disabled === true ? true : undefined}
-        disabled={disabled === true ? true : undefined}
-        data-value={menubarMenu.value.value}
-        data-state={open.value ? 'open' : 'closed'}
-        data-disabled={disabled === true ? '' : undefined}
-        data-highlighted={isFocused.value ? '' : undefined}
-        tabIndex={rovingTabIndex}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-        onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
-        onKeyDown={mergeEventHandlers(
-          rovingKeyDown,
-          mergeEventHandlers(onKeyDown, handleKeyDown),
-        )}
-        onFocus={mergeEventHandlers(
-          rovingFocus,
-          mergeEventHandlers(onFocus, handleFocus),
-        )}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onMouseDown={mergeEventHandlers(onMouseDown, rovingMouseDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'MenubarTrigger')
+  return (
+    <Primitive
+      {...rest}
+      {...rovingParts.value.rovingProps}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      role="menuitem"
+      aria-haspopup="menu"
+      aria-expanded={open.value}
+      aria-controls={open.value ? menu.contentId.value : undefined}
+      aria-disabled={disabled === true ? true : undefined}
+      disabled={disabled === true ? true : undefined}
+      data-value={menubarMenu.value.value}
+      data-state={open.value ? 'open' : 'closed'}
+      data-disabled={disabled === true ? '' : undefined}
+      data-highlighted={isFocused.value ? '' : undefined}
+      tabIndex={rovingParts.value.tabindex}
+      onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+      onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
+      onKeyDown={mergeEventHandlers(
+        rovingParts.value.onKeyDown,
+        mergeEventHandlers(onKeyDown, handleKeyDown),
+      )}
+      onFocus={mergeEventHandlers(
+        rovingParts.value.onFocus,
+        mergeEventHandlers(onFocus, handleFocus),
+      )}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onMouseDown={mergeEventHandlers(
+        onMouseDown,
+        rovingParts.value.onMouseDown,
+      )}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Content
@@ -449,9 +446,16 @@ function getNextMenubarValue(
 
 export interface MenubarContentProps extends MenuContentProps {}
 
-export const MenubarContent = defineComponent(function MenubarContent(
-  props: MenubarContentProps,
-) {
+export function MenubarContent(props: MenubarContentProps) {
+  const {
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onFocusOutside: _onFocusOutside,
+    onInteractOutside: _onInteractOutside,
+    onKeyDown,
+    style,
+    children,
+    ...rest
+  } = props
   const root = useMenubarRootContext('MenubarContent')
   const menubarMenu = useMenubarMenuContext('MenubarContent')
   const menu = useMenuContext('MenubarContent')
@@ -518,50 +522,37 @@ export const MenubarContent = defineComponent(function MenubarContent(
     root.onMenuOpen(nextValue)
   }
 
-  return () => {
-    const {
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      onKeyDown,
-      style,
-      children,
-      ...rest
-    } = props
-    const menuStyle = mergeStyle(style, {
-      '--reka-menubar-content-transform-origin':
-        'var(--reka-popper-transform-origin)',
-      '--reka-menubar-content-available-width':
-        'var(--reka-popper-available-width)',
-      '--reka-menubar-content-available-height':
-        'var(--reka-popper-available-height)',
-      '--reka-menubar-trigger-width': 'var(--reka-popper-anchor-width)',
-      '--reka-menubar-trigger-height': 'var(--reka-popper-anchor-height)',
-    })
-    return (
-      <MenuContent
-        {...rest}
-        align={props.align ?? 'start'}
-        data-menubar-content=""
-        data-reka-menubar-content=""
-        aria-labelledby={menu.triggerId.value}
-        style={menuStyle}
-        onCloseAutoFocus={handleCloseAutoFocus}
-        onFocusOutside={handleFocusOutside}
-        onInteractOutside={handleInteractOutside}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleArrowNavigation)}
-      >
-        {children}
-      </MenuContent>
-    )
-  }
-}, 'MenubarContent')
+  return (
+    <MenuContent
+      {...rest}
+      align={props.align ?? 'start'}
+      data-menubar-content=""
+      data-reka-menubar-content=""
+      aria-labelledby={menu.triggerId.value}
+      style={mergeStyle(style, {
+        '--reka-menubar-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-menubar-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-menubar-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-menubar-trigger-width': 'var(--reka-popper-anchor-width)',
+        '--reka-menubar-trigger-height': 'var(--reka-popper-anchor-height)',
+      })}
+      onCloseAutoFocus={handleCloseAutoFocus}
+      onFocusOutside={handleFocusOutside}
+      onInteractOutside={handleInteractOutside}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleArrowNavigation)}
+    >
+      {children}
+    </MenuContent>
+  )
+}
 
 export interface MenubarSubContentProps extends MenuSubContentProps {}
 
-export const MenubarSubContent = defineComponent(function MenubarSubContent(
-  props: MenubarSubContentProps,
-) {
+export function MenubarSubContent(props: MenubarSubContentProps) {
+  const { style, onKeyDown, children, ...rest } = props
   const root = useMenubarRootContext('MenubarSubContent')
   const menubarMenu = useMenubarMenuContext('MenubarSubContent')
 
@@ -585,96 +576,75 @@ export const MenubarSubContent = defineComponent(function MenubarSubContent(
     root.onMenuOpen(nextValue)
   }
 
-  return () => {
-    const { style, onKeyDown, children, ...rest } = props
-    return (
-      <MenuSubContent
-        {...rest}
-        data-menubar-content=""
-        data-reka-menubar-content=""
-        style={mergeStyle(style, {
-          '--reka-menubar-content-transform-origin':
-            'var(--reka-popper-transform-origin)',
-          '--reka-menubar-content-available-width':
-            'var(--reka-popper-available-width)',
-          '--reka-menubar-content-available-height':
-            'var(--reka-popper-available-height)',
-          '--reka-menubar-trigger-width': 'var(--reka-popper-anchor-width)',
-          '--reka-menubar-trigger-height': 'var(--reka-popper-anchor-height)',
-        })}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleArrowNavigation)}
-      >
-        {children}
-      </MenuSubContent>
-    )
-  }
-}, 'MenubarSubContent')
+  return (
+    <MenuSubContent
+      {...rest}
+      data-menubar-content=""
+      data-reka-menubar-content=""
+      style={mergeStyle(style, {
+        '--reka-menubar-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-menubar-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-menubar-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-menubar-trigger-width': 'var(--reka-popper-anchor-width)',
+        '--reka-menubar-trigger-height': 'var(--reka-popper-anchor-height)',
+      })}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleArrowNavigation)}
+    >
+      {children}
+    </MenuSubContent>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Thin part wrappers
 // ---------------------------------------------------------------------------
 
 export interface MenubarItemProps extends MenuItemProps {}
-export const MenubarItem = defineComponent(function MenubarItem(
-  props: MenubarItemProps,
-) {
-  return () => createElement(MenuItem, props)
-}, 'MenubarItem')
+export function MenubarItem(props: MenubarItemProps) {
+  return <MenuItem {...props} />
+}
 
 export interface MenubarCheckboxItemProps extends MenuCheckboxItemProps {}
-export const MenubarCheckboxItem = defineComponent(function MenubarCheckboxItem(
-  props: MenubarCheckboxItemProps,
-) {
-  return () => createElement(MenuCheckboxItem, props)
-}, 'MenubarCheckboxItem')
+export function MenubarCheckboxItem(props: MenubarCheckboxItemProps) {
+  return <MenuCheckboxItem {...props} />
+}
 
 export interface MenubarRadioGroupProps extends MenuRadioGroupProps {}
-export const MenubarRadioGroup = defineComponent(function MenubarRadioGroup(
-  props: MenubarRadioGroupProps,
-) {
-  return () => createElement(MenuRadioGroup, props)
-}, 'MenubarRadioGroup')
+export function MenubarRadioGroup(props: MenubarRadioGroupProps) {
+  return <MenuRadioGroup {...props} />
+}
 
 export interface MenubarRadioItemProps extends MenuRadioItemProps {}
-export const MenubarRadioItem = defineComponent(function MenubarRadioItem(
-  props: MenubarRadioItemProps,
-) {
-  return () => createElement(MenuRadioItem, props)
-}, 'MenubarRadioItem')
+export function MenubarRadioItem(props: MenubarRadioItemProps) {
+  return <MenuRadioItem {...props} />
+}
 
 export interface MenubarItemIndicatorProps extends MenuItemIndicatorProps {}
-export const MenubarItemIndicator = defineComponent(function MenubarItemIndicator(
-  props: MenubarItemIndicatorProps,
-) {
-  return () => createElement(MenuItemIndicator, props)
-}, 'MenubarItemIndicator')
+export function MenubarItemIndicator(props: MenubarItemIndicatorProps) {
+  return <MenuItemIndicator {...props} />
+}
 
 export interface MenubarGroupProps extends MenuGroupProps {}
-export const MenubarGroup = defineComponent(function MenubarGroup(
-  props: MenubarGroupProps,
-) {
-  return () => createElement(MenuGroup, props)
-}, 'MenubarGroup')
+export function MenubarGroup(props: MenubarGroupProps) {
+  return <MenuGroup {...props} />
+}
 
 export interface MenubarLabelProps extends MenuLabelProps {}
-export const MenubarLabel = defineComponent(function MenubarLabel(
-  props: MenubarLabelProps,
-) {
-  return () => createElement(MenuLabel, props)
-}, 'MenubarLabel')
+export function MenubarLabel(props: MenubarLabelProps) {
+  return <MenuLabel {...props} />
+}
 
 export interface MenubarSeparatorProps extends MenuSeparatorProps {}
-export const MenubarSeparator = defineComponent(function MenubarSeparator(
-  props: MenubarSeparatorProps,
-) {
-  return () => createElement(MenuSeparator, props)
-}, 'MenubarSeparator')
+export function MenubarSeparator(props: MenubarSeparatorProps) {
+  return <MenuSeparator {...props} />
+}
 
 export interface MenubarArrowProps extends MenuArrowProps {}
-export const MenubarArrow = defineComponent(function MenubarArrow(
-  props: MenubarArrowProps,
-) {
-  return () => (
+export function MenubarArrow(props: MenubarArrowProps) {
+  return (
     <MenuArrow
       {...props}
       width={props.width ?? 10}
@@ -682,31 +652,25 @@ export const MenubarArrow = defineComponent(function MenubarArrow(
       as={props.as ?? 'svg'}
     />
   )
-}, 'MenubarArrow')
+}
 
 export interface MenubarPortalProps extends MenuPortalProps {}
-export const MenubarPortal = defineComponent(function MenubarPortal(
-  props: MenubarPortalProps,
-) {
-  return () => createElement(MenuPortal, props)
-}, 'MenubarPortal')
+export function MenubarPortal(props: MenubarPortalProps) {
+  return <MenuPortal {...props} />
+}
 
 export interface MenubarSubProps extends MenuSubProps {}
-export const MenubarSub = defineComponent(function MenubarSub(
-  props: MenubarSubProps,
-) {
-  return () => createElement(MenuSub, props)
-}, 'MenubarSub')
+export function MenubarSub(props: MenubarSubProps) {
+  return <MenuSub {...props} />
+}
 
 export interface MenubarSubTriggerProps extends MenuSubTriggerProps {}
-export const MenubarSubTrigger = defineComponent(function MenubarSubTrigger(
-  props: MenubarSubTriggerProps,
-) {
-  return () => (
+export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
+  return (
     <MenuSubTrigger
       {...props}
       data-menubar-subtrigger=""
       data-reka-menubar-subtrigger=""
     />
   )
-}, 'MenubarSubTrigger')
+}

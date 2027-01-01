@@ -1,4 +1,4 @@
-import { computed, defineComponent } from 'actview'
+import { computed } from 'actview'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -10,9 +10,14 @@ import {
 
 export interface SliderRangeProps extends PrimitiveProps {}
 
-export const SliderRange = defineComponent(function SliderRange(
-  props: SliderRangeProps,
-) {
+export function SliderRange(props: SliderRangeProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    children,
+    style,
+    ...rest
+  } = props
   const context = useSliderRootContext('SliderRange')
   const info = computed(() =>
     getSliderOrientationInfo(
@@ -35,28 +40,19 @@ export const SliderRange = defineComponent(function SliderRange(
     100 - Math.max(...percentages.value, 0),
   )
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      children,
-      style,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        data-disabled={context.disabled.value ? '' : undefined}
-        data-orientation={context.orientation.value}
-        style={mergeStyle(style, {
-          [info.value.startEdge]: `${offsetStart.value}%`,
-          [info.value.endEdge]: `${offsetEnd.value}%`,
-        })}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SliderRange')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      data-disabled={context.disabled.value ? '' : undefined}
+      data-orientation={context.orientation.value}
+      style={mergeStyle(style, {
+        [info.value.startEdge]: `${offsetStart.value}%`,
+        [info.value.endEdge]: `${offsetEnd.value}%`,
+      })}
+    >
+      {children}
+    </Primitive>
+  )
+}

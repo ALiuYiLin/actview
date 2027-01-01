@@ -1,4 +1,4 @@
-import { computed, defineComponent, ref } from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { mergeEventHandlers } from '../internal/merge'
@@ -28,7 +28,22 @@ export interface ToggleProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: ToggleScope) => any)
 }
 
-export const Toggle = defineComponent(function Toggle(props: ToggleProps) {
+export function Toggle(props: ToggleProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    disabled: _disabled,
+    name,
+    required,
+    onUpdateModelValue: _onUpdateModelValue,
+    children,
+    onClick,
+    onKeyDown,
+    ...rest
+  } = props
+
   const model = useControllableState<boolean>({
     value: () =>
       props.modelValue === undefined
@@ -58,31 +73,8 @@ export const Toggle = defineComponent(function Toggle(props: ToggleProps) {
     togglePressed()
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      disabled: _disabled,
-      name,
-      required,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      onClick,
-      onKeyDown,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({
-            modelValue: model.value,
-            state: state.value,
-            pressed: model.value,
-            disabled: disabled.value,
-          })
-        : children
-    const root = (
+  return (
+    <>
       <Primitive
         {...rest}
         as={as}
@@ -95,13 +87,16 @@ export const Toggle = defineComponent(function Toggle(props: ToggleProps) {
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({
+              modelValue: model.value,
+              state: state.value,
+              pressed: model.value,
+              disabled: disabled.value,
+            })
+          : children}
       </Primitive>
-    )
-    if (!name) return root
-    return (
-      <>
-        {root}
+      {name ? (
         <HiddenInput
           name={name}
           value={String(model.value)}
@@ -109,7 +104,7 @@ export const Toggle = defineComponent(function Toggle(props: ToggleProps) {
           disabled={disabled.value}
           required={required === true}
         />
-      </>
-    )
-  }
-}, 'Toggle')
+      ) : null}
+    </>
+  )
+}

@@ -1,4 +1,4 @@
-import { defineComponent } from 'actview'
+import { computed } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import type { FieldValidityState } from './useFieldValidation'
 import { injectFieldRootContext } from './context'
@@ -20,23 +20,22 @@ export interface FieldValidityProps {
   children?: VNodeChildren | ((scope: FieldValidityScope) => any)
 }
 
-const FieldValidity = defineComponent(function FieldValidity(
-  props: FieldValidityProps,
-) {
+export function FieldValidity(props: FieldValidityProps) {
   const fieldContext = injectFieldRootContext()
 
-  return () => {
-    const scope: FieldValidityScope = {
-      validity: fieldContext.validity.value,
-      errors: fieldContext.errors.value,
-      error: fieldContext.errors.value[0] ?? '',
-      value: fieldContext.value.value,
-      initialValue: fieldContext.initialValue.value,
-    }
-    return typeof props.children === 'function'
-      ? props.children(scope)
-      : (props.children ?? null)
-  }
-}, 'FieldValidity')
+  const scope = computed<FieldValidityScope>(() => ({
+    validity: fieldContext.validity.value,
+    errors: fieldContext.errors.value,
+    error: fieldContext.errors.value[0] ?? '',
+    value: fieldContext.value.value,
+    initialValue: fieldContext.initialValue.value,
+  }))
 
-export { FieldValidity }
+  return (
+    <>
+      {typeof props.children === 'function'
+        ? props.children(scope.value)
+        : (props.children ?? null)}
+    </>
+  )
+}

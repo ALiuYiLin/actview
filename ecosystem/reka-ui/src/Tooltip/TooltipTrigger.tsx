@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   onBeforeUnmount,
   ref,
   watch,
@@ -15,9 +15,21 @@ export interface TooltipTriggerProps extends PrimitiveProps {
   reference?: ReferenceElement
 }
 
-export const TooltipTrigger = defineComponent(function TooltipTrigger(
-  props: TooltipTriggerProps,
-) {
+export function TooltipTrigger(props: TooltipTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    reference: _reference,
+    children,
+    onClick,
+    onFocus,
+    onBlur,
+    onPointerMove,
+    onPointerLeave,
+    onPointerDown,
+    ...rest
+  } = props
+
   const root = useTooltipContext('TooltipTrigger')
   const elementRef = ref<HTMLElement | null>(null)
   const isPointerDown = ref(false)
@@ -78,52 +90,45 @@ export const TooltipTrigger = defineComponent(function TooltipTrigger(
   const handleClick = (): void => {
     if (!root.disableClosingTrigger.value) root.onClose()
   }
+  const disabled = computed(() => root.disabled.value)
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      reference: _reference,
-      children,
-      onClick,
-      onFocus,
-      onBlur,
-      onPointerMove,
-      onPointerLeave,
-      onPointerDown,
-      ...rest
-    } = props
-    const disabled = root.disabled.value
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        aria-describedby={root.open.value ? root.contentId.value : undefined}
-        data-state={root.stateAttribute.value}
-        data-grace-area-trigger=""
-        onClick={disabled ? onClick : mergeEventHandlers(onClick, handleClick)}
-        onFocus={disabled ? onFocus : mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={disabled ? onBlur : mergeEventHandlers(onBlur, handleBlur)}
-        onPointerMove={
-          disabled
-            ? onPointerMove
-            : mergeEventHandlers(onPointerMove, handlePointerMove)
-        }
-        onPointerLeave={
-          disabled
-            ? onPointerLeave
-            : mergeEventHandlers(onPointerLeave, handlePointerLeave)
-        }
-        onPointerDown={
-          disabled
-            ? onPointerDown
-            : mergeEventHandlers(onPointerDown, handlePointerDown)
-        }
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'TooltipTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      aria-describedby={root.open.value ? root.contentId.value : undefined}
+      data-state={root.stateAttribute.value}
+      data-grace-area-trigger=""
+      onClick={
+        disabled.value
+          ? onClick
+          : mergeEventHandlers(onClick, handleClick)
+      }
+      onFocus={
+        disabled.value ? onFocus : mergeEventHandlers(onFocus, handleFocus)
+      }
+      onBlur={
+        disabled.value ? onBlur : mergeEventHandlers(onBlur, handleBlur)
+      }
+      onPointerMove={
+        disabled.value
+          ? onPointerMove
+          : mergeEventHandlers(onPointerMove, handlePointerMove)
+      }
+      onPointerLeave={
+        disabled.value
+          ? onPointerLeave
+          : mergeEventHandlers(onPointerLeave, handlePointerLeave)
+      }
+      onPointerDown={
+        disabled.value
+          ? onPointerDown
+          : mergeEventHandlers(onPointerDown, handlePointerDown)
+      }
+    >
+      {children}
+    </Primitive>
+  )
+}

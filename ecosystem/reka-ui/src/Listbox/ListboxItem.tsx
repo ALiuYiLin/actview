@@ -1,11 +1,9 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -33,9 +31,20 @@ export interface ListboxItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: ListboxItemScope) => any)
 }
 
-export const ListboxItem = defineComponent(function ListboxItem(
-  props: ListboxItemProps,
-) {
+export function ListboxItem(props: ListboxItemProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    value: _value,
+    disabled: _disabled,
+    onSelect: _onSelect,
+    id: _id,
+    children,
+    onClick,
+    onKeyDown,
+    onPointerMove,
+    ...rest
+  } = props
   const root = useListboxRootContext('ListboxItem')
   const elementRef = ref<HTMLElement | null>(null)
   const generatedId = useId()
@@ -95,54 +104,39 @@ export const ListboxItem = defineComponent(function ListboxItem(
     }
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      value: _value,
-      disabled: _disabled,
-      onSelect: _onSelect,
-      id: _id,
-      children,
-      onClick,
-      onKeyDown,
-      onPointerMove,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ selected: isSelected.value })
-        : children
-    const highlighted = isHighlighted.value
-    return createElement(ListboxItemContext.Provider, {
-      value: itemContext,
-      children: (
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          elementRef={elementRef}
-          id={resolvedId.value}
-          role="option"
-          tabIndex={
-            root.focusable.value ? (highlighted ? 0 : -1) : -1
-          }
-          aria-selected={isSelected.value}
-          aria-disabled={disabled.value || undefined}
-          data-disabled={disabled.value ? '' : undefined}
-          data-highlighted={highlighted ? '' : undefined}
-          data-state={isSelected.value ? 'checked' : 'unchecked'}
-          disabled={disabled.value ? true : undefined}
-          onClick={mergeEventHandlers(onClick, handleClick)}
-          onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-          onPointerMove={mergeEventHandlers(
-            onPointerMove,
-            handlePointerMove,
-          )}
-        >
-          {rendered}
-        </Primitive>
-      ),
-    })
-  }
-}, 'ListboxItem')
+  const rendered = computed(() =>
+    typeof children === 'function'
+      ? children({ selected: isSelected.value })
+      : children,
+  )
+
+  return (
+    <ListboxItemContext.Provider value={itemContext}>
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        elementRef={elementRef}
+        id={resolvedId.value}
+        role="option"
+        tabIndex={
+          root.focusable.value ? (isHighlighted.value ? 0 : -1) : -1
+        }
+        aria-selected={isSelected.value}
+        aria-disabled={disabled.value || undefined}
+        data-disabled={disabled.value ? '' : undefined}
+        data-highlighted={isHighlighted.value ? '' : undefined}
+        data-state={isSelected.value ? 'checked' : 'unchecked'}
+        disabled={disabled.value ? true : undefined}
+        onClick={mergeEventHandlers(onClick, handleClick)}
+        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+        onPointerMove={mergeEventHandlers(
+          onPointerMove,
+          handlePointerMove,
+        )}
+      >
+        {rendered.value}
+      </Primitive>
+    </ListboxItemContext.Provider>
+  )
+}

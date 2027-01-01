@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -20,9 +19,15 @@ import {
 
 export interface SliderThumbProps extends PrimitiveProps {}
 
-export const SliderThumb = defineComponent(function SliderThumb(
-  props: SliderThumbProps,
-) {
+export function SliderThumb(props: SliderThumbProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    children,
+    style,
+    onFocus,
+    ...rest
+  } = props
   const context = useSliderRootContext('SliderThumb')
   const elementRef = ref<HTMLElement | null>(null)
   const record: SliderThumbRecord = { elementRef }
@@ -109,60 +114,53 @@ export const SliderThumb = defineComponent(function SliderThumb(
     context.unregisterThumb(record)
   })
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      children,
-      style,
-      onFocus,
-      ...rest
-    } = props
-    const currentValue = value.value
+  const currentValue = computed(() => value.value)
+  const valueText = computed(() => {
     const explicitValueText = props['aria-valuetext']
-    const valueText =
-      explicitValueText ??
-      (currentValue === undefined
+    const current = currentValue.value
+    return explicitValueText ??
+      (current === undefined
         ? undefined
         : context.getValueText?.(
-            currentValue,
+            current,
             Math.max(index.value, 0),
-          ) ?? String(currentValue))
+          ) ?? String(current))
+  })
+  const ariaLabel = computed(() => {
     const explicitLabel = props['aria-label']
     const labelledBy = props['aria-labelledby']
-    const ariaLabel =
-      explicitLabel ??
+    return explicitLabel ??
       (labelledBy === undefined ? label.value : undefined)
+  })
 
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        role="slider"
-        tabIndex={context.disabled.value ? undefined : (props.tabIndex ?? 0)}
-        aria-label={ariaLabel}
-        aria-disabled={context.disabled.value || undefined}
-        aria-valuenow={currentValue}
-        aria-valuemin={context.min.value}
-        aria-valuemax={context.max.value}
-        aria-valuetext={valueText}
-        aria-orientation={context.orientation.value}
-        data-disabled={context.disabled.value ? '' : undefined}
-        data-orientation={context.orientation.value}
-        style={mergeStyle(style, {
-          position: 'absolute',
-          transform: 'var(--reka-slider-thumb-transform)',
-          [info.value.startEdge]: `calc(${percent.value}% + ${thumbInBoundsOffset.value}px)`,
-          display: currentValue === undefined ? 'none' : undefined,
-        })}
-        onFocus={mergeEventHandlers(onFocus, () => {
-          context.setValueIndexToChange(index.value)
-        })}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SliderThumb')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      role="slider"
+      tabIndex={context.disabled.value ? undefined : (props.tabIndex ?? 0)}
+      aria-label={ariaLabel.value}
+      aria-disabled={context.disabled.value || undefined}
+      aria-valuenow={currentValue.value}
+      aria-valuemin={context.min.value}
+      aria-valuemax={context.max.value}
+      aria-valuetext={valueText.value}
+      aria-orientation={context.orientation.value}
+      data-disabled={context.disabled.value ? '' : undefined}
+      data-orientation={context.orientation.value}
+      style={mergeStyle(style, {
+        position: 'absolute',
+        transform: 'var(--reka-slider-thumb-transform)',
+        [info.value.startEdge]: `calc(${percent.value}% + ${thumbInBoundsOffset.value}px)`,
+        display: currentValue.value === undefined ? 'none' : undefined,
+      })}
+      onFocus={mergeEventHandlers(onFocus, () => {
+        context.setValueIndexToChange(index.value)
+      })}
+    >
+      {children}
+    </Primitive>
+  )
+}

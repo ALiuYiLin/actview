@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   useId,
@@ -14,9 +13,15 @@ export interface FieldDescriptionProps extends PrimitiveProps {
   id?: string
 }
 
-export const FieldDescription = defineComponent(function FieldDescription(
-  props: FieldDescriptionProps,
-) {
+export function FieldDescription(props: FieldDescriptionProps) {
+  const {
+    as = 'p',
+    asChild = false,
+    id: _id,
+    children,
+    ...rest
+  } = props
+
   const fieldContext = injectFieldRootContext()
   const generatedId = `reka-field-description-${useId()}`
   const descriptionId = computed(() => props.id ?? generatedId)
@@ -27,24 +32,15 @@ export const FieldDescription = defineComponent(function FieldDescription(
   })
   onBeforeUnmount(() => unregister?.())
 
-  return () => {
-    const {
-      as = 'p',
-      asChild = false,
-      id: _id,
-      children,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        {...fieldContext.dataAttributes.value}
-        id={descriptionId.value}
-        as={as}
-        asChild={asChild}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'FieldDescription')
+  return (
+    <Primitive
+      {...rest}
+      {...fieldContext.dataAttributes.value}
+      id={descriptionId.value}
+      as={as}
+      asChild={asChild}
+    >
+      {children}
+    </Primitive>
+  )
+}

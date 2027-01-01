@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   onBeforeUnmount,
   ref,
 } from 'actview'
@@ -19,9 +19,16 @@ const NAVIGATION_KEYS = new Set([
   'End',
 ])
 
-export const ListboxContent = defineComponent(function ListboxContent(
-  props: ListboxContentProps,
-) {
+export function ListboxContent(props: ListboxContentProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    onMouseDown,
+    onFocus,
+    onKeyDown,
+    ...rest
+  } = props
   const root = useListboxRootContext('ListboxContent')
   const isClickFocus = ref(false)
   let clickFocusTimer: ReturnType<typeof setTimeout> | undefined
@@ -64,34 +71,25 @@ export const ListboxContent = defineComponent(function ListboxContent(
     if (clickFocusTimer) clearTimeout(clickFocusTimer)
   })
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      children,
-      onMouseDown,
-      onFocus,
-      onKeyDown,
-      ...rest
-    } = props
-    const tabIndex =
-      root.focusable.value && !root.highlightedElement.value ? 0 : -1
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        role="listbox"
-        tabIndex={tabIndex}
-        aria-orientation={root.orientation.value}
-        aria-multiselectable={root.multiple.value}
-        data-orientation={root.orientation.value}
-        onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ListboxContent')
+  const tabIndex = computed(() =>
+    root.focusable.value && !root.highlightedElement.value ? 0 : -1,
+  )
+
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      role="listbox"
+      tabIndex={tabIndex.value}
+      aria-orientation={root.orientation.value}
+      aria-multiselectable={root.multiple.value}
+      data-orientation={root.orientation.value}
+      onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+    >
+      {children}
+    </Primitive>
+  )
+}

@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useId,
@@ -32,9 +31,17 @@ export interface FieldErrorProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: FieldErrorScope) => any)
 }
 
-export const FieldError = defineComponent(function FieldError(
-  props: FieldErrorProps,
-) {
+export function FieldError(props: FieldErrorProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    id,
+    match: _match,
+    forceMount = false,
+    children,
+    ...rest
+  } = props
+
   const fieldContext = injectFieldRootContext()
   const errorElement = ref<Element | null>(null)
   const errorId = `reka-field-error-${useId()}`
@@ -102,43 +109,39 @@ export const FieldError = defineComponent(function FieldError(
     errorElement,
   )
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      id,
-      match: _match,
-      forceMount = false,
-      children,
-      ...rest
-    } = props
-    if (!forceMount && !presence.mounted.value) return null
-    const content =
-      children == null
-        ? renderedMessages.value.length > 1
-          ? (
+  const shouldRender = computed(
+    () => forceMount || presence.mounted.value,
+  )
+
+  return (
+    <>
+      {shouldRender.value ? (
+        <Primitive
+          {...rest}
+          {...fieldContext.dataAttributes.value}
+          id={id ?? errorId}
+          elementRef={errorElement}
+          as={as}
+          asChild={asChild}
+          data-state={visible.value ? 'open' : 'closed'}
+        >
+          {children == null ? (
+            renderedMessages.value.length > 1 ? (
               <ul>
                 {renderedMessages.value.map((message) => (
                   <li key={message}>{message}</li>
                 ))}
               </ul>
+            ) : (
+              <>{renderedMessages.value[0] ?? null}</>
             )
-          : <>{renderedMessages.value[0] ?? null}</>
-        : typeof children === 'function'
-          ? children({ errors: renderedMessages.value })
-          : children
-    return (
-      <Primitive
-        {...rest}
-        {...fieldContext.dataAttributes.value}
-        id={id ?? errorId}
-        elementRef={errorElement}
-        as={as}
-        asChild={asChild}
-        data-state={visible.value ? 'open' : 'closed'}
-      >
-        {content}
-      </Primitive>
-    )
-  }
-}, 'FieldError')
+          ) : typeof children === 'function' ? (
+            children({ errors: renderedMessages.value })
+          ) : (
+            children
+          )}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}

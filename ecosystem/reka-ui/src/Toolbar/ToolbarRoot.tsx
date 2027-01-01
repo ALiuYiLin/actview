@@ -1,8 +1,4 @@
-import {
-  computed,
-  defineComponent,
-} from 'actview'
-import { createElement } from '@actview/jsx'
+import { computed } from 'actview'
 import { RovingFocusGroup } from '../internal/rovingFocus'
 import type { PrimitiveProps } from '../internal/primitive'
 import { ToolbarContext } from './context'
@@ -14,26 +10,25 @@ export interface ToolbarRootProps extends PrimitiveProps {
   loop?: boolean
 }
 
-export const ToolbarRoot = defineComponent(function ToolbarRoot(
-  props: ToolbarRootProps,
-) {
+export function ToolbarRoot(props: ToolbarRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    orientation: _orientation,
+    dir: _dir,
+    loop,
+    children,
+    ...rest
+  } = props
+
   const orientation = computed<'horizontal' | 'vertical'>(() =>
     props.orientation === 'vertical' ? 'vertical' : 'horizontal',
   )
   const dir = computed<'ltr' | 'rtl'>(() => props.dir ?? 'ltr')
   const context: ToolbarContextValue = { orientation, dir }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      orientation: _orientation,
-      dir: _dir,
-      loop,
-      children,
-      ...rest
-    } = props
-    const toolbar = (
+  return (
+    <ToolbarContext.Provider value={context}>
       <RovingFocusGroup
         {...rest}
         as={as}
@@ -47,10 +42,6 @@ export const ToolbarRoot = defineComponent(function ToolbarRoot(
       >
         {children}
       </RovingFocusGroup>
-    )
-    return createElement(ToolbarContext.Provider, {
-      value: context,
-      children: toolbar,
-    })
-  }
-}, 'ToolbarRoot')
+    </ToolbarContext.Provider>
+  )
+}

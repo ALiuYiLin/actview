@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import { AlertDialogAction as RekaAlertDialogAction, AlertDialogCancel as RekaAlertDialogCancel, AlertDialogContent as RekaAlertDialogContent, AlertDialogDescription as RekaAlertDialogDescription, AlertDialogOverlay as RekaAlertDialogOverlay, AlertDialogPortal as RekaAlertDialogPortal, AlertDialogRoot, AlertDialogTitle as RekaAlertDialogTitle, AlertDialogTrigger as RekaAlertDialogTrigger } from '@actview/reka-ui/alert-dialog'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

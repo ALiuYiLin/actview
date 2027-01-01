@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component, HTMLAttributes } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction, HTMLAttributes } from '@actview/jsx'
 import { MenubarArrow as RekaMenubarArrow, MenubarCheckboxItem as RekaMenubarCheckboxItem, MenubarContent as RekaMenubarContent, MenubarGroup as RekaMenubarGroup, MenubarItem as RekaMenubarItem, MenubarItemIndicator as RekaMenubarItemIndicator, MenubarLabel as RekaMenubarLabel, MenubarMenu as RekaMenubarMenu, MenubarPortal as RekaMenubarPortal, MenubarRadioGroup as RekaMenubarRadioGroup, MenubarRadioItem as RekaMenubarRadioItem, MenubarRoot as RekaMenubarRoot, MenubarSeparator as RekaMenubarSeparator, MenubarSub as RekaMenubarSub, MenubarSubContent as RekaMenubarSubContent, MenubarSubTrigger as RekaMenubarSubTrigger, MenubarTrigger as RekaMenubarTrigger } from '@actview/reka-ui/menubar'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

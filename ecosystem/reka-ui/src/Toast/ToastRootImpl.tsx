@@ -1,6 +1,5 @@
-import { computed, defineComponent, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'actview'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'actview'
 import type { Ref } from 'actview'
-import { createElement } from '@actview/jsx'
 import { getActiveElement, isBrowser } from '../internal/dom'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -68,9 +67,31 @@ export interface ToastRootImplProps extends PrimitiveProps {
  * Implementation of the toast. `ToastRoot` wraps this in a presence boundary
  * and translates its events into user callbacks.
  */
-export const ToastRootImpl = defineComponent(function ToastRootImpl(
-  props: ToastRootImplProps,
-) {
+export function ToastRootImpl(props: ToastRootImplProps) {
+  const {
+    as = 'li',
+    asChild = false,
+    type: _type,
+    open,
+    duration: _duration,
+    toast,
+    forceMount: _forceMount,
+    elementRef: _elementRef,
+    onRequestClose: _onRequestClose,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onPause: _onPause,
+    onResume: _onResume,
+    onSwipeStart: _onSwipeStart,
+    onSwipeMove: _onSwipeMove,
+    onSwipeCancel: _onSwipeCancel,
+    onSwipeEnd: _onSwipeEnd,
+    onPointerDown: userOnPointerDown,
+    onPointerMove: userOnPointerMove,
+    onPointerUp: userOnPointerUp,
+    style,
+    children,
+    ...rest
+  } = props
   const type = computed<'foreground' | 'background'>(() => props.type ?? 'foreground')
   if (props.type && props.type !== 'foreground' && props.type !== 'background') {
     throw new Error('Invalid prop `type` supplied to `Toast`. Expected `foreground | background`.')
@@ -413,89 +434,63 @@ export const ToastRootImpl = defineComponent(function ToastRootImpl(
     current.addEventListener('click', clickEvent => clickEvent.preventDefault(), { once: true })
   }
 
-  return () => {
-    const {
-      as = 'li',
-      asChild = false,
-      type: _type,
-      open,
-      duration: _duration,
-      toast,
-      forceMount: _forceMount,
-      elementRef: _elementRef,
-      onRequestClose: _onRequestClose,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPause: _onPause,
-      onResume: _onResume,
-      onSwipeStart: _onSwipeStart,
-      onSwipeMove: _onSwipeMove,
-      onSwipeCancel: _onSwipeCancel,
-      onSwipeEnd: _onSwipeEnd,
-      onPointerDown: userOnPointerDown,
-      onPointerMove: userOnPointerMove,
-      onPointerUp: userOnPointerUp,
-      style,
-      children,
-      ...rest
-    } = props
+  const generatedStyle = computed(() => ({
+    ...(providerContext.disableSwipe.value ? undefined : { userSelect: 'none', touchAction: 'none' }),
+    '--reka-toast-index': stack.value.index,
+    '--reka-toast-offset-y': `${stack.value.offsetY}px`,
+    '--reka-toast-height': stackEntry.height ? `${stackEntry.height}px` : undefined,
+  }))
 
-    const renderedChildren = typeof children === 'function'
-      ? children(createSlotProps())
-      : children
-
-    const generatedStyle: Record<string, any> = {
-      ...(providerContext.disableSwipe.value ? undefined : { userSelect: 'none', touchAction: 'none' }),
-      '--reka-toast-index': stack.value.index,
-      '--reka-toast-offset-y': `${stack.value.offsetY}px`,
-      '--reka-toast-height': stackEntry.height ? `${stackEntry.height}px` : undefined,
-    }
-
+  const announceNode = computed(() => {
     const announce = announceTextContent.value
-    const announceNode = announce
-      ? (
-          <ToastAnnounce
-            key={props.toast?.updateKey ?? 0}
-            role="alert"
-            ariaLive={type.value === 'foreground' ? 'assertive' : 'polite'}
-          >
-            {announce.join(' ')}
-          </ToastAnnounce>
-        )
-      : null
+    if (!announce) return null
+    return (
+      <ToastAnnounce
+        key={props.toast?.updateKey ?? 0}
+        role="alert"
+        ariaLive={type.value === 'foreground' ? 'assertive' : 'polite'}
+      >
+        {announce.join(' ')}
+      </ToastAnnounce>
+    )
+  })
 
-    const viewport = providerContext.viewport.value
-    const canRender = Boolean(viewport) || Boolean(positionerContext)
-    const toastNode = canRender
-      ? (
-          <Teleport to={positionerContext ? null : (viewport ?? null)}>
-            <Primitive
-              {...rest}
-              as={as}
-              asChild={asChild}
-              elementRef={rootRef}
-              tabIndex={0}
-              data-state={props.open === true ? 'open' : 'closed'}
-              data-swipe-direction={providerContext.swipeDirection.value}
-              data-status={props.toast?.status}
-              data-expanded={providerContext.expanded.value ? '' : undefined}
-              data-limited={stack.value.limited ? '' : undefined}
-              inert={stack.value.limited ? true : undefined}
-              style={mergeStyle(style, generatedStyle)}
-              onPointerDown={mergeEventHandlers(userOnPointerDown, handlePointerDown)}
-              onPointerMove={mergeEventHandlers(userOnPointerMove, handlePointerMove)}
-              onPointerUp={mergeEventHandlers(userOnPointerUp, handlePointerUp)}
-            >
-              {renderedChildren}
-            </Primitive>
-          </Teleport>
-        )
-      : null
+  const canRender = computed(
+    () => Boolean(providerContext.viewport.value) || Boolean(positionerContext),
+  )
 
-    return createElement(ToastRootContext.Provider, {
-      value: rootContextValue,
-      children: [announceNode, toastNode],
-    })
-  }
-}, 'ToastRootImpl')
+  return (
+    <ToastRootContext.Provider value={rootContextValue}>
+      {announceNode.value}
+      {canRender.value
+        ? (
+            <Teleport to={positionerContext ? null : (providerContext.viewport.value ?? null)}>
+              <Primitive
+                {...rest}
+                as={as}
+                asChild={asChild}
+                elementRef={rootRef}
+                tabIndex={0}
+                data-state={props.open === true ? 'open' : 'closed'}
+                data-swipe-direction={providerContext.swipeDirection.value}
+                data-status={props.toast?.status}
+                data-expanded={providerContext.expanded.value ? '' : undefined}
+                data-limited={stack.value.limited ? '' : undefined}
+                inert={stack.value.limited ? true : undefined}
+                style={mergeStyle(style, generatedStyle.value)}
+                onPointerDown={mergeEventHandlers(userOnPointerDown, handlePointerDown)}
+                onPointerMove={mergeEventHandlers(userOnPointerMove, handlePointerMove)}
+                onPointerUp={mergeEventHandlers(userOnPointerUp, handlePointerUp)}
+              >
+                {typeof children === 'function'
+                  ? children(createSlotProps())
+                  : children}
+              </Primitive>
+            </Teleport>
+          )
+        : null}
+    </ToastRootContext.Provider>
+  )
+}
 
 export default ToastRootImpl

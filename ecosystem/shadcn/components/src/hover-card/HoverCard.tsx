@@ -1,9 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import type { ClassValue, Component } from '@actview/jsx'
+import type { ClassValue, Component, ComponentFunction } from '@actview/jsx'
 import { HoverCardArrow as RekaHoverCardArrow, HoverCardContent as RekaHoverCardContent, HoverCardPortal as RekaHoverCardPortal, HoverCardRoot, HoverCardTrigger as RekaHoverCardTrigger } from '@actview/reka-ui/hover-card'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
+function styled<P extends Record<string, any>>(base: ComponentFunction<P> | Component<P>, slot: string) {
   return defineComponent(function StyledPart(props: P) {
     return () => {
       const { class: className, ...rest } = props as P & { class?: ClassValue }

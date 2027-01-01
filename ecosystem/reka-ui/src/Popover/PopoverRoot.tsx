@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -25,9 +23,7 @@ export interface PopoverRootProps {
   children?: VNodeChildren | ((scope: PopoverRootScope) => any)
 }
 
-export const PopoverRoot = defineComponent(function PopoverRoot(
-  props: PopoverRootProps,
-) {
+export function PopoverRoot(props: PopoverRootProps) {
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -57,19 +53,18 @@ export const PopoverRoot = defineComponent(function PopoverRoot(
     generatedContentId,
   }
 
-  return () => {
-    const content =
-      typeof props.children === 'function'
-        ? props.children({
-            open: open.value,
-            close: () => {
-              open.value = false
-            },
-          })
-        : props.children
-    return createElement(PopoverContext.Provider, {
-      value: context,
-      children: createElement(PopperRoot, { children: content }),
-    })
-  }
-}, 'PopoverRoot')
+  return (
+    <PopoverContext.Provider value={context}>
+      <PopperRoot>
+        {typeof props.children === 'function'
+          ? props.children({
+              open: open.value,
+              close: () => {
+                open.value = false
+              },
+            })
+          : props.children}
+      </PopperRoot>
+    </PopoverContext.Provider>
+  )
+}

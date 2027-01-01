@@ -1,4 +1,4 @@
-import { computed, defineComponent, ref, watch } from 'actview'
+import { computed, ref, watch } from 'actview'
 import { usePresence } from '../internal/presence'
 import { useControllableState } from '../internal/state'
 import { injectToastProviderContext } from './context'
@@ -43,9 +43,17 @@ export interface ToastRootEmits {
   swipeEnd: [event: SwipeEvent]
 }
 
-export const ToastRoot = defineComponent(function ToastRoot(
-  props: ToastRootProps,
-) {
+export function ToastRoot(props: ToastRootProps) {
+  const {
+    defaultOpen: _defaultOpen,
+    onOpenChange: _onOpenChange,
+    forceMount: _forceMount,
+    onSwipeStart,
+    onSwipeMove,
+    onSwipeCancel,
+    onSwipeEnd,
+    ...rest
+  } = props
   const providerContext = injectToastProviderContext('ToastRoot')
 
   const open = useControllableState<boolean>({
@@ -89,71 +97,61 @@ export const ToastRoot = defineComponent(function ToastRoot(
     { immediate: true },
   )
 
-  return () => {
-    if (!presence.mounted.value)
-      return null
-
-    const {
-      defaultOpen: _defaultOpen,
-      onOpenChange: _onOpenChange,
-      forceMount: _forceMount,
-      onSwipeStart,
-      onSwipeMove,
-      onSwipeCancel,
-      onSwipeEnd,
-      ...rest
-    } = props
-
-    return (
-      <ToastRootImpl
-        {...rest}
-        open={isOpen.value}
-        type={resolvedType.value}
-        duration={resolvedDuration.value}
-        elementRef={element}
-        onRequestClose={close}
-        onSwipeStart={(event: SwipeEvent) => {
-          onSwipeStart?.(event)
-          if (!event.defaultPrevented)
-            (event.currentTarget as HTMLElement).setAttribute('data-swipe', 'start')
-        }}
-        onSwipeMove={(event: SwipeEvent) => {
-          onSwipeMove?.(event)
-          if (!event.defaultPrevented) {
-            const { x, y } = event.detail.delta
-            const target = event.currentTarget as HTMLElement
-            target.setAttribute('data-swipe', 'move')
-            target.style.setProperty('--reka-toast-swipe-move-x', `${x}px`)
-            target.style.setProperty('--reka-toast-swipe-move-y', `${y}px`)
-          }
-        }}
-        onSwipeCancel={(event: SwipeEvent) => {
-          onSwipeCancel?.(event)
-          if (!event.defaultPrevented) {
-            const target = event.currentTarget as HTMLElement
-            target.setAttribute('data-swipe', 'cancel')
-            target.style.removeProperty('--reka-toast-swipe-move-x')
-            target.style.removeProperty('--reka-toast-swipe-move-y')
-            target.style.removeProperty('--reka-toast-swipe-end-x')
-            target.style.removeProperty('--reka-toast-swipe-end-y')
-          }
-        }}
-        onSwipeEnd={(event: SwipeEvent) => {
-          onSwipeEnd?.(event)
-          if (!event.defaultPrevented) {
-            const { x, y } = event.detail.delta
-            const target = event.currentTarget as HTMLElement
-            target.setAttribute('data-swipe', 'end')
-            target.style.removeProperty('--reka-toast-swipe-move-x')
-            target.style.removeProperty('--reka-toast-swipe-move-y')
-            target.style.setProperty('--reka-toast-swipe-end-x', `${x}px`)
-            target.style.setProperty('--reka-toast-swipe-end-y', `${y}px`)
-            close()
-          }
-        }}
-      />
-    )
-  }
-}, 'ToastRoot')
+  return (
+    <>
+      {!presence.mounted.value
+        ? null
+        : (
+            <ToastRootImpl
+              {...rest}
+              open={isOpen.value}
+              type={resolvedType.value}
+              duration={resolvedDuration.value}
+              elementRef={element}
+              onRequestClose={close}
+              onSwipeStart={(event: SwipeEvent) => {
+                onSwipeStart?.(event)
+                if (!event.defaultPrevented)
+                  (event.currentTarget as HTMLElement).setAttribute('data-swipe', 'start')
+              }}
+              onSwipeMove={(event: SwipeEvent) => {
+                onSwipeMove?.(event)
+                if (!event.defaultPrevented) {
+                  const { x, y } = event.detail.delta
+                  const target = event.currentTarget as HTMLElement
+                  target.setAttribute('data-swipe', 'move')
+                  target.style.setProperty('--reka-toast-swipe-move-x', `${x}px`)
+                  target.style.setProperty('--reka-toast-swipe-move-y', `${y}px`)
+                }
+              }}
+              onSwipeCancel={(event: SwipeEvent) => {
+                onSwipeCancel?.(event)
+                if (!event.defaultPrevented) {
+                  const target = event.currentTarget as HTMLElement
+                  target.setAttribute('data-swipe', 'cancel')
+                  target.style.removeProperty('--reka-toast-swipe-move-x')
+                  target.style.removeProperty('--reka-toast-swipe-move-y')
+                  target.style.removeProperty('--reka-toast-swipe-end-x')
+                  target.style.removeProperty('--reka-toast-swipe-end-y')
+                }
+              }}
+              onSwipeEnd={(event: SwipeEvent) => {
+                onSwipeEnd?.(event)
+                if (!event.defaultPrevented) {
+                  const { x, y } = event.detail.delta
+                  const target = event.currentTarget as HTMLElement
+                  target.setAttribute('data-swipe', 'end')
+                  target.style.removeProperty('--reka-toast-swipe-move-x')
+                  target.style.removeProperty('--reka-toast-swipe-move-y')
+                  target.style.setProperty('--reka-toast-swipe-end-x', `${x}px`)
+                  target.style.setProperty('--reka-toast-swipe-end-y', `${y}px`)
+                  close()
+                }
+              }}
+            />
+          )}
+    </>
+  )
+}
 
 export default ToastRoot

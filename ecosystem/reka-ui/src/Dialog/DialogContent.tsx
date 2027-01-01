@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -43,9 +42,25 @@ export interface DialogContentProps extends PrimitiveProps {
   onInteractOutside?: (event: PointerEvent | FocusEvent) => void
 }
 
-export const DialogContent = defineComponent(function DialogContent(
-  props: DialogContentProps,
-) {
+export function DialogContent(props: DialogContentProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    forceMount: _forceMount,
+    trapFocus: _trapFocus,
+    disableOutsidePointerEvents: _disableOutsidePointerEvents,
+    onOpenAutoFocus: _onOpenAutoFocus,
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onPointerDownOutside: _onPointerDownOutside,
+    onInteractOutside: _onInteractOutside,
+    role = 'dialog',
+    elementRef: externalElementRef,
+    style,
+    tabIndex,
+    children,
+    ...rest
+  } = props
   const context = useDialogContext('DialogContent')
   const contentElement = ref<HTMLElement | null>(null)
   const resolvedId = computed(() => props.id ?? context.generatedContentId)
@@ -108,6 +123,28 @@ export const DialogContent = defineComponent(function DialogContent(
     contentElement,
     () => handleExitComplete(),
   )
+  const shouldRender = computed(
+    () =>
+      props.forceMount ||
+      !context.unmountOnHide.value ||
+      presence.mounted.value,
+  )
+  const visible = computed(
+    () =>
+      !!props.forceMount ||
+      context.open.value ||
+      presence.leaving.value,
+  )
+  const contentStyle = computed(() => {
+    const modalBlocking =
+      context.modal.value &&
+      (context.open.value || presence.leaving.value) &&
+      (props.disableOutsidePointerEvents ?? true)
+    return mergeStyle(
+      style,
+      modalBlocking ? { pointerEvents: 'auto' } : undefined,
+    )
+  })
 
   function queueAutoFocus(): void {
     nextTick(() => {
@@ -205,64 +242,29 @@ export const DialogContent = defineComponent(function DialogContent(
     { immediate: true, flush: 'post' },
   )
 
-  return () => {
-    const shouldRender =
-      props.forceMount ||
-      !context.unmountOnHide.value ||
-      presence.mounted.value
-    if (!shouldRender) return null
+  void externalElementRef
 
-    const visible =
-      !!props.forceMount ||
-      context.open.value ||
-      presence.leaving.value
-    const {
-      as = 'div',
-      asChild = false,
-      forceMount: _forceMount,
-      trapFocus: _trapFocus,
-      disableOutsidePointerEvents: _disableOutsidePointerEvents,
-      onOpenAutoFocus: _onOpenAutoFocus,
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onInteractOutside: _onInteractOutside,
-      role = 'dialog',
-      elementRef: externalElementRef,
-      style,
-      tabIndex,
-      children,
-      ...rest
-    } = props
-
-    const modalBlocking =
-      context.modal.value &&
-      (context.open.value || presence.leaving.value) &&
-      (props.disableOutsidePointerEvents ?? true)
-    const contentStyle = mergeStyle(
-      style,
-      modalBlocking ? { pointerEvents: 'auto' } : undefined,
-    )
-    void externalElementRef
-
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={contentElement}
-        id={resolvedId.value}
-        role={role}
-        aria-modal={context.modal.value ? true : undefined}
-        aria-labelledby={context.titleId.value}
-        aria-describedby={context.descriptionId.value}
-        data-state={context.open.value ? 'open' : 'closed'}
-        tabIndex={tabIndex ?? -1}
-        hidden={!visible}
-        style={contentStyle}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'DialogContent')
+  return (
+    <>
+      {shouldRender.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          elementRef={contentElement}
+          id={resolvedId.value}
+          role={role}
+          aria-modal={context.modal.value ? true : undefined}
+          aria-labelledby={context.titleId.value}
+          aria-describedby={context.descriptionId.value}
+          data-state={context.open.value ? 'open' : 'closed'}
+          tabIndex={tabIndex ?? -1}
+          hidden={!visible.value}
+          style={contentStyle.value}
+        >
+          {children}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}
