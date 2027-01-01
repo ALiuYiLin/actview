@@ -42,11 +42,43 @@ export default defineConfig({
       ],
       '/components/': [
         {
-          text: '当前组件',
+          text: '浮层与导航',
           items: [
             { text: 'Dialog 对话框', link: '/components/dialog' },
+            { text: 'AlertDialog 警告对话框', link: '/components/alert-dialog' },
+            { text: 'Popover 弹出层', link: '/components/popover' },
+            { text: 'HoverCard 悬停卡片', link: '/components/hover-card' },
+            { text: 'Tooltip 工具提示', link: '/components/tooltip' },
             { text: 'Tabs 标签页', link: '/components/tabs' },
+          ],
+        },
+        {
+          text: '表单与切换',
+          items: [
             { text: 'Checkbox 复选框', link: '/components/checkbox' },
+            { text: 'RadioGroup 单选组', link: '/components/radio-group' },
+            { text: 'ToggleGroup 切换按钮组', link: '/components/toggle-group' },
+            { text: 'Switch 开关', link: '/components/switch' },
+            { text: 'Toggle 切换按钮', link: '/components/toggle' },
+            { text: 'Label 标签', link: '/components/label' },
+          ],
+        },
+        {
+          text: '工具栏与折叠',
+          items: [
+            { text: 'Toolbar 工具栏', link: '/components/toolbar' },
+            { text: 'Accordion 手风琴', link: '/components/accordion' },
+            { text: 'Collapsible 折叠面板', link: '/components/collapsible' },
+          ],
+        },
+        {
+          text: '布局与反馈',
+          items: [
+            { text: 'AspectRatio 宽高比', link: '/components/aspect-ratio' },
+            { text: 'Avatar 头像', link: '/components/avatar' },
+            { text: 'Progress 进度', link: '/components/progress' },
+            { text: 'Separator 分隔线', link: '/components/separator' },
+            { text: 'VisuallyHidden 视觉隐藏', link: '/components/visually-hidden' },
           ],
         },
       ],

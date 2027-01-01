@@ -81,7 +81,7 @@ createApp(Counter).mount('#app')
 
 - **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
 - **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
-- **Reka UI 文档**：[ecosystem/reka-ui/docs](./ecosystem/reka-ui/docs)（Dialog / Tabs / Checkbox，使用 `vitepress-actview` 构建）
+- **Reka UI 文档**：[ecosystem/reka-ui/docs](./ecosystem/reka-ui/docs)（当前 20 个组件族，含 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs/Indicator、CheckboxGroup、RadioGroup、ToggleGroup、Toolbar、Collapsible 与 Accordion，使用 `vitepress-actview` 构建）
 - **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
 
 ## 包结构
@@ -100,7 +100,7 @@ createApp(Counter).mount('#app')
 | `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
 | `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
 | `@actview/lucide` | 官方 Lucide 图标包（图标组件 / LucideProvider / 深导入） |
-| `@actview/reka-ui` | 原生无障碍 UI 组件（P1：Dialog / Tabs / Checkbox，源自 Reka UI） |
+| `@actview/reka-ui` | 原生无障碍 UI 组件（Dialog / AlertDialog / Popover / HoverCard / Tooltip / Tabs / CheckboxGroup / RadioGroup / Toolbar 等，源自 Reka UI） |
 
 ## 开发与贡献
 

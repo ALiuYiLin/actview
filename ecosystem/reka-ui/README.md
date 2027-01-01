@@ -2,7 +2,7 @@
 
 ActView 原生无障碍 UI 基础组件，移植自 [Reka UI](https://github.com/unovue/reka-ui)。
 
-当前版本是 **P1 核心切片（0.1.0）**：包含 Dialog、Tabs、Checkbox 三个组件族的已验证部分，不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
+当前版本 **0.4.0** 包含 P1 核心切片与 Wave 1 批次 1、2、3：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput）。组件不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
 
 ## 安装
 
@@ -10,7 +10,7 @@ ActView 原生无障碍 UI 基础组件，移植自 [Reka UI](https://github.com
 pnpm add @actview/reka-ui actview @actview/jsx
 ```
 
-`actview` 与 `@actview/jsx` 是 peer 依赖。包只提供 ESM 和 TypeScript 声明，不包含 Vue 运行时或 SFC 编译器。
+`actview` 与 `@actview/jsx` 是 peer 依赖。`@floating-ui/dom` 是唯一的运行时依赖，供共享 Popper 使用；包只提供 ESM 和 TypeScript 声明，不包含 Vue 运行时或 SFC 编译器。
 
 ## Dialog
 
@@ -73,6 +73,7 @@ export function DeleteDialog() {
 ```tsx
 import {
   TabsContent,
+  TabsIndicator,
   TabsList,
   TabsRoot,
   TabsTrigger,
@@ -84,6 +85,7 @@ export function SettingsTabs() {
       <TabsList aria-label="Settings">
         <TabsTrigger value="profile">Profile</TabsTrigger>
         <TabsTrigger value="security">Security</TabsTrigger>
+        <TabsIndicator />
       </TabsList>
       <TabsContent value="profile">Profile settings</TabsContent>
       <TabsContent value="security">Security settings</TabsContent>
@@ -92,15 +94,71 @@ export function SettingsTabs() {
 }
 ```
 
-已实现 `TabsRoot`、`TabsList`、`TabsTrigger`、`TabsContent`：
+已实现 `TabsRoot`、`TabsList`、`TabsTrigger`、`TabsContent`、`TabsIndicator`：
 
 - `modelValue` / `defaultValue` / `onUpdateModelValue`，以及 `orientation`、`activationMode`、`dir`、`unmountOnHide`。
 - 水平/垂直方向键、Home/End、默认循环、跳过禁用项、RTL 方向切换。
 - automatic 模式下方向键聚焦即激活；manual 模式下 Enter/Space 或点击激活。
 - 触发器与面板的 ARIA 关联、自定义 `id` 同步、`asChild` 原生元素。
 - 隐藏面板默认只卸载其 children，面板元素本身保留；`unmountOnHide={false}` 时保留 children 但隐藏。
+- `TabsIndicator` 在客户端测量活动触发器，输出 `--reka-tabs-indicator-size` / `thickness` / `position`；SSR 与首次客户端渲染不输出，定位和动画由消费方 CSS 完成。
 
-`TabsIndicator` 不在 P1 范围内。
+## AlertDialog
+
+```tsx
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogRoot,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@actview/reka-ui/alert-dialog'
+```
+
+- 固定模态并复用 Dialog 底座：`role="alertdialog"`、`aria-modal`、焦点陷阱、页面锁与自动图层栈。
+- 初始焦点注册到 `AlertDialogCancel`；Action/Cancel 通过 DialogClose 关闭。
+- 点击遮罩/外部时仍调用 `onPointerDownOutside` / `onInteractOutside`，但默认关闭被强制阻止；Escape 默认关闭，可被 `onEscapeKeyDown` 取消。
+- 标题/描述自动关联；没有 `modal={false}`、focusOutside 自动关闭或缺失标题警告。
+
+## Popover、HoverCard 与 Tooltip
+
+```tsx
+import {
+  PopoverAnchor,
+  PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+} from '@actview/reka-ui/popover'
+import {
+  HoverCardArrow,
+  HoverCardContent,
+  HoverCardPortal,
+  HoverCardRoot,
+  HoverCardTrigger,
+} from '@actview/reka-ui/hover-card'
+import {
+  TooltipArrow,
+  TooltipContent,
+  TooltipPortal,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+} from '@actview/reka-ui/tooltip'
+```
+
+- 三者共享基于 `@floating-ui/dom` 的内部 Popper：`side` / `align` / 偏移 / 碰撞翻转与 shift / `sticky` / Arrow / CSS 变量；不引入 Vue 版本。
+- **Popover**：Trigger、Anchor、Portal、Content、Arrow、Close；自动聚焦第一个可聚焦内容，非模态焦点移出关闭，`modal` 时焦点陷阱与页面锁；`role="dialog"` 与 Trigger 的 `aria-labelledby` 关联；支持 `forceMount` / `unmountOnHide`。
+- **HoverCard**：Root、Trigger、Portal、Content、Arrow；`openDelay` / `closeDelay`、可悬停内容、文本选择保持、`enableTouch`、Escape/外部关闭；不移动焦点，打开时把内容内可聚焦元素设为 `tabindex="-1"`。
+- **Tooltip**：Provider 必需；`delayDuration` / `skipDelayDuration`；焦点立即打开、悬停延迟打开、可悬停内容、`aria-describedby` 与 `role="tooltip"`；`disableClosingTrigger`、`disabled`、`ignoreNonKeyboardFocus`；内容强制挂载通过 `forceMount`。
+- 共享底座为内部实现：FocusScope / DismissableLayer 由 Dialog、Popover、HoverCard、Tooltip 使用；Popper 不公开子路径。Popper 只覆盖核心定位 props，未实现 Reka 的 `sideFlip`、`fallbackAxisSideDirection`、`alignFlip`、`prioritizePosition`、`disableUpdateOnLayoutShift` 与 `memoDependencies`。
+- Popover/HoverCard/Tooltip 的 Content 根节点直接承担定位，不再输出外层 `data-reka-popper-content-wrapper`。模态 Popover 的页面锁在关闭请求时释放，不等待退出动画。
 
 ## Checkbox
 
@@ -123,7 +181,99 @@ export function AcceptTerms() {
 - Space 切换；Enter 不会误触发。原生按钮由浏览器生成 Space 点击，`asChild` 的非按钮元素由组件补键盘处理。
 - `disabled`、`required`、`aria-checked="mixed"`、`data-state`、`asChild` 原生元素；非表单目标的 disabled 会转换为 `aria-disabled`。
 - `name` / `value` 生成视觉隐藏的原生 checkbox 输入，参与表单提交。
-- 结构比较自定义 true/false 值；checkbox group 不在 P1 范围内。
+- 结构比较自定义 true/false 值与组值。
+
+`CheckboxGroupRoot` 管理值数组、父级 `parent` 汇总、`max`、roving focus 与表单序列化：
+
+```tsx
+import {
+  CheckboxGroupRoot,
+  CheckboxRoot,
+} from '@actview/reka-ui/checkbox'
+
+<form>
+  <CheckboxGroupRoot
+    name="tags"
+    defaultValue={['a']}
+    allValues={['a', 'b']}
+  >
+    <CheckboxRoot parent aria-label="All" />
+    <CheckboxRoot value="a" aria-label="A" />
+    <CheckboxRoot value="b" aria-label="B" />
+  </CheckboxGroupRoot>
+</form>
+```
+
+- 父级 `aria-checked` 由 `allValues` 与当前数组计算，可呈现 `mixed`；点击勾选/清除可用值并保留禁用值。
+- `max` 阻止新增但不阻止取消；达到上限的未选中项保持可聚焦，通过 `aria-disabled` 暴露。
+- 组根输出隐藏 text 输入：标量数组使用 `name[index]`，对象数组使用 `name[index][key]`；`required` 且空组时额外输出 required 输入。组内子项不重复生成隐藏输入。
+- 默认 roving focus 的第一个可用项是 tab stop，不随选中状态改变；`rovingFocus={false}` 恢复逐项 Tab。
+
+## RadioGroup、ToggleGroup 与 Toolbar
+
+```tsx
+import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from '@actview/reka-ui/radio-group'
+import { ToggleGroupItem, ToggleGroupRoot } from '@actview/reka-ui/toggle-group'
+import {
+  ToolbarButton,
+  ToolbarLink,
+  ToolbarRoot,
+  ToolbarSeparator,
+  ToolbarToggleGroup,
+  ToolbarToggleItem,
+} from '@actview/reka-ui/toolbar'
+```
+
+- `RadioGroupRoot` / `RadioGroupItem` / `RadioGroupIndicator`：`role="radiogroup"` 与 `role="radio"`、方向键聚焦即选中、Home/End、RTL、默认循环、禁用跳过、`aria-required`、受控状态、退出动画等待的 Indicator 与隐藏表单输入。
+- `ToggleGroupRoot` / `ToggleGroupItem`：single/multiple、再次点击清空 single、`aria-pressed`、`rovingFocus`、`loop`、禁用与隐藏 text 表单输入；`rovingFocus={false}` 时各项保持普通 Tab 顺序。
+- `ToolbarRoot` 始终只暴露一个 tab stop，支持按钮、链接、切换组与分隔线；`loop` 默认关闭。`ToolbarToggleGroup` 关闭自己的 roving，`ToolbarToggleItem` 共享外层 Toolbar 的焦点并复用 ToggleGroup 状态。
+- RadioGroup、ToggleGroup、Toolbar 与 CheckboxGroup 共享内部 RovingFocus。方向键处理、RTL、Home/End/PageUp/PageDown、禁用跳过与初始 tab stop 的基础逻辑一致；各组件再决定方向键是否同时选中（RadioGroup 是，ToggleGroup/Toolbar 否）。
+- Toolbar 是跨族组合入口，会带入被允许的 Separator 与 ToggleGroup 运行时实现；不会引入 Vue 或其它无关组件族。
+
+## Collapsible 与 Accordion
+
+```tsx
+import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from '@actview/reka-ui/collapsible'
+import {
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from '@actview/reka-ui/accordion'
+```
+
+- `CollapsibleRoot` / `CollapsibleTrigger` / `CollapsibleContent`：受控/非受控 open、`aria-expanded` / `aria-controls`、禁用、`unmountOnHide`、`forceMount` 与退出动画等待。
+- `AccordionRoot` / `AccordionItem` / `AccordionHeader` / `AccordionTrigger` / `AccordionContent`：single/multiple、`collapsible`、默认 `h3` 标题、Content `role="region"` 与 `aria-labelledby`、方向键与 Home/End、RTL、禁用跳过、函数 children、退出动画等待。
+- 两者都不输出自动内容高度 CSS 变量，也不提供 `beforematch` / `until-found` 或 `data-nested`；`forceMount` 关闭时保持可见，需消费方按 `data-state` 控制隐藏或动画。
+
+## Toggle 与 Switch
+
+```tsx
+import { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'
+import { Toggle } from '@actview/reka-ui/toggle'
+```
+
+- `Toggle`：`modelValue` / `defaultValue` / `onUpdateModelValue`、`aria-pressed`、`data-state="on|off"`、`asChild`、函数 children 作用域 `{ modelValue, pressed, state, disabled }`。传入 `name` 时渲染仅按下状态提交的原生 checkbox。
+- `SwitchRoot` / `SwitchThumb`：`role="switch"`、`aria-checked`、`data-state="checked|unchecked"`、`trueValue` / `falseValue`、`disabled`、`required`、`onUpdateModelValue`。原生按钮 Enter/Space 与 `asChild` 非按钮键盘路径均已覆盖；`name` / `value` 生成隐藏表单输入。
+
+## 布局与反馈控件
+
+```tsx
+import { AspectRatio } from '@actview/reka-ui/aspect-ratio'
+import { AvatarFallback, AvatarImage, AvatarRoot } from '@actview/reka-ui/avatar'
+import { Label } from '@actview/reka-ui/label'
+import { ProgressIndicator, ProgressRoot } from '@actview/reka-ui/progress'
+import { Separator } from '@actview/reka-ui/separator'
+import { VisuallyHidden, VisuallyHiddenInput } from '@actview/reka-ui/visually-hidden'
+```
+
+- `AspectRatio`：`ratio` 默认 1，通过 padding-bottom 百分比保持比例；函数 children 可获得 `{ aspect }`。
+- `AvatarRoot` / `AvatarImage` / `AvatarFallback`：图片加载状态 `idle | loading | loaded | error`，加载前与失败时显示 Fallback；`delayMs` 延迟 Fallback，`onLoadingStatusChange` 报告状态。
+- `Label`：原生 `<label>`，支持 `for`、`as` / `asChild`；双击只阻止文本选择。
+- `ProgressRoot` / `ProgressIndicator`：`role="progressbar"`、`aria-valuenow` / `aria-valuetext`、`max` 与 `modelValue` 校验、indeterminate/loading/complete 状态。
+- `Separator`：水平/垂直语义分隔线；`decorative` 时仅保留视觉与 `role="none"`。
+- `VisuallyHidden`：`focusable` 仅视觉隐藏，`fully-hidden` 同时移出无障碍树与 Tab 顺序；`VisuallyHiddenInput` 为标量表单值提供隐藏原生输入。
 
 ## 与 Reka UI 的 API 差异
 
@@ -132,9 +282,9 @@ ActView 没有 Vue 的具名插槽、emit、attrs fallthrough 和组件 expose�
 - 默认插槽使用 `children`；Reka 的 scoped slot 使用函数 children。
 - 具名插槽使用显式 render props（后续组件族按需提供）；事件使用回调 props。
 - `asChild` 只支持**单个原生元素**。自定义组件请使用函数 children 显式接收属性，不要依赖 attrs 自动透传。
-- `DialogRoot` 的函数 children 接收 `{ open, close }`，`TabsRoot` 接收 `{ modelValue }`，`CheckboxRoot` 接收 `{ modelValue, state }`。叶子部件（如 `DialogTrigger`）的函数 children 接收应绑定到目标元素的属性对象，包含内部提供的 `ref`。
+- `DialogRoot` 的函数 children 接收 `{ open, close }`，`AlertDialogRoot` 与 `PopoverRoot` 同样提供 `{ open, close }`；`HoverCardRoot` 与 `TooltipRoot` 接收 `{ open }`。`TabsRoot` 接收 `{ modelValue }`，`CheckboxRoot` 接收 `{ modelValue, state }`；`CheckboxGroupRoot`、`RadioGroupRoot`、`ToggleGroupRoot`、`AccordionRoot` 接收各自的根作用域，`RadioGroupItem`、`ToggleGroupItem`、`AccordionItem`、`CollapsibleRoot` 与 `ToolbarToggleItem` 也提供对应作用域。`Toggle`、`SwitchRoot`、`ProgressRoot`、`AspectRatio` 沿用已有作用域。叶子部件（如 `DialogTrigger`）的函数 children 接收应绑定到目标元素的属性对象，包含内部提供的 `ref`。
 - 不承诺 Reka 的组件 ref 形状。需要 DOM 时由函数 children 返回；内部焦点、定位与登记通过 Context 与显式 ref 完成。
-- `onPointerDownOutside` / `onInteractOutside` 接收原生 `PointerEvent`，不是 Vue 的事件包装对象。
+- `onPointerDownOutside` / `onInteractOutside` 接收原生 `PointerEvent` / `FocusEvent`，不是 Vue 的事件包装对象；共享的 `onEscapeKeyDown` / `onOpenAutoFocus` / `onCloseAutoFocus` 也接收原生事件或可取消 `Event`。
 
 ## 构建与验证
 
@@ -158,9 +308,12 @@ pnpm --filter @actview/reka-ui docs:build
 ## 限制
 
 - 仅支持 ActView JSX，不提供 Vue 兼容层。
-- P1 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现。
-- 无样式、无图标、无文档站和演示运行时；消费方负责视觉样式。
+- 当前 0.4.0 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；Menu、Select、Combobox、日期、颜色与虚拟化组件尚未实现。
+- 无样式、无图标；消费方负责视觉样式。独立文档站位于 `ecosystem/reka-ui/docs`。
 - 初始 SSR 标记与 ARIA 关联已覆盖；带自定义部件 `id` 的首次服务端输出可能与客户端校准值不同，涉及自定义 ID 的场景应在水合后确认关联属性。
+- `TabsIndicator` 依赖客户端布局，SSR 与首次客户端渲染不输出；Collapsible / Accordion 不提供自动内容高度 CSS 变量或 `beforematch` / `until-found` 模式；`CheckboxGroupRoot` 不自动创建 `role="group"`。
+- `@floating-ui/dom` 是唯一运行时依赖。共享 Popper 只实现核心定位 props，不包含 `sideFlip`、`fallbackAxisSideDirection`、`alignFlip`、`prioritizePosition`、`disableUpdateOnLayoutShift` 与 `memoDependencies`；定位直接写在 Content 根节点上。
+- Popover / HoverCard / Tooltip 共享内部 FocusScope、DismissableLayer 与 Popper，但这些底座不单独发布子路径。HoverCard 没有 `disabled` / `unmountOnHide`；Tooltip 需要 Provider，离开后的悬停保持使用固定约 150ms 窗口。
 
 ## License
 

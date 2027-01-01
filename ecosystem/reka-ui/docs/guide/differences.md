@@ -31,6 +31,8 @@ description: ActView 版本与 Reka UI 在插槽、事件、asChild、ref、受�
 | `escapeKeyDown` | `onEscapeKeyDown` |
 | `pointerDownOutside` | `onPointerDownOutside` |
 | `interactOutside` | `onInteractOutside` |
+| `loadingStatusChange` | `onLoadingStatusChange` |
+| `update:max` | `onUpdateMax` |
 
 Escape 与指针回调直接收到原生 `KeyboardEvent` / `PointerEvent`，不是 Vue 包装的事件对象。自动焦点回调收到可取消的 `Event`。任一回调调用 `event.preventDefault()` 后，对应的默认行为不会继续。
 
@@ -59,10 +61,29 @@ Escape 与指针回调直接收到原生 `KeyboardEvent` / `PointerEvent`，不�
 | 组件 | 函数 children 参数 |
 | --- | --- |
 | `DialogRoot` | `{ open: boolean; close: () => void }` |
+| `AlertDialogRoot` | `{ open: boolean; close: () => void }` |
+| `PopoverRoot` | `{ open: boolean; close: () => void }` |
+| `HoverCardRoot` | `{ open: boolean }` |
+| `TooltipRoot` | `{ open: boolean }` |
 | `TabsRoot` | `{ modelValue: string \| number \| undefined }` |
 | `CheckboxRoot` | `{ modelValue: TrueValue \| FalseValue \| 'indeterminate' \| null \| undefined; state: boolean \| 'indeterminate' }` |
+| `CheckboxGroupRoot` | `{ modelValue: any[] }` |
+| `RadioGroupRoot` | `{ modelValue: any }` |
+| `RadioGroupItem` | `{ checked: boolean; disabled: boolean; required: boolean }` |
+| `ToggleGroupRoot` | `{ modelValue: any }` |
+| `ToggleGroupItem` | `{ modelValue: boolean; pressed: boolean; state: 'on' \| 'off'; disabled: boolean }` |
+| `ToolbarToggleItem` | 与 `ToggleGroupItem` 相同 |
+| `CollapsibleRoot` | `{ open: boolean }` |
+| `AccordionRoot` | `{ modelValue: string \| string[] \| undefined }` |
+| `AccordionItem` | `{ open: boolean }` |
+| `Toggle` | `{ modelValue: boolean; state: 'on' \| 'off'; pressed: boolean; disabled: boolean }` |
+| `SwitchRoot` | `{ modelValue: TrueValue \| FalseValue \| null \| undefined; checked: boolean }` |
+| `ProgressRoot` | `{ modelValue: number \| null \| undefined }` |
+| `AspectRatio` | `{ aspect: number }` |
 
 `CheckboxRoot` 的 `state` 是布尔值或 `'indeterminate'`；字符串形式 `'checked'` / `'unchecked'` / `'indeterminate'` 用于 DOM 的 `data-state`。
+
+在 `CheckboxGroupRoot` 内，`CheckboxRoot` 的 `modelValue` 作用域跟随组状态（布尔值或 `'indeterminate'`），单项的独立 `modelValue` / `trueValue` / `falseValue` 不再决定选中。`SwitchRoot`、`ProgressRoot`、`AspectRatio` 的作用域见各自的组件页面。
 
 ### 叶子部件：显式属性组合
 
@@ -94,17 +115,41 @@ Escape 与指针回调直接收到原生 `KeyboardEvent` / `PointerEvent`，不�
 
 ## 事件处理优先级
 
-当组件内部处理和消费方回调同时存在时，二者都会运行，但顺序并非所有部件都相同：`TabsTrigger`、`CheckboxRoot` 的 `onClick` / `onKeyDown` 先执行消费方回调，再读取 `event.defaultPrevented` 决定是否切换；`DialogTrigger`、`DialogClose` 的内部打开/关闭处理先执行，之后再调用消费方传入的 `onClick`，因此不能靠这两个部件的点击回调阻止打开或关闭。需要取消行为时，请使用 `DialogContent` 的 `onEscapeKeyDown` / `onPointerDownOutside` / `onInteractOutside`、`DialogRoot` 的受控状态，或 `TabsRoot` / `CheckboxRoot` 的受控值。`asChild` 子节点自己的事件监听器会继续按合并顺序执行。
+当组件内部处理和消费方回调同时存在时，二者都会运行，但顺序与取消语义并不完全相同：
+
+- `TabsTrigger`、`CheckboxRoot`、`Toggle`、`SwitchRoot`、`CollapsibleTrigger`、`AccordionTrigger`、`RadioGroupItem`、`ToggleGroupItem`、`PopoverTrigger`、`ToolbarLink` 与 `ToolbarToggleItem` 的 `onClick` / `onKeyDown` 先执行消费方回调，再读取 `event.defaultPrevented` 决定是否切换或移动。
+- `DialogTrigger`、`DialogClose` 以及包装它们的 `AlertDialogTrigger`、`AlertDialogAction`、`AlertDialogCancel`、`PopoverClose` 会先执行内部打开/关闭，再调用消费方 `onClick`；不能靠这些部件的点击回调取消行为。请使用对应 Root 的受控值。
+- `PopoverContent`、`HoverCardContent`、`TooltipContent` 的 `onEscapeKeyDown` / `onPointerDownOutside` 默认关闭可以被 `event.preventDefault()` 取消；`PopoverContent` 的 `onOpenAutoFocus` / `onCloseAutoFocus` 也可以取消自动焦点。`AlertDialogContent` 仍会调用外部交互回调，但随后强制阻止外部关闭。
+- `HoverCardTrigger` 与 `TooltipTrigger` 会合并消费方指针/焦点处理器，但内部打开与关闭逻辑不读取 `event.defaultPrevented`；要拒绝打开或关闭，请使用 Root 的受控值或 `disabled`。
+
+`asChild` 子节点自己的事件监听器会继续按合并顺序执行。
 
 ## 当前行为差异与缺口
 
-当前 P1 只覆盖已实现的部分，不能把它当作 Reka UI 的完整替代：
+当前 0.4.0 只覆盖已实现的部分，不能把它当作 Reka UI 的完整替代：
 
-- **未提供** `TabsIndicator`、`CheckboxGroupRoot`、AlertDialog 以及日期、颜色、虚拟化等组件族。
+RadioGroup、ToggleGroup、Toolbar 与 CheckboxGroup 已共享同一个内部 RovingFocus 实现；Tabs 仍使用自身已经覆盖测试的 roving tabindex 实现。Dialog 与 Popover 共享内部 FocusScope / DismissableLayer 焦点和层叠逻辑；Popover、HoverCard、Tooltip 共享基于 `@floating-ui/dom` 的 Popper 定位。`@floating-ui/dom` 是唯一新增运行时依赖，仍不依赖任何 Vue 生态包。
+
+- **未提供** Menu、Select、Combobox、DatePicker、ColorPicker 以及虚拟化等后续 Wave 组件族。
 - Dialog 当前**不提供** `onFocusOutside` 与 focusOutside 自动关闭。非模态 Dialog 支持 Escape、外部 pointerdown 与受控关闭。
 - Dialog 当前不输出 Reka 的嵌套对话框 CSS 变量（`--nested-dialogs`）和 `data-nested-dialog-open` 属性；嵌套行为本身支持，但消费方需要自行根据状态样式化。
 - 省略 `DialogTitle` / `DialogDescription` 时不会产生 Reka 那样的开发期警告；请始终提供标题，并为其 ARIA 关联提供可解析的元素。
-- Checkbox 当前不实现 `parent`、`allValues`、`max`、RovingFocus 等 Group 语义。
+- **共享底座为内部实现**：FocusScope、DismissableLayer 与 Popper 以内部 composable / 组件形式存在，不单独发布子路径；FocusScope 的 Tab/焦点陷阱由 Dialog 与 Popover 共用，DismissableLayer 的 Escape/外部交互/layer stack 由 Dialog、Popover、HoverCard、Tooltip 共用。AlertDialog 通过 Dialog 间接使用同一底座。
+- **Popper 是核心子集**：未实现 Reka 的 `sideFlip`、`fallbackAxisSideDirection`、`alignFlip`、`prioritizePosition`、`disableUpdateOnLayoutShift` 与 `memoDependencies`；隐藏箭头仅通过 `hideShiftedArrow` 控制。PopperContent 不再有单独外层 `data-reka-popper-content-wrapper`，定位与 CSS 变量直接落在 Content 根节点上。
+- **Popover**：非模态时焦点移出会关闭；模态时 FocusScope 阻止焦点离开并锁定页面。模态锁、`aria-hidden` 与滚动锁按关闭请求立即释放，不等待退出动画结束。点击 Trigger 不触发外部关闭回调；`forceMount` 关闭时仍显示 Content。
+- **AlertDialog**：固定模态；外部 pointerdown/interact 回调仍会触发但随后强制阻止关闭；Escape 仍会关闭，除非在 `onEscapeKeyDown` 中取消。初始焦点依赖 `AlertDialogCancel` 注册；没有 Cancel 时不会自动选择其它控件。
+- **HoverCard**：没有 `disabled`、`unmountOnHide`、关闭按钮或自动 ARIA 角色/关联；打开时只把内容内可聚焦元素的 `tabindex` 设为 `-1`，不会移动或陷阱焦点，且不恢复原 `tabindex`。焦点移出默认被阻止；指针从触发器移到内容使用 `closeDelay` 作为保持窗口，不是完整几何 grace-area。滚动触发器容器会关闭卡片。
+- **Tooltip**：必须包在 Provider 中；`role="tooltip"` 放在可见 Content 上而不是 Reka 的隐藏描述节点，但 Trigger 的 `aria-describedby` 语义一致。离开 Trigger/Content 后的悬停保持为固定约 150ms 窗口；Provider 的跳过延迟是简单状态窗口，不是完整 Tooltip 组管理器。`Provider.content` 只应用 Popper 定位 props，事件、强制挂载与样式请传给单个 Content。
+- **浮层动画**：Popover/HoverCard/Tooltip 的 Content 会在退出动画结束后卸载（forceMount 或保留挂载时按 `data-state` 控制）；Popper 的定位坐标在客户端计算，初始 SSR 仅输出内容结构与逻辑方向，不输出最终屏幕位置。
+- `Collapsible` 与 `Accordion` 不输出 Reka 的内容高度/宽度 CSS 变量，也不提供 `beforematch` 查找展开、`until-found` 隐藏、`data-nested` 嵌套标记或 Field 集成；`forceMount` 关闭时保持可见，需消费方按 `data-state` 控制隐藏或动画。
+- `CheckboxGroupRoot` 不自动添加 `role="group"`，也没有默认子项渲染封装；子项需要显式 `CheckboxRoot`。父级汇总依赖显式 `allValues`，且组内单项的本地值/回调不参与组状态。隐藏字段使用 `name[index]` / `name[index][key]` 的 text 输入。`max` 阻止新增但不阻止取消；达到上限的未选中项保持可聚焦，只设置 `aria-disabled`。
+- `RadioGroupRoot` 的表单输入使用隐藏 text 输入而不是多项原生 radio；不导出独立 `Radio`。`RadioGroupIndicator` 不负责点击或可访问名称。
+- `Toggle` 仍是独立双态按钮；组级单选/多选请使用 `ToggleGroupRoot`。`SwitchRoot` 当前使用 `Object.is` 判断自定义 true/false 值。
+- `ToggleGroup` 的 `rovingFocus={false}` 会让所有项保持普通 Tab 顺序并失去方向键导航；在 Toolbar 中必须使用 `ToolbarToggleGroup` + `ToolbarToggleItem` 才能共享 roving。
+- `Toolbar` 是跨族组合入口，导入它会带入被允许的 `Separator` 与 `ToggleGroup` 实现；它始终启用 roving，没有 Reka 的溢出菜单或折叠项。
+- `TabsIndicator` 只在客户端测量布局并输出 CSS 变量，不提供内置位置/动画；在 SSR 与首次客户端渲染不输出。Tabs 仍使用自身的 roving tabindex 实现，未迁移到共享 RovingFocus。
+- `VisuallyHiddenInput` 仍是标量表单辅助件；Group 组件的数组/对象序列化由各自内部实现，不复用该公开部件。
+- `Dialog`、`Tabs`、`Checkbox` 从 P1 起已有完整测试；批次 1、2、3 已增加单元、SSR 与浏览器回归。浏览器测试覆盖 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs、Checkbox、Toggle、Switch、Avatar、Collapsible、Accordion、RadioGroup、ToggleGroup、Toolbar、CheckboxGroup 与 TabsIndicator 的键盘/测量/定位行为；其余布局基础件以单元与 SSR 为主。
 - 仅提供 ESM 与 `.d.ts`，不提供 CJS、Nuxt 模块、resolver、namespaced/Vapor 入口。
 - 不提供与 Reka 相同的组件 ref 实例形状；事件回调也不是 Vue 的合成事件包装。
 

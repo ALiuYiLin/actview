@@ -1,0 +1,78 @@
+.rv-checkbox-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rv-checkbox-legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rv-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.rv-checkbox-group-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rv-checkbox {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.rv-checkbox:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.rv-checkbox[data-state='checked'],
+.rv-checkbox[data-state='indeterminate'] {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+}
+
+.rv-checkbox:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 2px;
+}
+
+.rv-checkbox[aria-disabled='true'],
+.rv-checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rv-checkbox-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.rv-checkbox-label {
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  cursor: pointer;
+}
