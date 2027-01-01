@@ -1,6 +1,6 @@
 import '../styles/components/VPTeamMembers.scoped.css';
 import { computed } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPTeamMembersItem } from './VPTeamMembersItem';
 export interface VPTeamMembersProps {
   size?: 'small' | 'medium';

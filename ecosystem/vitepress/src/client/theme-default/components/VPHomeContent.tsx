@@ -1,6 +1,6 @@
 import '../styles/components/VPHomeContent.scoped.css';
 import { onBeforeUnmount, ref } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 
 /** 手写 useWindowSize（替代 @vueuse/core，仅关注宽度） */
 function useWindowWidth() {

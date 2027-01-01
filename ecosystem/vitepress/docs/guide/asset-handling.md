@@ -49,7 +49,7 @@ description: 了解如何在 VitePress 中引用和处理静态资源，如图�
 但是如果你正在编写一个主题组件，它动态地链接到资源，例如一个图片，它的 `src` 基于主题配置：
 
 ```tsx [.vitepress/theme/SomeLogo.tsx]
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 export function SomeLogo() {
   const { theme } = useData()
@@ -60,7 +60,7 @@ export function SomeLogo() {
 在这种情况下，建议使用 VitePress 提供的 [`withBase` helper](../reference/runtime-api#withbase) 来包含路径：
 
 ```tsx [.vitepress/theme/SomeLogo.tsx]
-import { withBase, useData } from '@actview/vitepress'
+import { withBase, useData } from 'vitepress-actview'
 
 export function SomeLogo() {
   const { theme } = useData()

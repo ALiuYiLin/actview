@@ -1,6 +1,6 @@
 import '../styles/components/VPSidebarItem.scoped.css';
 import { computed, onMounted, ref, watch } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { useSidebarItemControl } from '../composables/sidebar';
 import { decode } from '../support/sidebar';
 import { VPLink } from './VPLink';

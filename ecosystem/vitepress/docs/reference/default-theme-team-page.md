@@ -3,7 +3,7 @@ description: 使用 ActView VitePress 内置的团队组件创建包含成员资
 ---
 
 <script>
-import { VPTeamMembers } from '@actview/vitepress/theme'
+import { VPTeamMembers } from 'vitepress-actview/theme'
 
 const members = [
   {
@@ -37,11 +37,11 @@ ActView 版没有 `<template #slot>`:Vue 的具名插槽对应**同名 camelCase
 
 ## 在页面中显示团队成员 {#show-team-members-in-a-page}
 
-你可以在任何页面上使用从 `@actview/vitepress/theme` 暴露出的公共组件 `<VPTeamMembers>` 显示团队成员。
+你可以在任何页面上使用从 `vitepress-actview/theme` 暴露出的公共组件 `<VPTeamMembers>` 显示团队成员。
 
 ```md
 <script>
-import { VPTeamMembers } from '@actview/vitepress/theme'
+import { VPTeamMembers } from 'vitepress-actview/theme'
 
 const members = [
   {
@@ -89,7 +89,7 @@ import {
   VPTeamPage,
   VPTeamPageTitle,
   VPTeamMembers
-} from '@actview/vitepress/theme'
+} from 'vitepress-actview/theme'
 
 const members = [
   {
@@ -136,7 +136,7 @@ import {
   VPTeamPageTitle,
   VPTeamMembers,
   VPTeamPageSection
-} from '@actview/vitepress/theme'
+} from 'vitepress-actview/theme'
 
 const coreMembers = [...]
 const partners = [...]

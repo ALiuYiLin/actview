@@ -5,8 +5,8 @@ outline: deep
 
 <script setup>
 import { ref } from 'actview'
-import { useData } from '@actview/vitepress'
-import { VPBadge } from '@actview/vitepress/theme'
+import { useData } from 'vitepress-actview'
+import { VPBadge } from 'vitepress-actview/theme'
 import Counter from '../.vitepress/components/Counter'
 
 const count = ref(0)
@@ -118,11 +118,11 @@ warning，不会生成未定义引用。普通小写 HTML 仍按 HTML 处理。
 
 ### 使用默认主题组件 {#theme-components}
 
-默认主题导出的组件需要显式导入，例如从 `@actview/vitepress/theme` 导入 `VPBadge`：
+默认主题导出的组件需要显式导入，例如从 `vitepress-actview/theme` 导入 `VPBadge`：
 
 ```md
 <script setup>
-import { VPBadge } from '@actview/vitepress/theme'
+import { VPBadge } from 'vitepress-actview/theme'
 </script>
 
 <VPBadge type="tip" text="new" />
@@ -135,11 +135,11 @@ import { VPBadge } from '@actview/vitepress/theme'
 
 ## 读取页面数据：`useData` {#using-data}
 
-`useData` 从 `@actview/vitepress` 导入，返回 `page`、`frontmatter`、`site`、`theme` 等 ref：
+`useData` 从 `vitepress-actview` 导入，返回 `page`、`frontmatter`、`site`、`theme` 等 ref：
 
 ```md
 <script setup>
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 const { page } = useData()
 </script>

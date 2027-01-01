@@ -25,7 +25,7 @@ pnpm add -D @actview/vitepress-plugin-markmap
 
 ```ts
 // .vitepress/config.ts
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
 
 export default defineConfig({
@@ -41,8 +41,8 @@ export default defineConfig({
 
 ```ts
 // .vitepress/theme/index.ts
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import '@actview/vitepress-plugin-markmap/style.css'
 
 const theme: Theme = {

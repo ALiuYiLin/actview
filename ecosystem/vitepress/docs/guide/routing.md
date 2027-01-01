@@ -329,7 +329,7 @@ export default {
 
 ```md
 <script>
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 const { params } = useData()
 </script>

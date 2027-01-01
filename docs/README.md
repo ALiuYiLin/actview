@@ -1,6 +1,6 @@
 # ActView 官方文档
 
-ActView 框架的官方文档站点。站点使用仓库内的 **`@actview/vitepress`** 构建，并使用 `@actview/vitepress-plugins` 中的实时示例、Mermaid 与 Markmap 插件。
+ActView 框架的官方文档站点。站点使用仓库内的 **`vitepress-actview`** 构建，并使用 `@actview/vitepress-plugins` 中的实时示例、Mermaid 与 Markmap 插件。
 
 ## 本地开发
 
@@ -11,7 +11,7 @@ pnpm install
 pnpm docs:dev
 ```
 
-`docs:dev` 会先构建 `@actview/vitepress` 的 Node 层，再启动开发服务器。生成静态站点和预览产物：
+`docs:dev` 会先构建 `vitepress-actview` 的 Node 层，再启动开发服务器。生成静态站点和预览产物：
 
 ```bash
 pnpm docs:build

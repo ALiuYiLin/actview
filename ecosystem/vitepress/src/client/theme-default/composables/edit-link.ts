@@ -1,5 +1,5 @@
 import { computed } from 'actview'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { useData } from './data'
 
 export function useEditLink(): Ref<{ url: string; text: string }> {

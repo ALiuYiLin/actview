@@ -79,6 +79,7 @@ const html = await renderToStringAsync(<AsyncPage />)
 | 根节点属性继承 | 与客户端使用相同的默认白名单 `class`、`style`、`data-v-*`，合并到组件的唯一根节点；多根节点不自动透传 |
 | 属性与样式 | `class` / `className`、`style` 对象 / 字符串的归一化与客户端一致；布尔属性与 void 元素（`input`、`br`、`img` 等）的序列化与客户端 `setProp` 语义对齐 |
 | 特殊节点 | Fragment 拼接子节点；`null` / `false` / 布尔值等空子节点跳过 |
+| 相邻文本节点 | 同一 DOM 父级下相邻文本之间输出内部注释分隔符（`<!-- -->`），hydration 时识别并移除，保证服务端文本节点与客户端文本 VNode 一一对应 |
 
 例如：
 

@@ -86,7 +86,7 @@ createApp(Counter).mount('#app')
 
 ## 文档
 
-- **框架文档**：[docs/](./docs)（仓库内文档站，基于 `@actview/vitepress` 构建）
+- **框架文档**：[docs/](./docs)（仓库内文档站，基于 `vitepress-actview` 构建）
 - **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
 - **快速创建项目**：[ecosystem/cli/README.md](./ecosystem/cli/README.md)
 - **Reka UI 文档**：[ecosystem/reka-ui/docs](./ecosystem/reka-ui/docs)（当前 33 个组件族，含浮层、菜单、选择/输入、滚动与 Toast，使用 `vitepress-actview` 构建）

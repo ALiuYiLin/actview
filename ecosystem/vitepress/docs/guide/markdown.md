@@ -278,7 +278,7 @@ export default defineConfig({
 除了内置容器，还可以通过 `customContainers` 注册新容器：
 
 ```ts [.vitepress/config.ts]
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   markdown: {
@@ -391,7 +391,7 @@ Wraps in a `<div class="vp-raw">`
 - 创建 `docs/postcss.config.mjs` 文件并将以下内容添加到其中：
 
   ```js
-  import { postcssIsolateStyles } from '@actview/vitepress'
+  import { postcssIsolateStyles } from 'vitepress-actview'
 
   export default {
     plugins: [postcssIsolateStyles()]
@@ -819,7 +819,7 @@ const line4 = 'This is line 4'
 ::: code-group
 
 ```js [config.js]
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   title: 'My Site'
@@ -827,7 +827,7 @@ export default defineConfig({
 ```
 
 ```ts [config.ts]
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   title: 'My Site'
@@ -842,7 +842,7 @@ export default defineConfig({
 ::: code-group
 
 ```js [config.js]
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   title: 'My Site'
@@ -850,7 +850,7 @@ export default defineConfig({
 ```
 
 ```ts [config.ts]
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   title: 'My Site'
@@ -1035,7 +1035,7 @@ export default {
 本实现使用 [markdown-it](https://github.com/markdown-it/markdown-it) 作为 Markdown 渲染器。上面提到的很多扩展功能都是通过自定义插件实现的。可以使用 `.vitepress/config.ts` 中的 `markdown` 选项来进一步自定义 `markdown-it` 实例。
 
 ```js
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import markdownItFoo from 'markdown-it-foo'
 
 export default defineConfig({

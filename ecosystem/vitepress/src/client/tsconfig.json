@@ -8,8 +8,8 @@
     "jsxImportSource": "@actview/jsx",
     "types": ["vite/client", "@10coding/jsx-scoped/client", "@types/node"],
     "paths": {
-      "@actview/vitepress": ["./index.ts"],
-      "@actview/vitepress/theme": ["./theme-default/index.ts"]
+      "vitepress-actview": ["./index.ts"],
+      "vitepress-actview/theme": ["./theme-default/index.ts"]
     }
   },
   "include": ["."]

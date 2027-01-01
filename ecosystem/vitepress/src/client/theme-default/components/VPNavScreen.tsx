@@ -1,6 +1,6 @@
 import '../styles/components/VPNavScreen.scoped.css';
 import { ref, watch } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 import { VPNavScreenAppearance } from './VPNavScreenAppearance';
 import { VPNavScreenMenu } from './VPNavScreenMenu';
 import { VPNavScreenSocialLinks } from './VPNavScreenSocialLinks';

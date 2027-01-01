@@ -1,6 +1,6 @@
 import '../styles/components/VPSidebar.scoped.css';
 import { onBeforeUnmount, ref, watch } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 import { useLayout } from '../composables/layout';
 import { VPSidebarGroup } from './VPSidebarGroup';
 

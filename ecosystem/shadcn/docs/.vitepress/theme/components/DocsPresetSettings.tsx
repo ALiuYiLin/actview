@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'actview'
-import { inBrowser, useData } from '@actview/vitepress'
+import { inBrowser, useData } from 'vitepress-actview'
 import {
   Check,
   Copy,

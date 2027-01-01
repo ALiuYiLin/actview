@@ -1,6 +1,6 @@
 import '../styles/components/VPSkipLink.scoped.css';
 import { ref, watch } from 'actview';
-import { useRoute } from '@actview/vitepress';
+import { useRoute } from 'vitepress-actview';
 import { useData } from '../composables/data';
 export function VPSkipLink() {
   const {

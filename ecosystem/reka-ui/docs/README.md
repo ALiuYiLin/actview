@@ -1,6 +1,6 @@
 # @actview/reka-ui 文档
 
-本目录是 `@actview/reka-ui` 的独立文档站，使用仓库内的 **`@actview/vitepress`** 与 `vitepress-actview` CLI 构建，并使用 `@actview/vitepress-plugin-demo` 运行实时 JSX 示例。
+本目录是 `@actview/reka-ui` 的独立文档站，使用仓库内的 **`vitepress-actview`** 与 `vitepress-actview` CLI 构建，并使用 `@actview/vitepress-plugin-demo` 运行实时 JSX 示例。
 
 ## 本地开发
 
@@ -21,7 +21,7 @@ pnpm --filter @actview/reka-ui docs:preview
 pnpm --filter @actview/reka-ui docs:typecheck
 ```
 
-这些脚本会先构建 `@actview/vitepress` 的 Node 层，再进入 `docs` 目录执行 `vitepress-actview dev|build|preview .`。
+这些脚本会先构建 `vitepress-actview` 的 Node 层，再进入 `docs` 目录执行 `vitepress-actview dev|build|preview .`。
 
 ## 目录结构
 

@@ -1,4 +1,4 @@
-import type { DefaultTheme } from '@actview/vitepress/theme'
+import type { DefaultTheme } from 'vitepress-actview/theme'
 import { isActive } from '../../shared'
 import { ensureStartingSlash } from './utils'
 

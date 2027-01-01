@@ -4,7 +4,7 @@ description: ActView VitePress 提供的客户端运行时 API，包括 useData�
 
 # 运行时 API {#runtime-api}
 
-运行时 API 统一从 `@actview/vitepress` 导入，可用于自定义主题组件，也可以在 Markdown
+运行时 API 统一从 `vitepress-actview` 导入，可用于自定义主题组件，也可以在 Markdown
 页面的 `<script>` 中使用。
 
 ## `useData` {#usedata}
@@ -33,7 +33,7 @@ interface VitePressData<T = any> {
 主题组件中的用法：
 
 ```tsx
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 export function SomeWidget() {
   const { theme } = useData()
@@ -45,7 +45,7 @@ Markdown 页面中的用法：
 
 ```md
 <script setup>
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 const { page, params, frontmatter } = useData()
 </script>
@@ -107,7 +107,7 @@ if (inBrowser) {
 渲染当前页面的 Markdown 内容，适合在自定义主题布局中使用：
 
 ```tsx
-import { Content } from '@actview/vitepress'
+import { Content } from 'vitepress-actview'
 
 export default function Layout() {
   return (
@@ -124,7 +124,7 @@ export default function Layout() {
 只在客户端挂载后渲染其 `children`，用于依赖浏览器 API 的组件：
 
 ```tsx
-import { ClientOnly } from '@actview/vitepress'
+import { ClientOnly } from 'vitepress-actview'
 
 export function Demo() {
   return (
@@ -139,7 +139,7 @@ export function Demo() {
 
 ```md
 <script setup>
-import { ClientOnly } from '@actview/vitepress'
+import { ClientOnly } from 'vitepress-actview'
 </script>
 
 <ClientOnly>
@@ -153,7 +153,7 @@ import { ClientOnly } from '@actview/vitepress'
 `args`：
 
 ```ts
-import { defineClientComponent } from '@actview/vitepress'
+import { defineClientComponent } from 'vitepress-actview'
 
 const ClientComp = defineClientComponent(() => import('./ClientComp.tsx'))
 ```
@@ -163,7 +163,7 @@ const ClientComp = defineClientComponent(() => import('./ClientComp.tsx'))
 注册内容更新后的回调，适合主题中的客户端逻辑：
 
 ```ts
-import { onContentUpdated } from '@actview/vitepress'
+import { onContentUpdated } from 'vitepress-actview'
 
 onContentUpdated(() => {
   // 页面内容更新后执行
@@ -172,10 +172,10 @@ onContentUpdated(() => {
 
 ## `<Teleport>` {#teleport}
 
-`@actview/vitepress` 重新导出 ActView 的 `Teleport`，用于把内容渲染到指定 DOM 位置：
+`vitepress-actview` 重新导出 ActView 的 `Teleport`，用于把内容渲染到指定 DOM 位置：
 
 ```tsx
-import { Teleport } from '@actview/vitepress'
+import { Teleport } from 'vitepress-actview'
 
 <Teleport to="#modal">
   <div class="modal">...</div>

@@ -1,6 +1,6 @@
 import '../styles/components/VPFlyout.scoped.css';
 import { ref } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { useFlyout } from '../composables/flyout';
 import { VPMenu } from './VPMenu';
 export interface VPFlyoutProps {

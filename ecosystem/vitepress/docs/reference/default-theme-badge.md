@@ -3,7 +3,7 @@ description: 使用 VPBadge 组件为 ActView VitePress 文档的标题添加状
 ---
 
 <script setup>
-import { VPBadge } from '@actview/vitepress/theme'
+import { VPBadge } from 'vitepress-actview/theme'
 </script>
 
 # 徽标 {#badge}
@@ -16,7 +16,7 @@ ActView VitePress 没有全局组件自动注册，需要从主题显式导入 `
 
 ```md
 <script setup>
-import { VPBadge } from '@actview/vitepress/theme'
+import { VPBadge } from 'vitepress-actview/theme'
 </script>
 
 ### Title <VPBadge type="info" text="default" />

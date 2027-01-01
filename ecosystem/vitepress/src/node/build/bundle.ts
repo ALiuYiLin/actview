@@ -92,7 +92,7 @@ export async function bundle(
       pageCompiler
     ),
     ssr: {
-      noExternal: ['@actview/vitepress', 'actview', /^@actview\//, '@docsearch/css']
+      noExternal: ['vitepress-actview', 'actview', /^@actview\//, '@docsearch/css']
     },
     build: {
       ...options,

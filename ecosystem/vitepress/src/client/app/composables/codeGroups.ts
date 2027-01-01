@@ -1,4 +1,4 @@
-import { inBrowser, onContentUpdated } from '@actview/vitepress'
+import { inBrowser, onContentUpdated } from 'vitepress-actview'
 
 export function useCodeGroups() {
   if (import.meta.env.DEV) {

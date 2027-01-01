@@ -1,6 +1,6 @@
 import '../styles/components/VPNav.scoped.css';
 import { computed, watchEffect } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 import { useData } from '../composables/data';
 import { useNav } from '../composables/nav';
 import { VPNavBar } from './VPNavBar';

@@ -1,6 +1,6 @@
 import siteData from '@siteData'
 import { computed, readonly, ref, shallowReactive, watch } from 'actview'
-import type { InjectionKey } from '@actview/vitepress'
+import type { InjectionKey } from 'vitepress-actview'
 import {
   APPEARANCE_KEY,
   createTitle,

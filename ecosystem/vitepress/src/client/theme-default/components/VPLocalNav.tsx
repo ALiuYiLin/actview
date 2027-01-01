@@ -1,6 +1,6 @@
 import '../styles/components/VPLocalNav.scoped.css';
 import { onBeforeUnmount, onMounted, ref } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 import { useData } from '../composables/data';
 import { useLayout } from '../composables/layout';
 import { VPLocalNavOutlineDropdown } from './VPLocalNavOutlineDropdown';

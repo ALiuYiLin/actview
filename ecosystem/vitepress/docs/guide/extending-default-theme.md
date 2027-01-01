@@ -21,7 +21,7 @@ description: 通过自定义 CSS、主题组件和 Layout 具名 props 来扩展
 默认主题的样式以 CSS 变量为主。在主题入口导入自定义 CSS 并覆盖变量即可：
 
 ```ts [.vitepress/theme/index.ts]
-import DefaultTheme from '@actview/vitepress/theme'
+import DefaultTheme from 'vitepress-actview/theme'
 import './custom.css'
 
 export default DefaultTheme
@@ -41,10 +41,10 @@ export default DefaultTheme
 ## 使用自定义字体 {#using-different-fonts}
 
 默认主题使用 Inter，并打包进产物。如果不想打包 Inter，可以从
-`@actview/vitepress/theme-without-fonts` 导入主题：
+`vitepress-actview/theme-without-fonts` 导入主题：
 
 ```ts [.vitepress/theme/index.ts]
-import Theme from '@actview/vitepress/theme-without-fonts'
+import Theme from 'vitepress-actview/theme-without-fonts'
 import './my-fonts.css'
 
 export default Theme
@@ -58,7 +58,7 @@ export default Theme
 }
 ```
 
-如果使用团队页等默认主题组件，也请从 `@actview/vitepress/theme-without-fonts` 导入它们。
+如果使用团队页等默认主题组件，也请从 `vitepress-actview/theme-without-fonts` 导入它们。
 
 本地 `@font-face` 文件会作为资源放进 `.vitepress/dist/assets`（带哈希文件名）。需要预加载时，
 使用 [`transformHead`](../reference/site-config#transformhead) 构建钩子：
@@ -91,14 +91,14 @@ export default {
 
 ```md
 <script setup>
-import { VPBadge } from '@actview/vitepress/theme'
+import { VPBadge } from 'vitepress-actview/theme'
 </script>
 
 <VPBadge type="tip" text="new" />
 ```
 
 默认主题导出的 `VPBadge`、`VPButton`、`VPTeamMembers` 等组件都可以通过
-`@actview/vitepress/theme` 显式导入。详情见[在 Markdown 中使用 ActView](./using-actview)。
+`vitepress-actview/theme` 显式导入。详情见[在 Markdown 中使用 ActView](./using-actview)。
 
 ## Layout 具名 props {#layout-slots}
 
@@ -107,7 +107,7 @@ import { VPBadge } from '@actview/vitepress/theme'
 
 ```tsx [.vitepress/theme/MyLayout.tsx]
 import { defineComponent } from 'actview'
-import DefaultTheme from '@actview/vitepress/theme'
+import DefaultTheme from 'vitepress-actview/theme'
 
 export default defineComponent(function MyLayout() {
   const BaseLayout = DefaultTheme.Layout!
@@ -125,8 +125,8 @@ export default defineComponent(function MyLayout() {
 在主题入口中扩展默认主题：
 
 ```ts [.vitepress/theme/index.ts]
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import MyLayout from './MyLayout'
 
 const theme: Theme = {

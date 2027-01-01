@@ -1,4 +1,4 @@
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { loadPresetCatalog, loadThemeBundle } from './preset-catalog.ts'
 

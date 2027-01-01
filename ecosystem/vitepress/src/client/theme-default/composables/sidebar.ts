@@ -1,4 +1,4 @@
-import type { DefaultTheme } from '@actview/vitepress/theme'
+import type { DefaultTheme } from 'vitepress-actview/theme'
 import {
   computed,
   onMounted,
@@ -7,7 +7,7 @@ import {
   watch,
   watchEffect
 } from 'actview'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { isActive } from '../../shared'
 import { hasActiveLink as containsActiveLink } from '../support/sidebar'
 import { useData } from './data'

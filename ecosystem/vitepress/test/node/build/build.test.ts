@@ -152,7 +152,9 @@ describe('node/build/build', () => {
       'utf8'
     )
     expect(html).toContain('Component page')
-    expect(html).toContain('<button class="counter">clicks: 0</button>')
+    expect(html).toContain(
+      '<button class="counter">clicks<!-- -->: <!-- -->0</button>'
+    )
     expect(html).toContain('<p class="raw">raw-2</p>')
     // Unknown components are downgraded to escaped text instead of producing
     // an unresolved JSX identifier that breaks the build.

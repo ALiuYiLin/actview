@@ -40,11 +40,11 @@ export function resolveAliases(root: string, ssr: boolean): AliasOptions {
       replacement: clientEntry('theme-default/index')
     },
     {
-      find: /^@actview\/vitepress$/,
+      find: /^vitepress-actview$/,
       replacement: clientEntry('index')
     },
     {
-      find: /^@actview\/vitepress\/theme$/,
+      find: /^vitepress-actview\/theme$/,
       replacement: clientEntry('theme-default/index')
     }
   ]

@@ -1,11 +1,33 @@
 import { applyRef } from './dom'
 import { patchProps } from './props'
+import { SSR_TEXT_SEPARATOR_DATA } from '@actview/runtime-core'
 import type { InternalVNode } from '@actview/runtime-core'
 import type { HydrateCursor } from '../types'
 
 /** 水合不匹配：客户端优先重建 */
 export function warnMismatch(msg: string) {
   console.warn('[actview] hydrate 不匹配（客户端优先重建）:', msg)
+}
+
+/** SSR 在相邻文本节点之间插入的专用注释节点 */
+function isSsrTextSeparator(node: ChildNode | null): boolean {
+  return (
+    !!node &&
+    node.nodeType === 8 &&
+    (node as Comment).data === SSR_TEXT_SEPARATOR_DATA
+  )
+}
+
+/**
+ * 跳过并移除 SSR 文本分隔注释。它们只用于保留相邻文本边界，
+ * hydration 匹配完成后不应残留在 DOM 中。
+ */
+function skipSsrTextSeparators(cursor: HydrateCursor): void {
+  while (isSsrTextSeparator(cursor.node)) {
+    const separator = cursor.node!
+    cursor.node = separator.nextSibling
+    separator.remove()
+  }
 }
 
 /** class 差异检测（调试辅助）：SSR 输出与客户端 props 不一致时告警 */
@@ -61,14 +83,16 @@ export function hydrateTextNode(
   container: Element,
   cursor: HydrateCursor,
 ): Text {
+  skipSsrTextSeparators(cursor)
   const dom = cursor.node
   if (!dom || dom.nodeType !== 3) {
     warnMismatch(`期望文本「${text}」`)
     const next = dom?.nextSibling ?? null
     if (dom) dom.remove()
     cursor.node = next
+    skipSsrTextSeparators(cursor)
     const el = document.createTextNode(text)
-    if (next) container.insertBefore(el, next)
+    if (cursor.node) container.insertBefore(el, cursor.node)
     else container.appendChild(el)
     vnode.el = el
     return el
@@ -81,6 +105,7 @@ export function hydrateTextNode(
   }
   vnode.el = dom
   cursor.node = dom.nextSibling
+  skipSsrTextSeparators(cursor)
   return dom as Text
 }
 

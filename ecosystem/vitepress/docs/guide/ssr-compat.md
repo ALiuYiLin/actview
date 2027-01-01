@@ -27,7 +27,7 @@ ActView VitePress 在生产构建期间于 Node.js 中使用 `renderToString` �
 
 ```tsx
 import { onMounted, ref } from 'actview'
-import { inBrowser } from '@actview/vitepress'
+import { inBrowser } from 'vitepress-actview'
 
 export function MyWidget() {
   const width = ref(0)
@@ -50,7 +50,7 @@ export function MyWidget() {
 
 ```md
 <script setup>
-import { ClientOnly } from '@actview/vitepress'
+import { ClientOnly } from 'vitepress-actview'
 import BrowserOnlyWidget from './components/BrowserOnlyWidget.tsx'
 </script>
 
@@ -63,7 +63,7 @@ import BrowserOnlyWidget from './components/BrowserOnlyWidget.tsx'
 
 ```tsx
 import { defineComponent } from 'actview'
-import { ClientOnly } from '@actview/vitepress'
+import { ClientOnly } from 'vitepress-actview'
 
 export const Demo = defineComponent(function Demo() {
   return () => (
@@ -116,7 +116,7 @@ if (!import.meta.env.SSR) {
 `Theme.enhanceApp` 可以是异步的，因此也可以在主题入口里做客户端的按需导入：
 
 ```ts [.vitepress/theme/index.ts]
-import type { Theme } from '@actview/vitepress'
+import type { Theme } from 'vitepress-actview'
 
 const theme: Theme = {
   async enhanceApp({ router }) {
@@ -139,8 +139,8 @@ export default theme
 
 ```md
 <script setup>
-import { defineClientComponent } from '@actview/vitepress'
-import { ClientOnly } from '@actview/vitepress'
+import { defineClientComponent } from 'vitepress-actview'
+import { ClientOnly } from 'vitepress-actview'
 
 const ClientComp = defineClientComponent(() => import('./ClientComp.tsx'))
 </script>

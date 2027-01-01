@@ -15,12 +15,14 @@ import {
 } from '@actview/runtime-core'
 import {
   getChildren,
+  joinSsrSerializedNodes,
   registerBuiltin,
   toVNode,
 } from '@actview/runtime-core'
 import type {
   InternalVNode,
   InternalComponentInstance,
+  SsrSerializedNode,
 } from '@actview/runtime-core'
 import {
   hydrateChildren,
@@ -438,6 +440,24 @@ function serializeBuiltinChildrenAsync(
   ).then((parts) => parts.join(''))
 }
 
+function serializeBuiltinResult(
+  vnode: InternalVNode,
+  serialize: (node: InternalVNode) => SsrSerializedNode
+): SsrSerializedNode {
+  return joinSsrSerializedNodes(
+    toChildrenArray(getChildren(vnode)).map(serialize)
+  )
+}
+
+function serializeBuiltinResultAsync(
+  vnode: InternalVNode,
+  serialize: (node: InternalVNode) => Promise<SsrSerializedNode>
+): Promise<SsrSerializedNode> {
+  return Promise.all(
+    toChildrenArray(getChildren(vnode)).map(serialize)
+  ).then(joinSsrSerializedNodes)
+}
+
 registerBuiltin('teleport', {
   mount: mountTeleport,
   patch: patchTeleport,
@@ -448,6 +468,8 @@ registerBuiltin('teleport', {
   hydrate: hydrateTeleport,
   serialize: serializeBuiltinChildren,
   serializeAsync: serializeBuiltinChildrenAsync,
+  serializeResult: serializeBuiltinResult,
+  serializeResultAsync: serializeBuiltinResultAsync,
   passthroughHost: true,
 })
 
@@ -461,6 +483,8 @@ registerBuiltin('transition', {
   hydrate: hydrateTransition,
   serialize: serializeBuiltinChildren,
   serializeAsync: serializeBuiltinChildrenAsync,
+  serializeResult: serializeBuiltinResult,
+  serializeResultAsync: serializeBuiltinResultAsync,
 })
 
 registerTransitionLeave(playLeave)

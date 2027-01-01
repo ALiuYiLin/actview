@@ -1,6 +1,6 @@
 import '../styles/components/VPSocialLink.scoped.css';
 import { computed, nextTick, onMounted, ref } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { vpSocialIcons } from '../support/social-icons';
 export interface VPSocialLinkProps {
   icon: DefaultTheme.SocialLinkIcon;

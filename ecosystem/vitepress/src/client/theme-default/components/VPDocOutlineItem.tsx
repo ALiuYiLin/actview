@@ -1,5 +1,5 @@
 import '../styles/components/VPDocOutlineItem.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 export interface VPDocOutlineItemProps {
   headers: DefaultTheme.OutlineItem[];
   root?: boolean;

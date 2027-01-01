@@ -1,6 +1,6 @@
-import type { DefaultTheme } from '@actview/vitepress/theme'
+import type { DefaultTheme } from 'vitepress-actview/theme'
 import { onBeforeUnmount, onMounted, onUpdated } from 'actview'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { throttleAndDebounce } from '../support/utils'
 import { useAside } from './aside'
 

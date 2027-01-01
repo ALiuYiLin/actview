@@ -10,7 +10,7 @@ import '../styles/components/VPLocalSearchBox.scoped.css';
 
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'actview';
 import { Teleport } from 'actview';
-import { inBrowser, useRouter } from '@actview/vitepress';
+import { inBrowser, useRouter } from 'vitepress-actview';
 import type { SearchResult } from 'minisearch';
 import type { LocalSearchTranslations } from '../../../../types/local-search';
 import { escapeRegExp } from '../../shared';

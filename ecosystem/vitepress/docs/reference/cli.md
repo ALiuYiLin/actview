@@ -76,4 +76,4 @@ vitepress-actview init [root]
 
 向导会生成配置文件、主题模板和示例 Markdown，并可选择把 `docs:dev`、`docs:build`、
 `docs:preview` 脚本写入 `package.json`。它不会自动安装依赖；请先在项目中安装
-`@actview/vitepress`、`actview` 和 `@actview/jsx`。
+`vitepress-actview`、`actview` 和 `@actview/jsx`。

@@ -1,5 +1,5 @@
 import { defineComponent } from 'actview'
-import { Content, useData } from '@actview/vitepress'
+import { Content, useData } from 'vitepress-actview'
 
 export default defineComponent({
   name: 'Layout',

@@ -1,4 +1,4 @@
-import DefaultTheme from '@actview/vitepress/theme'
+import DefaultTheme from 'vitepress-actview/theme'
 import { DocsPresetSettings } from './components/DocsPresetSettings'
 
 const DefaultLayout = DefaultTheme.Layout

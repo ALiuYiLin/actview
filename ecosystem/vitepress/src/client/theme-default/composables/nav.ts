@@ -1,6 +1,6 @@
-import { inBrowser, useRoute } from '@actview/vitepress'
+import { inBrowser, useRoute } from 'vitepress-actview'
 import { ref, watch } from 'actview'
-import type { InjectionKey } from '@actview/vitepress'
+import type { InjectionKey } from 'vitepress-actview'
 
 // 模块级状态：VPNav 与移动端菜单里的各个链接必须共享同一个屏幕开关，
 // 否则链接里的 closeScreen 只会修改各自新建的 ref，无法关闭抽屉。

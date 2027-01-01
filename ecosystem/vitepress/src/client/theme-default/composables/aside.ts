@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref } from 'actview'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { inBrowser } from '../../shared'
 import { useLayout } from './layout'
 

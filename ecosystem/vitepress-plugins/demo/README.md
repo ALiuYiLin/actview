@@ -26,7 +26,7 @@ pnpm add -D @actview/vitepress-plugin-demo
 
 ```ts
 // .vitepress/config.ts
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 
 export default defineConfig({
@@ -43,8 +43,8 @@ export default defineConfig({
 
 ```ts
 // .vitepress/theme/index.ts
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import {
   configureDemo,
   type DemoModule
