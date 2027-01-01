@@ -11,7 +11,8 @@
     "packages/server-renderer",
     "packages/compiler",
     "ecosystem/router/src",
-    "ecosystem/store/src"
+    "ecosystem/store/src",
+    "ecosystem/cli/src"
   ],
   "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]
 }

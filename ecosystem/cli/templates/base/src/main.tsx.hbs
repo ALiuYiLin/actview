@@ -1,0 +1,18 @@
+import { createApp } from 'actview'
+{{#if store}}
+import { createPinia } from '@actview/store'
+{{/if}}
+{{#if router}}
+import { router } from './router'
+{{/if}}
+import { App } from './App'
+import './style.css'
+
+const app = createApp(App)
+{{#if store}}
+app.use(createPinia())
+{{/if}}
+{{#if router}}
+app.use(router)
+{{/if}}
+app.mount('#app')

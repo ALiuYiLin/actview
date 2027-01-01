@@ -17,6 +17,7 @@
     "packages/*/test",
     "ecosystem/router/test",
     "ecosystem/store/test",
+    "ecosystem/cli/test",
     "packages/reactivity/src/env.d.ts"
   ]
 }

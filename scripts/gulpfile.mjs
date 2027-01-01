@@ -19,6 +19,7 @@ const packages = [
   ['actview', 'packages/actview'],
   ['store', 'ecosystem/store'],
   ['router', 'ecosystem/router'],
+  ['cli', 'ecosystem/cli'],
 ]
 
 const makeTask = (name, dir) => {
