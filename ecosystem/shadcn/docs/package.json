@@ -12,6 +12,7 @@
   "dependencies": {
     "@actview/jsx": "workspace:*",
     "@actview/lucide": "workspace:*",
+    "@actview/reka-ui": "workspace:*",
     "@actview/shadcn": "workspace:*",
     "@actview/shadcn-theme": "workspace:*",
     "actview": "workspace:*"

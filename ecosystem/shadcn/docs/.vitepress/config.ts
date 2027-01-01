@@ -1,5 +1,9 @@
 import { defineConfig } from '@actview/vitepress'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
+import { loadPresetCatalog, loadThemeBundle } from './preset-catalog.ts'
+
+const presetCatalog = loadPresetCatalog()
+const defaultPresetCss = loadThemeBundle('luma')
 
 export default defineConfig({
   title: 'ActView shadcn',
@@ -8,7 +12,10 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   srcExclude: ['README.md'],
-  head: [['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+    ['style', { id: 'sd-docs-preset-style' }, defaultPresetCss],
+  ],
 
   markdown: {
     headers: true,
@@ -21,6 +28,7 @@ export default defineConfig({
 
   themeConfig: {
     siteTitle: 'ActView shadcn',
+    shadcnPreset: presetCatalog,
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: 'Button', link: '/components/button' },

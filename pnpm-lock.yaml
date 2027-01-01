@@ -293,6 +293,9 @@ importers:
       '@actview/lucide':
         specifier: workspace:*
         version: link:../../lucide
+      '@actview/reka-ui':
+        specifier: workspace:*
+        version: link:../../reka-ui
       '@actview/shadcn':
         specifier: workspace:*
         version: link:../components

@@ -4,8 +4,8 @@ import {
   configureDemo,
   type DemoModule,
 } from '@actview/vitepress-plugin-demo/runtime'
-import '@actview/shadcn-theme/themes/luma.css'
 import '@actview/vitepress-plugin-demo/style.css'
+import { Layout } from './Layout'
 
 configureDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', {
@@ -16,6 +16,7 @@ configureDemo(
 
 const theme: Theme = {
   extends: DefaultTheme,
+  Layout,
 }
 
 export default theme

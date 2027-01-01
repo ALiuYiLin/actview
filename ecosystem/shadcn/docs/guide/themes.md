@@ -6,6 +6,8 @@
 - **Tokens**：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 等可组合变量。
 - **Preset**：某个 Style 的默认 token 组合，例如 `luma`、`lyra`、`sera` 三套预构建主题。
 
+文档站顶部导航右侧的滑块按钮可以打开“站点预设”面板，实时切换下面这些配置并持久化到浏览器本地存储，面板中会同步生成对应的 CLI 参数。
+
 ## Styles
 
 | Style | 组件源码 | 特点 |

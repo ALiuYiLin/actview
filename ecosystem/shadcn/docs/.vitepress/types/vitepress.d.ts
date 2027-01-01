@@ -28,3 +28,6 @@ export interface Theme {
 }
 
 export declare function defineConfig(config: UserConfig): UserConfig
+
+export declare const inBrowser: boolean
+export declare function useData<T = any>(): any
