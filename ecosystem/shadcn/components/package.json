@@ -1,0 +1,82 @@
+{
+  "name": "@actview/shadcn",
+  "version": "0.1.0",
+  "description": "ActView 原生 shadcn 风格组件（最小验证包）",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "source": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./button": "./src/button/index.ts",
+    "./dialog": "./src/dialog/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "node build/index.mjs",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "dependencies": {
+    "@actview/lucide": "workspace:^",
+    "@actview/reka-ui": "workspace:^"
+  },
+  "devDependencies": {
+    "@10coding/jsx-scoped": "^0.7.0",
+    "@actview/compiler": "workspace:*",
+    "@actview/jsx": "workspace:*",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2",
+    "vite": "^6.4.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/esm/index.mjs",
+    "module": "./dist/esm/index.mjs",
+    "types": "./dist/types/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "import": "./dist/esm/index.mjs",
+        "default": "./dist/esm/index.mjs"
+      },
+      "./button": {
+        "types": "./dist/types/button/index.d.ts",
+        "import": "./dist/esm/button.mjs",
+        "default": "./dist/esm/button.mjs"
+      },
+      "./dialog": {
+        "types": "./dist/types/dialog/index.d.ts",
+        "import": "./dist/esm/dialog.mjs",
+        "default": "./dist/esm/dialog.mjs"
+      },
+      "./style.css": "./dist/esm/style.css"
+    },
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/shadcn/components"
+  },
+  "keywords": [
+    "actview",
+    "shadcn",
+    "components",
+    "tsx",
+    "scoped-css"
+  ]
+}

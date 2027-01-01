@@ -18,6 +18,7 @@
     "ecosystem/router/test",
     "ecosystem/lucide/test",
     "ecosystem/reka-ui/test",
+    "ecosystem/shadcn/components/test",
     "ecosystem/store/test",
     "ecosystem/cli/test",
     "packages/reactivity/src/env.d.ts"

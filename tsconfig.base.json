@@ -76,6 +76,9 @@
       "@actview/reka-ui/scroll-area": ["./ecosystem/reka-ui/src/ScrollArea/index.ts"],
       "@actview/reka-ui/slider": ["./ecosystem/reka-ui/src/Slider/index.ts"],
       "@actview/reka-ui/toast": ["./ecosystem/reka-ui/src/Toast/index.ts"],
+      "@actview/shadcn": ["./ecosystem/shadcn/components/src/index.ts"],
+      "@actview/shadcn/button": ["./ecosystem/shadcn/components/src/button/index.ts"],
+      "@actview/shadcn/dialog": ["./ecosystem/shadcn/components/src/dialog/index.ts"],
       "actview": ["./packages/actview/src/index.ts"]
     },
 

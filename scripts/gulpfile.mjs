@@ -19,6 +19,7 @@ const packages = [
   ['actview', 'packages/actview'],
   ['lucide', 'ecosystem/lucide'],
   ['reka-ui', 'ecosystem/reka-ui'],
+  ['shadcn', 'ecosystem/shadcn/components'],
   ['store', 'ecosystem/store'],
   ['router', 'ecosystem/router'],
   ['cli', 'ecosystem/cli'],

@@ -15,6 +15,7 @@
     "ecosystem/store/src",
     "ecosystem/cli/src",
     "ecosystem/reka-ui/src",
+    "ecosystem/shadcn/components/src",
     "ecosystem/store/src"
   ],
   "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]

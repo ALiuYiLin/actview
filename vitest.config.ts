@@ -13,6 +13,7 @@ export default defineConfig({
       'ecosystem/router/test/**/*.test.{ts,tsx}',
       'ecosystem/lucide/test/**/*.test.{ts,tsx}',
       'ecosystem/reka-ui/test/**/*.test.{ts,tsx}',
+      'ecosystem/shadcn/components/test/**/*.test.{ts,tsx}',
       'ecosystem/store/test/**/*.test.{ts,tsx}',
       'ecosystem/cli/test/**/*.test.{ts,tsx}',
     ],
