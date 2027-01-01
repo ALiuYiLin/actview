@@ -1,4 +1,4 @@
-import { defineComponent, Teleport } from 'actview'
+import { Teleport } from 'actview'
 
 export interface SelectPortalProps {
   to?: string | Element | null
@@ -6,12 +6,11 @@ export interface SelectPortalProps {
   children?: any
 }
 
-export const SelectPortal = defineComponent(function SelectPortal(
-  props: SelectPortalProps,
-) {
-  return () => (
-    <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
-      {props.children}
+export function SelectPortal(props: SelectPortalProps) {
+  const { to, disabled, children } = props
+  return (
+    <Teleport to={disabled ? null : (to ?? 'body')}>
+      {children}
     </Teleport>
   )
-}, 'SelectPortal')
+}

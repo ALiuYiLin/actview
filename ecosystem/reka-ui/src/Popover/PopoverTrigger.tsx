@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -15,9 +14,16 @@ export interface PopoverTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const PopoverTrigger = defineComponent(function PopoverTrigger(
-  props: PopoverTriggerProps,
-) {
+export function PopoverTrigger(props: PopoverTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled,
+    id: _id,
+    children,
+    onClick,
+    ...rest
+  } = props
   const context = usePopoverContext('PopoverTrigger')
   const elementRef = ref<HTMLElement | null>(null)
   const resolvedId = computed(
@@ -52,32 +58,21 @@ export const PopoverTrigger = defineComponent(function PopoverTrigger(
     context.onOpenChange(!context.open.value)
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled,
-      id: _id,
-      children,
-      onClick,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        disabled={disabled === true ? true : undefined}
-        aria-haspopup="dialog"
-        aria-expanded={context.open.value}
-        aria-controls={context.open.value ? context.contentId.value : undefined}
-        data-state={context.open.value ? 'open' : 'closed'}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'PopoverTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      disabled={disabled === true ? true : undefined}
+      aria-haspopup="dialog"
+      aria-expanded={context.open.value}
+      aria-controls={context.open.value ? context.contentId.value : undefined}
+      data-state={context.open.value ? 'open' : 'closed'}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+    >
+      {children}
+    </Primitive>
+  )
+}

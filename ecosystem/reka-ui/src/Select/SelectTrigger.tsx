@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -27,9 +26,20 @@ export interface SelectTriggerProps extends PrimitiveProps {
   reference?: ReferenceElement
 }
 
-export const SelectTrigger = defineComponent(function SelectTrigger(
-  props: SelectTriggerProps,
-) {
+export function SelectTrigger(props: SelectTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled,
+    reference,
+    children,
+    onClick,
+    onPointerDown,
+    onMouseDown,
+    onPointerUp,
+    onKeyDown,
+    ...rest
+  } = props
   const root = useSelectRootContext('SelectTrigger')
   const elementRef = ref<HTMLElement | null>(null)
   const typeahead = createTypeahead()
@@ -48,10 +58,10 @@ export const SelectTrigger = defineComponent(function SelectTrigger(
     }
     typeahead.reset()
   })
-  usePopperAnchor(elementRef, () => props.reference)
+  usePopperAnchor(elementRef, () => reference)
 
   const isDisabled = computed(
-    () => root.disabled.value || props.disabled === true,
+    () => root.disabled.value || disabled === true,
   )
 
   const selectTypeaheadMatch = (event: KeyboardEvent): void => {
@@ -161,47 +171,32 @@ export const SelectTrigger = defineComponent(function SelectTrigger(
     }
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled: _disabled,
-      reference: _reference,
-      children,
-      onClick,
-      onPointerDown,
-      onMouseDown,
-      onPointerUp,
-      onKeyDown,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        role="combobox"
-        type={as === 'button' ? 'button' : undefined}
-        aria-controls={root.open.value ? root.contentId.value : undefined}
-        aria-expanded={root.open.value}
-        aria-required={root.required.value ? true : undefined}
-        aria-autocomplete="none"
-        disabled={isDisabled.value ? true : undefined}
-        dir={root.dir.value}
-        data-state={root.open.value ? 'open' : 'closed'}
-        data-disabled={isDisabled.value ? '' : undefined}
-        data-placeholder={
-          shouldShowPlaceholder(root.modelValue.value) ? '' : undefined
-        }
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-        onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
-        onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SelectTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      role="combobox"
+      type={as === 'button' ? 'button' : undefined}
+      aria-controls={root.open.value ? root.contentId.value : undefined}
+      aria-expanded={root.open.value}
+      aria-required={root.required.value ? true : undefined}
+      aria-autocomplete="none"
+      disabled={isDisabled.value ? true : undefined}
+      dir={root.dir.value}
+      data-state={root.open.value ? 'open' : 'closed'}
+      data-disabled={isDisabled.value ? '' : undefined}
+      data-placeholder={
+        shouldShowPlaceholder(root.modelValue.value) ? '' : undefined
+      }
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+      onMouseDown={mergeEventHandlers(onMouseDown, handleMouseDown)}
+      onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+    >
+      {children}
+    </Primitive>
+  )
+}

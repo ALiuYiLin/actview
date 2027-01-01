@@ -1,4 +1,4 @@
-import { defineComponent } from 'actview'
+import { computed } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -8,39 +8,42 @@ export interface ToolbarButtonProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const ToolbarButton = defineComponent(function ToolbarButton(
-  props: ToolbarButtonProps,
-) {
+export function ToolbarButton(props: ToolbarButtonProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled: _disabled,
+    children,
+    onKeyDown,
+    ...rest
+  } = props
+
   const disabled = () => props.disabled === true
   const roving = useRovingFocusItem({ disabled })
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled: _disabled,
-      children,
-      onKeyDown,
-      ...rest
-    } = props
-    const rovingAttrs = roving.attrs()
+  const rovingLayout = computed(() => {
     const {
       onKeyDown: rovingKeyDown,
       tabindex: rovingTabIndex,
       ...rovingProps
-    } = rovingAttrs
-    return (
-      <Primitive
-        {...rest}
-        {...rovingProps}
-        as={as}
-        asChild={asChild}
-        disabled={disabled() ? true : undefined}
-        tabIndex={rovingTabIndex}
-        onKeyDown={mergeEventHandlers(onKeyDown, rovingKeyDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ToolbarButton')
+    } = roving.attrs()
+    return { rovingKeyDown, rovingTabIndex, rovingProps }
+  })
+
+  return (
+    <Primitive
+      {...rest}
+      {...rovingLayout.value.rovingProps}
+      as={as}
+      asChild={asChild}
+      disabled={disabled() ? true : undefined}
+      tabIndex={rovingLayout.value.rovingTabIndex}
+      onKeyDown={mergeEventHandlers(
+        onKeyDown,
+        rovingLayout.value.rovingKeyDown,
+      )}
+    >
+      {children}
+    </Primitive>
+  )
+}

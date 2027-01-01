@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -14,9 +13,16 @@ export interface CollapsibleContentProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export const CollapsibleContent = defineComponent(function CollapsibleContent(
-  props: CollapsibleContentProps,
-) {
+export function CollapsibleContent(props: CollapsibleContentProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    forceMount,
+    id: _id,
+    children,
+    ...rest
+  } = props
+
   const context = useCollapsibleContext('CollapsibleContent')
   const contentElement = ref<HTMLElement | null>(null)
   const resolvedId = computed(() => props.id ?? context.generatedContentId)
@@ -33,35 +39,32 @@ export const CollapsibleContent = defineComponent(function CollapsibleContent(
     context.contentId.value = context.generatedContentId
   })
 
-  return () => {
-    const shouldRender =
-      !!props.forceMount ||
+  const shouldRender = computed(
+    () =>
+      !!forceMount ||
       !context.unmountOnHide.value ||
-      presence.mounted.value
-    if (!shouldRender) return null
-    const visible =
-      !!props.forceMount || context.open.value || presence.leaving.value
-    const {
-      as = 'div',
-      asChild = false,
-      forceMount: _forceMount,
-      id: _id,
-      children,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={contentElement}
-        id={resolvedId.value}
-        data-state={context.open.value ? 'open' : 'closed'}
-        data-disabled={context.disabled.value ? '' : undefined}
-        hidden={!visible}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'CollapsibleContent')
+      presence.mounted.value,
+  )
+  const visible = computed(
+    () => !!forceMount || context.open.value || presence.leaving.value,
+  )
+
+  return (
+    <>
+      {shouldRender.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          elementRef={contentElement}
+          id={resolvedId.value}
+          data-state={context.open.value ? 'open' : 'closed'}
+          data-disabled={context.disabled.value ? '' : undefined}
+          hidden={!visible.value}
+        >
+          {children}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}

@@ -1,4 +1,4 @@
-import { defineComponent, Teleport } from 'actview'
+import { Teleport } from 'actview'
 
 export interface ComboboxPortalProps {
   to?: string | Element | null
@@ -6,12 +6,11 @@ export interface ComboboxPortalProps {
   children?: any
 }
 
-export const ComboboxPortal = defineComponent(function ComboboxPortal(
-  props: ComboboxPortalProps,
-) {
-  return () => (
-    <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
-      {props.children}
+export function ComboboxPortal(props: ComboboxPortalProps) {
+  const { to, disabled, children } = props
+  return (
+    <Teleport to={disabled ? null : (to ?? 'body')}>
+      {children}
     </Teleport>
   )
-}, 'ComboboxPortal')
+}

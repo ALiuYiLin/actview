@@ -1,4 +1,4 @@
-import { computed, defineComponent } from 'actview'
+import { computed } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -22,15 +22,22 @@ export interface ToastActionProps extends PrimitiveProps {
   closeOnClick?: boolean
 }
 
-export const ToastAction = defineComponent(function ToastAction(
-  props: ToastActionProps,
-) {
+export function ToastAction(props: ToastActionProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    altText,
+    closeOnClick,
+    onClick,
+    children,
+    ...rest
+  } = props
   const rootContext = useToastRootContext('ToastAction', true)!
   const actionProps = () => rootContext.toast.value?.actionProps
   // A managed toast without `actionProps` renders no action, unless children are given.
-  const hasChildren = props.children !== undefined && props.children !== null
+  const hasChildren = children !== undefined && children !== null
   const isRendered = computed(() => Boolean(hasChildren || !rootContext.toast.value || actionProps()))
-  const resolvedAltText = computed(() => props.altText ?? actionProps()?.altText)
+  const resolvedAltText = computed(() => altText ?? actionProps()?.altText)
 
   if (isRendered.value && !resolvedAltText.value)
     throw new Error('Missing prop `altText` expected on `ToastAction`')
@@ -38,38 +45,28 @@ export const ToastAction = defineComponent(function ToastAction(
   function handleClick(event: MouseEvent) {
     const currentAction = actionProps()
     currentAction?.onClick?.(event)
-    if (currentAction?.closeOnClick ?? props.closeOnClick ?? true)
+    if (currentAction?.closeOnClick ?? closeOnClick ?? true)
       // Pass the event on, like `ToastClose`: a keyboard click hands focus to the viewport.
       rootContext.onClose(event)
   }
 
-  return () => {
-    if (!isRendered.value) return null
-    const altText = resolvedAltText.value
-    if (!altText) return null
-    const {
-      as = 'button',
-      asChild = false,
-      altText: _altText,
-      closeOnClick: _closeOnClick,
-      onClick,
-      children,
-      ...rest
-    } = props
-    const currentAction = actionProps()
-
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        type={as === 'button' ? 'button' : undefined}
-        data-reka-toast-announce-exclude=""
-        data-reka-toast-announce-alt={altText}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-      >
-        {children ?? currentAction?.label}
-      </Primitive>
-    )
-  }
-}, 'ToastAction')
+  return (
+    <>
+      {isRendered.value && resolvedAltText.value
+        ? (
+            <Primitive
+              {...rest}
+              as={as}
+              asChild={asChild}
+              type={as === 'button' ? 'button' : undefined}
+              data-reka-toast-announce-exclude=""
+              data-reka-toast-announce-alt={resolvedAltText.value}
+              onClick={mergeEventHandlers(onClick, handleClick)}
+            >
+              {children ?? actionProps()?.label}
+            </Primitive>
+          )
+        : null}
+    </>
+  )
+}

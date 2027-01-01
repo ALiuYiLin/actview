@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -42,9 +40,13 @@ export interface SelectRootProps {
   children?: VNodeChildren | ((scope: SelectRootScope) => any)
 }
 
-export const SelectRoot = defineComponent(function SelectRoot(
-  props: SelectRootProps,
-) {
+export function SelectRoot(props: SelectRootProps) {
+  const {
+    nullableValue,
+    autocomplete,
+    name,
+    children,
+  } = props
   const multiple = computed(() => props.multiple === true)
   const disabled = computed(() => props.disabled === true)
   const required = computed(() => props.required === true)
@@ -142,46 +144,29 @@ export const SelectRoot = defineComponent(function SelectRoot(
       valueComparator(modelValue.value, value, props.by),
   }
 
-  return () => {
-    const {
-      open: _open,
-      defaultOpen: _defaultOpen,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      nullableValue,
-      by: _by,
-      dir: _dir,
-      multiple: _multiple,
-      autocomplete,
-      disabled: _disabled,
-      required: _required,
-      name,
-      onOpenChange: _onOpenChange,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value, open: open.value })
-        : children
-    const nodes: any[] = [rendered]
-    if (name) {
-      nodes.push(
-        <BubbleSelect
-          name={name}
-          autocomplete={autocomplete}
-          disabled={disabled.value}
-          multiple={multiple.value}
-          required={required.value}
-          nullableValue={nullableValue}
-        />,
-      )
-    }
-    return createElement(SelectRootContext.Provider, {
-      value: context,
-      children: createElement(PopperRoot, {
-        children: nodes.length === 1 ? nodes[0] : nodes,
-      }),
-    })
-  }
-}, 'SelectRoot')
+  const renderedChildren = computed(() =>
+    typeof children === 'function'
+      ? children({ modelValue: modelValue.value, open: open.value })
+      : children,
+  )
+
+  return (
+    <SelectRootContext.Provider value={context}>
+      <PopperRoot>
+        {name
+          ? [
+              renderedChildren.value,
+              <BubbleSelect
+                name={name}
+                autocomplete={autocomplete}
+                disabled={disabled.value}
+                multiple={multiple.value}
+                required={required.value}
+                nullableValue={nullableValue}
+              />,
+            ]
+          : renderedChildren.value}
+      </PopperRoot>
+    </SelectRootContext.Provider>
+  )
+}

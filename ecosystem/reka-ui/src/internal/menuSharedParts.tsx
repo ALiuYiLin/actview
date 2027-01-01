@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   ref,
@@ -9,7 +8,6 @@ import {
   useId,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { useDismissableLayer } from './dismissableLayer'
 import {
@@ -86,7 +84,8 @@ export interface MenuRootProps {
   children?: VNodeChildren | ((scope: MenuRootScope) => any)
 }
 
-export const MenuRoot = defineComponent(function MenuRoot(props: MenuRootProps) {
+export function MenuRoot(props: MenuRootProps) {
+  const { children } = props
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -127,20 +126,18 @@ export const MenuRoot = defineComponent(function MenuRoot(props: MenuRootProps) 
     isUsingKeyboard,
   }
 
-  return () => {
-    const children =
-      typeof props.children === 'function'
-        ? props.children({ open: open.value })
-        : props.children
-    return createElement(MenuRootContext.Provider, {
-      value: rootContext,
-      children: createElement(MenuContext.Provider, {
-        value: menuContext,
-        children: createElement(PopperRoot, { children }),
-      }),
-    })
-  }
-}, 'MenuRoot')
+  return (
+    <MenuRootContext.Provider value={rootContext}>
+      <MenuContext.Provider value={menuContext}>
+        <PopperRoot>
+          {typeof children === 'function'
+            ? children({ open: open.value })
+            : children}
+        </PopperRoot>
+      </MenuContext.Provider>
+    </MenuRootContext.Provider>
+  )
+}
 
 export interface MenuSubProps {
   open?: boolean
@@ -149,7 +146,8 @@ export interface MenuSubProps {
   children?: any
 }
 
-export const MenuSub = defineComponent(function MenuSub(props: MenuSubProps) {
+export function MenuSub(props: MenuSubProps) {
+  const { children } = props
   const parentMenu = useMenuContext('MenuSub')
   useMenuRootContext('MenuSub')
 
@@ -189,12 +187,12 @@ export const MenuSub = defineComponent(function MenuSub(props: MenuSubProps) {
     generatedContentId,
   }
 
-  return () =>
-    createElement(MenuContext.Provider, {
-      value: menuContext,
-      children: createElement(PopperRoot, { children: props.children }),
-    })
-}, 'MenuSub')
+  return (
+    <MenuContext.Provider value={menuContext}>
+      <PopperRoot>{children}</PopperRoot>
+    </MenuContext.Provider>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Content
@@ -239,9 +237,31 @@ function findTypeaheadMatch(
   )
 }
 
-export const MenuContent = defineComponent(function MenuContent(props: MenuContentProps) {
+export function MenuContent(props: MenuContentProps) {
   const menu = useMenuContext('MenuContent')
   const root = useMenuRootContext('MenuContent')
+  const {
+    forceMount,
+    loop: _loop,
+    spaceExtendsTypeahead: _spaceExtendsTypeahead,
+    trapFocus: _trapFocus,
+    disableOutsidePointerEvents: _disableOutsidePointerEvents,
+    hideOthers: _hideOthers,
+    restoreFocusTarget: _restoreFocusTarget,
+    onOpenAutoFocus: _onOpenAutoFocus,
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onPointerDownOutside: _onPointerDownOutside,
+    onFocusOutside: _onFocusOutside,
+    onInteractOutside: _onInteractOutside,
+    onKeyDown,
+    id: _id,
+    role: _role,
+    dir = root.dir.value,
+    style,
+    children,
+    ...rest
+  } = props
   const contentElement = ref<HTMLElement | null>(null)
   const highlightedElement = ref<HTMLElement | null>(null)
   const activeSubmenu = shallowRef<MenuActiveSubmenu | null>(null)
@@ -509,42 +529,23 @@ export const MenuContent = defineComponent(function MenuContent(props: MenuConte
     { immediate: true, flush: 'post' },
   )
 
-  return () => {
-    const shouldRender =
-      props.forceMount === true ||
+  const shouldRender = computed(
+    () =>
+      forceMount === true ||
       root.unmountOnHide.value === false ||
-      presence.mounted.value
-    if (!shouldRender) return null
-    const visible =
-      props.forceMount === true || menu.open.value || presence.leaving.value
-    const {
-      forceMount: _forceMount,
-      loop: _loop,
-      spaceExtendsTypeahead: _spaceExtendsTypeahead,
-      trapFocus: _trapFocus,
-      disableOutsidePointerEvents: _disableOutsidePointerEvents,
-      hideOthers: _hideOthers,
-      restoreFocusTarget: _restoreFocusTarget,
-      onOpenAutoFocus: _onOpenAutoFocus,
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onPointerDownOutside: _onPointerDownOutside,
-      onFocusOutside: _onFocusOutside,
-      onInteractOutside: _onInteractOutside,
-      onKeyDown,
-      id: _id,
-      role: _role,
-      dir = root.dir.value,
-      style,
-      children,
-      ...rest
-    } = props
+      presence.mounted.value,
+  )
+  const visible = computed(
+    () => forceMount === true || menu.open.value || presence.leaving.value,
+  )
 
-    const contentNode = (
+  return (
+    <MenuContentContext.Provider value={contentContext}>
+      {shouldRender.value ? (
       <PopperContent
         {...rest}
         contentElementRef={contentElement}
-        present={props.forceMount === true || menu.open.value}
+        present={forceMount === true || menu.open.value}
         id={resolvedId.value}
         role="menu"
         aria-orientation="vertical"
@@ -556,7 +557,7 @@ export const MenuContent = defineComponent(function MenuContent(props: MenuConte
         data-reka-menu-content=""
         data-state={getOpenState(menu.open.value)}
         tabIndex={props.tabIndex ?? -1}
-        hidden={!visible}
+        hidden={!visible.value}
         dir={dir}
         style={mergeStyle(style, {
           pointerEvents:
@@ -569,13 +570,10 @@ export const MenuContent = defineComponent(function MenuContent(props: MenuConte
       >
         {children}
       </PopperContent>
-    )
-    return createElement(MenuContentContext.Provider, {
-      value: contentContext,
-      children: contentNode,
-    })
-  }
-}, 'MenuContent')
+      ) : null}
+    </MenuContentContext.Provider>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Items
@@ -588,7 +586,25 @@ export interface MenuItemProps extends PrimitiveProps {
   children?: any
 }
 
-export const MenuItem = defineComponent(function MenuItem(props: MenuItemProps) {
+export function MenuItem(props: MenuItemProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    disabled,
+    textValue,
+    onSelect: _onSelect,
+    id: _id,
+    role = 'menuitem',
+    children,
+    onClick,
+    onKeyDown,
+    onFocus,
+    onBlur,
+    onPointerMove,
+    onPointerLeave,
+    style,
+    ...rest
+  } = props
   const rootContext = useMenuRootContext('MenuItem')
   const contentContext = useMenuContentContext('MenuItem')
   const generatedId = useId()
@@ -661,54 +677,34 @@ export const MenuItem = defineComponent(function MenuItem(props: MenuItemProps) 
     handleSelect()
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      disabled,
-      textValue,
-      onSelect: _onSelect,
-      id: _id,
-      role = 'menuitem',
-      children,
-      onClick,
-      onKeyDown,
-      onFocus,
-      onBlur,
-      onPointerMove,
-      onPointerLeave,
-      style,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        role={role}
-        tabIndex={-1}
-        data-menu-item=""
-        data-reka-collection-item=""
-        data-menu-text-value={textValue}
-        data-highlighted={isHighlighted.value ? '' : undefined}
-        data-disabled={disabled === true ? '' : undefined}
-        aria-disabled={disabled === true ? true : undefined}
-        disabled={disabled === true ? true : undefined}
-        style={style}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
-        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'MenuItem')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      role={role}
+      tabIndex={-1}
+      data-menu-item=""
+      data-reka-collection-item=""
+      data-menu-text-value={textValue}
+      data-highlighted={isHighlighted.value ? '' : undefined}
+      data-disabled={disabled === true ? '' : undefined}
+      aria-disabled={disabled === true ? true : undefined}
+      disabled={disabled === true ? true : undefined}
+      style={style}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
+      onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 export interface MenuCheckboxItemScope {
   checked: MenuCheckedState
@@ -724,9 +720,18 @@ export interface MenuCheckboxItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: MenuCheckboxItemScope) => any)
 }
 
-export const MenuCheckboxItem = defineComponent(function MenuCheckboxItem(
-  props: MenuCheckboxItemProps,
-) {
+export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    disabled,
+    textValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    onSelect: _onSelect,
+    children,
+    ...rest
+  } = props
   const modelValue = useControllableState<MenuCheckedState>({
     value: () => props.modelValue,
     defaultValue: false,
@@ -743,43 +748,33 @@ export const MenuCheckboxItem = defineComponent(function MenuCheckboxItem(
     else modelValue.value = !modelValue.value
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      disabled,
-      textValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      onSelect: _onSelect,
-      children,
-      ...rest
-    } = props
-    const scope: MenuCheckboxItemScope = {
-      checked: modelValue.value,
-      modelValue: modelValue.value,
-    }
-    const renderedChildren =
-      typeof children === 'function' ? children(scope) : children
-    return (
-      <MenuItem
-        {...rest}
-        as={as}
-        asChild={asChild}
-        disabled={disabled}
-        textValue={textValue}
-        role="menuitemcheckbox"
-        aria-checked={isIndeterminate(modelValue.value) ? 'mixed' : modelValue.value}
-        data-state={getCheckedState(modelValue.value)}
-        onSelect={handleSelect}
-      >
-        <MenuItemIndicatorContext.Provider value={indicatorContext}>
-          {renderedChildren}
-        </MenuItemIndicatorContext.Provider>
-      </MenuItem>
-    )
-  }
-}, 'MenuCheckboxItem')
+  const scope = computed<MenuCheckboxItemScope>(() => ({
+    checked: modelValue.value,
+    modelValue: modelValue.value,
+  }))
+  const renderedChildren = computed(() =>
+    typeof children === 'function' ? children(scope.value) : children,
+  )
+  return (
+    <MenuItem
+      {...rest}
+      as={as}
+      asChild={asChild}
+      disabled={disabled}
+      textValue={textValue}
+      role="menuitemcheckbox"
+      aria-checked={
+        isIndeterminate(modelValue.value) ? 'mixed' : modelValue.value
+      }
+      data-state={getCheckedState(modelValue.value)}
+      onSelect={handleSelect}
+    >
+      <MenuItemIndicatorContext.Provider value={indicatorContext}>
+        {renderedChildren.value}
+      </MenuItemIndicatorContext.Provider>
+    </MenuItem>
+  )
+}
 
 export interface MenuRadioGroupScope {
   modelValue: any
@@ -792,9 +787,16 @@ export interface MenuRadioGroupProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: MenuRadioGroupScope) => any)
 }
 
-export const MenuRadioGroup = defineComponent(function MenuRadioGroup(
-  props: MenuRadioGroupProps,
-) {
+export function MenuRadioGroup(props: MenuRadioGroupProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    children,
+    ...rest
+  } = props
   const modelValue = useControllableState<any>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue ?? '',
@@ -807,29 +809,19 @@ export const MenuRadioGroup = defineComponent(function MenuRadioGroup(
     },
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      children,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    return (
-      <MenuGroup as={as} asChild={asChild} {...rest}>
-        <MenuRadioGroupContext.Provider value={context}>
-          {renderedChildren}
-        </MenuRadioGroupContext.Provider>
-      </MenuGroup>
-    )
-  }
-}, 'MenuRadioGroup')
+  const renderedChildren = computed(() =>
+    typeof children === 'function'
+      ? children({ modelValue: modelValue.value })
+      : children,
+  )
+  return (
+    <MenuGroup as={as} asChild={asChild} {...rest}>
+      <MenuRadioGroupContext.Provider value={context}>
+        {renderedChildren.value}
+      </MenuRadioGroupContext.Provider>
+    </MenuGroup>
+  )
+}
 
 export interface MenuRadioItemScope {
   checked: boolean
@@ -843,9 +835,17 @@ export interface MenuRadioItemProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: MenuRadioItemScope) => any)
 }
 
-export const MenuRadioItem = defineComponent(function MenuRadioItem(
-  props: MenuRadioItemProps,
-) {
+export function MenuRadioItem(props: MenuRadioItemProps) {
+  const {
+    value: _value,
+    disabled,
+    textValue,
+    onSelect: _onSelect,
+    children,
+    as = 'div',
+    asChild = false,
+    ...rest
+  } = props
   const radioGroup = useMenuRadioGroupContext('MenuRadioItem')
   const checked = computed(() => radioGroup.modelValue.value === props.value)
   const indicatorContext: MenuItemIndicatorContextValue = {
@@ -856,66 +856,55 @@ export const MenuRadioItem = defineComponent(function MenuRadioItem(
     radioGroup.onValueChange(props.value)
   }
 
-  return () => {
-    const {
-      value: _value,
-      disabled,
-      textValue,
-      onSelect: _onSelect,
-      children,
-      as = 'div',
-      asChild = false,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function' ? children({ checked: checked.value }) : children
-    return (
-      <MenuItem
-        {...rest}
-        as={as}
-        asChild={asChild}
-        disabled={disabled}
-        textValue={textValue}
-        role="menuitemradio"
-        aria-checked={checked.value}
-        data-state={getCheckedState(checked.value)}
-        onSelect={handleSelect}
-      >
-        <MenuItemIndicatorContext.Provider value={indicatorContext}>
-          {renderedChildren}
-        </MenuItemIndicatorContext.Provider>
-      </MenuItem>
-    )
-  }
-}, 'MenuRadioItem')
+  const renderedChildren = computed(() =>
+    typeof children === 'function'
+      ? children({ checked: checked.value })
+      : children,
+  )
+  return (
+    <MenuItem
+      {...rest}
+      as={as}
+      asChild={asChild}
+      disabled={disabled}
+      textValue={textValue}
+      role="menuitemradio"
+      aria-checked={checked.value}
+      data-state={getCheckedState(checked.value)}
+      onSelect={handleSelect}
+    >
+      <MenuItemIndicatorContext.Provider value={indicatorContext}>
+        {renderedChildren.value}
+      </MenuItemIndicatorContext.Provider>
+    </MenuItem>
+  )
+}
 
 export interface MenuItemIndicatorProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export const MenuItemIndicator = defineComponent(function MenuItemIndicator(
-  props: MenuItemIndicatorProps,
-) {
+export function MenuItemIndicator(props: MenuItemIndicatorProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    forceMount,
+    children,
+    ...rest
+  } = props
   const indicator = useMenuItemIndicatorContext()
   const elementRef = ref<HTMLElement | null>(null)
   const shown = computed(
     () =>
-      props.forceMount === true ||
+      forceMount === true ||
       isIndeterminate(indicator.modelValue.value) ||
       indicator.modelValue.value === true,
   )
   const presence = usePresence(() => shown.value, elementRef)
 
-  return () => {
-    if (props.forceMount !== true && !presence.mounted.value) return null
-    const {
-      as = 'span',
-      asChild = false,
-      forceMount: _forceMount,
-      children,
-      ...rest
-    } = props
-    return (
+  return (
+    <>
+      {forceMount === true || presence.mounted.value ? (
       <Primitive
         {...rest}
         as={as}
@@ -925,9 +914,10 @@ export const MenuItemIndicator = defineComponent(function MenuItemIndicator(
       >
         {children}
       </Primitive>
-    )
-  }
-}, 'MenuItemIndicator')
+      ) : null}
+    </>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Groups, labels, separators, arrows and portals
@@ -937,38 +927,50 @@ export interface MenuGroupProps extends PrimitiveProps {
   children?: any
 }
 
-export const MenuGroup = defineComponent(function MenuGroup(props: MenuGroupProps) {
+export function MenuGroup(props: MenuGroupProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    id: ownId,
+    style,
+    children,
+    ...rest
+  } = props
   const id = ref(`${useId()}-menu-group`)
   const context: MenuGroupContextValue = { id }
 
-  return () => {
-    const { as = 'div', asChild = false, id: ownId, style, children, ...rest } = props
-    return createElement(MenuGroupContext.Provider, {
-      value: context,
-      children: (
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          id={ownId}
-          role="group"
-          aria-labelledby={context.id.value}
-          style={style}
-        >
-          {children}
-        </Primitive>
-      ),
-    })
-  }
-}, 'MenuGroup')
+  return (
+    <MenuGroupContext.Provider value={context}>
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        id={ownId}
+        role="group"
+        aria-labelledby={context.id.value}
+        style={style}
+      >
+        {children}
+      </Primitive>
+    </MenuGroupContext.Provider>
+  )
+}
 
 export interface MenuLabelProps extends PrimitiveProps {
   children?: any
 }
 
-export const MenuLabel = defineComponent(function MenuLabel(props: MenuLabelProps) {
+export function MenuLabel(props: MenuLabelProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    id,
+    style,
+    children,
+    ...rest
+  } = props
   const group = useOptionalMenuGroupContext()
-  const resolvedId = computed(() => props.id ?? group?.id.value)
+  const resolvedId = computed(() => id ?? group?.id.value)
   watch(
     resolvedId,
     (id) => {
@@ -977,52 +979,50 @@ export const MenuLabel = defineComponent(function MenuLabel(props: MenuLabelProp
     { immediate: true, flush: 'sync' },
   )
 
-  return () => {
-    const { as = 'div', asChild = false, id: _id, style, children, ...rest } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        id={resolvedId.value}
-        style={style}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'MenuLabel')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      id={resolvedId.value}
+      style={style}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 export interface MenuSeparatorProps extends PrimitiveProps {
   children?: any
 }
 
-export const MenuSeparator = defineComponent(function MenuSeparator(
-  props: MenuSeparatorProps,
-) {
-  return () => {
-    const { as = 'div', asChild = false, children, ...rest } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        role="separator"
-        aria-orientation="horizontal"
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'MenuSeparator')
+export function MenuSeparator(props: MenuSeparatorProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    ...rest
+  } = props
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      role="separator"
+      aria-orientation="horizontal"
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 export interface MenuArrowProps extends PopperArrowProps {
   children?: any
 }
 
-export const MenuArrow = defineComponent(function MenuArrow(props: MenuArrowProps) {
-  return () => <PopperArrow {...props} />
-}, 'MenuArrow')
+export function MenuArrow(props: MenuArrowProps) {
+  return <PopperArrow {...props} />
+}
 
 export interface MenuPortalProps {
   to?: string | Element | null
@@ -1030,13 +1030,14 @@ export interface MenuPortalProps {
   children?: any
 }
 
-export const MenuPortal = defineComponent(function MenuPortal(props: MenuPortalProps) {
-  return () => (
-    <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
-      {props.children}
+export function MenuPortal(props: MenuPortalProps) {
+  const { to, disabled, children } = props
+  return (
+    <Teleport to={disabled ? null : (to ?? 'body')}>
+      {children}
     </Teleport>
   )
-}, 'MenuPortal')
+}
 
 // ---------------------------------------------------------------------------
 // Submenu trigger and content
@@ -1049,9 +1050,24 @@ export interface MenuSubTriggerProps extends PrimitiveProps {
   children?: any
 }
 
-export const MenuSubTrigger = defineComponent(function MenuSubTrigger(
-  props: MenuSubTriggerProps,
-) {
+export function MenuSubTrigger(props: MenuSubTriggerProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    disabled,
+    textValue,
+    graceDuration: _graceDuration,
+    id: _id,
+    children,
+    onClick,
+    onKeyDown,
+    onFocus,
+    onBlur,
+    onPointerMove,
+    onPointerLeave,
+    style,
+    ...rest
+  } = props
   const menu = useMenuContext('MenuSubTrigger')
   const root = useMenuRootContext('MenuSubTrigger')
   const parentContent = useMenuContentContext('MenuSubTrigger')
@@ -1163,63 +1179,44 @@ export const MenuSubTrigger = defineComponent(function MenuSubTrigger(
     menu.onOpenChange(true)
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      disabled,
-      textValue,
-      graceDuration: _graceDuration,
-      id: _id,
-      children,
-      onClick,
-      onKeyDown,
-      onFocus,
-      onBlur,
-      onPointerMove,
-      onPointerLeave,
-      style,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        role="menuitem"
-        tabIndex={-1}
-        aria-haspopup="menu"
-        aria-expanded={menu.open.value}
-        aria-controls={menu.open.value ? menu.contentId.value : undefined}
-        aria-disabled={disabled === true ? true : undefined}
-        disabled={disabled === true ? true : undefined}
-        data-menu-item=""
-        data-reka-collection-item=""
-        data-menu-sub-trigger=""
-        data-menu-text-value={textValue}
-        data-state={getOpenState(menu.open.value)}
-        data-disabled={disabled === true ? '' : undefined}
-        data-highlighted={
-          parentContent.highlightedElement.value === elementRef.value ||
-          isFocused.value
-            ? ''
-            : undefined
-        }
-        style={style}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onFocus={mergeEventHandlers(onFocus, handleFocus)}
-        onBlur={mergeEventHandlers(onBlur, handleBlur)}
-        onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
-        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'MenuSubTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      role="menuitem"
+      tabIndex={-1}
+      aria-haspopup="menu"
+      aria-expanded={menu.open.value}
+      aria-controls={menu.open.value ? menu.contentId.value : undefined}
+      aria-disabled={disabled === true ? true : undefined}
+      disabled={disabled === true ? true : undefined}
+      data-menu-item=""
+      data-reka-collection-item=""
+      data-menu-sub-trigger=""
+      data-menu-text-value={textValue}
+      data-state={getOpenState(menu.open.value)}
+      data-disabled={disabled === true ? '' : undefined}
+      data-highlighted={
+        parentContent.highlightedElement.value === elementRef.value ||
+        isFocused.value
+          ? ''
+          : undefined
+      }
+      style={style}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+      onFocus={mergeEventHandlers(onFocus, handleFocus)}
+      onBlur={mergeEventHandlers(onBlur, handleBlur)}
+      onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
+      onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 export interface MenuSubContentProps
   extends Omit<
@@ -1229,9 +1226,15 @@ export interface MenuSubContentProps
   forceMount?: boolean
 }
 
-export const MenuSubContent = defineComponent(function MenuSubContent(
-  props: MenuSubContentProps,
-) {
+export function MenuSubContent(props: MenuSubContentProps) {
+  const {
+    forceMount,
+    children,
+    onKeyDown,
+    onEscapeKeyDown: _onEscapeKeyDown,
+    onCloseAutoFocus: _onCloseAutoFocus,
+    ...rest
+  } = props
   const menu = useMenuContext('MenuSubContent')
   const root = useMenuRootContext('MenuSubContent')
   const parentContent = useOptionalMenuContentContext()
@@ -1264,31 +1267,21 @@ export const MenuSubContent = defineComponent(function MenuSubContent(
     event.preventDefault()
   }
 
-  return () => {
-    const {
-      forceMount,
-      children,
-      onKeyDown,
-      onEscapeKeyDown: _onEscapeKeyDown,
-      onCloseAutoFocus: _onCloseAutoFocus,
-      ...rest
-    } = props
-    return (
-      <MenuContent
-        {...rest}
-        forceMount={forceMount}
-        align="start"
-        side={root.dir.value === 'rtl' ? 'left' : 'right'}
-        trapFocus={false}
-        disableOutsidePointerEvents={false}
-        hideOthers={false}
-        aria-labelledby={menu.triggerId.value}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleCloseKey)}
-        onEscapeKeyDown={handleEscapeKeyDown}
-        onCloseAutoFocus={handleCloseAutoFocus}
-      >
-        {children}
-      </MenuContent>
-    )
-  }
-}, 'MenuSubContent')
+  return (
+    <MenuContent
+      {...rest}
+      forceMount={forceMount}
+      align="start"
+      side={root.dir.value === 'rtl' ? 'left' : 'right'}
+      trapFocus={false}
+      disableOutsidePointerEvents={false}
+      hideOthers={false}
+      aria-labelledby={menu.triggerId.value}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleCloseKey)}
+      onEscapeKeyDown={handleEscapeKeyDown}
+      onCloseAutoFocus={handleCloseAutoFocus}
+    >
+      {children}
+    </MenuContent>
+  )
+}

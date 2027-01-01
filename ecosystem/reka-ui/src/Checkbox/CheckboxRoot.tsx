@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useContext,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { containsValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
@@ -58,9 +56,30 @@ export interface CheckboxRootProps<TrueValue = boolean, FalseValue = TrueValue>
     | ((scope: CheckboxRootScope<TrueValue, FalseValue>) => any)
 }
 
-export const CheckboxRoot = defineComponent(function CheckboxRoot(
-  props: CheckboxRootProps<any, any>,
-) {
+export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
+  const {
+    as = 'button',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    trueValue: _trueValue,
+    falseValue: _falseValue,
+    disabled: _disabled,
+    required,
+    parent: _parent,
+    name,
+    value = 'on',
+    id: _id,
+    onUpdateModelValue: _onUpdateModelValue,
+    style,
+    children,
+    onClick,
+    onKeyDown,
+    onFocus,
+    onMouseDown,
+    tabIndex,
+    ...rest
+  } = props
   const group = useContext(CheckboxGroupContext)
   const trueValue = computed(() =>
     props.trueValue !== undefined ? props.trueValue : true,
@@ -115,6 +134,23 @@ export const CheckboxRoot = defineComponent(function CheckboxRoot(
     // Checkbox groups treat every item as inactive: the first enabled item is
     // the group's tab stop, even when a later item is checked.
     active: () => false,
+  })
+  const rovingState = computed(() => {
+    const {
+      onKeyDown: rovingKeyDown,
+      onFocus: rovingFocus,
+      onMouseDown: rovingMouseDown,
+      tabindex: rovingTabIndex,
+      ...rovingProps
+    } = roving.attrs()
+    return {
+      onKeyDown: rovingKeyDown,
+      onFocus: rovingFocus,
+      onMouseDown: rovingMouseDown,
+      rovingProps,
+      resolvedTabIndex:
+        group && group.rovingFocus.value ? rovingTabIndex : tabIndex,
+    }
   })
   const context: CheckboxContextValue = {
     state,
@@ -208,52 +244,11 @@ export const CheckboxRoot = defineComponent(function CheckboxRoot(
     toggleValue()
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      trueValue: _trueValue,
-      falseValue: _falseValue,
-      disabled: _disabled,
-      required,
-      parent: _parent,
-      name,
-      value = 'on',
-      id: _id,
-      onUpdateModelValue: _onUpdateModelValue,
-      style,
-      children,
-      onClick,
-      onKeyDown,
-      onFocus,
-      onMouseDown,
-      tabIndex,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? children({
-            modelValue: scopeModelValue.value,
-            state: state.value,
-          })
-        : children
-    const rovingAttrs = roving.attrs()
-    const {
-      onKeyDown: rovingKeyDown,
-      onFocus: rovingFocus,
-      onMouseDown: rovingMouseDown,
-      tabindex: rovingTabIndex,
-      ...rovingProps
-    } = rovingAttrs
-    const resolvedTabIndex =
-      group && group.rovingFocus.value ? rovingTabIndex : tabIndex
-
-    const root = (
+  return (
+    <CheckboxContext.Provider value={context}>
       <Primitive
         {...rest}
-        {...rovingProps}
+        {...rovingState.value.rovingProps}
         as={as}
         asChild={asChild}
         elementRef={elementRef}
@@ -268,44 +263,44 @@ export const CheckboxRoot = defineComponent(function CheckboxRoot(
         data-state={getState(state.value)}
         data-disabled={nativeDisabled.value ? '' : undefined}
         disabled={nativeDisabled.value ? true : undefined}
-        tabIndex={resolvedTabIndex}
+        tabIndex={rovingState.value.resolvedTabIndex}
         style={style}
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(
-          mergeEventHandlers(onKeyDown, rovingKeyDown),
+          mergeEventHandlers(
+            onKeyDown,
+            rovingState.value.onKeyDown,
+          ),
           handleKeyDown,
         )}
-        onFocus={mergeEventHandlers(onFocus, rovingFocus)}
-        onMouseDown={mergeEventHandlers(onMouseDown, rovingMouseDown)}
+        onFocus={mergeEventHandlers(onFocus, rovingState.value.onFocus)}
+        onMouseDown={mergeEventHandlers(
+          onMouseDown,
+          rovingState.value.onMouseDown,
+        )}
       >
-        {renderedChildren}
+        {typeof children === 'function'
+          ? children({
+              modelValue: scopeModelValue.value,
+              state: state.value,
+            })
+          : children}
       </Primitive>
-    )
-
-    const providerChildren: any[] = [root]
-    if (name && !group) {
-      providerChildren.push(
-        createElement('input', {
-          type: 'checkbox',
-          name,
-          value: String(value ?? 'on'),
-          checked: state.value === true,
-          disabled: nativeDisabled.value,
-          required: !!required,
-          tabIndex: -1,
-          'aria-hidden': 'true',
-          'aria-label': name,
-          'data-hidden': '',
-          style: VISUALLY_HIDDEN_STYLE,
-        }),
-      )
-    }
-    return createElement(CheckboxContext.Provider, {
-      value: context,
-      children:
-        providerChildren.length === 1
-          ? providerChildren[0]
-          : providerChildren,
-    })
-  }
-}, 'CheckboxRoot')
+      {name && !group ? (
+        <input
+          type="checkbox"
+          name={name}
+          value={String(value ?? 'on')}
+          checked={state.value === true}
+          disabled={nativeDisabled.value}
+          required={!!required}
+          tabIndex={-1}
+          aria-hidden="true"
+          aria-label={name}
+          data-hidden=""
+          style={VISUALLY_HIDDEN_STYLE}
+        />
+      ) : null}
+    </CheckboxContext.Provider>
+  )
+}

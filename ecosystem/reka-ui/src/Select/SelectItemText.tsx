@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useId,
@@ -15,21 +14,26 @@ import {
 
 export interface SelectItemTextProps extends PrimitiveProps {}
 
-export const SelectItemText = defineComponent(function SelectItemText(
-  props: SelectItemTextProps,
-) {
+export function SelectItemText(props: SelectItemTextProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    id,
+    children,
+    ...rest
+  } = props
   const root = useSelectRootContext('SelectItemText')
   const item = useSelectItemContext('SelectItemText')
   const elementRef = ref<HTMLElement | null>(null)
   const generatedId = useId()
   const originalId = item.textId.value
   const resolvedId = computed(
-    () => props.id ?? originalId ?? generatedId,
+    () => id ?? originalId ?? generatedId,
   )
   watch(
     resolvedId,
-    (id) => {
-      item.textId.value = id
+    (value) => {
+      item.textId.value = value
     },
     { immediate: true, flush: 'sync' },
   )
@@ -51,24 +55,15 @@ export const SelectItemText = defineComponent(function SelectItemText(
     root.notifyOptionTextChange()
   })
 
-  return () => {
-    const {
-      as = 'span',
-      asChild = false,
-      id: _id,
-      children,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'SelectItemText')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+    >
+      {children}
+    </Primitive>
+  )
+}

@@ -1,4 +1,4 @@
-import { defineComponent, Teleport } from 'actview'
+import { Teleport } from 'actview'
 
 export interface TooltipPortalProps {
   to?: string | Element | null
@@ -6,12 +6,10 @@ export interface TooltipPortalProps {
   children?: any
 }
 
-export const TooltipPortal = defineComponent(function TooltipPortal(
-  props: TooltipPortalProps,
-) {
-  return () => (
+export function TooltipPortal(props: TooltipPortalProps) {
+  return (
     <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
       {props.children}
     </Teleport>
   )
-}, 'TooltipPortal')
+}

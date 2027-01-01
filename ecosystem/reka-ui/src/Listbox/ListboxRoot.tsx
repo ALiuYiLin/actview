@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   ref,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { getActiveElement, isBrowser } from '../internal/dom'
 import { getFormInputDescriptors } from '../internal/form'
@@ -105,9 +103,35 @@ function getFocusIntent(
   return undefined
 }
 
-export const ListboxRoot = defineComponent(function ListboxRoot(
-  props: ListboxRootProps,
-) {
+export function ListboxRoot(props: ListboxRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    multiple: _multiple,
+    max: _max,
+    orientation: _orientation,
+    dir: _dir,
+    disabled: _disabled,
+    highlightOnHover: _highlightOnHover,
+    loop: _loop,
+    selectionBehavior: _selectionBehavior,
+    by: _by,
+    keepFocusOnValueChange: _keepFocusOnValueChange,
+    name,
+    required,
+    onUpdateModelValue: _onUpdateModelValue,
+    onHighlight: _onHighlight,
+    onEntryFocus: _onEntryFocus,
+    onLeave: _onLeave,
+    onInvalid: _onInvalid,
+    onPointerLeave,
+    onFocusOut,
+    elementRef: externalElementRef,
+    children,
+    ...rest
+  } = props
   const multiple = computed(() => props.multiple === true)
   const max = computed(() => props.max ?? 0)
   const orientation = computed<ListboxOrientation>(
@@ -521,63 +545,23 @@ export const ListboxRoot = defineComponent(function ListboxRoot(
     clearHighlight,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      multiple: _multiple,
-      max: _max,
-      orientation: _orientation,
-      dir: _dir,
-      disabled: _disabled,
-      highlightOnHover: _highlightOnHover,
-      loop: _loop,
-      selectionBehavior: _selectionBehavior,
-      by: _by,
-      keepFocusOnValueChange: _keepFocusOnValueChange,
-      name,
-      required,
-      onUpdateModelValue: _onUpdateModelValue,
-      onHighlight: _onHighlight,
-      onEntryFocus: _onEntryFocus,
-      onLeave: _onLeave,
-      onInvalid: _onInvalid,
-      onPointerLeave,
-      onFocusOut,
-      elementRef: externalElementRef,
-      children,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
-        ? children({
-            modelValue: modelValue.value,
-            highlightSelected,
-            highlightFirstItem,
-            highlightItem,
-            clearHighlight,
-          })
-        : children
-    const inputs: any[] = []
-    if (name) {
-      for (const descriptor of getFormInputDescriptors(
-        name,
-        modelValue.value,
-      )) {
-        inputs.push(
-          <HiddenInput
-            type="text"
-            name={descriptor.name}
-            value={descriptor.value}
-            disabled={disabled.value}
-            required={required === true}
-          />,
-        )
-      }
-    }
-    const root = (
+  const renderedChildren = computed(() =>
+    typeof children === 'function'
+      ? children({
+          modelValue: modelValue.value,
+          highlightSelected,
+          highlightFirstItem,
+          highlightItem,
+          clearHighlight,
+        })
+      : children,
+  )
+  const hiddenInputs = computed(() =>
+    name ? getFormInputDescriptors(name, modelValue.value) : [],
+  )
+
+  return (
+    <ListboxRootContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -588,15 +572,19 @@ export const ListboxRoot = defineComponent(function ListboxRoot(
         onPointerLeave={mergeEventHandlers(onPointerLeave, onLeave)}
         onFocusOut={mergeEventHandlers(onFocusOut, handleFocusOut)}
       >
-        {renderedChildren}
-        {inputs}
+        {renderedChildren.value}
+        {hiddenInputs.value.map((descriptor) => (
+          <HiddenInput
+            type="text"
+            name={descriptor.name}
+            value={descriptor.value}
+            disabled={disabled.value}
+            required={required === true}
+          />
+        ))}
       </Primitive>
-    )
-    return createElement(ListboxRootContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'ListboxRoot')
+    </ListboxRootContext.Provider>
+  )
+}
 
 export { useListboxRootContext }

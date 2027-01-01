@@ -1,8 +1,6 @@
 import {
   computed,
-  defineComponent,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { getFormInputDescriptors } from '../internal/form'
@@ -34,9 +32,23 @@ export interface RadioGroupRootProps {
   [key: string]: any
 }
 
-export const RadioGroupRoot = defineComponent(function RadioGroupRoot(
-  props: RadioGroupRootProps,
-) {
+export function RadioGroupRoot(props: RadioGroupRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    disabled: _disabled,
+    required: _required,
+    name,
+    orientation: _orientation,
+    dir,
+    loop: _loop,
+    children,
+    ...rest
+  } = props
+
   const modelValue = useControllableState<any>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue,
@@ -63,31 +75,17 @@ export const RadioGroupRoot = defineComponent(function RadioGroupRoot(
     name: props.name,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      disabled: _disabled,
-      required: _required,
-      name,
-      orientation: _orientation,
-      dir,
-      loop: _loop,
-      children,
-      ...rest
-    } = props
-    const content =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    const groupChildren: any[] = [content]
+  const content = computed(() =>
+    typeof children === 'function'
+      ? children({ modelValue: modelValue.value })
+      : children,
+  )
+  const groupChildren = computed<any[]>(() => {
+    const result: any[] = [content.value]
     if (name) {
       const inputs = getFormInputDescriptors(name, modelValue.value)
       if (inputs.length === 0 && required.value) {
-        groupChildren.push(
+        result.push(
           <HiddenInput
             type="text"
             name={name}
@@ -98,7 +96,7 @@ export const RadioGroupRoot = defineComponent(function RadioGroupRoot(
         )
       }
       for (const input of inputs) {
-        groupChildren.push(
+        result.push(
           <HiddenInput
             type="text"
             name={input.name}
@@ -109,7 +107,11 @@ export const RadioGroupRoot = defineComponent(function RadioGroupRoot(
         )
       }
     }
-    const group = (
+    return result
+  })
+
+  return (
+    <RadioGroupContext.Provider value={context}>
       <RovingFocusGroup
         {...rest}
         as={as}
@@ -124,12 +126,8 @@ export const RadioGroupRoot = defineComponent(function RadioGroupRoot(
         loop={loop.value}
         noActiveItem={() => modelValue.value == null}
       >
-        {groupChildren}
+        {groupChildren.value}
       </RovingFocusGroup>
-    )
-    return createElement(RadioGroupContext.Provider, {
-      value: context,
-      children: group,
-    })
-  }
-}, 'RadioGroupRoot')
+    </RadioGroupContext.Provider>
+  )
+}

@@ -1,4 +1,4 @@
-import { defineComponent, ref } from 'actview'
+import { computed, ref } from 'actview'
 import { mergeStyle } from '../internal/merge'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
@@ -10,55 +10,58 @@ export interface DialogOverlayProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export const DialogOverlay = defineComponent(function DialogOverlay(
-  props: DialogOverlayProps,
-) {
+export function DialogOverlay(props: DialogOverlayProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    forceMount: _forceMount,
+    children,
+    ...rest
+  } = props
   const context = useDialogContext('DialogOverlay')
   const elementRef = ref<Element | null>(null)
   const presence = usePresence(
     () => context.modal.value && context.open.value,
     elementRef,
   )
-
-  return () => {
-    if (!context.modal.value) return null
-    const shouldRender =
-      props.forceMount ||
-      !context.unmountOnHide.value ||
-      presence.mounted.value
-    if (!shouldRender) return null
-
-    const visible =
-      props.forceMount ||
+  const shouldRender = computed(
+    () =>
+      context.modal.value &&
+      (props.forceMount ||
+        !context.unmountOnHide.value ||
+        presence.mounted.value),
+  )
+  const visible = computed(
+    () =>
+      !!props.forceMount ||
       context.open.value ||
-      presence.leaving.value
-    const style = mergeStyle(
+      presence.leaving.value,
+  )
+  const style = computed(() =>
+    mergeStyle(
       props.style,
       context.open.value || presence.leaving.value
         ? { pointerEvents: 'auto' }
         : undefined,
-    )
-    const {
-      as = 'div',
-      asChild = false,
-      forceMount: _forceMount,
-      children,
-      ...rest
-    } = props
+    ),
+  )
 
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        style={style}
-        data-state={context.open.value ? 'open' : 'closed'}
-        aria-hidden={visible ? undefined : true}
-        hidden={!visible}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'DialogOverlay')
+  return (
+    <>
+      {shouldRender.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          elementRef={elementRef}
+          style={style.value}
+          data-state={context.open.value ? 'open' : 'closed'}
+          aria-hidden={visible.value ? undefined : true}
+          hidden={!visible.value}
+        >
+          {children}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}

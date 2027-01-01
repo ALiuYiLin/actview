@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -8,7 +7,6 @@ import {
   watch,
 } from 'actview'
 import type { ComputedRef, Ref } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { createContext, useContext } from 'actview'
 import { mergeStyle } from './merge'
@@ -52,29 +50,41 @@ export interface RovingFocusGroupProps extends PrimitiveProps {
   children?: VNodeChildren
 }
 
-export const RovingFocusGroup = defineComponent(function RovingFocusGroup(
-  props: RovingFocusGroupProps,
-) {
+export function RovingFocusGroup(props: RovingFocusGroupProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    orientation: orientationProp,
+    dir: dirProp,
+    loop: loopProp,
+    currentTabStopId: currentTabStopIdProp,
+    defaultCurrentTabStopId,
+    onUpdateCurrentTabStopId,
+    noActiveItem,
+    style,
+    children,
+    ...rest
+  } = props
   const internalTabStopId = ref<string | null>(
-    props.defaultCurrentTabStopId ?? null,
+    defaultCurrentTabStopId ?? null,
   )
-  const orientation = computed(() => props.orientation)
-  const dir = computed<RovingDirection>(() => props.dir ?? 'ltr')
-  const loop = computed(() => props.loop === true)
+  const orientation = computed(() => orientationProp)
+  const dir = computed<RovingDirection>(() => dirProp ?? 'ltr')
+  const loop = computed(() => loopProp === true)
   const groupElement = ref<HTMLElement | null>(null)
   const items = ref<RovingItemRecord[]>([])
   const arrowNavigating = ref(false)
   let preMountTabStopId: string | null = null
   const claimPreMountTabStop = (id: string, active: boolean): boolean => {
     if (preMountTabStopId) return preMountTabStopId === id
-    if (!active && props.noActiveItem?.() !== true) return false
+    if (!active && noActiveItem?.() !== true) return false
     preMountTabStopId = id
     return true
   }
 
   const currentTabStopId = computed<string | null>(() =>
-    props.currentTabStopId !== undefined
-      ? props.currentTabStopId
+    currentTabStopIdProp !== undefined
+      ? currentTabStopIdProp
       : internalTabStopId.value,
   )
   const effectiveTabStopId = computed<string | null>(() => {
@@ -89,12 +99,12 @@ export const RovingFocusGroup = defineComponent(function RovingFocusGroup(
   })
 
   const setTabStopId = (id: string | null): void => {
-    if (props.currentTabStopId !== undefined) {
-      props.onUpdateCurrentTabStopId?.(id)
+    if (currentTabStopIdProp !== undefined) {
+      onUpdateCurrentTabStopId?.(id)
       return
     }
     internalTabStopId.value = id
-    props.onUpdateCurrentTabStopId?.(id)
+    onUpdateCurrentTabStopId?.(id)
   }
   const registerItem = (item: RovingItemRecord): void => {
     items.value = [...items.value, item]
@@ -117,22 +127,8 @@ export const RovingFocusGroup = defineComponent(function RovingFocusGroup(
     unregisterItem,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      orientation: _orientation,
-      dir: _dir,
-      loop: _loop,
-      currentTabStopId: _currentTabStopId,
-      defaultCurrentTabStopId: _defaultCurrentTabStopId,
-      onUpdateCurrentTabStopId: _onUpdateCurrentTabStopId,
-      noActiveItem: _noActiveItem,
-      style,
-      children,
-      ...rest
-    } = props
-    const root = (
+  return (
+    <RovingFocusContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -144,13 +140,9 @@ export const RovingFocusGroup = defineComponent(function RovingFocusGroup(
       >
         {children}
       </Primitive>
-    )
-    return createElement(RovingFocusContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'RovingFocusGroup')
+    </RovingFocusContext.Provider>
+  )
+}
 
 export interface UseRovingFocusItemOptions {
   id?: string

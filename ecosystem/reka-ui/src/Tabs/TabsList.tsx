@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -21,9 +20,16 @@ function isDisabledTab(element: HTMLElement): boolean {
   )
 }
 
-export const TabsList = defineComponent(function TabsList(
-  props: TabsListProps,
-) {
+export function TabsList(props: TabsListProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    loop: _loop,
+    children,
+    onKeyDown,
+    ...rest
+  } = props
+
   const context = useTabsContext('TabsList')
   const listElement = ref<HTMLElement | null>(null)
 
@@ -104,28 +110,18 @@ export const TabsList = defineComponent(function TabsList(
     tabs[nextIndex].focus()
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      loop: _loop,
-      children,
-      onKeyDown,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={listElement}
-        role="tablist"
-        aria-orientation={context.orientation.value}
-        data-orientation={context.orientation.value}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'TabsList')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={listElement}
+      role="tablist"
+      aria-orientation={context.orientation.value}
+      data-orientation={context.orientation.value}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+    >
+      {children}
+    </Primitive>
+  )
+}

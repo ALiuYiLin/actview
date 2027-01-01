@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import { ListboxItem } from '../Listbox/ListboxItem'
@@ -22,10 +20,21 @@ export interface ComboboxItemProps extends ListboxItemProps {
   children?: VNodeChildren | ((scope: { selected: boolean }) => any)
 }
 
-export const ComboboxItem = defineComponent(function ComboboxItem(
-  props: ComboboxItemProps,
-) {
-  if (props.value === '') {
+export function ComboboxItem(props: ComboboxItemProps) {
+  const {
+    as,
+    asChild,
+    value,
+    disabled: disabledProp,
+    textValue,
+    onSelect,
+    children,
+    onMouseDown,
+    id: _id,
+    elementRef: _elementRef,
+    ...rest
+  } = props
+  if (value === '') {
     throw new Error(
       '[reka-ui] ComboboxItem must not have an empty string value; Combobox reserves "" to clear the selection.',
     )
@@ -36,7 +45,7 @@ export const ComboboxItem = defineComponent(function ComboboxItem(
   const id = `${generatedId}-combobox-item`
   const elementRef = ref<HTMLElement | null>(null)
   const disabled = computed(
-    () => root.disabled.value || props.disabled === true,
+    () => root.disabled.value || disabledProp === true,
   )
 
   const isRender = computed(() => {
@@ -59,10 +68,10 @@ export const ComboboxItem = defineComponent(function ComboboxItem(
         ? (document.getElementById(id) as HTMLElement | null)
         : null)
     const text =
-      props.textValue ||
+      textValue ||
       element?.textContent ||
       element?.innerText ||
-      String(props.value ?? '')
+      String(value ?? '')
     root.registerItem(id, text, group?.id.value)
   })
   onBeforeUnmount(() => {
@@ -73,50 +82,40 @@ export const ComboboxItem = defineComponent(function ComboboxItem(
     defaultPrevented?: boolean
     preventDefault?: () => void
   }): void => {
-    props.onSelect?.(event as any)
+    onSelect?.(event as any)
     if (event.defaultPrevented) return
     if (disabled.value) return
     if (!root.multiple.value) {
       event.preventDefault?.()
       root.onOpenChange(false)
-      root.modelValue.value = props.value
+      root.modelValue.value = value
     } else {
       root.inputElement.value?.focus()
     }
   }
 
-  return () => {
-    const {
-      as,
-      asChild,
-      value,
-      disabled: _disabled,
-      textValue: _textValue,
-      onSelect: _onSelect,
-      children,
-      onMouseDown,
-      id: _id,
-      elementRef: _elementRef,
-      ...rest
-    } = props
-    if (!isRender.value) return null
-    const renderedChildren =
-      typeof children === 'function'
-        ? children
-        : (children ?? value)
-    return createElement(ListboxItem, {
-      ...rest,
-      as,
-      asChild,
-      id,
-      value,
-      disabled: disabled.value,
-      elementRef,
-      onMouseDown: mergeEventHandlers(onMouseDown, (event: MouseEvent) =>
-        event.preventDefault(),
-      ),
-      onSelect: handleSelect,
-      children: renderedChildren,
-    })
-  }
-}, 'ComboboxItem')
+  return (
+    <>
+      {isRender.value ? (
+        <ListboxItem
+          {...rest}
+          as={as}
+          asChild={asChild}
+          id={id}
+          value={value}
+          disabled={disabled.value}
+          elementRef={elementRef}
+          onMouseDown={mergeEventHandlers(
+            onMouseDown,
+            (event: MouseEvent) => event.preventDefault(),
+          )}
+          onSelect={handleSelect}
+        >
+          {typeof children === 'function'
+            ? children
+            : (children ?? value)}
+        </ListboxItem>
+      ) : null}
+    </>
+  )
+}

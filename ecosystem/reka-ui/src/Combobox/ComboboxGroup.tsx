@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   onMounted,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { ComboboxGroupContext, useComboboxRootContext } from './context'
@@ -14,9 +12,13 @@ import type { ComboboxGroupContextValue } from './context'
 
 export interface ComboboxGroupProps extends PrimitiveProps {}
 
-export const ComboboxGroup = defineComponent(function ComboboxGroup(
-  props: ComboboxGroupProps,
-) {
+export function ComboboxGroup(props: ComboboxGroupProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    children,
+    ...rest
+  } = props
   const root = useComboboxRootContext('ComboboxGroup')
   const id = `${useId()}-combobox-group`
   const context: ComboboxGroupContextValue = {
@@ -33,14 +35,8 @@ export const ComboboxGroup = defineComponent(function ComboboxGroup(
   onBeforeUnmount(() => {
     root.unregisterGroup(id)
   })
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      children,
-      ...rest
-    } = props
-    const element = (
+  return (
+    <ComboboxGroupContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -52,10 +48,6 @@ export const ComboboxGroup = defineComponent(function ComboboxGroup(
       >
         {children}
       </Primitive>
-    )
-    return createElement(ComboboxGroupContext.Provider, {
-      value: context,
-      children: element,
-    })
-  }
-}, 'ComboboxGroup')
+    </ComboboxGroupContext.Provider>
+  )
+}

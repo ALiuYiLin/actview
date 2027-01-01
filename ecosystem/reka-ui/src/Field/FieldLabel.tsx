@@ -1,4 +1,4 @@
-import { computed, defineComponent, onBeforeUnmount, onMounted } from 'actview'
+import { computed, onBeforeUnmount, onMounted } from 'actview'
 import { Label } from '../Label'
 import type { LabelProps } from '../Label'
 import { mergeEventHandlers } from '../internal/merge'
@@ -17,9 +17,19 @@ export interface FieldLabelProps extends LabelProps {
   nativeLabel?: boolean
 }
 
-export const FieldLabel = defineComponent(function FieldLabel(
-  props: FieldLabelProps,
-) {
+export function FieldLabel(props: FieldLabelProps) {
+  const {
+    as = 'label',
+    asChild = false,
+    nativeLabel: _nativeLabel,
+    id: _id,
+    for: htmlFor,
+    children,
+    onClick,
+    onPointerDown,
+    ...rest
+  } = props
+
   const fieldContext = injectFieldRootContext()
   const nativeLabel = computed(() => props.nativeLabel !== false)
   const labelValueId = computed(() => props.id ?? fieldContext.generatedLabelId)
@@ -47,35 +57,22 @@ export const FieldLabel = defineComponent(function FieldLabel(
     if (!nativeLabel.value) event.preventDefault()
   }
 
-  return () => {
-    const {
-      as = 'label',
-      asChild = false,
-      nativeLabel: _nativeLabel,
-      id: _id,
-      for: htmlFor,
-      children,
-      onClick,
-      onPointerDown,
-      ...rest
-    } = props
-    return (
-      <Label
-        {...rest}
-        {...fieldContext.dataAttributes.value}
-        as={as}
-        asChild={asChild}
-        id={labelValueId.value}
-        for={
-          nativeLabel.value
-            ? (htmlFor ?? fieldContext.getControlId())
-            : undefined
-        }
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
-      >
-        {children}
-      </Label>
-    )
-  }
-}, 'FieldLabel')
+  return (
+    <Label
+      {...rest}
+      {...fieldContext.dataAttributes.value}
+      as={as}
+      asChild={asChild}
+      id={labelValueId.value}
+      for={
+        nativeLabel.value
+          ? (htmlFor ?? fieldContext.getControlId())
+          : undefined
+      }
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
+    >
+      {children}
+    </Label>
+  )
+}

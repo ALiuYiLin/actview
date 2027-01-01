@@ -1,14 +1,12 @@
 import {
   computed,
   createContext,
-  defineComponent,
   onBeforeUnmount,
   ref,
   useContext,
   watch,
 } from 'actview'
 import type { Ref } from 'actview'
-import { createElement } from '@actview/jsx'
 import {
   arrow as floatingArrow,
   autoUpdate,
@@ -51,9 +49,8 @@ export function usePopperContext(name = 'Popper'): PopperContextValue {
   return context
 }
 
-export const PopperRoot = defineComponent(function PopperRoot(props: {
-  children?: any
-}) {
+export function PopperRoot(props: { children?: any }) {
+  const { children } = props
   const anchor = ref<ReferenceElement | null>(null)
   const context: PopperContextValue = {
     anchor,
@@ -61,12 +58,12 @@ export const PopperRoot = defineComponent(function PopperRoot(props: {
       anchor.value = element
     },
   }
-  return () =>
-    createElement(PopperContext.Provider, {
-      value: context,
-      children: props.children,
-    })
-}, 'PopperRoot')
+  return (
+    <PopperContext.Provider value={context}>
+      {children}
+    </PopperContext.Provider>
+  )
+}
 
 export function usePopperAnchor(
   element: Ref<HTMLElement | null>,
@@ -197,9 +194,34 @@ function transformOrigin(options: {
  * positioned; the inner Primitive is the observable content root and receives
  * consumer classes/styles, placement data and the Popper CSS variables.
  */
-export const PopperContent = defineComponent(function PopperContent(
-  props: PopperContentProps,
-) {
+export function PopperContent(props: PopperContentProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    side: _side,
+    sideOffset: _sideOffset,
+    align: _align,
+    alignOffset: _alignOffset,
+    avoidCollisions: _avoidCollisions,
+    collisionBoundary: _collisionBoundary,
+    collisionPadding: _collisionPadding,
+    arrowPadding: _arrowPadding,
+    hideShiftedArrow: _hideShiftedArrow,
+    sticky: _sticky,
+    hideWhenDetached: _hideWhenDetached,
+    positionStrategy: _positionStrategy,
+    updatePositionStrategy: _updatePositionStrategy,
+    dir = 'ltr',
+    reference: _reference,
+    contentElementRef,
+    present: _present,
+    onPlaced: _onPlaced,
+    elementRef: externalElementRef,
+    style,
+    children,
+    ...rest
+  } = props
+
   const context = usePopperContext('PopperContent')
   const contentRef = ref<HTMLElement | null>(null)
   const arrowElement = ref<HTMLElement | null>(null)
@@ -428,35 +450,8 @@ export const PopperContent = defineComponent(function PopperContent(
       : {}),
   }))
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      side: _side,
-      sideOffset: _sideOffset,
-      align: _align,
-      alignOffset: _alignOffset,
-      avoidCollisions: _avoidCollisions,
-      collisionBoundary: _collisionBoundary,
-      collisionPadding: _collisionPadding,
-      arrowPadding: _arrowPadding,
-      hideShiftedArrow: _hideShiftedArrow,
-      sticky: _sticky,
-      hideWhenDetached: _hideWhenDetached,
-      positionStrategy: _positionStrategy,
-      updatePositionStrategy: _updatePositionStrategy,
-      dir = 'ltr',
-      reference: _reference,
-      contentElementRef,
-      present: _present,
-      onPlaced: _onPlaced,
-      elementRef: externalElementRef,
-      style,
-      children,
-      ...rest
-    } = props
-
-    const wrapper = (
+  return (
+    <PopperContentContext.Provider value={contentContext}>
       <Primitive
         {...rest}
         as={as}
@@ -481,13 +476,9 @@ export const PopperContent = defineComponent(function PopperContent(
       >
         {children}
       </Primitive>
-    )
-    return createElement(PopperContentContext.Provider, {
-      value: contentContext,
-      children: wrapper,
-    })
-  }
-}, 'PopperContent')
+    </PopperContentContext.Provider>
+  )
+}
 
 export interface PopperArrowProps extends PrimitiveProps {
   width?: number
@@ -506,9 +497,19 @@ const OPPOSITE_SIDE: Record<Side, Side> = {
  * Shared arrow shape. The outer span is measured by floating-ui's arrow
  * middleware; the inner Primitive is the consumer-addressable shape.
  */
-export const PopperArrow = defineComponent(function PopperArrow(
-  props: PopperArrowProps,
-) {
+export function PopperArrow(props: PopperArrowProps) {
+  const {
+    width = 10,
+    height = 5,
+    rounded = false,
+    as = 'svg',
+    asChild = false,
+    children,
+    elementRef: externalElementRef,
+    style,
+    ...rest
+  } = props
+
   const content = usePopperContentContext('PopperArrow')
   const arrowWrapper = ref<HTMLSpanElement | null>(null)
   watch(
@@ -522,21 +523,10 @@ export const PopperArrow = defineComponent(function PopperArrow(
     content.setArrowElement(null)
   })
 
-  return () => {
-    const {
-      width = 10,
-      height = 5,
-      rounded = false,
-      as = 'svg',
-      asChild = false,
-      children,
-      elementRef: externalElementRef,
-      style,
-      ...rest
-    } = props
+  const arrowStyle = computed<Record<string, any>>(() => {
     const side = content.placedSide.value
     const baseSide = OPPOSITE_SIDE[side]
-    const arrowStyle: Record<string, any> = {
+    const style: Record<string, any> = {
       position: 'absolute',
       [baseSide]: 0,
       transformOrigin: {
@@ -553,34 +543,35 @@ export const PopperArrow = defineComponent(function PopperArrow(
       }[side],
     }
     if (side === 'top' || side === 'bottom') {
-      arrowStyle.left = `${content.arrowX.value}px`
+      style.left = `${content.arrowX.value}px`
     } else {
-      arrowStyle.top = `${content.arrowY.value}px`
+      style.top = `${content.arrowY.value}px`
     }
-    if (content.shouldHideArrow.value) arrowStyle.visibility = 'hidden'
+    if (content.shouldHideArrow.value) style.visibility = 'hidden'
+    return style
+  })
 
-    const defaultPath = rounded
+  const defaultPath = computed(() =>
+    rounded
       ? 'M0 0L4.58579 4.58579C5.36683 5.36683 6.63316 5.36684 7.41421 4.58579L12 0'
-      : 'M0 0L6 6L12 0'
-    const arrowChildren =
-      children ?? (asChild ? undefined : <path d={defaultPath} />)
+      : 'M0 0L6 6L12 0',
+  )
 
-    return (
-      <span ref={arrowWrapper} style={arrowStyle}>
-        <Primitive
-          {...rest}
-          as={as}
-          asChild={asChild}
-          elementRef={externalElementRef}
-          width={width}
-          height={height}
-          viewBox={asChild ? undefined : '0 0 12 6'}
-          preserveAspectRatio={asChild ? undefined : 'none'}
-          style={mergeStyle(style, { display: 'block' })}
-        >
-          {arrowChildren}
-        </Primitive>
-      </span>
-    )
-  }
-}, 'PopperArrow')
+  return (
+    <span ref={arrowWrapper} style={arrowStyle.value}>
+      <Primitive
+        {...rest}
+        as={as}
+        asChild={asChild}
+        elementRef={externalElementRef}
+        width={width}
+        height={height}
+        viewBox={asChild ? undefined : '0 0 12 6'}
+        preserveAspectRatio={asChild ? undefined : 'none'}
+        style={mergeStyle(style, { display: 'block' })}
+      >
+        {children ?? (asChild ? undefined : <path d={defaultPath.value} />)}
+      </Primitive>
+    </span>
+  )
+}

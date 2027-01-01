@@ -1,15 +1,12 @@
-import { defineComponent } from 'actview'
 import { ToggleGroupRoot } from '../ToggleGroup'
 import type { ToggleGroupRootProps } from '../ToggleGroup'
 import { useToolbarContext } from './context'
 
 export interface ToolbarToggleGroupProps extends ToggleGroupRootProps {}
 
-export const ToolbarToggleGroup = defineComponent(function ToolbarToggleGroup(
-  props: ToolbarToggleGroupProps,
-) {
+export function ToolbarToggleGroup(props: ToolbarToggleGroupProps) {
   const context = useToolbarContext('ToolbarToggleGroup')
-  return () => (
+  return (
     <ToggleGroupRoot
       {...props}
       rovingFocus={false}
@@ -18,4 +15,4 @@ export const ToolbarToggleGroup = defineComponent(function ToolbarToggleGroup(
       data-orientation={context.orientation.value}
     />
   )
-}, 'ToolbarToggleGroup')
+}

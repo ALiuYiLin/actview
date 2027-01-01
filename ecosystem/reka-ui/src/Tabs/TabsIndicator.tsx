@@ -1,5 +1,5 @@
 import {
-  defineComponent,
+  computed,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -19,9 +19,15 @@ interface IndicatorState {
   position: number | null
 }
 
-export const TabsIndicator = defineComponent(function TabsIndicator(
-  props: TabsIndicatorProps,
-) {
+export function TabsIndicator(props: TabsIndicatorProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    style,
+    children,
+    ...rest
+  } = props
+
   const context = useTabsContext('TabsIndicator')
   const mounted = ref(false)
   const indicator = ref<IndicatorState>({
@@ -95,31 +101,29 @@ export const TabsIndicator = defineComponent(function TabsIndicator(
     { flush: 'post' },
   )
 
-  return () => {
-    if (!mounted.value || typeof indicator.value.size !== 'number') {
-      return null
-    }
-    const {
-      as = 'div',
-      asChild = false,
-      style,
-      children,
-      ...rest
-    } = props
-    const indicatorStyle = mergeStyle(style, {
+  const shouldRender = computed(
+    () => mounted.value && typeof indicator.value.size === 'number',
+  )
+  const indicatorStyle = computed(() =>
+    mergeStyle(style, {
       '--reka-tabs-indicator-size': `${indicator.value.size}px`,
       '--reka-tabs-indicator-thickness': `${indicator.value.thickness}px`,
       '--reka-tabs-indicator-position': `${indicator.value.position}px`,
-    })
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        style={indicatorStyle}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'TabsIndicator')
+    }),
+  )
+
+  return (
+    <>
+      {shouldRender.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          style={indicatorStyle.value}
+        >
+          {children}
+        </Primitive>
+      ) : null}
+    </>
+  )
+}

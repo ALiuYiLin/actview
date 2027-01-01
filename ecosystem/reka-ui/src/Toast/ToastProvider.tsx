@@ -1,5 +1,4 @@
-import { computed, defineComponent, onBeforeUnmount, ref, shallowReactive, watch } from 'actview'
-import { createElement } from '@actview/jsx'
+import { computed, onBeforeUnmount, ref, shallowReactive, watch } from 'actview'
 import { isBrowser } from '../internal/dom'
 import {
   ToastProviderContext,
@@ -70,9 +69,8 @@ export interface ToastProviderProps {
   children?: any
 }
 
-export const ToastProvider = defineComponent(function ToastProvider(
-  props: ToastProviderProps,
-) {
+export function ToastProvider(props: ToastProviderProps) {
+  const { children } = props
   if (props.label !== undefined && !props.label.trim()) {
     throw new Error('Invalid prop `label` supplied to `ToastProvider`. Expected non-empty `string`.')
   }
@@ -177,11 +175,11 @@ export const ToastProvider = defineComponent(function ToastProvider(
     },
   }
 
-  return () =>
-    createElement(ToastProviderContext.Provider, {
-      value: context,
-      children: props.children,
-    })
-}, 'ToastProvider')
+  return (
+    <ToastProviderContext.Provider value={context}>
+      {children}
+    </ToastProviderContext.Provider>
+  )
+}
 
 export { useToastProviderContext }

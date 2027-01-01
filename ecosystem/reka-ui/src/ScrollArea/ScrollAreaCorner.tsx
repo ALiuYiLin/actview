@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -21,9 +20,8 @@ export interface ScrollAreaCornerProps extends PrimitiveProps {
  * elements. It only renders once both scrollbars have a non-zero size and the
  * root mode is not `scroll` (which has no persistent bars to meet).
  */
-export const ScrollAreaCorner = defineComponent(function ScrollAreaCorner(
-  props: ScrollAreaCornerProps,
-) {
+export function ScrollAreaCorner(props: ScrollAreaCornerProps) {
+  const { as = 'div', asChild = false, style, children, ...rest } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaCorner')
   const width = ref(0)
   const height = ref(0)
@@ -72,26 +70,31 @@ export const ScrollAreaCorner = defineComponent(function ScrollAreaCorner(
   )
   const hasSize = computed(() => !!width.value && !!height.value)
 
-  return () => {
-    if (!hasCorner.value || !hasSize.value) return null
-    const { as = 'div', asChild = false, style, children, ...rest } = props
-    const cornerStyle = mergeStyle(style, {
+  const cornerStyle = computed(() =>
+    mergeStyle(style, {
       width: `${width.value}px`,
       height: `${height.value}px`,
       position: 'absolute',
       right: rootContext.dir.value === 'ltr' ? 0 : undefined,
       left: rootContext.dir.value === 'rtl' ? 0 : undefined,
       bottom: 0,
-    })
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        style={cornerStyle}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ScrollAreaCorner')
+    }),
+  )
+
+  return (
+    <>
+      {!hasCorner.value || !hasSize.value
+        ? null
+        : (
+            <Primitive
+              {...rest}
+              as={as}
+              asChild={asChild}
+              style={cornerStyle.value}
+            >
+              {children}
+            </Primitive>
+          )}
+    </>
+  )
+}

@@ -1,4 +1,4 @@
-import { defineComponent, Teleport } from 'actview'
+import { Teleport } from 'actview'
 
 export interface HoverCardPortalProps {
   to?: string | Element | null
@@ -6,12 +6,10 @@ export interface HoverCardPortalProps {
   children?: any
 }
 
-export const HoverCardPortal = defineComponent(function HoverCardPortal(
-  props: HoverCardPortalProps,
-) {
-  return () => (
+export function HoverCardPortal(props: HoverCardPortalProps) {
+  return (
     <Teleport to={props.disabled ? null : (props.to ?? 'body')}>
       {props.children}
     </Teleport>
   )
-}, 'HoverCardPortal')
+}

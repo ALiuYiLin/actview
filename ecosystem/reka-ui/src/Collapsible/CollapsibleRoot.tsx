@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -26,9 +24,19 @@ export interface CollapsibleRootProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: CollapsibleRootScope) => any)
 }
 
-export const CollapsibleRoot = defineComponent(function CollapsibleRoot(
-  props: CollapsibleRootProps,
-) {
+export function CollapsibleRoot(props: CollapsibleRootProps) {
+  const {
+    as = 'div',
+    asChild = false,
+    open: _open,
+    defaultOpen: _defaultOpen,
+    disabled: _disabled,
+    unmountOnHide: _unmountOnHide,
+    onOpenChange: _onOpenChange,
+    children,
+    ...rest
+  } = props
+
   const open = useControllableState<boolean>({
     value: () => props.open,
     defaultValue: props.defaultOpen ?? false,
@@ -50,21 +58,8 @@ export const CollapsibleRoot = defineComponent(function CollapsibleRoot(
     },
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      open: _open,
-      defaultOpen: _defaultOpen,
-      disabled: _disabled,
-      unmountOnHide: _unmountOnHide,
-      onOpenChange: _onOpenChange,
-      children,
-      ...rest
-    } = props
-    const content =
-      typeof children === 'function' ? children({ open: open.value }) : children
-    const root = (
+  return (
+    <CollapsibleContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -72,12 +67,10 @@ export const CollapsibleRoot = defineComponent(function CollapsibleRoot(
         data-state={open.value ? 'open' : 'closed'}
         data-disabled={disabled.value ? '' : undefined}
       >
-        {content}
+        {typeof children === 'function'
+          ? children({ open: open.value })
+          : children}
       </Primitive>
-    )
-    return createElement(CollapsibleContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'CollapsibleRoot')
+    </CollapsibleContext.Provider>
+  )
+}

@@ -1,7 +1,6 @@
 import {
   computed,
   createContext,
-  defineComponent,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -11,7 +10,6 @@ import {
   watch,
 } from 'actview'
 import type { ComputedRef, Ref } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import {
   containsTarget,
@@ -91,9 +89,8 @@ export function useDropdownMenuRootContext(
   return context
 }
 
-const DropdownMenuRootBridge = defineComponent(function DropdownMenuRootBridge(
-  props: { children?: any },
-) {
+function DropdownMenuRootBridge(props: { children?: any }) {
+  const { children } = props
   const menu = useMenuContext('DropdownMenuRoot')
   const root = useMenuRootContext('DropdownMenuRoot')
   const context: DropdownMenuRootContextValue = {
@@ -108,46 +105,44 @@ const DropdownMenuRootBridge = defineComponent(function DropdownMenuRootBridge(
     modal: root.modal,
     dir: root.dir,
   }
-  return () => (
+  return (
     <DropdownMenuRootContext.Provider value={context}>
-      {props.children}
+      {children}
     </DropdownMenuRootContext.Provider>
   )
-}, 'DropdownMenuRootBridge')
+}
 
 export interface DropdownMenuRootProps extends MenuRootProps {}
 
-export const DropdownMenuRoot = defineComponent(function DropdownMenuRoot(
-  props: DropdownMenuRootProps,
-) {
+export function DropdownMenuRoot(props: DropdownMenuRootProps) {
+  const {
+    open,
+    defaultOpen,
+    modal,
+    dir,
+    unmountOnHide,
+    onOpenChange,
+  } = props
   const renderChildren = (scope: MenuRootScope): any => {
     const children =
       typeof props.children === 'function'
         ? props.children({ open: scope.open })
         : props.children
-    return createElement(DropdownMenuRootBridge, { children })
+    return <DropdownMenuRootBridge>{children}</DropdownMenuRootBridge>
   }
-  return () => {
-    const {
-      children: _children,
-      open,
-      defaultOpen,
-      modal,
-      dir,
-      unmountOnHide,
-      onOpenChange,
-    } = props
-    return createElement(MenuRoot, {
-      open,
-      defaultOpen,
-      modal,
-      dir,
-      unmountOnHide,
-      onOpenChange,
-      children: renderChildren,
-    })
-  }
-}, 'DropdownMenuRoot')
+  return (
+    <MenuRoot
+      open={open}
+      defaultOpen={defaultOpen}
+      modal={modal}
+      dir={dir}
+      unmountOnHide={unmountOnHide}
+      onOpenChange={onOpenChange}
+    >
+      {renderChildren}
+    </MenuRoot>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Trigger / content
@@ -157,9 +152,17 @@ export interface DropdownMenuTriggerProps extends PrimitiveProps {
   disabled?: boolean
 }
 
-export const DropdownMenuTrigger = defineComponent(function DropdownMenuTrigger(
-  props: DropdownMenuTriggerProps,
-) {
+export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    disabled,
+    id: _id,
+    children,
+    onClick,
+    onKeyDown,
+    ...rest
+  } = props
   const menu = useMenuContext('DropdownMenuTrigger')
   const elementRef = ref<HTMLElement | null>(null)
   const resolvedId = computed(() => props.id ?? menu.triggerId.value)
@@ -207,44 +210,37 @@ export const DropdownMenuTrigger = defineComponent(function DropdownMenuTrigger(
     }
   }
 
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      disabled,
-      id: _id,
-      children,
-      onClick,
-      onKeyDown,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        aria-haspopup="menu"
-        aria-expanded={menu.open.value}
-        aria-controls={menu.open.value ? menu.contentId.value : undefined}
-        data-state={menu.open.value ? 'open' : 'closed'}
-        data-disabled={disabled === true ? '' : undefined}
-        disabled={disabled === true ? true : undefined}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'DropdownMenuTrigger')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      aria-haspopup="menu"
+      aria-expanded={menu.open.value}
+      aria-controls={menu.open.value ? menu.contentId.value : undefined}
+      data-state={menu.open.value ? 'open' : 'closed'}
+      data-disabled={disabled === true ? '' : undefined}
+      disabled={disabled === true ? true : undefined}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+    >
+      {children}
+    </Primitive>
+  )
+}
 
 export interface DropdownMenuContentProps extends MenuContentProps {}
 
-export const DropdownMenuContent = defineComponent(function DropdownMenuContent(
-  props: DropdownMenuContentProps,
-) {
+export function DropdownMenuContent(props: DropdownMenuContentProps) {
+  const {
+    onCloseAutoFocus: _onCloseAutoFocus,
+    onInteractOutside: _onInteractOutside,
+    style,
+    children,
+    ...rest
+  } = props
   const menu = useMenuContext('DropdownMenuContent')
   const rootContext = useMenuRootContext('DropdownMenuContent')
   const hasInteractedOutside = ref(false)
@@ -288,106 +284,80 @@ export const DropdownMenuContent = defineComponent(function DropdownMenuContent(
     }
   }
 
-  return () => {
-    const {
-      onCloseAutoFocus: _onCloseAutoFocus,
-      onInteractOutside: _onInteractOutside,
-      style,
-      children,
-      ...rest
-    } = props
-    const menuStyle = mergeStyle(style, {
-      '--reka-dropdown-menu-content-transform-origin':
-        'var(--reka-popper-transform-origin)',
-      '--reka-dropdown-menu-content-available-width':
-        'var(--reka-popper-available-width)',
-      '--reka-dropdown-menu-content-available-height':
-        'var(--reka-popper-available-height)',
-      '--reka-dropdown-menu-trigger-width':
-        'var(--reka-popper-anchor-width)',
-      '--reka-dropdown-menu-trigger-height':
-        'var(--reka-popper-anchor-height)',
-    })
-    return (
-      <MenuContent
-        {...rest}
-        style={menuStyle}
-        onCloseAutoFocus={handleCloseAutoFocus}
-        onInteractOutside={handleInteractOutside}
-      >
-        {children}
-      </MenuContent>
-    )
-  }
-}, 'DropdownMenuContent')
+  return (
+    <MenuContent
+      {...rest}
+      style={mergeStyle(style, {
+        '--reka-dropdown-menu-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-dropdown-menu-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-dropdown-menu-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-dropdown-menu-trigger-width':
+          'var(--reka-popper-anchor-width)',
+        '--reka-dropdown-menu-trigger-height':
+          'var(--reka-popper-anchor-height)',
+      })}
+      onCloseAutoFocus={handleCloseAutoFocus}
+      onInteractOutside={handleInteractOutside}
+    >
+      {children}
+    </MenuContent>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Thin part wrappers
 // ---------------------------------------------------------------------------
 
 export interface DropdownMenuItemProps extends MenuItemProps {}
-export const DropdownMenuItem = defineComponent(function DropdownMenuItem(
-  props: DropdownMenuItemProps,
-) {
-  return () => createElement(MenuItem, props)
-}, 'DropdownMenuItem')
+export function DropdownMenuItem(props: DropdownMenuItemProps) {
+  return <MenuItem {...props} />
+}
 
 export interface DropdownMenuCheckboxItemProps extends MenuCheckboxItemProps {}
-export const DropdownMenuCheckboxItem = defineComponent(
-  function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
-    return () => createElement(MenuCheckboxItem, props)
-  },
-  'DropdownMenuCheckboxItem',
-)
+export function DropdownMenuCheckboxItem(
+  props: DropdownMenuCheckboxItemProps,
+) {
+  return <MenuCheckboxItem {...props} />
+}
 
 export interface DropdownMenuRadioGroupProps extends MenuRadioGroupProps {}
-export const DropdownMenuRadioGroup = defineComponent(function DropdownMenuRadioGroup(
-  props: DropdownMenuRadioGroupProps,
-) {
-  return () => createElement(MenuRadioGroup, props)
-}, 'DropdownMenuRadioGroup')
+export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
+  return <MenuRadioGroup {...props} />
+}
 
 export interface DropdownMenuRadioItemProps extends MenuRadioItemProps {}
-export const DropdownMenuRadioItem = defineComponent(function DropdownMenuRadioItem(
-  props: DropdownMenuRadioItemProps,
-) {
-  return () => createElement(MenuRadioItem, props)
-}, 'DropdownMenuRadioItem')
+export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
+  return <MenuRadioItem {...props} />
+}
 
 export interface DropdownMenuItemIndicatorProps extends MenuItemIndicatorProps {}
-export const DropdownMenuItemIndicator = defineComponent(
-  function DropdownMenuItemIndicator(props: DropdownMenuItemIndicatorProps) {
-    return () => createElement(MenuItemIndicator, props)
-  },
-  'DropdownMenuItemIndicator',
-)
+export function DropdownMenuItemIndicator(
+  props: DropdownMenuItemIndicatorProps,
+) {
+  return <MenuItemIndicator {...props} />
+}
 
 export interface DropdownMenuGroupProps extends MenuGroupProps {}
-export const DropdownMenuGroup = defineComponent(function DropdownMenuGroup(
-  props: DropdownMenuGroupProps,
-) {
-  return () => createElement(MenuGroup, props)
-}, 'DropdownMenuGroup')
+export function DropdownMenuGroup(props: DropdownMenuGroupProps) {
+  return <MenuGroup {...props} />
+}
 
 export interface DropdownMenuLabelProps extends MenuLabelProps {}
-export const DropdownMenuLabel = defineComponent(function DropdownMenuLabel(
-  props: DropdownMenuLabelProps,
-) {
-  return () => createElement(MenuLabel, props)
-}, 'DropdownMenuLabel')
+export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
+  return <MenuLabel {...props} />
+}
 
 export interface DropdownMenuSeparatorProps extends MenuSeparatorProps {}
-export const DropdownMenuSeparator = defineComponent(function DropdownMenuSeparator(
-  props: DropdownMenuSeparatorProps,
-) {
-  return () => createElement(MenuSeparator, props)
-}, 'DropdownMenuSeparator')
+export function DropdownMenuSeparator(props: DropdownMenuSeparatorProps) {
+  return <MenuSeparator {...props} />
+}
 
 export interface DropdownMenuArrowProps extends MenuArrowProps {}
-export const DropdownMenuArrow = defineComponent(function DropdownMenuArrow(
-  props: DropdownMenuArrowProps,
-) {
-  return () => (
+export function DropdownMenuArrow(props: DropdownMenuArrowProps) {
+  return (
     <MenuArrow
       {...props}
       width={props.width ?? 10}
@@ -395,56 +365,46 @@ export const DropdownMenuArrow = defineComponent(function DropdownMenuArrow(
       as={props.as ?? 'svg'}
     />
   )
-}, 'DropdownMenuArrow')
+}
 
 export interface DropdownMenuPortalProps extends MenuPortalProps {}
-export const DropdownMenuPortal = defineComponent(function DropdownMenuPortal(
-  props: DropdownMenuPortalProps,
-) {
-  return () => createElement(MenuPortal, props)
-}, 'DropdownMenuPortal')
+export function DropdownMenuPortal(props: DropdownMenuPortalProps) {
+  return <MenuPortal {...props} />
+}
 
 export interface DropdownMenuSubProps extends MenuSubProps {}
-export const DropdownMenuSub = defineComponent(function DropdownMenuSub(
-  props: DropdownMenuSubProps,
-) {
-  return () => createElement(MenuSub, props)
-}, 'DropdownMenuSub')
+export function DropdownMenuSub(props: DropdownMenuSubProps) {
+  return <MenuSub {...props} />
+}
 
 export interface DropdownMenuSubTriggerProps extends MenuSubTriggerProps {}
-export const DropdownMenuSubTrigger = defineComponent(function DropdownMenuSubTrigger(
-  props: DropdownMenuSubTriggerProps,
-) {
-  return () => createElement(MenuSubTrigger, props)
-}, 'DropdownMenuSubTrigger')
+export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
+  return <MenuSubTrigger {...props} />
+}
 
 export interface DropdownMenuSubContentProps extends MenuSubContentProps {}
-export const DropdownMenuSubContent = defineComponent(function DropdownMenuSubContent(
-  props: DropdownMenuSubContentProps,
-) {
-  return () => {
-    const { style, ...rest } = props
-    return (
-      <MenuSubContent
-        {...rest}
-        style={mergeStyle(style, {
-          '--reka-dropdown-menu-content-transform-origin':
-            'var(--reka-popper-transform-origin)',
-          '--reka-dropdown-menu-content-available-width':
-            'var(--reka-popper-available-width)',
-          '--reka-dropdown-menu-content-available-height':
-            'var(--reka-popper-available-height)',
-          '--reka-dropdown-menu-trigger-width':
-            'var(--reka-popper-anchor-width)',
-          '--reka-dropdown-menu-trigger-height':
-            'var(--reka-popper-anchor-height)',
-        })}
-      >
-        {props.children}
-      </MenuSubContent>
-    )
-  }
-}, 'DropdownMenuSubContent')
+export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
+  const { style, ...rest } = props
+  return (
+    <MenuSubContent
+      {...rest}
+      style={mergeStyle(style, {
+        '--reka-dropdown-menu-content-transform-origin':
+          'var(--reka-popper-transform-origin)',
+        '--reka-dropdown-menu-content-available-width':
+          'var(--reka-popper-available-width)',
+        '--reka-dropdown-menu-content-available-height':
+          'var(--reka-popper-available-height)',
+        '--reka-dropdown-menu-trigger-width':
+          'var(--reka-popper-anchor-width)',
+        '--reka-dropdown-menu-trigger-height':
+          'var(--reka-popper-anchor-height)',
+      })}
+    >
+      {props.children}
+    </MenuSubContent>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Optional filter field
@@ -462,9 +422,20 @@ export interface DropdownMenuFilterProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: DropdownMenuFilterScope) => any)
 }
 
-export const DropdownMenuFilter = defineComponent(function DropdownMenuFilter(
-  props: DropdownMenuFilterProps,
-) {
+export function DropdownMenuFilter(props: DropdownMenuFilterProps) {
+  const {
+    as = 'input',
+    asChild = false,
+    modelValue: _modelValue,
+    autoFocus: _autoFocus,
+    disabled,
+    onUpdateModelValue: _onUpdateModelValue,
+    id: _id,
+    children,
+    onInput,
+    onKeyDown,
+    ...rest
+  } = props
   const content = useMenuContentContext('DropdownMenuFilter')
   const modelValue = useControllableState<string>({
     value: () => props.modelValue,
@@ -525,43 +496,26 @@ export const DropdownMenuFilter = defineComponent(function DropdownMenuFilter(
     }
   }
 
-  return () => {
-    const {
-      as = 'input',
-      asChild = false,
-      modelValue: _modelValue,
-      autoFocus: _autoFocus,
-      disabled,
-      onUpdateModelValue: _onUpdateModelValue,
-      id: _id,
-      children,
-      onInput,
-      onKeyDown,
-      ...rest
-    } = props
-    const renderedChildren =
-      typeof children === 'function'
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      elementRef={elementRef}
+      id={resolvedId.value}
+      type="text"
+      role="searchbox"
+      value={modelValue.value}
+      disabled={disabled === true ? true : undefined}
+      aria-disabled={disabled === true ? true : undefined}
+      data-disabled={disabled === true ? '' : undefined}
+      aria-activedescendant={activeDescendant.value}
+      onInput={mergeEventHandlers(onInput, handleInput)}
+      onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+    >
+      {typeof children === 'function'
         ? children({ modelValue: modelValue.value })
-        : children
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        id={resolvedId.value}
-        type="text"
-        role="searchbox"
-        value={modelValue.value}
-        disabled={disabled === true ? true : undefined}
-        aria-disabled={disabled === true ? true : undefined}
-        data-disabled={disabled === true ? '' : undefined}
-        aria-activedescendant={activeDescendant.value}
-        onInput={mergeEventHandlers(onInput, handleInput)}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-      >
-        {renderedChildren}
-      </Primitive>
-    )
-  }
-}, 'DropdownMenuFilter')
+        : children}
+    </Primitive>
+  )
+}

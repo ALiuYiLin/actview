@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   getCurrentInstance,
   nextTick,
   ref,
   watch,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -49,9 +47,18 @@ export interface FormRootProps extends PrimitiveProps, FormRootEmits {
   children?: VNodeChildren
 }
 
-export const FormRoot = defineComponent(function FormRoot(
-  props: FormRootProps,
-) {
+export function FormRoot(props: FormRootProps) {
+  const {
+    as = 'form',
+    asChild = false,
+    errors: _errors,
+    validationMode: _validationMode,
+    onSubmit: _onSubmit,
+    onFormSubmit: _onFormSubmit,
+    onReset: _onReset,
+    children,
+    ...rest
+  } = props
   const instance = getCurrentInstance()
 
   function validate(fieldName?: string) {
@@ -170,19 +177,8 @@ export const FormRoot = defineComponent(function FormRoot(
     registerField,
   }
 
-  return () => {
-    const {
-      as = 'form',
-      asChild = false,
-      errors: _errors,
-      validationMode: _validationMode,
-      onSubmit: _onSubmit,
-      onFormSubmit: _onFormSubmit,
-      onReset: _onReset,
-      children,
-      ...rest
-    } = props
-    const root = (
+  return (
+    <FormContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -193,10 +189,6 @@ export const FormRoot = defineComponent(function FormRoot(
       >
         {children}
       </Primitive>
-    )
-    return createElement(FormContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'FormRoot')
+    </FormContext.Provider>
+  )
+}

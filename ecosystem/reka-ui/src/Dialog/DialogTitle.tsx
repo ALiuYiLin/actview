@@ -1,13 +1,12 @@
-import { defineComponent, onBeforeUnmount, watch } from 'actview'
+import { onBeforeUnmount, watch } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useDialogContext } from './context'
 
 export interface DialogTitleProps extends PrimitiveProps {}
 
-export const DialogTitle = defineComponent(function DialogTitle(
-  props: DialogTitleProps,
-) {
+export function DialogTitle(props: DialogTitleProps) {
+  const { as = 'h2', asChild = false, children, ...rest } = props
   const context = useDialogContext('DialogTitle')
   const resolvedId = (): string => props.id ?? context.generatedTitleId
 
@@ -23,17 +22,14 @@ export const DialogTitle = defineComponent(function DialogTitle(
     context.titleId.value = context.generatedTitleId
   })
 
-  return () => {
-    const { as = 'h2', asChild = false, children, ...rest } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        id={resolvedId()}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'DialogTitle')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      id={resolvedId()}
+    >
+      {children}
+    </Primitive>
+  )
+}

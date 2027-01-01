@@ -1,4 +1,3 @@
-import { defineComponent } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -6,9 +5,14 @@ import { useComboboxRootContext } from './context'
 
 export interface ComboboxCancelProps extends PrimitiveProps {}
 
-export const ComboboxCancel = defineComponent(function ComboboxCancel(
-  props: ComboboxCancelProps,
-) {
+export function ComboboxCancel(props: ComboboxCancelProps) {
+  const {
+    as = 'button',
+    asChild = false,
+    children,
+    onClick,
+    ...rest
+  } = props
   const root = useComboboxRootContext('ComboboxCancel')
   const handleClick = (event: MouseEvent): void => {
     if (event.defaultPrevented) return
@@ -23,25 +27,16 @@ export const ComboboxCancel = defineComponent(function ComboboxCancel(
     }
     root.filterSearch.value = ''
   }
-  return () => {
-    const {
-      as = 'button',
-      asChild = false,
-      children,
-      onClick,
-      ...rest
-    } = props
-    return (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        type={as === 'button' ? 'button' : undefined}
-        tabIndex={-1}
-        onClick={mergeEventHandlers(onClick, handleClick)}
-      >
-        {children}
-      </Primitive>
-    )
-  }
-}, 'ComboboxCancel')
+  return (
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      type={as === 'button' ? 'button' : undefined}
+      tabIndex={-1}
+      onClick={mergeEventHandlers(onClick, handleClick)}
+    >
+      {children}
+    </Primitive>
+  )
+}

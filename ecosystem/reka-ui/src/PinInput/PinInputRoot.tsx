@@ -1,12 +1,10 @@
 import {
   computed,
-  defineComponent,
   ref,
   shallowRef,
   watch,
   watchEffect,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -59,11 +57,31 @@ export interface PinInputRootProps<Type extends PinInputType = 'text'>
 
 const DOCUMENT_POSITION_FOLLOWING = 4
 
-export const PinInputRoot = defineComponent(function PinInputRoot<
+export function PinInputRoot<
   Type extends PinInputType = 'text',
 >(
   props: PinInputRootProps<Type>,
 ) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    placeholder: _placeholder,
+    mask: _mask,
+    otp: _otp,
+    requireComplete: _requireComplete,
+    type: _type,
+    dir: _dir,
+    disabled: _disabled,
+    id,
+    name,
+    required,
+    onUpdateModelValue: _onUpdateModelValue,
+    onComplete: _onComplete,
+    children,
+    ...rest
+  } = props
   // `useControllableState` checks `undefined` for the controlled prop; a `null`
   // modelValue is a controlled empty value here.
   const modelValue = useControllableState<any>({
@@ -158,32 +176,8 @@ export const PinInputRoot = defineComponent(function PinInputRoot<
     isNumericMode,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      placeholder: _placeholder,
-      mask: _mask,
-      otp: _otp,
-      requireComplete: _requireComplete,
-      type: _type,
-      dir: _dir,
-      disabled: _disabled,
-      id,
-      name,
-      required,
-      onUpdateModelValue: _onUpdateModelValue,
-      onComplete: _onComplete,
-      children,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value })
-        : children
-    const root = (
+  return (
+    <PinInputContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -192,7 +186,9 @@ export const PinInputRoot = defineComponent(function PinInputRoot<
         data-complete={isCompleted.value ? '' : undefined}
         data-disabled={disabled.value ? '' : undefined}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({ modelValue: modelValue.value })
+          : children}
         <VisuallyHidden
           as="input"
           elementRef={hiddenInput}
@@ -209,10 +205,6 @@ export const PinInputRoot = defineComponent(function PinInputRoot<
           }}
         />
       </Primitive>
-    )
-    return createElement(PinInputContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'PinInputRoot')
+    </PinInputContext.Provider>
+  )
+}

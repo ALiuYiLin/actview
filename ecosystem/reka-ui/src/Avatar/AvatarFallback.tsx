@@ -1,5 +1,4 @@
 import {
-  defineComponent,
   onBeforeUnmount,
   ref,
   watch,
@@ -13,9 +12,14 @@ export interface AvatarFallbackProps extends PrimitiveProps {
   delayMs?: number
 }
 
-export const AvatarFallback = defineComponent(function AvatarFallback(
-  props: AvatarFallbackProps,
-) {
+export function AvatarFallback(props: AvatarFallbackProps) {
+  const {
+    as = 'span',
+    asChild = false,
+    delayMs: _delayMs,
+    children,
+    ...rest
+  } = props
   const context = useAvatarContext('AvatarFallback')
   const canRender = ref(props.delayMs === undefined)
   let timer: number | undefined
@@ -46,15 +50,13 @@ export const AvatarFallback = defineComponent(function AvatarFallback(
   )
   onBeforeUnmount(clearTimer)
 
-  return () => {
-    if (!canRender.value || context.imageLoadingStatus.value === 'loaded') {
-      return null
-    }
-    const { as = 'span', asChild = false, delayMs: _delayMs, children, ...rest } = props
-    return (
-      <Primitive {...rest} as={as} asChild={asChild}>
-        {children}
-      </Primitive>
-    )
-  }
-}, 'AvatarFallback')
+  return (
+    <>
+      {!canRender.value || context.imageLoadingStatus.value === 'loaded' ? null : (
+        <Primitive {...rest} as={as} asChild={asChild}>
+          {children}
+        </Primitive>
+      )}
+    </>
+  )
+}

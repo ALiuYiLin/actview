@@ -1,10 +1,8 @@
 import {
   computed,
-  defineComponent,
   ref,
   useId,
 } from 'actview'
-import { createElement } from '@actview/jsx'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -41,9 +39,21 @@ export interface TabsRootProps<T extends TabsValue = TabsValue> extends Primitiv
   children?: VNodeChildren | ((scope: TabsRootScope<T>) => any)
 }
 
-export const TabsRoot = defineComponent(function TabsRoot(
-  props: TabsRootProps<TabsValue>,
-) {
+export function TabsRoot(props: TabsRootProps<TabsValue>) {
+  const {
+    as = 'div',
+    asChild = false,
+    modelValue: _modelValue,
+    defaultValue: _defaultValue,
+    onUpdateModelValue: _onUpdateModelValue,
+    orientation: _orientation,
+    activationMode: _activationMode,
+    dir: _dir,
+    unmountOnHide: _unmountOnHide,
+    children,
+    ...rest
+  } = props
+
   const modelValue = useControllableState<TabsValue | undefined>({
     value: () => props.modelValue,
     defaultValue: props.defaultValue,
@@ -119,25 +129,8 @@ export const TabsRoot = defineComponent(function TabsRoot(
     unregisterContentId,
   }
 
-  return () => {
-    const {
-      as = 'div',
-      asChild = false,
-      modelValue: _modelValue,
-      defaultValue: _defaultValue,
-      onUpdateModelValue: _onUpdateModelValue,
-      orientation: _orientation,
-      activationMode: _activationMode,
-      dir: _dir,
-      unmountOnHide: _unmountOnHide,
-      children,
-      ...rest
-    } = props
-    const rendered =
-      typeof children === 'function'
-        ? children({ modelValue: modelValue.value as TabsValue | undefined })
-        : children
-    const root = (
+  return (
+    <TabsContext.Provider value={context}>
       <Primitive
         {...rest}
         as={as}
@@ -145,12 +138,10 @@ export const TabsRoot = defineComponent(function TabsRoot(
         dir={dir.value}
         data-orientation={orientation.value}
       >
-        {rendered}
+        {typeof children === 'function'
+          ? children({ modelValue: modelValue.value as TabsValue | undefined })
+          : children}
       </Primitive>
-    )
-    return createElement(TabsContext.Provider, {
-      value: context,
-      children: root,
-    })
-  }
-}, 'TabsRoot')
+    </TabsContext.Provider>
+  )
+}
