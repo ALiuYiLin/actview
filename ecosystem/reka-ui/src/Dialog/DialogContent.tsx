@@ -13,15 +13,14 @@ import {
   focusElement,
   focusFirst,
   getActiveElement,
-  getVisibleTabbables,
 } from '../internal/dom'
+import { useDismissableLayer } from '../internal/dismissableLayer'
+import { useFocusScope } from '../internal/focusScope'
 import { hideOthers } from '../internal/hideOthers'
 import {
   acquireBodyPointerEventsLock,
   acquireBodyScrollLock,
-  registerLayer,
 } from '../internal/layers'
-import type { ActiveLayer } from '../internal/layers'
 import { mergeStyle } from '../internal/merge'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
@@ -29,6 +28,8 @@ import type { PrimitiveProps } from '../internal/primitive'
 import { useDialogContext } from './context'
 
 export interface DialogContentProps extends PrimitiveProps {
+  /** Content role. AlertDialog overrides this to `alertdialog`. */
+  role?: string
   /** Keep the content mounted (and consumer-controlled visibility) when closed. */
   forceMount?: boolean
   /** Trap Tab and programmatic focus inside the content. Defaults to modal. */
@@ -39,7 +40,7 @@ export interface DialogContentProps extends PrimitiveProps {
   onCloseAutoFocus?: (event: Event) => void
   onEscapeKeyDown?: (event: KeyboardEvent) => void
   onPointerDownOutside?: (event: PointerEvent) => void
-  onInteractOutside?: (event: PointerEvent) => void
+  onInteractOutside?: (event: PointerEvent | FocusEvent) => void
 }
 
 export const DialogContent = defineComponent(function DialogContent(
@@ -47,9 +48,41 @@ export const DialogContent = defineComponent(function DialogContent(
 ) {
   const context = useDialogContext('DialogContent')
   const contentElement = ref<HTMLElement | null>(null)
-  const layerHandle = ref<ActiveLayer | null>(null)
   const resolvedId = computed(() => props.id ?? context.generatedContentId)
   const trapFocus = computed(() => props.trapFocus ?? context.modal.value)
+
+  const dismissable = useDismissableLayer({
+    element: contentElement,
+    present: () => context.open.value,
+    onEscapeKeyDown: (event) => {
+      props.onEscapeKeyDown?.(event)
+    },
+    onPointerDownOutside: (event) => {
+      props.onPointerDownOutside?.(event)
+    },
+    onInteractOutside: (event) => {
+      props.onInteractOutside?.(event)
+    },
+    isPointerDownIgnored: (event) => {
+      if (context.modal.value && event.button === 2) return true
+      return containsTarget(context.triggerElement.value, event.target)
+    },
+    onDismiss: (reason) => {
+      context.close(reason === 'escape' ? 'escape' : 'outside')
+    },
+  })
+
+  useFocusScope({
+    element: contentElement,
+    present: () => context.open.value,
+    trapped: () => trapFocus.value,
+    loop: () => trapFocus.value,
+    isTop: dismissable.isTop,
+    // DialogContent keeps its existing close-reason-aware auto focus/restore
+    // path, while sharing the focus trap and Tab wrapping implementation.
+    autoFocus: () => false,
+    restoreFocus: () => false,
+  })
 
   watch(
     resolvedId,
@@ -143,128 +176,6 @@ export const DialogContent = defineComponent(function DialogContent(
     },
   )
 
-  // The active layer stack is keyed by the actual content element. A layer
-  // leaves the stack as soon as it is asked to close, while its DOM may remain
-  // for a leave animation; the parent layer then receives Escape again.
-  watch(
-    [() => context.open.value, contentElement],
-    ([isOpen, element], _old, onCleanup) => {
-      if (!isOpen || !element) {
-        layerHandle.value = null
-        return
-      }
-      const handle = registerLayer(element.ownerDocument)
-      layerHandle.value = handle
-      onCleanup(() => {
-        handle.release()
-        if (layerHandle.value === handle) layerHandle.value = null
-      })
-    },
-    { immediate: true, flush: 'post' },
-  )
-
-  // Outside pointer dismissal and Escape. Listeners live on the content's
-  // owner document so teleported content keeps working; the layer stack makes
-  // only the topmost dialog react.
-  watch(
-    [() => context.open.value, contentElement, layerHandle],
-    ([isOpen, element, layer], _old, onCleanup) => {
-      if (!isOpen || !element || !layer) return
-      const doc = element.ownerDocument
-
-      const onPointerDown = (event: PointerEvent): void => {
-        if (!context.open.value || !layer.isTop()) return
-        if (context.modal.value && event.button === 2) return
-        if (
-          containsTarget(element, event.target) ||
-          containsTarget(context.triggerElement.value, event.target)
-        ) {
-          return
-        }
-        props.onPointerDownOutside?.(event)
-        props.onInteractOutside?.(event)
-        if (event.defaultPrevented) return
-        context.close('outside')
-      }
-      const onKeyDown = (event: KeyboardEvent): void => {
-        if (event.key !== 'Escape' || event.isComposing) return
-        if (!context.open.value || !layer.isTop()) return
-        props.onEscapeKeyDown?.(event)
-        if (event.defaultPrevented) return
-        event.preventDefault()
-        context.close('escape')
-      }
-
-      doc.addEventListener('pointerdown', onPointerDown, true)
-      doc.addEventListener('keydown', onKeyDown)
-      onCleanup(() => {
-        doc.removeEventListener('pointerdown', onPointerDown, true)
-        doc.removeEventListener('keydown', onKeyDown)
-      })
-    },
-    { immediate: true, flush: 'post' },
-  )
-
-  // Modal focus trap. Focus restoration lives in handleExitComplete so that
-  // the trigger receives focus only after leave animations (if any) finish.
-  watch(
-    [() => context.open.value, contentElement, layerHandle, trapFocus],
-    ([isOpen, element, layer, trapped], _old, onCleanup) => {
-      if (!isOpen || !element || !layer || !trapped) return
-      const doc = element.ownerDocument
-      let lastFocused = getActiveElement(doc) as HTMLElement | null
-      if (!lastFocused || !element.contains(lastFocused)) lastFocused = null
-
-      const recoverFocus = (): void => {
-        if (!context.open.value || !layer.isTop()) return
-        if (lastFocused && element.contains(lastFocused)) {
-          focusElement(lastFocused)
-          return
-        }
-        const first = getVisibleTabbables(element)[0]
-        focusElement(first ?? element)
-      }
-      const onFocusIn = (event: FocusEvent): void => {
-        if (!layer.isTop()) return
-        const target = event.target as Node | null
-        if (target && element.contains(target)) {
-          lastFocused = target as HTMLElement
-          return
-        }
-        recoverFocus()
-      }
-      const onKeyDown = (event: KeyboardEvent): void => {
-        if (event.key !== 'Tab' || !layer.isTop()) return
-        const candidates = getVisibleTabbables(element)
-        if (candidates.length === 0) {
-          event.preventDefault()
-          focusElement(element)
-          return
-        }
-        const first = candidates[0]
-        const last = candidates[candidates.length - 1]
-        const active = getActiveElement(doc)
-        if (event.shiftKey) {
-          if (active === first || active === element || !(active && element.contains(active))) {
-            event.preventDefault()
-            focusElement(last)
-          }
-        } else if (active === last || !(active && element.contains(active))) {
-          event.preventDefault()
-          focusElement(first)
-        }
-      }
-
-      doc.addEventListener('focusin', onFocusIn, true)
-      doc.addEventListener('keydown', onKeyDown, true)
-      onCleanup(() => {
-        doc.removeEventListener('focusin', onFocusIn, true)
-        doc.removeEventListener('keydown', onKeyDown, true)
-      })
-    },
-    { immediate: true, flush: 'post' },
-  )
-
   // Body/assistive-tech modal behavior stays active through a leave animation,
   // then releases exactly once regardless of nested dialog counts.
   watch(
@@ -316,6 +227,7 @@ export const DialogContent = defineComponent(function DialogContent(
       onEscapeKeyDown: _onEscapeKeyDown,
       onPointerDownOutside: _onPointerDownOutside,
       onInteractOutside: _onInteractOutside,
+      role = 'dialog',
       elementRef: externalElementRef,
       style,
       tabIndex,
@@ -340,7 +252,7 @@ export const DialogContent = defineComponent(function DialogContent(
         asChild={asChild}
         elementRef={contentElement}
         id={resolvedId.value}
-        role="dialog"
+        role={role}
         aria-modal={context.modal.value ? true : undefined}
         aria-labelledby={context.titleId.value}
         aria-describedby={context.descriptionId.value}

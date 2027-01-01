@@ -1,16 +1,33 @@
 {
   "name": "@actview/reka-ui",
-  "version": "0.1.0",
-  "description": "ActView 原生无障碍 UI 基础组件（Reka UI 移植，P1 核心切片）",
+  "version": "0.4.0",
+  "description": "ActView 原生无障碍 UI 基础组件（Reka UI 移植，Wave 1 批次 3）",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "source": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./alert-dialog": "./src/AlertDialog/index.ts",
+    "./accordion": "./src/Accordion/index.ts",
+    "./aspect-ratio": "./src/AspectRatio/index.ts",
+    "./avatar": "./src/Avatar/index.ts",
+    "./collapsible": "./src/Collapsible/index.ts",
     "./dialog": "./src/Dialog/index.ts",
-    "./tabs": "./src/Tabs/index.ts",
+    "./hover-card": "./src/HoverCard/index.ts",
     "./checkbox": "./src/Checkbox/index.ts",
+    "./label": "./src/Label/index.ts",
+    "./progress": "./src/Progress/index.ts",
+    "./popover": "./src/Popover/index.ts",
+    "./radio-group": "./src/RadioGroup/index.ts",
+    "./separator": "./src/Separator/index.ts",
+    "./switch": "./src/Switch/index.ts",
+    "./tabs": "./src/Tabs/index.ts",
+    "./toggle": "./src/Toggle/index.ts",
+    "./toggle-group": "./src/ToggleGroup/index.ts",
+    "./toolbar": "./src/Toolbar/index.ts",
+    "./tooltip": "./src/Tooltip/index.ts",
+    "./visually-hidden": "./src/VisuallyHidden/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -51,10 +68,40 @@
         "import": "./dist/esm/index.mjs",
         "default": "./dist/esm/index.mjs"
       },
+      "./accordion": {
+        "types": "./dist/types/Accordion/index.d.ts",
+        "import": "./dist/esm/Accordion/index.mjs",
+        "default": "./dist/esm/Accordion/index.mjs"
+      },
+      "./alert-dialog": {
+        "types": "./dist/types/AlertDialog/index.d.ts",
+        "import": "./dist/esm/AlertDialog/index.mjs",
+        "default": "./dist/esm/AlertDialog/index.mjs"
+      },
+      "./aspect-ratio": {
+        "types": "./dist/types/AspectRatio/index.d.ts",
+        "import": "./dist/esm/AspectRatio/index.mjs",
+        "default": "./dist/esm/AspectRatio/index.mjs"
+      },
+      "./avatar": {
+        "types": "./dist/types/Avatar/index.d.ts",
+        "import": "./dist/esm/Avatar/index.mjs",
+        "default": "./dist/esm/Avatar/index.mjs"
+      },
+      "./collapsible": {
+        "types": "./dist/types/Collapsible/index.d.ts",
+        "import": "./dist/esm/Collapsible/index.mjs",
+        "default": "./dist/esm/Collapsible/index.mjs"
+      },
       "./dialog": {
         "types": "./dist/types/Dialog/index.d.ts",
         "import": "./dist/esm/Dialog/index.mjs",
         "default": "./dist/esm/Dialog/index.mjs"
+      },
+      "./hover-card": {
+        "types": "./dist/types/HoverCard/index.d.ts",
+        "import": "./dist/esm/HoverCard/index.mjs",
+        "default": "./dist/esm/HoverCard/index.mjs"
       },
       "./tabs": {
         "types": "./dist/types/Tabs/index.d.ts",
@@ -65,6 +112,61 @@
         "types": "./dist/types/Checkbox/index.d.ts",
         "import": "./dist/esm/Checkbox/index.mjs",
         "default": "./dist/esm/Checkbox/index.mjs"
+      },
+      "./label": {
+        "types": "./dist/types/Label/index.d.ts",
+        "import": "./dist/esm/Label/index.mjs",
+        "default": "./dist/esm/Label/index.mjs"
+      },
+      "./progress": {
+        "types": "./dist/types/Progress/index.d.ts",
+        "import": "./dist/esm/Progress/index.mjs",
+        "default": "./dist/esm/Progress/index.mjs"
+      },
+      "./popover": {
+        "types": "./dist/types/Popover/index.d.ts",
+        "import": "./dist/esm/Popover/index.mjs",
+        "default": "./dist/esm/Popover/index.mjs"
+      },
+      "./radio-group": {
+        "types": "./dist/types/RadioGroup/index.d.ts",
+        "import": "./dist/esm/RadioGroup/index.mjs",
+        "default": "./dist/esm/RadioGroup/index.mjs"
+      },
+      "./separator": {
+        "types": "./dist/types/Separator/index.d.ts",
+        "import": "./dist/esm/Separator/index.mjs",
+        "default": "./dist/esm/Separator/index.mjs"
+      },
+      "./switch": {
+        "types": "./dist/types/Switch/index.d.ts",
+        "import": "./dist/esm/Switch/index.mjs",
+        "default": "./dist/esm/Switch/index.mjs"
+      },
+      "./toggle": {
+        "types": "./dist/types/Toggle/index.d.ts",
+        "import": "./dist/esm/Toggle/index.mjs",
+        "default": "./dist/esm/Toggle/index.mjs"
+      },
+      "./toggle-group": {
+        "types": "./dist/types/ToggleGroup/index.d.ts",
+        "import": "./dist/esm/ToggleGroup/index.mjs",
+        "default": "./dist/esm/ToggleGroup/index.mjs"
+      },
+      "./toolbar": {
+        "types": "./dist/types/Toolbar/index.d.ts",
+        "import": "./dist/esm/Toolbar/index.mjs",
+        "default": "./dist/esm/Toolbar/index.mjs"
+      },
+      "./tooltip": {
+        "types": "./dist/types/Tooltip/index.d.ts",
+        "import": "./dist/esm/Tooltip/index.mjs",
+        "default": "./dist/esm/Tooltip/index.mjs"
+      },
+      "./visually-hidden": {
+        "types": "./dist/types/VisuallyHidden/index.d.ts",
+        "import": "./dist/esm/VisuallyHidden/index.mjs",
+        "default": "./dist/esm/VisuallyHidden/index.mjs"
       },
       "./package.json": "./package.json"
     },
@@ -81,5 +183,8 @@
     "headless",
     "accessible",
     "ui"
-  ]
+  ],
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.1"
+  }
 }

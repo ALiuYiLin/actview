@@ -1,3 +1,7 @@
+import { containsValue, isEqualValue } from '../internal/equality'
+
+export { isEqualValue }
+
 export type CheckedState = boolean | 'indeterminate'
 
 export function isIndeterminate(checked?: CheckedState | null): checked is 'indeterminate' {
@@ -9,29 +13,33 @@ export function getState(checked: CheckedState): 'checked' | 'unchecked' | 'inde
   return checked ? 'checked' : 'unchecked'
 }
 
-/** Structural equality for custom checkbox true/false values. */
-export function isEqualValue(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime()
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((item, index) => isEqualValue(item, b[index]))
+export function getParentState(
+  allValues: readonly any[],
+  selected: readonly any[],
+): CheckedState {
+  let checkedCount = 0
+  for (const value of allValues) {
+    if (containsValue(selected, value)) checkedCount++
   }
-  if (
-    a != null &&
-    b != null &&
-    typeof a === 'object' &&
-    typeof b === 'object'
-  ) {
-    const aRecord = a as Record<string, unknown>
-    const bRecord = b as Record<string, unknown>
-    const aKeys = Object.keys(aRecord)
-    const bKeys = Object.keys(bRecord)
-    if (aKeys.length !== bKeys.length) return false
-    return aKeys.every(
-      (key) =>
-        Object.prototype.hasOwnProperty.call(bRecord, key) &&
-        isEqualValue(aRecord[key], bRecord[key]),
-    )
+  if (checkedCount === 0) return false
+  return checkedCount === allValues.length ? true : 'indeterminate'
+}
+
+export function getParentToggleValue(
+  allValues: readonly any[],
+  selected: readonly any[],
+  isDisabled: (value: any) => boolean,
+  max?: number | null,
+): any[] {
+  const toggleable = allValues.filter((value) => !isDisabled(value))
+  const unchecked = selected.filter((value) => !containsValue(toggleable, value))
+  if (getParentState(allValues, selected) !== true) {
+    const checked = [...selected]
+    for (const value of toggleable) {
+      if (max != null && checked.length >= max) break
+      if (!containsValue(checked, value)) checked.push(value)
+    }
+    if (checked.length !== selected.length) return checked
   }
-  return false
+  return unchecked
 }

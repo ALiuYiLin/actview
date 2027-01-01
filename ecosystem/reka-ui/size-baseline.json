@@ -1,19 +1,104 @@
 {
   "method": "Published-package consumer bundle via esbuild (bundle, minify, treeShaking; ActView peers external), gzip level 9.",
   "entries": {
-    "dialog": {
-      "gzipBytes": 5511,
-      "gzipKB": 5.38,
-      "budgetKB": 30
-    },
-    "tabs": {
-      "gzipBytes": 3757,
-      "gzipKB": 3.67,
+    "accordion": {
+      "gzipBytes": 4158,
+      "gzipKB": 4.06,
       "budgetKB": 15
     },
+    "alert-dialog": {
+      "gzipBytes": 6732,
+      "gzipKB": 6.57,
+      "budgetKB": 10
+    },
+    "aspect-ratio": {
+      "gzipBytes": 1722,
+      "gzipKB": 1.68,
+      "budgetKB": 8
+    },
+    "avatar": {
+      "gzipBytes": 2360,
+      "gzipKB": 2.3,
+      "budgetKB": 8
+    },
     "checkbox": {
-      "gzipBytes": 3243,
-      "gzipKB": 3.17,
+      "gzipBytes": 5838,
+      "gzipKB": 5.7,
+      "budgetKB": 14
+    },
+    "collapsible": {
+      "gzipBytes": 2759,
+      "gzipKB": 2.69,
+      "budgetKB": 8
+    },
+    "dialog": {
+      "gzipBytes": 6182,
+      "gzipKB": 6.04,
+      "budgetKB": 30
+    },
+    "hover-card": {
+      "gzipBytes": 13803,
+      "gzipKB": 13.48,
+      "budgetKB": 20
+    },
+    "label": {
+      "gzipBytes": 1651,
+      "gzipKB": 1.61,
+      "budgetKB": 8
+    },
+    "progress": {
+      "gzipBytes": 2481,
+      "gzipKB": 2.42,
+      "budgetKB": 8
+    },
+    "popover": {
+      "gzipBytes": 15058,
+      "gzipKB": 14.71,
+      "budgetKB": 20
+    },
+    "radio-group": {
+      "gzipBytes": 4969,
+      "gzipKB": 4.85,
+      "budgetKB": 12
+    },
+    "separator": {
+      "gzipBytes": 1684,
+      "gzipKB": 1.64,
+      "budgetKB": 8
+    },
+    "switch": {
+      "gzipBytes": 2726,
+      "gzipKB": 2.66,
+      "budgetKB": 8
+    },
+    "tabs": {
+      "gzipBytes": 4214,
+      "gzipKB": 4.12,
+      "budgetKB": 18
+    },
+    "toggle": {
+      "gzipBytes": 2439,
+      "gzipKB": 2.38,
+      "budgetKB": 8
+    },
+    "toggle-group": {
+      "gzipBytes": 4735,
+      "gzipKB": 4.62,
+      "budgetKB": 12
+    },
+    "toolbar": {
+      "gzipBytes": 5362,
+      "gzipKB": 5.24,
+      "budgetKB": 18
+    },
+    "tooltip": {
+      "gzipBytes": 14440,
+      "gzipKB": 14.1,
+      "budgetKB": 20
+    },
+    "visually-hidden": {
+      "gzipBytes": 1948,
+      "gzipKB": 1.9,
       "budgetKB": 8
     }
   }

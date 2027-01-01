@@ -1,0 +1,8 @@
+export { AvatarFallback } from './AvatarFallback'
+export type { AvatarFallbackProps } from './AvatarFallback'
+export { AvatarImage } from './AvatarImage'
+export type { AvatarImageProps } from './AvatarImage'
+export { AvatarRoot } from './AvatarRoot'
+export type { AvatarRootProps } from './AvatarRoot'
+export { useAvatarContext } from './context'
+export type { ImageLoadingStatus } from './context'

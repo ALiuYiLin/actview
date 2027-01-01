@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { execSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import esbuild from 'esbuild'
 
@@ -20,18 +21,96 @@ const BANNED_PACKAGE_PATTERNS = [
 ]
 
 const FAMILIES = {
+  accordion: { directory: 'Accordion', budgetKB: 15 },
+  'alert-dialog': {
+    directory: 'AlertDialog',
+    budgetKB: 10,
+    allowed: ['AlertDialog', 'Dialog'],
+  },
+  'aspect-ratio': { directory: 'AspectRatio', budgetKB: 8 },
+  avatar: { directory: 'Avatar', budgetKB: 8 },
+  checkbox: { directory: 'Checkbox', budgetKB: 14 },
+  collapsible: { directory: 'Collapsible', budgetKB: 8 },
   dialog: { directory: 'Dialog', budgetKB: 30 },
-  tabs: { directory: 'Tabs', budgetKB: 15 },
-  checkbox: { directory: 'Checkbox', budgetKB: 8 },
+  'hover-card': { directory: 'HoverCard', budgetKB: 20 },
+  label: { directory: 'Label', budgetKB: 8 },
+  progress: { directory: 'Progress', budgetKB: 8 },
+  popover: { directory: 'Popover', budgetKB: 20 },
+  'radio-group': { directory: 'RadioGroup', budgetKB: 12 },
+  separator: { directory: 'Separator', budgetKB: 8 },
+  switch: { directory: 'Switch', budgetKB: 8 },
+  tabs: { directory: 'Tabs', budgetKB: 18 },
+  toggle: { directory: 'Toggle', budgetKB: 8 },
+  'toggle-group': { directory: 'ToggleGroup', budgetKB: 12 },
+  toolbar: {
+    directory: 'Toolbar',
+    budgetKB: 18,
+    allowed: ['Toolbar', 'ToggleGroup', 'Separator'],
+  },
+  tooltip: { directory: 'Tooltip', budgetKB: 20 },
+  'visually-hidden': { directory: 'VisuallyHidden', budgetKB: 8 },
 }
 
 const FAMILY_ENTRIES = {
+  accordion:
+    "export { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionContent } from '@actview/reka-ui/accordion'",
+  'alert-dialog':
+    "export { AlertDialogRoot, AlertDialogTrigger, AlertDialogPortal, AlertDialogOverlay, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from '@actview/reka-ui/alert-dialog'",
+  'aspect-ratio': "export { AspectRatio } from '@actview/reka-ui/aspect-ratio'",
+  avatar:
+    "export { AvatarRoot, AvatarImage, AvatarFallback } from '@actview/reka-ui/avatar'",
+  checkbox:
+    "export { CheckboxRoot, CheckboxGroupRoot, CheckboxIndicator } from '@actview/reka-ui/checkbox'",
+  collapsible:
+    "export { CollapsibleRoot, CollapsibleTrigger, CollapsibleContent } from '@actview/reka-ui/collapsible'",
   dialog:
     "export { DialogRoot, DialogTrigger, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@actview/reka-ui/dialog'",
+  'hover-card':
+    "export { HoverCardRoot, HoverCardTrigger, HoverCardPortal, HoverCardContent, HoverCardArrow } from '@actview/reka-ui/hover-card'",
+  label: "export { Label } from '@actview/reka-ui/label'",
+  progress:
+    "export { ProgressRoot, ProgressIndicator } from '@actview/reka-ui/progress'",
+  popover:
+    "export { PopoverRoot, PopoverTrigger, PopoverAnchor, PopoverPortal, PopoverContent, PopoverArrow, PopoverClose } from '@actview/reka-ui/popover'",
+  'radio-group':
+    "export { RadioGroupRoot, RadioGroupItem, RadioGroupIndicator } from '@actview/reka-ui/radio-group'",
+  separator: "export { Separator } from '@actview/reka-ui/separator'",
+  switch:
+    "export { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'",
   tabs:
-    "export { TabsRoot, TabsList, TabsTrigger, TabsContent } from '@actview/reka-ui/tabs'",
-  checkbox:
-    "export { CheckboxRoot, CheckboxIndicator } from '@actview/reka-ui/checkbox'",
+    "export { TabsRoot, TabsList, TabsTrigger, TabsContent, TabsIndicator } from '@actview/reka-ui/tabs'",
+  toggle: "export { Toggle } from '@actview/reka-ui/toggle'",
+  'toggle-group':
+    "export { ToggleGroupRoot, ToggleGroupItem } from '@actview/reka-ui/toggle-group'",
+  toolbar:
+    "export { ToolbarRoot, ToolbarButton, ToolbarLink, ToolbarSeparator, ToolbarToggleGroup, ToolbarToggleItem } from '@actview/reka-ui/toolbar'",
+  tooltip:
+    "export { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipPortal, TooltipContent, TooltipArrow } from '@actview/reka-ui/tooltip'",
+  'visually-hidden':
+    "export { VisuallyHidden, VisuallyHiddenInput } from '@actview/reka-ui/visually-hidden'",
+}
+
+const ROOT_EXPORTS = {
+  Accordion: 'AccordionRoot',
+  AlertDialog: 'AlertDialogRoot',
+  AspectRatio: 'AspectRatio',
+  Avatar: 'AvatarRoot',
+  Checkbox: 'CheckboxRoot',
+  Collapsible: 'CollapsibleRoot',
+  Dialog: 'DialogRoot',
+  HoverCard: 'HoverCardRoot',
+  Label: 'Label',
+  Progress: 'ProgressRoot',
+  Popover: 'PopoverRoot',
+  RadioGroup: 'RadioGroupRoot',
+  Separator: 'Separator',
+  Switch: 'SwitchRoot',
+  Tabs: 'TabsRoot',
+  Toggle: 'Toggle',
+  ToggleGroup: 'ToggleGroupRoot',
+  Toolbar: 'ToolbarRoot',
+  Tooltip: 'TooltipRoot',
+  VisuallyHidden: 'VisuallyHidden',
 }
 
 const FRAMEWORK_EXTERNALS = [
@@ -89,9 +168,10 @@ function checkDependencyPolicy() {
       assert(!isBannedPackage(name), `banned ${field} entry: ${name}`)
     }
   }
+  const dependencies = Object.keys(pkg.dependencies ?? {}).sort()
   assert(
-    Object.keys(pkg.dependencies ?? {}).length === 0,
-    'P1 must not add runtime dependencies; update the explicit policy first',
+    dependencies.length === 1 && dependencies[0] === '@floating-ui/dom',
+    `unexpected runtime dependencies: ${dependencies.join(', ') || '(none)'}; only @floating-ui/dom is allowed`,
   )
   assert(
     Object.keys(pkg.optionalDependencies ?? {}).length === 0,
@@ -222,6 +302,11 @@ function installedPackage(tempRoot) {
     path.join(installedRoot, 'package.json'),
     `${JSON.stringify(installedPkg, null, 2)}\n`,
   )
+  const modulesRoot = path.join(tempRoot, 'node_modules')
+  const seen = new Set()
+  for (const dependency of Object.keys(pkg.dependencies ?? {})) {
+    copyRuntimeDependencies(dependency, pkgRoot, modulesRoot, seen)
+  }
   return tempRoot
 }
 
@@ -252,6 +337,45 @@ function gzipBytes(text) {
   return zlib.gzipSync(Buffer.from(text), { level: 9 }).length
 }
 
+function resolveDependencyDirectory(name, fromDirectory) {
+  const req = createRequire(path.join(fromDirectory, 'package.json'))
+  try {
+    return path.dirname(
+      req.resolve(`${name}/package.json`, { paths: [fromDirectory] }),
+    )
+  } catch {
+    const entry = req.resolve(name, { paths: [fromDirectory] })
+    let directory = path.dirname(entry)
+    while (directory !== path.dirname(directory)) {
+      const manifest = path.join(directory, 'package.json')
+      if (fs.existsSync(manifest)) {
+        const parsed = JSON.parse(fs.readFileSync(manifest, 'utf8'))
+        if (parsed.name === name) return directory
+      }
+      directory = path.dirname(directory)
+    }
+    throw new Error(`cannot resolve runtime dependency ${name}`)
+  }
+}
+
+function copyRuntimeDependencies(name, fromDirectory, modulesRoot, seen) {
+  if (seen.has(name)) return
+  seen.add(name)
+  const directory = resolveDependencyDirectory(name, fromDirectory)
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(directory, 'package.json'), 'utf8'),
+  )
+  fs.cpSync(directory, path.join(modulesRoot, name), {
+    recursive: true,
+    dereference: true,
+    filter: (source) =>
+      !path.relative(directory, source).split(path.sep).includes('node_modules'),
+  })
+  for (const dependency of Object.keys(manifest.dependencies ?? {})) {
+    copyRuntimeDependencies(dependency, directory, modulesRoot, seen)
+  }
+}
+
 function familyNamesFromInputs(metafile) {
   const families = new Set()
   for (const [input, info] of Object.entries(metafile.inputs)) {
@@ -265,7 +389,10 @@ function familyNamesFromInputs(metafile) {
   return families
 }
 
-function assertNoForeignInputs(metafile, allowedDirectory, label) {
+function assertNoForeignInputs(metafile, allowedDirectories, label) {
+  const allowed = Array.isArray(allowedDirectories)
+    ? allowedDirectories
+    : [allowedDirectories]
   for (const [input, info] of Object.entries(metafile.inputs)) {
     if (!(info.bytesInOutput > 0)) continue
     const normalized = input.replaceAll('\\', '/')
@@ -278,7 +405,7 @@ function assertNoForeignInputs(metafile, allowedDirectory, label) {
   }
   const families = familyNamesFromInputs(metafile)
   const foreign = [...families].filter(
-    (family) => family !== allowedDirectory,
+    (family) => !allowed.includes(family),
   )
   assert(
     foreign.length === 0,
@@ -305,7 +432,7 @@ async function checkBundles() {
       )
       assertNoForeignInputs(
         result.metafile,
-        family.directory,
+        family.allowed ?? family.directory,
         `${name} family entry`,
       )
       console.log(
@@ -320,9 +447,7 @@ async function checkBundles() {
 
     for (const [name, family] of Object.entries(FAMILIES)) {
       const rootName = {
-        Checkbox: 'CheckboxRoot',
-        Dialog: 'DialogRoot',
-        Tabs: 'TabsRoot',
+        ...ROOT_EXPORTS,
       }[family.directory]
       const result = await bundleConsumer(
         `export { ${rootName} } from '@actview/reka-ui'`,
@@ -330,7 +455,7 @@ async function checkBundles() {
       )
       assertNoForeignInputs(
         result.metafile,
-        family.directory,
+        family.allowed ?? family.directory,
         `root import of ${rootName}`,
       )
       console.log(

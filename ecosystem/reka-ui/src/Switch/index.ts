@@ -1,0 +1,5 @@
+export { SwitchRoot } from './SwitchRoot'
+export type { SwitchRootProps, SwitchRootScope } from './SwitchRoot'
+export { SwitchThumb } from './SwitchThumb'
+export type { SwitchThumbProps } from './SwitchThumb'
+export { useSwitchContext } from './context'
