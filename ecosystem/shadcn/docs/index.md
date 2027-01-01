@@ -4,7 +4,7 @@ layout: home
 hero:
   name: ActView shadcn
   text: 最小验证，已经跑通
-  tagline: 以 ActView 原生 JSX、@actview/reka-ui 和 scoped CSS 实现 shadcn 风格组件，不引入 Vue 与 Tailwind。
+  tagline: 以 ActView 原生 JSX、@actview/reka-ui 和可复制主题 CSS 实现 shadcn 风格组件，不引入 Vue 与 Tailwind。
   actions:
     - theme: brand
       text: 查看验证范围
@@ -16,14 +16,14 @@ hero:
 features:
   - icon: 🧩
     title: 原生 JSX 组件
-    details: Button 与 Dialog 使用 defineComponent 和函数组件编写，直接运行在 ActView 运行时上。
+    details: Button 与 Dialog 使用无状态函数组件编写，直接运行在 ActView 运行时上。
   - icon: 🪟
     title: 复用 Reka 无头底座
     details: Dialog 的焦点陷阱、Escape 关闭、遮罩、滚动锁和焦点恢复全部来自 @actview/reka-ui。
   - icon: 🎨
-    title: scoped CSS
-    details: 组件样式与示例样式均为真实的 *.scoped.css，主题只保留 CSS 变量，不依赖 Tailwind、cn 或 cva。
+    title: 主题即组件样式包
+    details: luma、lyra、sera 使用 CSS、SCSS、Less，经 PostCSS 构建为单组件与整套 CSS，不依赖 Tailwind、cn 或 cva。
   - icon: 📦
-    title: 可构建可测试
-    details: 包构建同时产出 ESM、类型声明和汇总样式，并有 Vitest 交互回归。
+    title: 复制后归你所有
+    details: CLI 把组件 TSX 与本地 CSS 写入项目，随时可以修改；也可以直接导入完整主题 CSS。
 ---

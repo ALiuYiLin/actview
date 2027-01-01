@@ -4,19 +4,17 @@
   "description": "ActView 原生 shadcn 风格组件（最小验证包）",
   "license": "MIT",
   "type": "module",
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "source": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./button": "./src/button/index.ts",
     "./dialog": "./src/dialog/index.ts",
-    "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "src",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
@@ -30,11 +28,9 @@
     "actview": "^5.0.0"
   },
   "dependencies": {
-    "@actview/lucide": "workspace:^",
     "@actview/reka-ui": "workspace:^"
   },
   "devDependencies": {
-    "@10coding/jsx-scoped": "^0.7.0",
     "@actview/compiler": "workspace:*",
     "@actview/jsx": "workspace:*",
     "@types/node": "^26.0.1",
@@ -62,8 +58,7 @@
         "types": "./dist/types/dialog/index.d.ts",
         "import": "./dist/esm/dialog.mjs",
         "default": "./dist/esm/dialog.mjs"
-      },
-      "./style.css": "./dist/esm/style.css"
+      }
     },
     "registry": "https://registry.npmjs.org/"
   },
@@ -76,7 +71,6 @@
     "actview",
     "shadcn",
     "components",
-    "tsx",
-    "scoped-css"
+    "tsx"
   ]
 }

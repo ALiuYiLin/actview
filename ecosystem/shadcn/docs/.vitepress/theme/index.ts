@@ -4,7 +4,7 @@ import {
   configureDemo,
   type DemoModule,
 } from '@actview/vitepress-plugin-demo/runtime'
-import '@actview/shadcn/theme.css'
+import '@actview/shadcn-theme/themes/luma.css'
 import '@actview/vitepress-plugin-demo/style.css'
 
 configureDemo(

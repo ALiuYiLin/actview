@@ -1,7 +1,4 @@
 import type { ButtonHTMLAttributes } from '@actview/jsx'
-import { mergeClass } from '../internal/class'
-import { getScopeAttributes } from '../internal/scope'
-import './button.scoped.css'
 
 export type ButtonVariant =
   | 'default'
@@ -16,7 +13,6 @@ export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon'
 export interface ButtonProps extends ButtonHTMLAttributes {
   variant?: ButtonVariant
   size?: ButtonSize
-  scopedId?: string
 }
 
 export function Button(props: ButtonProps) {
@@ -25,18 +21,16 @@ export function Button(props: ButtonProps) {
     size = 'default',
     class: className,
     children,
-    scopedId,
     ...rest
   } = props
 
   return (
     <button
       {...rest}
-      {...getScopeAttributes(scopedId)}
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      class={mergeClass('sd-button', className)}
+      class={['sd-button', className]}
     >
       {children}
     </button>

@@ -1,0 +1,13 @@
+{
+  "name": "@actview/shadcn-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @actview/shadcn-theme build && pnpm --filter @actview/shadcn build",
+    "test": "pnpm --filter @actview/shadcn-cli test",
+    "docs:dev": "pnpm --filter @actview/shadcn-docs docs:dev",
+    "docs:build": "pnpm --filter @actview/shadcn-docs docs:build",
+    "docs:preview": "pnpm --filter @actview/shadcn-docs docs:preview"
+  }
+}

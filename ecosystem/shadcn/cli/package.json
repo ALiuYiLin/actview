@@ -1,0 +1,26 @@
+{
+  "name": "@actview/shadcn-cli",
+  "version": "0.1.0",
+  "description": "ActView shadcn 组件复制 CLI",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "shadcn-actview": "./bin/shadcn-actview.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "pnpm --filter @actview/shadcn-theme build && node --test test/add.test.mjs"
+  },
+  "dependencies": {
+    "@actview/shadcn": "workspace:^",
+    "@actview/shadcn-theme": "workspace:^"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

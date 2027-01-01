@@ -1,0 +1,45 @@
+:root {
+  --sd-background: #fffaf2;
+  --sd-foreground: #2b2118;
+  --sd-primary: #9a3412;
+  --sd-primary-foreground: #fff7ed;
+  --sd-secondary: #f5eadc;
+  --sd-secondary-foreground: #431407;
+  --sd-muted: #f5eadc;
+  --sd-muted-foreground: #7c5a45;
+  --sd-accent: #f1dcc5;
+  --sd-accent-foreground: #431407;
+  --sd-destructive: #b91c1c;
+  --sd-destructive-foreground: #fff5f5;
+  --sd-popover: #fffaf2;
+  --sd-popover-foreground: #2b2118;
+  --sd-border: #dcc5aa;
+  --sd-ring: #b45309;
+  --sd-overlay: rgb(43 33 24 / 0.58);
+  --sd-radius: 0.35rem;
+  --sd-font-sans: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sd-font-heading: var(--sd-font-sans);
+  --sd-shadow-sm: 0 1px 0 rgb(43 33 24 / 0.12);
+  --sd-shadow-xl: 8px 8px 0 rgb(43 33 24 / 0.18);
+}
+
+.dark {
+  --sd-background: #1c1611;
+  --sd-foreground: #f8efe2;
+  --sd-primary: #fdba74;
+  --sd-primary-foreground: #431407;
+  --sd-secondary: #2f251d;
+  --sd-secondary-foreground: #f8efe2;
+  --sd-muted: #2f251d;
+  --sd-muted-foreground: #c4a68e;
+  --sd-accent: #3b2c20;
+  --sd-accent-foreground: #fff7ed;
+  --sd-destructive: #f87171;
+  --sd-destructive-foreground: #450a0a;
+  --sd-popover: #241c15;
+  --sd-popover-foreground: #f8efe2;
+  --sd-border: #604836;
+  --sd-ring: #d97706;
+  --sd-overlay: rgb(10 7 4 / 0.72);
+  --sd-shadow-xl: 8px 8px 0 rgb(0 0 0 / 0.35);
+}

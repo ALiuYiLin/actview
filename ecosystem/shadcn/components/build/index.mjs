@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import jsxScopedPlugin from '@10coding/jsx-scoped'
 import { actviewPlugin } from '@actview/compiler/vite'
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -29,24 +28,18 @@ const external = (id) =>
 
 fs.rmSync(dist, { recursive: true, force: true })
 
-console.log('[build] shadcn (js + scoped css)')
+console.log('[build] shadcn (js)')
 await build({
   configFile: false,
   root: pkgRoot,
   logLevel: 'info',
-  plugins: [
-    jsxScopedPlugin({
-      scopedAttr: (hash) => ['scopedId', `data-v-${hash}`],
-    }),
-    actviewPlugin(),
-  ],
+  plugins: [actviewPlugin()],
   build: {
     outDir: esmOut,
     emptyOutDir: true,
     target: 'es2023',
     minify: false,
     sourcemap: false,
-    cssCodeSplit: false,
     lib: {
       entry: {
         index: path.join(srcRoot, 'index.ts'),
@@ -55,7 +48,6 @@ await build({
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.mjs`,
-      cssFileName: 'style',
     },
     rollupOptions: {
       external,
@@ -73,7 +65,6 @@ const requiredOutputs = [
   'index.mjs',
   'button.mjs',
   'dialog.mjs',
-  'style.css',
 ]
 const missingOutputs = requiredOutputs
   .map((file) => path.join(esmOut, file))

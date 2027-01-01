@@ -1,7 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["vite/client", "@10coding/jsx-scoped/client", "node"]
+    "types": ["vite/client", "node"]
   },
   "include": ["src", "../../../packages/reactivity/src/env.d.ts"]
 }

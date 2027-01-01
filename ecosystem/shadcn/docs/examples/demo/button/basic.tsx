@@ -1,11 +1,11 @@
 import { ArrowRight, X } from '@actview/lucide'
 import { Button } from '@actview/shadcn'
-import './basic.scoped.css'
+import './basic.css'
 
 export default function ButtonBasic() {
   return (
-    <div class="sd-demo">
-      <div class="sd-demo-row">
+    <div class="sd-doc-button-demo">
+      <div class="sd-doc-button-row">
         <Button>保存更改</Button>
         <Button variant="secondary">预览</Button>
         <Button variant="outline">取消</Button>
@@ -16,7 +16,7 @@ export default function ButtonBasic() {
           <ArrowRight />
         </Button>
       </div>
-      <div class="sd-demo-row">
+      <div class="sd-doc-button-row">
         <Button size="sm">小号</Button>
         <Button>默认</Button>
         <Button size="lg">大号</Button>

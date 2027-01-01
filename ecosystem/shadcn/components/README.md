@@ -1,9 +1,9 @@
 # @actview/shadcn
 
-ActView 原生 shadcn 风格组件的最小验证包。当前只实现 `Button` 与 `Dialog`，用于验证：
+ActView 原生 shadcn 风格组件的最小验证包。当前只实现 `Button` 与 `Dialog`。组件包只包含行为、组合和类型，不捆绑样式，也不绑定具体主题。
 
 - ActView JSX 组件与 `@actview/reka-ui` 无头组件组合；
-- `*.scoped.css` 组件样式与主题变量；
+- 通过主题包提供完整组件 CSS，支持复制到用户项目后自由修改；
 - 组件包构建、类型声明、单元测试和 VitePress 实时示例。
 
 ## 依赖
@@ -12,9 +12,8 @@ ActView 原生 shadcn 风格组件的最小验证包。当前只实现 `Button` 
 
 - `actview`、`@actview/jsx`（peer）
 - `@actview/reka-ui`
-- `@actview/lucide`
 
-不使用 Vue、VueUse、Tailwind、`cn`、`class-variance-authority` 或 Vue 专属组件库。
+不使用 Vue、VueUse、Tailwind、`cn`、`class-variance-authority` 或 scoped CSS 编译器。
 
 ## 使用
 
@@ -28,7 +27,21 @@ export function SaveButton() {
 
 Dialog 由 `Dialog`、`DialogPortal`、`DialogOverlay`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogHeader`、`DialogFooter` 组成。`Dialog` 是受控或非受控的根组件，事件使用 `onOpenChange` 回调。
 
-在仓库开发模式下，组件源码的 scoped CSS 由 Vite 管线处理；发布后的构建产物把全部组件样式汇总到 `@actview/shadcn/style.css`，使用构建产物时需要显式导入该样式文件。
+## 样式与主题
+
+组件源码不 import CSS。使用预构建组件时从主题包加载样式：
+
+```tsx
+import '@actview/shadcn-theme/themes/luma.css'
+```
+
+使用 CLI 复制组件时，生成的文件会包含本地 `button.css`：
+
+```bash
+npx shadcn-actview add button
+```
+
+`components/button.tsx` 会 import `./button.css`，`button.css` 又 import `./theme.css`。复制后的文件归用户所有，可以直接修改。
 
 ## 工作区接线
 
@@ -36,6 +49,7 @@ Dialog 由 `Dialog`、`DialogPortal`、`DialogOverlay`、`DialogContent`、`Dial
 
 ```bash
 pnpm --filter @actview/shadcn build
+pnpm --filter @actview/shadcn-theme build
 pnpm shadcn:docs:dev
 pnpm shadcn:docs:build
 ```

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "docs:dev": "pnpm --filter @actview/vitepress build:node && vitepress-actview dev .",
-    "docs:build": "pnpm --filter @actview/vitepress build:node && vitepress-actview build .",
+    "docs:dev": "pnpm --filter @actview/shadcn-theme build && pnpm --filter @actview/vitepress build:node && vitepress-actview dev .",
+    "docs:build": "pnpm --filter @actview/shadcn-theme build && pnpm --filter @actview/vitepress build:node && vitepress-actview build .",
     "docs:preview": "pnpm --filter @actview/vitepress build:node && vitepress-actview preview .",
     "docs:typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -13,10 +13,10 @@
     "@actview/jsx": "workspace:*",
     "@actview/lucide": "workspace:*",
     "@actview/shadcn": "workspace:*",
+    "@actview/shadcn-theme": "workspace:*",
     "actview": "workspace:*"
   },
   "devDependencies": {
-    "@10coding/jsx-scoped": "^0.7.0",
     "@actview/vitepress": "workspace:*",
     "@actview/vitepress-plugin-demo": "workspace:*",
     "@types/node": "^26.0.1",

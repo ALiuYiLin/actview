@@ -11,10 +11,6 @@ import type {
   DialogOverlayProps as RekaDialogOverlayProps,
   DialogTitleProps as RekaDialogTitleProps,
 } from '@actview/reka-ui/dialog'
-import { mergeClass } from '../internal/class'
-import { getScopeAttributes } from '../internal/scope'
-import './dialog.scoped.css'
-
 export { DialogRoot as Dialog, DialogPortal, DialogTrigger, DialogClose } from '@actview/reka-ui/dialog'
 export type {
   DialogRootProps as DialogProps,
@@ -33,7 +29,7 @@ export function DialogContent(props: DialogContentProps) {
     <RekaDialogContent
       {...rest}
       data-slot="dialog-content"
-      class={mergeClass('sd-dialog-content', className)}
+      class={['sd-dialog-content', className]}
     />
   )
 }
@@ -48,7 +44,7 @@ export function DialogOverlay(props: DialogOverlayProps) {
     <RekaDialogOverlay
       {...rest}
       data-slot="dialog-overlay"
-      class={mergeClass('sd-dialog-overlay', className)}
+      class={['sd-dialog-overlay', className]}
     />
   )
 }
@@ -63,7 +59,7 @@ export function DialogTitle(props: DialogTitleProps) {
     <RekaDialogTitle
       {...rest}
       data-slot="dialog-title"
-      class={mergeClass('sd-dialog-title', className)}
+      class={['sd-dialog-title', className]}
     />
   )
 }
@@ -78,41 +74,35 @@ export function DialogDescription(props: DialogDescriptionProps) {
     <RekaDialogDescription
       {...rest}
       data-slot="dialog-description"
-      class={mergeClass('sd-dialog-description', className)}
+      class={['sd-dialog-description', className]}
     />
   )
 }
 
-export interface DialogHeaderProps extends HTMLAttributes {
-  scopedId?: string
-}
+export interface DialogHeaderProps extends HTMLAttributes {}
 
 export function DialogHeader(props: DialogHeaderProps) {
-  const { class: className, children, scopedId, ...rest } = props
+  const { class: className, children, ...rest } = props
   return (
     <div
       {...rest}
-      {...getScopeAttributes(scopedId)}
       data-slot="dialog-header"
-      class={mergeClass('sd-dialog-header', className)}
+      class={['sd-dialog-header', className]}
     >
       {children}
     </div>
   )
 }
 
-export interface DialogFooterProps extends HTMLAttributes {
-  scopedId?: string
-}
+export interface DialogFooterProps extends HTMLAttributes {}
 
 export function DialogFooter(props: DialogFooterProps) {
-  const { class: className, children, scopedId, ...rest } = props
+  const { class: className, children, ...rest } = props
   return (
     <div
       {...rest}
-      {...getScopeAttributes(scopedId)}
       data-slot="dialog-footer"
-      class={mergeClass('sd-dialog-footer', className)}
+      class={['sd-dialog-footer', className]}
     >
       {children}
     </div>

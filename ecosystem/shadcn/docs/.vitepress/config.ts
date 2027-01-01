@@ -30,7 +30,10 @@ export default defineConfig({
       '/guide/': [
         {
           text: '指南',
-          items: [{ text: '最小验证', link: '/guide/' }],
+          items: [
+            { text: '最小验证', link: '/guide/' },
+            { text: '主题与样式', link: '/guide/themes' },
+          ],
         },
       ],
       '/components/': [

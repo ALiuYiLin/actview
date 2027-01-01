@@ -1,10 +1,10 @@
 ---
-description: ActView shadcn 最小验证包中的 Button 组件，使用 scoped CSS 和语义变体。
+description: ActView shadcn 最小验证包中的 Button 组件，由主题包提供完整样式。
 ---
 
 # Button 按钮
 
-Button 是原生 `<button>` 的语义封装，通过 `data-variant` 和 `data-size` 切换 scoped CSS。
+Button 是原生 `<button>` 的语义封装。组件本身不带样式，通过 `data-variant` 和 `data-size` 为具体主题提供选择器。
 
 :::demo 变体、尺寸、图标与禁用态
 demo/button/basic
@@ -14,6 +14,7 @@ demo/button/basic
 
 ```tsx
 import { Button } from '@actview/shadcn/button'
+import '@actview/shadcn-theme/themes/luma.css'
 
 export function SaveButton() {
   return <Button variant="outline">保存</Button>
@@ -29,3 +30,9 @@ export function SaveButton() {
 | 其他 | 原生按钮属性 | 透传 |
 
 `type` 不设默认值，保持浏览器原生行为。组件不提供 `asChild`；需要链接时可以直接在 `<a>` 上复用自己的样式，或等待后续多态适配层。
+
+使用 CLI 复制组件时，`components/button.tsx` 会改从本地 `./button.css` 加载样式：
+
+```bash
+npx shadcn-actview add button --theme luma
+```

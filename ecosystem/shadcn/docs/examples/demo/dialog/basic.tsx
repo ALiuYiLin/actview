@@ -11,7 +11,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from '@actview/shadcn'
-import './basic.scoped.css'
+import './basic.css'
 
 export default function DialogBasic() {
   const open = ref(false)
@@ -20,8 +20,8 @@ export default function DialogBasic() {
   }
 
   return (
-    <div class="sd-demo">
-      <p class="sd-demo-copy">
+    <div class="sd-doc-dialog-demo">
+      <p class="sd-doc-dialog-copy">
         这是一个受控对话框。打开后会自动聚焦第一个可操作元素，按 Escape
         或点击遮罩可以退出，关闭后焦点会回到触发按钮。
       </p>
@@ -38,7 +38,7 @@ export default function DialogBasic() {
         <DialogPortal>
           <DialogOverlay />
           <DialogContent>
-            <div class="sd-demo-close">
+            <div class="sd-doc-dialog-close">
               <Button
                 variant="ghost"
                 size="icon"
@@ -56,11 +56,11 @@ export default function DialogBasic() {
               </DialogDescription>
             </DialogHeader>
 
-            <div class="sd-demo-form">
+            <div class="sd-doc-dialog-form">
               <label for="sd-demo-release-name">版本名称</label>
               <input
                 id="sd-demo-release-name"
-                class="sd-demo-input"
+                class="sd-doc-dialog-input"
                 defaultValue="ActView UI 0.1"
               />
             </div>

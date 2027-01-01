@@ -1,0 +1,90 @@
+.sd-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--sd-overlay);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.sd-dialog-overlay[data-state='open'] {
+  opacity: 1;
+}
+
+.sd-dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 91;
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.5rem 1.75rem;
+  border: 2px solid var(--sd-border);
+  border-radius: var(--sd-radius, 0.35rem);
+  background: var(--sd-popover);
+  color: var(--sd-popover-foreground);
+  font-family: var(--sd-font-sans);
+  box-shadow: var(--sd-shadow-xl);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.sd-dialog-content[data-state='open'] {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.sd-dialog-content[data-state='closed'] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.sd-dialog-content:focus {
+  outline: none;
+}
+
+.sd-dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0 2rem 0.25rem 0;
+  text-align: left;
+}
+
+.sd-dialog-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--sd-font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.6rem;
+  letter-spacing: 0.015em;
+}
+
+.sd-dialog-description {
+  margin: 0;
+  color: var(--sd-muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.sd-dialog-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sd-border);
+}
+
+.sd-dialog-footer .sd-button {
+  width: 100%;
+}

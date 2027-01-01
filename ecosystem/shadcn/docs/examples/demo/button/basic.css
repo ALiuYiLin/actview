@@ -1,11 +1,11 @@
-.sd-demo {
+.sd-doc-button-demo {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   padding: 1rem 0;
 }
 
-.sd-demo-row {
+.sd-doc-button-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
