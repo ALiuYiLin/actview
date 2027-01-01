@@ -1,0 +1,52 @@
+# {{projectName}}
+
+由 [`@actview/cli`](https://www.npmjs.com/package/@actview/cli) 创建的 ActView 项目。
+
+## 技术栈
+
+- ActView
+- TypeScript
+- Vite
+{{#if router}}
+- `@actview/router`
+{{/if}}
+{{#if store}}
+- `@actview/store`
+{{/if}}
+
+## 开始开发
+
+```bash
+{{installCommand}}
+{{devCommand}}
+```
+
+## 已启用的功能
+
+{{#if router}}
+- **路由**：入口位于 `src/router.ts`，示例页面位于 `src/pages/`。
+{{else}}
+- **路由**：未启用。需要时可安装 `@actview/router`，并在应用入口调用 `app.use(router)`。
+{{/if}}
+{{#if store}}
+- **状态管理**：示例 store 位于 `src/stores/counter.ts`，入口已安装 pinia。
+{{else}}
+- **状态管理**：未启用。计数器示例使用 `actview` 的 `ref` / `computed`。
+{{/if}}
+
+## 目录
+
+```text
+src/
+├─ main.tsx
+├─ App.tsx
+├─ style.css
+{{#if router}}
+├─ router.ts
+├─ pages/
+{{/if}}
+{{#if store}}
+├─ stores/
+{{/if}}
+└─ components/
+```

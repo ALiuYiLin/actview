@@ -1,0 +1,52 @@
+.rv-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rv-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rv-radio-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 50%;
+  background: var(--vp-c-bg);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.rv-radio-item:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.rv-radio-item[data-state='checked'] {
+  border-color: var(--vp-c-brand-1);
+}
+
+.rv-radio-item:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 2px;
+}
+
+.rv-radio-indicator {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-1);
+}
+
+.rv-radio-label {
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  cursor: pointer;
+}

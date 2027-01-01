@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist/types-tmp",
+    "rootDir": "../..",
+    "types": []
+  },
+  "include": ["src", "../../packages/reactivity/src/env.d.ts"]
+}

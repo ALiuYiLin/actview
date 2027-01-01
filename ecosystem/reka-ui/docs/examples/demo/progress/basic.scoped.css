@@ -1,0 +1,26 @@
+.rv-progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--vp-c-default-soft);
+}
+
+.rv-progress-indicator {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vp-c-brand-1);
+  transition: width 0.2s ease;
+}
+
+.rv-progress-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rv-progress-controls .rv-muted {
+  margin: 0;
+}

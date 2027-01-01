@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/client",
+    "declaration": true,
+    "declarationDir": "../../dist/client-types",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@actview/jsx",
+    "types": ["vite/client", "@10coding/jsx-scoped/client", "@types/node"],
+    "paths": {
+      "vitepress-actview": ["./index.ts"],
+      "vitepress-actview/theme": ["./theme-default/index.ts"]
+    }
+  },
+  "include": ["."]
+}

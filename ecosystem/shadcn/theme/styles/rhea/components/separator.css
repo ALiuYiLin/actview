@@ -1,0 +1,14 @@
+.sd-separator {
+  flex-shrink: 0;
+  background: var(--sd-border);
+}
+
+.sd-separator[data-orientation=horizontal] {
+  width: 100%;
+  height: 1px;
+}
+
+.sd-separator[data-orientation=vertical] {
+  width: 1px;
+  height: 100%;
+}

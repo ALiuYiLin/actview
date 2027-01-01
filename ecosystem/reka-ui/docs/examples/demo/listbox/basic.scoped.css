@@ -1,0 +1,41 @@
+.rv-listbox {
+  display: block;
+}
+
+.rv-listbox-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  outline: none;
+}
+
+.rv-listbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.rv-listbox-item[data-highlighted] {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.rv-listbox-item[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rv-listbox-indicator {
+  display: inline-flex;
+  width: 14px;
+  color: var(--vp-c-brand-1);
+}

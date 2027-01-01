@@ -1,0 +1,34 @@
+---
+description: 承载相关信息和操作的容器。
+---
+
+# Card 卡片
+
+承载相关信息和操作的容器。
+
+:::demo 带标题、描述、操作区与底部按钮的卡片。
+demo/card/basic
+:::
+
+## 用法
+
+```tsx
+import { Card, CardHeader, CardTitle, CardDescription } from '@actview/shadcn'
+import '@actview/shadcn-theme/themes/luma.css'
+```
+
+通过 CLI 复制到项目：
+
+```bash
+npx shadcn-actview add card
+```
+
+## 导出
+
+`Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardAction`、`CardContent`、`CardFooter`
+
+## 说明
+
+`Card` 是纯原生元素封装，不依赖 Reka UI。
+
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。

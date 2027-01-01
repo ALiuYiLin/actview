@@ -1,0 +1,172 @@
+:where(.sd-alert-dialog-trigger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.405rem;
+  box-sizing: border-box;
+  min-height: 2.025rem;
+  padding: 0 0.81rem;
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 1.6);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+:where(.sd-alert-dialog-trigger):hover {
+  background: var(--sd-accent);
+  color: var(--sd-accent-foreground);
+}
+
+:where(.sd-alert-dialog-trigger):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+:where(.sd-alert-dialog-trigger):disabled,
+:where(.sd-alert-dialog-trigger)[data-disabled] {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+:where(.sd-alert-dialog-trigger) > svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+}
+
+.sd-alert-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--sd-overlay);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.sd-alert-dialog-overlay[data-state=open] {
+  opacity: 1;
+}
+
+.sd-alert-dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 91;
+  box-sizing: border-box;
+  width: min(28.8rem, 100vw - 1.8rem);
+  max-height: calc(100dvh - 1.8rem);
+  overflow: auto;
+  padding: 1.35rem;
+  border: 1px solid var(--sd-border);
+  border-radius: min(1.5rem, calc(var(--sd-radius, 0.625rem) * 2.4));
+  background: var(--sd-popover);
+  color: var(--sd-popover-foreground);
+  font-family: var(--sd-font-sans);
+  box-shadow: var(--sd-shadow-xl);
+  opacity: 0;
+  transform: translate(-50%, -48%) scale(0.97);
+  transition: opacity 150ms ease, transform 150ms ease;
+  outline: none;
+}
+
+.sd-alert-dialog-content[data-state=open] {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.sd-alert-dialog-content[data-state=closed] {
+  opacity: 0;
+  transform: translate(-50%, -48%) scale(0.97);
+}
+
+.sd-alert-dialog-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.36rem;
+  padding-right: 1.8rem;
+  text-align: left;
+}
+
+.sd-alert-dialog-title {
+  margin: 0;
+  font-family: var(--sd-font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.sd-alert-dialog-description {
+  margin: 0;
+  color: var(--sd-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.sd-alert-dialog-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.45rem;
+  margin-top: 1.35rem;
+}
+
+.sd-alert-dialog-action,
+.sd-alert-dialog-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 2.025rem;
+  padding: 0 0.81rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 1.6);
+  font: inherit;
+  font-family: var(--sd-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.sd-alert-dialog-action {
+  background: var(--sd-primary);
+  color: var(--sd-primary-foreground);
+  border-color: var(--sd-primary);
+}
+
+.sd-alert-dialog-action:hover {
+  background: color-mix(in srgb, var(--sd-primary) 88%, #000000 12%);
+}
+
+.sd-alert-dialog-cancel {
+  border-color: var(--sd-border);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+}
+
+.sd-alert-dialog-cancel:hover {
+  background: var(--sd-accent);
+  color: var(--sd-accent-foreground);
+}
+
+.sd-alert-dialog-action:focus-visible,
+.sd-alert-dialog-cancel:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+@media (min-width: 640px) {
+  .sd-alert-dialog-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

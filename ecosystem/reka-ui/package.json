@@ -1,0 +1,268 @@
+{
+  "name": "@actview/reka-ui",
+  "version": "0.5.0",
+  "description": "ActView 原生无障碍 UI 基础组件（Reka UI 移植，Wave 1 + Wave 2）",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "source": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./accordion": "./src/Accordion/index.ts",
+    "./alert-dialog": "./src/AlertDialog/index.ts",
+    "./aspect-ratio": "./src/AspectRatio/index.ts",
+    "./autocomplete": "./src/Autocomplete/index.ts",
+    "./avatar": "./src/Avatar/index.ts",
+    "./checkbox": "./src/Checkbox/index.ts",
+    "./collapsible": "./src/Collapsible/index.ts",
+    "./combobox": "./src/Combobox/index.ts",
+    "./context-menu": "./src/ContextMenu/index.ts",
+    "./dialog": "./src/Dialog/index.ts",
+    "./dropdown-menu": "./src/DropdownMenu/index.ts",
+    "./field": "./src/Field/index.ts",
+    "./form": "./src/Form/index.ts",
+    "./hover-card": "./src/HoverCard/index.ts",
+    "./label": "./src/Label/index.ts",
+    "./listbox": "./src/Listbox/index.ts",
+    "./menubar": "./src/Menubar/index.ts",
+    "./pin-input": "./src/PinInput/index.ts",
+    "./popover": "./src/Popover/index.ts",
+    "./progress": "./src/Progress/index.ts",
+    "./radio-group": "./src/RadioGroup/index.ts",
+    "./scroll-area": "./src/ScrollArea/index.ts",
+    "./select": "./src/Select/index.ts",
+    "./separator": "./src/Separator/index.ts",
+    "./slider": "./src/Slider/index.ts",
+    "./switch": "./src/Switch/index.ts",
+    "./tabs": "./src/Tabs/index.ts",
+    "./toast": "./src/Toast/index.ts",
+    "./toggle": "./src/Toggle/index.ts",
+    "./toggle-group": "./src/ToggleGroup/index.ts",
+    "./toolbar": "./src/Toolbar/index.ts",
+    "./tooltip": "./src/Tooltip/index.ts",
+    "./visually-hidden": "./src/VisuallyHidden/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build/index.mjs",
+    "check": "node build/check.mjs",
+    "prepublishOnly": "pnpm build && pnpm check",
+    "docs:dev": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview dev .",
+    "docs:build": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview build .",
+    "docs:preview": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview preview .",
+    "docs:typecheck": "tsc -p docs/tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "devDependencies": {
+    "@10coding/jsx-scoped": "^0.7.0",
+    "@actview/jsx": "workspace:*",
+    "vitepress-actview": "workspace:*",
+    "@actview/vitepress-plugin-demo": "workspace:*",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/esm/index.mjs",
+    "module": "./dist/esm/index.mjs",
+    "types": "./dist/types/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "import": "./dist/esm/index.mjs",
+        "default": "./dist/esm/index.mjs"
+      },
+      "./accordion": {
+        "types": "./dist/types/Accordion/index.d.ts",
+        "import": "./dist/esm/Accordion/index.mjs",
+        "default": "./dist/esm/Accordion/index.mjs"
+      },
+      "./alert-dialog": {
+        "types": "./dist/types/AlertDialog/index.d.ts",
+        "import": "./dist/esm/AlertDialog/index.mjs",
+        "default": "./dist/esm/AlertDialog/index.mjs"
+      },
+      "./aspect-ratio": {
+        "types": "./dist/types/AspectRatio/index.d.ts",
+        "import": "./dist/esm/AspectRatio/index.mjs",
+        "default": "./dist/esm/AspectRatio/index.mjs"
+      },
+      "./autocomplete": {
+        "types": "./dist/types/Autocomplete/index.d.ts",
+        "import": "./dist/esm/Autocomplete/index.mjs",
+        "default": "./dist/esm/Autocomplete/index.mjs"
+      },
+      "./avatar": {
+        "types": "./dist/types/Avatar/index.d.ts",
+        "import": "./dist/esm/Avatar/index.mjs",
+        "default": "./dist/esm/Avatar/index.mjs"
+      },
+      "./checkbox": {
+        "types": "./dist/types/Checkbox/index.d.ts",
+        "import": "./dist/esm/Checkbox/index.mjs",
+        "default": "./dist/esm/Checkbox/index.mjs"
+      },
+      "./collapsible": {
+        "types": "./dist/types/Collapsible/index.d.ts",
+        "import": "./dist/esm/Collapsible/index.mjs",
+        "default": "./dist/esm/Collapsible/index.mjs"
+      },
+      "./combobox": {
+        "types": "./dist/types/Combobox/index.d.ts",
+        "import": "./dist/esm/Combobox/index.mjs",
+        "default": "./dist/esm/Combobox/index.mjs"
+      },
+      "./context-menu": {
+        "types": "./dist/types/ContextMenu/index.d.ts",
+        "import": "./dist/esm/ContextMenu/index.mjs",
+        "default": "./dist/esm/ContextMenu/index.mjs"
+      },
+      "./dialog": {
+        "types": "./dist/types/Dialog/index.d.ts",
+        "import": "./dist/esm/Dialog/index.mjs",
+        "default": "./dist/esm/Dialog/index.mjs"
+      },
+      "./dropdown-menu": {
+        "types": "./dist/types/DropdownMenu/index.d.ts",
+        "import": "./dist/esm/DropdownMenu/index.mjs",
+        "default": "./dist/esm/DropdownMenu/index.mjs"
+      },
+      "./field": {
+        "types": "./dist/types/Field/index.d.ts",
+        "import": "./dist/esm/Field/index.mjs",
+        "default": "./dist/esm/Field/index.mjs"
+      },
+      "./form": {
+        "types": "./dist/types/Form/index.d.ts",
+        "import": "./dist/esm/Form/index.mjs",
+        "default": "./dist/esm/Form/index.mjs"
+      },
+      "./hover-card": {
+        "types": "./dist/types/HoverCard/index.d.ts",
+        "import": "./dist/esm/HoverCard/index.mjs",
+        "default": "./dist/esm/HoverCard/index.mjs"
+      },
+      "./label": {
+        "types": "./dist/types/Label/index.d.ts",
+        "import": "./dist/esm/Label/index.mjs",
+        "default": "./dist/esm/Label/index.mjs"
+      },
+      "./listbox": {
+        "types": "./dist/types/Listbox/index.d.ts",
+        "import": "./dist/esm/Listbox/index.mjs",
+        "default": "./dist/esm/Listbox/index.mjs"
+      },
+      "./menubar": {
+        "types": "./dist/types/Menubar/index.d.ts",
+        "import": "./dist/esm/Menubar/index.mjs",
+        "default": "./dist/esm/Menubar/index.mjs"
+      },
+      "./pin-input": {
+        "types": "./dist/types/PinInput/index.d.ts",
+        "import": "./dist/esm/PinInput/index.mjs",
+        "default": "./dist/esm/PinInput/index.mjs"
+      },
+      "./popover": {
+        "types": "./dist/types/Popover/index.d.ts",
+        "import": "./dist/esm/Popover/index.mjs",
+        "default": "./dist/esm/Popover/index.mjs"
+      },
+      "./progress": {
+        "types": "./dist/types/Progress/index.d.ts",
+        "import": "./dist/esm/Progress/index.mjs",
+        "default": "./dist/esm/Progress/index.mjs"
+      },
+      "./radio-group": {
+        "types": "./dist/types/RadioGroup/index.d.ts",
+        "import": "./dist/esm/RadioGroup/index.mjs",
+        "default": "./dist/esm/RadioGroup/index.mjs"
+      },
+      "./scroll-area": {
+        "types": "./dist/types/ScrollArea/index.d.ts",
+        "import": "./dist/esm/ScrollArea/index.mjs",
+        "default": "./dist/esm/ScrollArea/index.mjs"
+      },
+      "./select": {
+        "types": "./dist/types/Select/index.d.ts",
+        "import": "./dist/esm/Select/index.mjs",
+        "default": "./dist/esm/Select/index.mjs"
+      },
+      "./separator": {
+        "types": "./dist/types/Separator/index.d.ts",
+        "import": "./dist/esm/Separator/index.mjs",
+        "default": "./dist/esm/Separator/index.mjs"
+      },
+      "./slider": {
+        "types": "./dist/types/Slider/index.d.ts",
+        "import": "./dist/esm/Slider/index.mjs",
+        "default": "./dist/esm/Slider/index.mjs"
+      },
+      "./switch": {
+        "types": "./dist/types/Switch/index.d.ts",
+        "import": "./dist/esm/Switch/index.mjs",
+        "default": "./dist/esm/Switch/index.mjs"
+      },
+      "./tabs": {
+        "types": "./dist/types/Tabs/index.d.ts",
+        "import": "./dist/esm/Tabs/index.mjs",
+        "default": "./dist/esm/Tabs/index.mjs"
+      },
+      "./toast": {
+        "types": "./dist/types/Toast/index.d.ts",
+        "import": "./dist/esm/Toast/index.mjs",
+        "default": "./dist/esm/Toast/index.mjs"
+      },
+      "./toggle": {
+        "types": "./dist/types/Toggle/index.d.ts",
+        "import": "./dist/esm/Toggle/index.mjs",
+        "default": "./dist/esm/Toggle/index.mjs"
+      },
+      "./toggle-group": {
+        "types": "./dist/types/ToggleGroup/index.d.ts",
+        "import": "./dist/esm/ToggleGroup/index.mjs",
+        "default": "./dist/esm/ToggleGroup/index.mjs"
+      },
+      "./toolbar": {
+        "types": "./dist/types/Toolbar/index.d.ts",
+        "import": "./dist/esm/Toolbar/index.mjs",
+        "default": "./dist/esm/Toolbar/index.mjs"
+      },
+      "./tooltip": {
+        "types": "./dist/types/Tooltip/index.d.ts",
+        "import": "./dist/esm/Tooltip/index.mjs",
+        "default": "./dist/esm/Tooltip/index.mjs"
+      },
+      "./visually-hidden": {
+        "types": "./dist/types/VisuallyHidden/index.d.ts",
+        "import": "./dist/esm/VisuallyHidden/index.mjs",
+        "default": "./dist/esm/VisuallyHidden/index.mjs"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/reka-ui"
+  },
+  "keywords": [
+    "actview",
+    "reka-ui",
+    "headless",
+    "accessible",
+    "ui"
+  ],
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.1"
+  }
+}

@@ -3,11 +3,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./jsx-runtime": "./src/jsx-runtime.ts",
-    "./jsx-dev-runtime": "./src/jsx-dev-runtime.ts"
+    "./jsx-runtime": "./src/runtime/jsx-runtime.ts",
+    "./jsx-dev-runtime": "./src/runtime/jsx-dev-runtime.ts"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node build/index.mjs",
     "prepublishOnly": "pnpm build"
   },
   "version": "1.1.1",
@@ -19,12 +19,12 @@
         "import": "./dist/index.js"
       },
       "./jsx-runtime": {
-        "types": "./dist/jsx-runtime.d.ts",
-        "import": "./dist/jsx-runtime.js"
+        "types": "./dist/runtime/jsx-runtime.d.ts",
+        "import": "./dist/runtime/jsx-runtime.js"
       },
       "./jsx-dev-runtime": {
-        "types": "./dist/jsx-dev-runtime.d.ts",
-        "import": "./dist/jsx-dev-runtime.js"
+        "types": "./dist/runtime/jsx-dev-runtime.d.ts",
+        "import": "./dist/runtime/jsx-dev-runtime.js"
       }
     },
     "main": "./dist/index.js",

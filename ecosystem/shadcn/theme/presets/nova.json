@@ -1,0 +1,9 @@
+{
+  "style": "nova",
+  "baseColor": "neutral",
+  "theme": "neutral",
+  "chartColor": "neutral",
+  "font": "inter",
+  "heading": "same",
+  "radius": "md"
+}

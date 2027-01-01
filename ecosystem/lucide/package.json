@@ -1,0 +1,75 @@
+{
+  "name": "@actview/lucide",
+  "version": "1.0.0",
+  "description": "A Lucide icon library package for ActView applications.",
+  "license": "ISC",
+  "type": "module",
+  "sideEffects": false,
+  "source": "src/lucide-actview.ts",
+  "exports": {
+    ".": "./src/lucide-actview.ts",
+    "./icons": "./src/icons/index.ts",
+    "./icons/*": "./src/icons/*.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build/index.mjs",
+    "prepublishOnly": "pnpm build",
+    "docs:dev": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview dev .",
+    "docs:build": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview build .",
+    "docs:preview": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview preview .",
+    "docs:typecheck": "tsc -p docs/tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "devDependencies": {
+    "@actview/jsx": "workspace:*",
+    "vitepress-actview": "workspace:*",
+    "@actview/vitepress-plugin-demo": "workspace:*",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/esm/lucide-actview.mjs",
+    "module": "./dist/esm/lucide-actview.mjs",
+    "types": "./dist/types/lucide-actview.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/types/lucide-actview.d.ts",
+        "import": "./dist/esm/lucide-actview.mjs",
+        "default": "./dist/esm/lucide-actview.mjs"
+      },
+      "./icons": {
+        "types": "./dist/types/icons/index.d.ts",
+        "import": "./dist/esm/icons/index.mjs",
+        "default": "./dist/esm/icons/index.mjs"
+      },
+      "./icons/*": {
+        "types": "./dist/types/icons/*.d.ts",
+        "import": "./dist/esm/icons/*.mjs",
+        "default": "./dist/esm/icons/*.mjs"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/lucide"
+  },
+  "keywords": [
+    "actview",
+    "lucide",
+    "icons"
+  ]
+}

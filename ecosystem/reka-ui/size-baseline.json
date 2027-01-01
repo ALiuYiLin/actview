@@ -1,0 +1,170 @@
+{
+  "method": "Published-package consumer bundle via esbuild (bundle, minify, treeShaking; ActView peers external), gzip level 9.",
+  "entries": {
+    "accordion": {
+      "gzipBytes": 4055,
+      "gzipKB": 3.96,
+      "budgetKB": 15
+    },
+    "alert-dialog": {
+      "gzipBytes": 7050,
+      "gzipKB": 6.88,
+      "budgetKB": 10
+    },
+    "aspect-ratio": {
+      "gzipBytes": 1693,
+      "gzipKB": 1.65,
+      "budgetKB": 8
+    },
+    "avatar": {
+      "gzipBytes": 2308,
+      "gzipKB": 2.25,
+      "budgetKB": 8
+    },
+    "checkbox": {
+      "gzipBytes": 5749,
+      "gzipKB": 5.61,
+      "budgetKB": 14
+    },
+    "collapsible": {
+      "gzipBytes": 2695,
+      "gzipKB": 2.63,
+      "budgetKB": 8
+    },
+    "dialog": {
+      "gzipBytes": 6587,
+      "gzipKB": 6.43,
+      "budgetKB": 30
+    },
+    "hover-card": {
+      "gzipBytes": 13818,
+      "gzipKB": 13.49,
+      "budgetKB": 20
+    },
+    "label": {
+      "gzipBytes": 1614,
+      "gzipKB": 1.58,
+      "budgetKB": 8
+    },
+    "progress": {
+      "gzipBytes": 2435,
+      "gzipKB": 2.38,
+      "budgetKB": 8
+    },
+    "popover": {
+      "gzipBytes": 15408,
+      "gzipKB": 15.05,
+      "budgetKB": 20
+    },
+    "radio-group": {
+      "gzipBytes": 4884,
+      "gzipKB": 4.77,
+      "budgetKB": 12
+    },
+    "separator": {
+      "gzipBytes": 1647,
+      "gzipKB": 1.61,
+      "budgetKB": 8
+    },
+    "switch": {
+      "gzipBytes": 2661,
+      "gzipKB": 2.6,
+      "budgetKB": 8
+    },
+    "tabs": {
+      "gzipBytes": 4178,
+      "gzipKB": 4.08,
+      "budgetKB": 18
+    },
+    "toggle": {
+      "gzipBytes": 2390,
+      "gzipKB": 2.33,
+      "budgetKB": 8
+    },
+    "toggle-group": {
+      "gzipBytes": 4658,
+      "gzipKB": 4.55,
+      "budgetKB": 12
+    },
+    "toolbar": {
+      "gzipBytes": 5214,
+      "gzipKB": 5.09,
+      "budgetKB": 18
+    },
+    "tooltip": {
+      "gzipBytes": 14434,
+      "gzipKB": 14.1,
+      "budgetKB": 20
+    },
+    "visually-hidden": {
+      "gzipBytes": 1928,
+      "gzipKB": 1.88,
+      "budgetKB": 8
+    },
+    "autocomplete": {
+      "gzipBytes": 21815,
+      "gzipKB": 21.3,
+      "budgetKB": 26
+    },
+    "combobox": {
+      "gzipBytes": 21260,
+      "gzipKB": 20.76,
+      "budgetKB": 25
+    },
+    "context-menu": {
+      "gzipBytes": 19794,
+      "gzipKB": 19.33,
+      "budgetKB": 22
+    },
+    "dropdown-menu": {
+      "gzipBytes": 19834,
+      "gzipKB": 19.37,
+      "budgetKB": 22
+    },
+    "field": {
+      "gzipBytes": 6158,
+      "gzipKB": 6.01,
+      "budgetKB": 10
+    },
+    "form": {
+      "gzipBytes": 2179,
+      "gzipKB": 2.13,
+      "budgetKB": 6
+    },
+    "listbox": {
+      "gzipBytes": 6950,
+      "gzipKB": 6.79,
+      "budgetKB": 10
+    },
+    "menubar": {
+      "gzipBytes": 21402,
+      "gzipKB": 20.9,
+      "budgetKB": 24
+    },
+    "pin-input": {
+      "gzipBytes": 4618,
+      "gzipKB": 4.51,
+      "budgetKB": 8
+    },
+    "scroll-area": {
+      "gzipBytes": 6660,
+      "gzipKB": 6.5,
+      "budgetKB": 10
+    },
+    "select": {
+      "gzipBytes": 19988,
+      "gzipKB": 19.52,
+      "budgetKB": 22
+    },
+    "slider": {
+      "gzipBytes": 6006,
+      "gzipKB": 5.87,
+      "budgetKB": 9
+    },
+    "toast": {
+      "gzipBytes": 18570,
+      "gzipKB": 18.13,
+      "budgetKB": 24
+    }
+  }
+}

@@ -1,0 +1,19 @@
+.rv-demo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rv-separator {
+  height: 1px;
+  margin: 14px 0;
+  border: 0;
+  background: var(--vp-c-divider);
+}
+
+.rv-separator-vertical {
+  width: 1px;
+  height: 20px;
+  background: var(--vp-c-divider);
+}

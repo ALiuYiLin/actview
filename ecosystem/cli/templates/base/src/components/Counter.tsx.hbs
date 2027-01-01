@@ -1,0 +1,44 @@
+{{#if store}}
+import { useCounterStore } from '../stores/counter'
+
+export function Counter() {
+  const counter = useCounterStore()
+
+  return (
+    <section class="counter" aria-label="计数器示例">
+      <div>
+        <p class="counter-label">@actview/store</p>
+        <p class="counter-value">{counter.count}</p>
+        <p class="counter-meta">双倍：{counter.double}</p>
+      </div>
+      <div class="counter-actions">
+        <button type="button" onClick={() => counter.decrement()}>-1</button>
+        <button type="button" onClick={() => counter.reset()}>重置</button>
+        <button type="button" onClick={() => counter.increment()}>+1</button>
+      </div>
+    </section>
+  )
+}
+{{else}}
+import { computed, ref } from 'actview'
+
+export function Counter() {
+  const count = ref(0)
+  const double = computed(() => count.value * 2)
+
+  return (
+    <section class="counter" aria-label="计数器示例">
+      <div>
+        <p class="counter-label">本地响应式状态</p>
+        <p class="counter-value">{count.value}</p>
+        <p class="counter-meta">双倍：{double.value}</p>
+      </div>
+      <div class="counter-actions">
+        <button type="button" onClick={() => count.value--}>-1</button>
+        <button type="button" onClick={() => { count.value = 0 }}>重置</button>
+        <button type="button" onClick={() => count.value++}>+1</button>
+      </div>
+    </section>
+  )
+}
+{{/if}}

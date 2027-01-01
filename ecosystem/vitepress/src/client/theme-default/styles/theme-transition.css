@@ -1,0 +1,17 @@
+/*
+ * Theme-switch transition guard.
+ *
+ * Foreground colors such as Shiki tokens react to the `.dark` class
+ * immediately, while many theme surfaces have background/border transitions.
+ * The data layer adds `.theme-transition` for the theme-switch frames so
+ * ordinary colors update atomically. The low-specificity selector matches
+ * VueUse's disableTransition behavior: component-level !important transitions
+ * (such as the appearance switch) intentionally win by specificity and stay
+ * animated.
+ */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: none !important;
+}

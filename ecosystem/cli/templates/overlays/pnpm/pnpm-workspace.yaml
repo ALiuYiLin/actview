@@ -1,0 +1,6 @@
+# pnpm 11+ 使用 allowBuilds；pnpm 10 使用 onlyBuiltDependencies。
+# 两者都声明，确保 esbuild（Vite 依赖）的构建脚本被放行。
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

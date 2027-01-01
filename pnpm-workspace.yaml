@@ -1,5 +1,13 @@
 packages:
   - 'packages/*'
-  - 'plugins/*'
+  - 'playground/*'
+  - 'ecosystem/*'
+  - 'ecosystem/shadcn'
+  - 'ecosystem/shadcn/*'
+  - 'ecosystem/vitepress-plugins/*'
+  - 'docs'
 allowBuilds:
+  '@parcel/watcher': true
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@10coding/jsx-scoped@0.7.0'

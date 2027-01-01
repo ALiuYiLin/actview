@@ -1,0 +1,48 @@
+.sd-switch {
+  position: relative;
+  display: inline-flex;
+  width: 2rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.08);
+  background: var(--sd-border);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sd-switch[data-state=checked] {
+  background: var(--sd-primary);
+}
+
+.sd-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+.sd-switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sd-switch-thumb {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.08);
+  background: var(--sd-background);
+  box-shadow: var(--sd-shadow-sm);
+  transform: translateX(0.1313rem);
+  transition: transform 150ms ease;
+}
+
+.sd-switch[data-state=checked] .sd-switch-thumb {
+  transform: translateX(0.8925rem);
+}
+
+.sd-switch { width: 2.0625rem; height: 1.125rem; }
+.sd-switch-thumb { width: 0.875rem; height: 0.875rem; }
+.sd-switch[data-state='checked'] .sd-switch-thumb { transform: translateX(0.9375rem); }
