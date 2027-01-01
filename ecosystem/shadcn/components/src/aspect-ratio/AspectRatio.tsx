@@ -1,5 +1,10 @@
 import type { HTMLAttributes } from '@actview/jsx'
 
+function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+  const { scopedId, ...rest } = props as T & { scopedId?: string }
+  return scopedId ? { ...rest, [scopedId]: '' } : rest
+}
+
 export interface AspectRatioProps extends HTMLAttributes {
   ratio?: number
   class?: any
@@ -14,7 +19,7 @@ export function AspectRatio(props: AspectRatioProps) {
       : { ...(style ?? {}), paddingBottom: pad }
   return (
     <div
-      {...rest}
+      {...withScope(rest)}
       data-slot="aspect-ratio"
       class={['sd-aspect-ratio', className]}
       style={mergedStyle}

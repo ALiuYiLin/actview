@@ -1,5 +1,10 @@
 import type { AnchorHTMLAttributes, HTMLAttributes } from '@actview/jsx'
 
+function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+  const { scopedId, ...rest } = props as T & { scopedId?: string }
+  return scopedId ? { ...rest, [scopedId]: '' } : rest
+}
+
 export interface BreadcrumbProps extends HTMLAttributes {
   class?: any
 }
@@ -8,7 +13,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
   const { class: className, children, ...rest } = props
   return (
     <nav
-      {...rest}
+      {...withScope(rest)}
       aria-label={rest['aria-label'] ?? 'breadcrumb'}
       data-slot="breadcrumb"
       class={['sd-breadcrumb', className]}
@@ -21,7 +26,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
 export function BreadcrumbList(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <ol {...rest} data-slot="breadcrumb-list" class={['sd-breadcrumb-list', className]}>
+    <ol {...withScope(rest)} data-slot="breadcrumb-list" class={['sd-breadcrumb-list', className]}>
       {children}
     </ol>
   )
@@ -30,7 +35,7 @@ export function BreadcrumbList(props: HTMLAttributes) {
 export function BreadcrumbItem(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <li {...rest} data-slot="breadcrumb-item" class={['sd-breadcrumb-item', className]}>
+    <li {...withScope(rest)} data-slot="breadcrumb-item" class={['sd-breadcrumb-item', className]}>
       {children}
     </li>
   )
@@ -43,7 +48,7 @@ export interface BreadcrumbLinkProps extends AnchorHTMLAttributes {
 export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   const { class: className, children, ...rest } = props
   return (
-    <a {...rest} data-slot="breadcrumb-link" class={['sd-breadcrumb-link', className]}>
+    <a {...withScope(rest)} data-slot="breadcrumb-link" class={['sd-breadcrumb-link', className]}>
       {children}
     </a>
   )
@@ -53,7 +58,7 @@ export function BreadcrumbPage(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <span
-      {...rest}
+      {...withScope(rest)}
       role="link"
       aria-disabled="true"
       aria-current="page"
@@ -69,7 +74,7 @@ export function BreadcrumbSeparator(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <li
-      {...rest}
+      {...withScope(rest)}
       role="presentation"
       aria-hidden="true"
       data-slot="breadcrumb-separator"
@@ -84,7 +89,7 @@ export function BreadcrumbEllipsis(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <span
-      {...rest}
+      {...withScope(rest)}
       role="presentation"
       aria-hidden="true"
       data-slot="breadcrumb-ellipsis"

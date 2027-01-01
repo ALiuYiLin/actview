@@ -8,6 +8,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Badge,
+  Button,
   Breadcrumb,
   BreadcrumbEllipsis,
   BreadcrumbItem,
@@ -47,6 +48,36 @@ afterEach(() => {
 })
 
 describe('display components', () => {
+  it('applies scopedId as a scope attribute on pure HTML components', () => {
+    const { host } = mountView(() => (
+      <div>
+        <Button scopedId="data-v-scope-test">保存</Button>
+        <Skeleton scopedId="data-v-scope-test" class="line" />
+        <Card scopedId="data-v-scope-test">卡片</Card>
+        <Breadcrumb scopedId="data-v-scope-test">
+          <BreadcrumbList scopedId="data-v-scope-test">
+            <BreadcrumbItem scopedId="data-v-scope-test">
+              <BreadcrumbLink scopedId="data-v-scope-test" href="/">
+                首页
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+    ))
+
+    for (const selector of [
+      'button.sd-button',
+      '.sd-skeleton',
+      '.sd-card',
+      '.sd-breadcrumb',
+    ]) {
+      const element = host.querySelector(selector)!
+      expect(element.hasAttribute('data-v-scope-test')).toBe(true)
+      expect(element.hasAttribute('scopedid')).toBe(false)
+    }
+  })
+
   it('renders Alert with variant slots and destructive styling hook', () => {
     const { host } = mountView(() => (
       <Alert variant="destructive" class="custom-alert">

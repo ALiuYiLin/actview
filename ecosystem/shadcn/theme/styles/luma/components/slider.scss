@@ -22,7 +22,7 @@
   flex-grow: 1;
   height: 0.375rem;
   border-radius: 999px;
-  background: var(--sd-muted);
+  background: color-mix(in srgb, var(--sd-border) 72%, var(--sd-ring) 28%);
 }
 
 .sd-slider-track[data-orientation='vertical'] {
@@ -36,16 +36,37 @@
   background: var(--sd-primary);
 }
 
+.sd-slider-range[data-orientation='horizontal'] {
+  top: 0;
+  bottom: 0;
+  height: 100%;
+}
+
+.sd-slider-range[data-orientation='vertical'] {
+  right: 0;
+  left: 0;
+  width: 100%;
+}
+
 .sd-slider-thumb {
+  top: 50%;
   display: block;
   width: 1rem;
   height: 1rem;
+  margin-top: -0.5rem;
   border: 2px solid var(--sd-primary);
   border-radius: 999px;
   background: var(--sd-background);
   box-shadow: var(--sd-shadow-sm);
   cursor: grab;
   outline: none;
+}
+
+.sd-slider-thumb[data-orientation='vertical'] {
+  top: auto;
+  left: 50%;
+  margin-top: 0;
+  margin-left: -0.5rem;
 }
 
 .sd-slider-thumb:hover {

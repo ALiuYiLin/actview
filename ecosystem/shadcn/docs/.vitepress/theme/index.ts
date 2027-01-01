@@ -5,6 +5,7 @@ import {
   type DemoModule,
 } from '@actview/vitepress-plugin-demo/runtime'
 import '@actview/vitepress-plugin-demo/style.css'
+import './style.css'
 import { Layout } from './Layout'
 
 configureDemo(

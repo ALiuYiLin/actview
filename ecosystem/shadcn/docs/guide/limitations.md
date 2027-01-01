@@ -134,7 +134,7 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 | Tooltip | 需要外层 `TooltipProvider`；触发器自带基础按钮样式，不能 `asChild` 自定义 Button |
 | PinInput | `PinInputGroup` / `PinInputSeparator` 是本包提供的展示包装；底层输入和 `index` 约定来自 Reka |
 | Progress | 仅数值进度条，没有 React 版的完整自定义文本标签插槽 |
-| Skeleton | 样式由主题提供；通常需要自行设置宽高（可走 `class`） |
+| Skeleton | 主题提供默认的 `width: 100%; height: 1rem` 和 shimmer 动画；头像、标题、文字行等具体尺寸通过 `class` 或 `style` 覆盖 |
 
 ## 8. 暂不包含的 shadcn-vue 能力
 
@@ -156,3 +156,9 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 4. 补齐 Dialog/Sheet 的触发器组合示例与更完整的焦点/键盘回归测试。
 5. 逐个实现首版之外的后置组件，优先处理 Calendar/RangeCalendar、NavigationMenu、Form、Sonner。
 6. 为每个组件补 Props 表和与 shadcn-vue 的差异对照。
+
+## 10. 文档站样式隔离
+
+文档示例位于 VitePress 的 `.vp-doc` 容器内。主题组件 CSS 使用 `@layer sd.*`，而 VitePress 的 `.vp-doc` 基础样式是未分层的，因此 `.vp-doc ol`、`.vp-doc a` 等规则会在示例中覆盖主题的 Breadcrumb 列表和链接样式。文档站已在 `.demo-block__showcase` 作用域下重置这些列表/链接默认样式，避免影响主题；接入其他站点或自定义文档主题时，也需要检查同类的未分层基础样式覆盖。
+
+另外，文档站的 `*.scoped.css` 会通过 `scopedId` 向组件传入作用域属性。纯 HTML 组件（Button、Alert、Badge、Breadcrumb、Card、Input、Textarea、Skeleton、Table、AspectRatio）已把 `scopedId` 转成真正的 `data-v-*` 属性；其余基于 Reka 的组件由 Reka Primitive 处理。如果后续新增纯 HTML 封装，需要沿用同样的转发逻辑，否则作用域样式不会命中组件根节点。

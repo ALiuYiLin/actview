@@ -1,5 +1,10 @@
 import type { ButtonHTMLAttributes } from '@actview/jsx'
 
+function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+  const { scopedId, ...rest } = props as T & { scopedId?: string }
+  return scopedId ? { ...rest, [scopedId]: '' } : rest
+}
+
 export type ButtonVariant =
   | 'default'
   | 'destructive'
@@ -26,7 +31,7 @@ export function Button(props: ButtonProps) {
 
   return (
     <button
-      {...rest}
+      {...withScope(rest)}
       data-slot="button"
       data-variant={variant}
       data-size={size}

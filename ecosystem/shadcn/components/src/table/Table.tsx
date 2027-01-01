@@ -1,11 +1,16 @@
 import type { HTMLAttributes } from '@actview/jsx'
 
+function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+  const { scopedId, ...rest } = props as T & { scopedId?: string }
+  return scopedId ? { ...rest, [scopedId]: '' } : rest
+}
+
 export function Table(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
     <div data-slot="table-container" class="sd-table-container">
       <table
-        {...rest}
+        {...withScope(rest)}
         data-slot="table"
         class={['sd-table', className]}
       >
@@ -18,7 +23,7 @@ export function Table(props: HTMLAttributes) {
 export function TableHeader(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <thead {...rest} data-slot="table-header" class={['sd-table-header', className]}>
+    <thead {...withScope(rest)} data-slot="table-header" class={['sd-table-header', className]}>
       {children}
     </thead>
   )
@@ -27,7 +32,7 @@ export function TableHeader(props: HTMLAttributes) {
 export function TableBody(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <tbody {...rest} data-slot="table-body" class={['sd-table-body', className]}>
+    <tbody {...withScope(rest)} data-slot="table-body" class={['sd-table-body', className]}>
       {children}
     </tbody>
   )
@@ -36,7 +41,7 @@ export function TableBody(props: HTMLAttributes) {
 export function TableFooter(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <tfoot {...rest} data-slot="table-footer" class={['sd-table-footer', className]}>
+    <tfoot {...withScope(rest)} data-slot="table-footer" class={['sd-table-footer', className]}>
       {children}
     </tfoot>
   )
@@ -45,7 +50,7 @@ export function TableFooter(props: HTMLAttributes) {
 export function TableRow(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <tr {...rest} data-slot="table-row" class={['sd-table-row', className]}>
+    <tr {...withScope(rest)} data-slot="table-row" class={['sd-table-row', className]}>
       {children}
     </tr>
   )
@@ -59,7 +64,7 @@ export interface TableCellProps extends HTMLAttributes {
 export function TableHead(props: TableCellProps) {
   const { class: className, children, ...rest } = props
   return (
-    <th {...rest} data-slot="table-head" class={['sd-table-head', className]}>
+    <th {...withScope(rest)} data-slot="table-head" class={['sd-table-head', className]}>
       {children}
     </th>
   )
@@ -68,7 +73,7 @@ export function TableHead(props: TableCellProps) {
 export function TableCell(props: TableCellProps) {
   const { class: className, children, ...rest } = props
   return (
-    <td {...rest} data-slot="table-cell" class={['sd-table-cell', className]}>
+    <td {...withScope(rest)} data-slot="table-cell" class={['sd-table-cell', className]}>
       {children}
     </td>
   )
@@ -77,7 +82,7 @@ export function TableCell(props: TableCellProps) {
 export function TableCaption(props: HTMLAttributes) {
   const { class: className, children, ...rest } = props
   return (
-    <caption {...rest} data-slot="table-caption" class={['sd-table-caption', className]}>
+    <caption {...withScope(rest)} data-slot="table-caption" class={['sd-table-caption', className]}>
       {children}
     </caption>
   )

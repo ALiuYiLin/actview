@@ -1,5 +1,10 @@
 import type { HTMLAttributes } from '@actview/jsx'
 
+function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+  const { scopedId, ...rest } = props as T & { scopedId?: string }
+  return scopedId ? { ...rest, [scopedId]: '' } : rest
+}
+
 export type AlertVariant = 'default' | 'destructive'
 
 export interface AlertProps extends HTMLAttributes {
@@ -16,7 +21,7 @@ export function Alert(props: AlertProps) {
   } = props
   return (
     <div
-      {...rest}
+      {...withScope(rest)}
       role={rest.role ?? 'alert'}
       data-slot="alert"
       data-variant={variant}
@@ -34,7 +39,7 @@ export interface AlertTitleProps extends HTMLAttributes {
 export function AlertTitle(props: AlertTitleProps) {
   const { class: className, children, ...rest } = props
   return (
-    <div {...rest} data-slot="alert-title" class={['sd-alert-title', className]}>
+    <div {...withScope(rest)} data-slot="alert-title" class={['sd-alert-title', className]}>
       {children}
     </div>
   )
@@ -48,7 +53,7 @@ export function AlertDescription(props: AlertDescriptionProps) {
   const { class: className, children, ...rest } = props
   return (
     <div
-      {...rest}
+      {...withScope(rest)}
       data-slot="alert-description"
       class={['sd-alert-description', className]}
     >
