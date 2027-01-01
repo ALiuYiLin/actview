@@ -1,5 +1,5 @@
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import {
   configureDemo,
   type DemoModule,

@@ -9,7 +9,7 @@ import './styles/components/vp-code-group.css'
 import './styles/components/vp-doc.css'
 import './styles/components/vp-sponsor.css'
 
-import type { Theme } from '@actview/vitepress'
+import type { Theme } from 'vitepress-actview'
 import { Layout } from './Layout'
 
 export { VPBadge } from './components/VPBadge'

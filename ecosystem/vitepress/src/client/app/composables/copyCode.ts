@@ -1,4 +1,4 @@
-import { inBrowser } from '@actview/vitepress'
+import { inBrowser } from 'vitepress-actview'
 import { isShell } from '../../shared'
 
 const ignoredNodes = ['.vp-copy-ignore', '.diff.remove'].join(', ')

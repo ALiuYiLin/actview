@@ -52,9 +52,9 @@
     "build": "node build/index.mjs",
     "check": "node build/check.mjs",
     "prepublishOnly": "pnpm build && pnpm check",
-    "docs:dev": "pnpm --filter @actview/vitepress build:node && cd docs && vitepress-actview dev .",
-    "docs:build": "pnpm --filter @actview/vitepress build:node && cd docs && vitepress-actview build .",
-    "docs:preview": "pnpm --filter @actview/vitepress build:node && cd docs && vitepress-actview preview .",
+    "docs:dev": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview dev .",
+    "docs:build": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview build .",
+    "docs:preview": "pnpm --filter vitepress-actview build:node && cd docs && vitepress-actview preview .",
     "docs:typecheck": "tsc -p docs/tsconfig.json --noEmit"
   },
   "peerDependencies": {
@@ -64,7 +64,7 @@
   "devDependencies": {
     "@10coding/jsx-scoped": "^0.7.0",
     "@actview/jsx": "workspace:*",
-    "@actview/vitepress": "workspace:*",
+    "vitepress-actview": "workspace:*",
     "@actview/vitepress-plugin-demo": "workspace:*",
     "@types/node": "^26.0.1",
     "actview": "workspace:*",

@@ -1,6 +1,6 @@
 import '../styles/components/VPImage.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
-import { withBase } from '@actview/vitepress';
+import type { DefaultTheme } from 'vitepress-actview/theme';
+import { withBase } from 'vitepress-actview';
 export interface VPImageProps {
   image: DefaultTheme.ThemeableImage;
   alt?: string;

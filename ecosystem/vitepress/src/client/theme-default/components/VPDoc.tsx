@@ -1,6 +1,6 @@
 import '../styles/components/VPDoc.scoped.css';
 import { computed } from 'actview';
-import { useRoute } from '@actview/vitepress';
+import { useRoute } from 'vitepress-actview';
 import { useData } from '../composables/data';
 import { useLayout } from '../composables/layout';
 import { Content } from '../../app/components/Content';

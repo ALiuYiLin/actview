@@ -110,9 +110,6 @@ importers:
       '@actview/jsx':
         specifier: workspace:*
         version: link:../packages/jsx
-      '@actview/vitepress':
-        specifier: workspace:*
-        version: link:../ecosystem/vitepress
       '@actview/vitepress-plugin-demo':
         specifier: workspace:*
         version: link:../ecosystem/vitepress-plugins/demo
@@ -131,6 +128,9 @@ importers:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
+      vitepress-actview:
+        specifier: workspace:*
+        version: link:../ecosystem/vitepress
 
   ecosystem/cli:
     dependencies:
@@ -174,9 +174,6 @@ importers:
       '@actview/jsx':
         specifier: workspace:*
         version: link:../../packages/jsx
-      '@actview/vitepress':
-        specifier: workspace:*
-        version: link:../vitepress
       '@actview/vitepress-plugin-demo':
         specifier: workspace:*
         version: link:../vitepress-plugins/demo
@@ -189,6 +186,9 @@ importers:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
+      vitepress-actview:
+        specifier: workspace:*
+        version: link:../vitepress
 
   ecosystem/reka-ui:
     dependencies:
@@ -202,9 +202,6 @@ importers:
       '@actview/jsx':
         specifier: workspace:*
         version: link:../../packages/jsx
-      '@actview/vitepress':
-        specifier: workspace:*
-        version: link:../vitepress
       '@actview/vitepress-plugin-demo':
         specifier: workspace:*
         version: link:../vitepress-plugins/demo
@@ -217,6 +214,9 @@ importers:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
+      vitepress-actview:
+        specifier: workspace:*
+        version: link:../vitepress
 
   ecosystem/router:
     devDependencies:
@@ -309,9 +309,6 @@ importers:
       '@10coding/jsx-scoped':
         specifier: ^0.7.0
         version: 0.7.0(less@4.9.1(supports-color@7.1.0))(sass@1.109.0)(supports-color@7.1.0)(vite@6.4.3(@types/node@26.0.1)(less@4.9.1(supports-color@7.1.0))(sass@1.109.0)(tsx@4.23.18)(yaml@2.9.1))
-      '@actview/vitepress':
-        specifier: workspace:*
-        version: link:../../vitepress
       '@actview/vitepress-plugin-demo':
         specifier: workspace:*
         version: link:../../vitepress-plugins/demo
@@ -321,6 +318,9 @@ importers:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
+      vitepress-actview:
+        specifier: workspace:*
+        version: link:../../vitepress
 
   ecosystem/shadcn/theme:
     devDependencies:

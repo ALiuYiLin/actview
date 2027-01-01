@@ -1,4 +1,4 @@
-import type { DefaultTheme } from '@actview/vitepress/theme'
+import type { DefaultTheme } from 'vitepress-actview/theme'
 import type { DocSearchAskAi } from '../../../../types/docsearch'
 import { isObject } from '../../shared'
 

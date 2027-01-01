@@ -17,19 +17,19 @@ ActView VitePress 可以单独使用，也可以安装到现有项目中。
 ::: code-group
 
 ```sh [npm]
-$ npm add -D @actview/vitepress
+$ npm add -D vitepress-actview
 ```
 
 ```sh [pnpm]
-$ pnpm add -D @actview/vitepress actview @actview/jsx
+$ pnpm add -D vitepress-actview actview @actview/jsx
 ```
 
 ```sh [yarn]
-$ yarn add -D @actview/vitepress actview @actview/jsx
+$ yarn add -D vitepress-actview actview @actview/jsx
 ```
 
 ```sh [bun]
-$ bun add -D @actview/vitepress actview @actview/jsx
+$ bun add -D vitepress-actview actview @actview/jsx
 ```
 
 :::
@@ -41,7 +41,7 @@ $ bun add -D @actview/vitepress actview @actview/jsx
 
 - **npm（≥ 7）**：安装本包时会自动安装 peer，上面一条命令即可。
 - **pnpm / yarn / bun**：在严格依赖模式下需要显式安装：
-  `pnpm add -D @actview/vitepress actview @actview/jsx`。
+  `pnpm add -D vitepress-actview actview @actview/jsx`。
 - `vitepress-actview init` 负责生成项目结构和 npm 脚本，不会自动修改依赖；请先按上面的命令安装依赖。
 
 :::

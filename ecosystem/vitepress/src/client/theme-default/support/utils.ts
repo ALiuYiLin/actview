@@ -1,4 +1,4 @@
-import { withBase } from '@actview/vitepress'
+import { withBase } from 'vitepress-actview'
 import { isExternal, treatAsHtml } from '../../shared'
 import { useData } from '../composables/data'
 

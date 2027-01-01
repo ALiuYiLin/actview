@@ -1,4 +1,4 @@
-import { withBase } from '@actview/vitepress';
+import { withBase } from 'vitepress-actview';
 import { useData } from './composables/data';
 import { useLangs } from './composables/langs';
 export function NotFound() {

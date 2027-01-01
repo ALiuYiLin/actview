@@ -1,5 +1,5 @@
 import '../styles/components/VPFeature.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPImage } from './VPImage';
 import { VPLink } from './VPLink';
 export interface VPFeatureProps {

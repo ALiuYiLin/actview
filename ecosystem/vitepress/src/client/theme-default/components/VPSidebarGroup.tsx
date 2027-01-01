@@ -1,6 +1,6 @@
 import '../styles/components/VPSidebarGroup.scoped.css';
 import { onBeforeUnmount, onMounted, ref } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPSidebarItem } from './VPSidebarItem';
 export interface VPSidebarGroupProps {
   items: DefaultTheme.SidebarItem[];

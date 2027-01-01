@@ -4,7 +4,7 @@ import '../styles/components/VPNavBarSearch.scoped.css';
 // （Ctrl/Cmd+K、Ctrl/Cmd+I(askAi)、'/'）；lazy 加载搜索框本体
 
 import { computed, onMounted, onUnmounted, ref } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { useData } from '../composables/data';
 import { resolveMode, resolveOptionsForLanguage } from '../support/docsearch';
 import { smartComputed } from '../support/reactivity';

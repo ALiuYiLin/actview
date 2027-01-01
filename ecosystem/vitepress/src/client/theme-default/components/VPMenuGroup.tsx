@@ -1,5 +1,5 @@
 import '../styles/components/VPMenuGroup.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPMenuLink } from './VPMenuLink';
 export interface VPMenuGroupProps {
   text?: string;

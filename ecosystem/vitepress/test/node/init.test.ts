@@ -39,7 +39,7 @@ describe('node/init', () => {
       path.join(dir, '.vitepress', 'config.ts'),
       'utf8'
     )
-    expect(config).toContain("from '@actview/vitepress'")
+    expect(config).toContain("from 'vitepress-actview'")
     expect(config).not.toContain("from 'vitepress'")
   })
 
@@ -58,7 +58,7 @@ describe('node/init', () => {
       'utf8'
     )
     expect(layout).toContain("from 'actview'")
-    expect(layout).toContain("from '@actview/vitepress'")
+    expect(layout).toContain("from 'vitepress-actview'")
     expect(layout).toContain('defineComponent')
     expect(layout).not.toContain('<template>')
     expect(layout).not.toContain('script setup')
@@ -68,7 +68,7 @@ describe('node/init', () => {
       'utf8'
     )
     expect(theme).toContain("import Layout from './Layout'")
-    expect(theme).toContain("from '@actview/vitepress'")
+    expect(theme).toContain("from 'vitepress-actview'")
     expect(theme).toContain('satisfies Theme')
   })
 

@@ -53,7 +53,7 @@ layout: foo
 
 ```tsx [.vitepress/theme/Layout.tsx]
 import { defineComponent } from 'actview'
-import { Content, useData } from '@actview/vitepress'
+import { Content, useData } from 'vitepress-actview'
 import FooPage from './FooPage.tsx'
 
 export default defineComponent(function Layout() {

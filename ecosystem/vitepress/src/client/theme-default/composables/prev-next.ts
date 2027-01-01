@@ -1,7 +1,7 @@
 import { computed } from 'actview'
 import { isActive } from '../../shared'
 import { getFlatSideBarLinks, getSidebar } from '../support/sidebar'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { useData } from './data'
 
 export function usePrevNext(): Ref<{

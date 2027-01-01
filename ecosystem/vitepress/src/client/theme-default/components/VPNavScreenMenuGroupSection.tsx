@@ -1,5 +1,5 @@
 import '../styles/components/VPNavScreenMenuGroupSection.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPNavScreenMenuGroupLink } from './VPNavScreenMenuGroupLink';
 export interface VPNavScreenMenuGroupSectionProps {
   text?: string;

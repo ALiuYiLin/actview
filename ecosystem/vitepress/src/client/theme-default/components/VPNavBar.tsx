@@ -1,6 +1,6 @@
 import '../styles/components/VPNavBar.scoped.css';
 import { ref } from 'actview';
-import { inBrowser } from '@actview/vitepress';
+import { inBrowser } from 'vitepress-actview';
 import { useLayout } from '../composables/layout';
 import { VPNavBarAppearance } from './VPNavBarAppearance';
 // import { VPNavBarAskAiButton } from './VPNavBarAskAiButton'

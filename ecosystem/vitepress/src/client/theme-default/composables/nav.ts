@@ -1,6 +1,6 @@
-import { useRoute } from '@actview/vitepress'
+import { useRoute } from 'vitepress-actview'
 import { ref, watch } from 'actview'
-import type { InjectionKey } from '@actview/vitepress'
+import type { InjectionKey } from 'vitepress-actview'
 
 export function useNav() {
   const isScreenOpen = ref(false)

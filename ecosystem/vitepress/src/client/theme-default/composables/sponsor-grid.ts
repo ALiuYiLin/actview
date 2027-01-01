@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'actview'
-import type { Ref } from '@actview/vitepress'
+import type { Ref } from 'vitepress-actview'
 import { throttleAndDebounce } from '../support/utils'
 
 export interface GridSetting {

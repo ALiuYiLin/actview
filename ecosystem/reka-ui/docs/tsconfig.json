@@ -2,8 +2,8 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@actview/vitepress": ["./.vitepress/types/vitepress.d.ts"],
-      "@actview/vitepress/theme": ["./.vitepress/types/theme.d.ts"]
+      "vitepress-actview": ["./.vitepress/types/vitepress.d.ts"],
+      "vitepress-actview/theme": ["./.vitepress/types/theme.d.ts"]
     }
   },
   "include": [

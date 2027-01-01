@@ -1,6 +1,6 @@
 import '../styles/components/VPCarbonAds.scoped.css';
 import { ref, watch } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { onMounted } from 'actview';
 import { useAside } from '../composables/aside';
 import { useData } from '../composables/data';

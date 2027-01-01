@@ -54,8 +54,8 @@ describe('node/build default theme', () => {
     await writeFile(
       path.join(themeDir, 'index.ts'),
       [
-        "import type { Theme } from '@actview/vitepress'",
-        "import DefaultTheme from '@actview/vitepress/theme'",
+        "import type { Theme } from 'vitepress-actview'",
+        "import DefaultTheme from 'vitepress-actview/theme'",
         "import MyLayout from './MyLayout'",
         '',
         'const theme: Theme = {',
@@ -71,7 +71,7 @@ describe('node/build default theme', () => {
       path.join(themeDir, 'MyLayout.tsx'),
       [
         "import { defineComponent } from 'actview'",
-        "import DefaultTheme from '@actview/vitepress/theme'",
+        "import DefaultTheme from 'vitepress-actview/theme'",
         'export default defineComponent(function MyLayout() {',
         '  const BaseLayout = DefaultTheme.Layout!',
         '  return () => <BaseLayout',

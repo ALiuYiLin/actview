@@ -32,7 +32,7 @@ description: 在 ActView VitePress 中创建和使用自定义主题。
 主题是一个对象，默认导出：
 
 ```ts
-import type { Theme } from '@actview/vitepress'
+import type { Theme } from 'vitepress-actview'
 import Layout from './Layout'
 
 const theme: Theme = {
@@ -72,7 +72,7 @@ interface Theme {
 布局组件需要渲染 `<Content />` 来输出当前 Markdown 内容：
 
 ```tsx [.vitepress/theme/Layout.tsx]
-import { Content } from '@actview/vitepress'
+import { Content } from 'vitepress-actview'
 
 export default function Layout() {
   return (
@@ -90,7 +90,7 @@ export default function Layout() {
 
 ```tsx [.vitepress/theme/Layout.tsx]
 import { defineComponent } from 'actview'
-import { Content, useData } from '@actview/vitepress'
+import { Content, useData } from 'vitepress-actview'
 
 export default defineComponent(function Layout() {
   const { page, frontmatter } = useData()
@@ -129,7 +129,7 @@ layout: home
 
 ```tsx [.vitepress/theme/Layout.tsx]
 import { defineComponent } from 'actview'
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 import NotFound from './NotFound.tsx'
 import Home from './Home.tsx'
 import Page from './Page.tsx'
@@ -157,8 +157,8 @@ export default defineComponent(function Layout() {
 
 ```tsx [.vitepress/theme/Layout.tsx]
 import { defineComponent } from 'actview'
-import { Content, useData } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import { Content, useData } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 
 export default defineComponent(function CustomLayout() {
   const { frontmatter } = useData()
@@ -180,8 +180,8 @@ export default defineComponent(function CustomLayout() {
 在主题入口中通过 `extends` 继承默认主题，再覆盖 `Layout`：
 
 ```ts [.vitepress/theme/index.ts]
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import CustomLayout from './Layout'
 
 const theme: Theme = {

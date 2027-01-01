@@ -32,7 +32,7 @@ pnpm add -D @actview/vitepress-plugin-demo @actview/vitepress-plugin-mermaid @ac
 
 ```ts
 // .vitepress/config.ts
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
 import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'
@@ -59,8 +59,8 @@ export default defineConfig({
 
 ```ts
 // .vitepress/theme/index.ts
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 
 import '@actview/vitepress-plugin-demo/style.css'
 import '@actview/vitepress-plugin-mermaid/style.css'

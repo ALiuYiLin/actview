@@ -30,7 +30,7 @@ editLink: true
 ---
 
 <script>
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 const { frontmatter } = useData()
 </script>

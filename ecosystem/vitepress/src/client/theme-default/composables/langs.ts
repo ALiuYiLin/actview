@@ -1,6 +1,6 @@
 import { computed } from 'actview'
-import type { DefaultTheme } from '@actview/vitepress/theme'
-import type { Ref } from '@actview/vitepress'
+import type { DefaultTheme } from 'vitepress-actview/theme'
+import type { Ref } from 'vitepress-actview'
 import type { VitePressData } from '../../app/data'
 import { ensureStartingSlash } from '../support/utils'
 import { useData } from './data'

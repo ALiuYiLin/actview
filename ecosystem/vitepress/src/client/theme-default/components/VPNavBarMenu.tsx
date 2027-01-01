@@ -1,6 +1,6 @@
 import '../styles/components/VPNavBarMenu.scoped.css';
 import { computed } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { useData } from '../composables/data';
 import { VPNavBarMenuGroup } from './VPNavBarMenuGroup';
 import { VPNavBarMenuLink } from './VPNavBarMenuLink';

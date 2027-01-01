@@ -1,7 +1,7 @@
 import '../styles/components/VPLocalNavOutlineDropdown.scoped.css';
 import { nextTick, ref, watch } from 'actview';
-import { inBrowser, onContentUpdated } from '@actview/vitepress';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import { inBrowser, onContentUpdated } from 'vitepress-actview';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { useData } from '../composables/data';
 import { resolveTitle } from '../composables/outline';
 import { VPDocOutlineItem } from './VPDocOutlineItem';

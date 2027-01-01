@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @actview/vitepress build:node && vitepress-actview dev .",
-    "build": "pnpm --filter @actview/vitepress build:node && vitepress-actview build .",
-    "preview": "pnpm --filter @actview/vitepress build:node && vitepress-actview preview ."
+    "dev": "pnpm --filter vitepress-actview build:node && vitepress-actview dev .",
+    "build": "pnpm --filter vitepress-actview build:node && vitepress-actview build .",
+    "preview": "pnpm --filter vitepress-actview build:node && vitepress-actview preview ."
   },
   "devDependencies": {
     "@actview/jsx": "workspace:*",
-    "@actview/vitepress": "workspace:*",
+    "vitepress-actview": "workspace:*",
     "@actview/vitepress-plugin-demo": "workspace:*",
     "@actview/vitepress-plugin-markmap": "workspace:*",
     "@actview/vitepress-plugin-mermaid": "workspace:*",

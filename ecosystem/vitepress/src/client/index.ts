@@ -1,5 +1,5 @@
-// exports in this file are exposed to themes and md files via '@actview/vitepress'
-// so the user can do `import { useRoute, useData } from '@actview/vitepress'`
+// exports in this file are exposed to themes and md files via 'vitepress-actview'
+// so the user can do `import { useRoute, useData } from 'vitepress-actview'`
 
 // generic types
 export type { VitePressData } from './shared'

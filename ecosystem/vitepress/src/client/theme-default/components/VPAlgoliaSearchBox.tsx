@@ -4,8 +4,8 @@
 import { onUnmounted, watch } from 'actview';
 import type { DocSearchInstance, DocSearchProps } from '@docsearch/js';
 import type { SidepanelInstance, SidepanelProps } from '@docsearch/sidepanel-js';
-import { inBrowser, useRouter } from '@actview/vitepress';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import { inBrowser, useRouter } from 'vitepress-actview';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import type { DocSearchAskAi } from '../../../../types/docsearch';
 import { useData } from '../composables/data';
 import { resolveMode, validateCredentials } from '../support/docsearch';

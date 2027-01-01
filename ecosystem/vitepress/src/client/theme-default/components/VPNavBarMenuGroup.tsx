@@ -1,5 +1,5 @@
 import { computed } from 'actview';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { isActive } from '../../shared';
 import { useData } from '../composables/data';
 import { VPFlyout } from './VPFlyout';

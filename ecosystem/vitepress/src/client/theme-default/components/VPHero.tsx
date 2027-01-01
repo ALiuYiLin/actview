@@ -1,5 +1,5 @@
 import '../styles/components/VPHero.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPButton } from './VPButton';
 import { VPImage } from './VPImage';
 export interface VPHeroProps {

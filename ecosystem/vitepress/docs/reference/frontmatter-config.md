@@ -45,7 +45,7 @@ frontmatter 会被解析到页面数据的 `frontmatter` 字段中，同时部�
 
 ```md
 <script setup>
-import { useData } from '@actview/vitepress'
+import { useData } from 'vitepress-actview'
 
 const { page, frontmatter } = useData()
 </script>

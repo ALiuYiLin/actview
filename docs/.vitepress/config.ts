@@ -1,4 +1,4 @@
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
 import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'

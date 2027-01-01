@@ -11,7 +11,7 @@ import '../styles/components/VPLocalSearchBox.scoped.css';
 
 import { onMounted, ref, watch } from 'actview';
 import type { SearchResult } from 'minisearch';
-import { useRouter } from '@actview/vitepress';
+import { useRouter } from 'vitepress-actview';
 import { Teleport } from 'actview';
 import { escapeRegExp } from '../../shared';
 import { useData } from '../composables/data';

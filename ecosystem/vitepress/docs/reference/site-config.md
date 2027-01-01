@@ -8,7 +8,7 @@ ActView VitePress 使用 `defineConfig` 描述站点。下面列出当前实现�
 其余 VitePress 站点选项会继续沿用兼容配置。
 
 ```ts
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 
 export default defineConfig({
   title: 'My Docs',

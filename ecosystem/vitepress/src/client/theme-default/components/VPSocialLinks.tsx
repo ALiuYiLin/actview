@@ -1,5 +1,5 @@
 import '../styles/components/VPSocialLinks.scoped.css';
-import type { DefaultTheme } from '@actview/vitepress/theme';
+import type { DefaultTheme } from 'vitepress-actview/theme';
 import { VPSocialLink } from './VPSocialLink';
 export interface VPSocialLinksProps {
   links: DefaultTheme.SocialLink[];

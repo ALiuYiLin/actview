@@ -1,10 +1,22 @@
 {
-  "name": "@actview/vitepress",
-  "private": true,
+  "name": "vitepress-actview",
   "version": "0.0.0",
+  "description": "ActView-powered VitePress fork: Markdown-first static site generator for the ActView ecosystem.",
   "type": "module",
   "main": "./dist/node/index.js",
   "types": "./types/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "src/client",
+    "template",
+    "types",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "bin": {
     "vitepress-actview": "./bin/vitepress-actview.js"
   },
@@ -33,6 +45,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "prepublishOnly": "pnpm build:node",
     "build:node": "rollup -c rollup.config.mjs",
     "dev": "pnpm build:node && node ./bin/vitepress-actview.js dev docs",
     "docs:dev": "node ./bin/vitepress-actview.js dev docs",

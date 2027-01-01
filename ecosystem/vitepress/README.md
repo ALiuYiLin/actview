@@ -1,4 +1,4 @@
-# @actview/vitepress（Node 层移植阶段）
+# vitepress-actview（Node 层移植阶段）
 
 本目录正在把 VitePress 的 Node 层迁移到 ActView 生态。当前完成的是
 配置、Markdown 页面管线、`markdownToActview`、Vite 插件、构建/SSR 输出和 Node
@@ -82,9 +82,9 @@ props 插槽转发，客户端公开导出 `ClientOnly`。
 ## 验证
 
 ```bash
-pnpm --filter @actview/vitepress test:node
-pnpm --filter @actview/vitepress typecheck:node
-pnpm --filter @actview/vitepress build:node
+pnpm --filter vitepress-actview test:node
+pnpm --filter vitepress-actview typecheck:node
+pnpm --filter vitepress-actview build:node
 ```
 
 测试覆盖：

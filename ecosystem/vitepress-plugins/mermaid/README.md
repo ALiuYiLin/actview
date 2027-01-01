@@ -23,7 +23,7 @@ pnpm add -D @actview/vitepress-plugin-mermaid
 
 ```ts
 // .vitepress/config.ts
-import { defineConfig } from '@actview/vitepress'
+import { defineConfig } from 'vitepress-actview'
 import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'
 
 export default defineConfig({
@@ -39,8 +39,8 @@ export default defineConfig({
 
 ```ts
 // .vitepress/theme/index.ts
-import type { Theme } from '@actview/vitepress'
-import DefaultTheme from '@actview/vitepress/theme'
+import type { Theme } from 'vitepress-actview'
+import DefaultTheme from 'vitepress-actview/theme'
 import '@actview/vitepress-plugin-mermaid/style.css'
 
 const theme: Theme = {
