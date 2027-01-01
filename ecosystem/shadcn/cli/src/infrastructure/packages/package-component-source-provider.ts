@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import type { ComponentSourceProvider } from '../../application/index.ts'
+import type {
+  ComponentSourceFile,
+  ComponentSourceProvider,
+} from '../../application/index.ts'
 import { getComponentSpec } from '../../domain/index.ts'
 import type {
   ComponentName,
@@ -211,12 +214,21 @@ export class PackageComponentSourceProvider
     }
   }
 
-  async readComponentSource(component: ComponentName): Promise<string> {
+  async readComponentSources(
+    component: ComponentName,
+  ): Promise<readonly ComponentSourceFile[]> {
     const root = resolvePackageRoot('@actview/shadcn')
     const spec = getComponentSpec(component)
-    return readRequired(
-      path.join(root, 'src', spec.sourceDir, spec.file),
-      '请确认 @actview/shadcn 包包含 src 模板目录。',
+    const componentDir = path.join(root, 'src', spec.sourceDir)
+    const names = 'files' in spec ? spec.files : [spec.file]
+    return Promise.all(
+      names.map(async (name) => ({
+        name,
+        contents: await readRequired(
+          path.join(componentDir, name),
+          '请确认 @actview/shadcn 包包含 src 模板目录。',
+        ),
+      })),
     )
   }
 
