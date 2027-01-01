@@ -66,3 +66,17 @@ components/button.tsx
 components/button.css
 components/theme.css
 ```
+
+多文件组件（如 `accordion`、`dialog`、`select` 等）会按目录复制，每个组件独立成文件，`index.ts` 负责聚合导出：
+
+```text
+components/accordion/
+  Accordion.tsx
+  AccordionContent.tsx
+  AccordionHeader.tsx
+  AccordionItem.tsx
+  AccordionTrigger.tsx
+  index.ts
+  accordion.css
+components/theme.css
+```

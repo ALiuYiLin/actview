@@ -99,11 +99,11 @@ describe('shadcn-actview', () => {
       'utf8',
     )
     const dialogTsx = await fs.readFile(
-      path.join(cwd, 'components', 'dialog.tsx'),
+      path.join(cwd, 'components', 'dialog', 'DialogContent.tsx'),
       'utf8',
     )
     const dialogCss = await fs.readFile(
-      path.join(cwd, 'components', 'dialog.css'),
+      path.join(cwd, 'components', 'dialog', 'dialog.css'),
       'utf8',
     )
     const tokensPath = path.join(cwd, 'components', 'theme.css')
@@ -205,7 +205,7 @@ describe('shadcn-actview', () => {
     }
     expect(output).toContain('组件：')
 
-    for (const name of ['accordion', 'command', 'toggle-group', 'aspect-ratio']) {
+    for (const name of ['toggle-group', 'aspect-ratio']) {
       expect(await cli.run(['add', name, '--style', 'sera'], { cwd })).toBe(0)
       const tsx = await fs.readFile(
         path.join(cwd, 'components', `${name}.tsx`),
@@ -218,6 +218,115 @@ describe('shadcn-actview', () => {
       expect(tsx.startsWith(`import './${name}.css'`)).toBe(true)
       expect(css).toContain('@layer sd.components')
       expect(css).toContain(`.sd-${name}`)
+    }
+
+    expect(await cli.run(['add', 'accordion', '--style', 'sera'], { cwd })).toBe(0)
+    const accordionDir = path.join(cwd, 'components', 'accordion')
+    const accordionFiles = (await fs.readdir(accordionDir)).sort()
+    expect(accordionFiles).toEqual(
+      [
+        'Accordion.tsx',
+        'AccordionContent.tsx',
+        'AccordionHeader.tsx',
+        'AccordionItem.tsx',
+        'AccordionTrigger.tsx',
+        'accordion.css',
+        'index.ts',
+      ].sort(),
+    )
+    for (const file of [
+      'Accordion.tsx',
+      'AccordionContent.tsx',
+      'AccordionHeader.tsx',
+      'AccordionItem.tsx',
+      'AccordionTrigger.tsx',
+    ]) {
+      const tsx = await fs.readFile(path.join(accordionDir, file), 'utf8')
+      expect(tsx.startsWith("import './accordion.css'")).toBe(true)
+      expect(tsx).toContain(`export function ${file.replace('.tsx', '')}`)
+    }
+    const accordionIndex = await fs.readFile(
+      path.join(accordionDir, 'index.ts'),
+      'utf8',
+    )
+    for (const name of [
+      'Accordion',
+      'AccordionContent',
+      'AccordionHeader',
+      'AccordionItem',
+      'AccordionTrigger',
+    ]) {
+      expect(accordionIndex).toContain(`export { ${name} } from './${name}'`)
+    }
+    const accordionCss = await fs.readFile(
+      path.join(accordionDir, 'accordion.css'),
+      'utf8',
+    )
+    expect(accordionCss.startsWith("@import '../theme.css';")).toBe(true)
+    expect(accordionCss).toContain('@layer sd.components')
+    expect(accordionCss).toContain('.sd-accordion')
+  })
+
+  it('copies multi-file component families as directories with every source file', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const directoryComponents = [
+      'accordion',
+      'alert-dialog',
+      'avatar',
+      'checkbox',
+      'collapsible',
+      'combobox',
+      'command',
+      'context-menu',
+      'dialog',
+      'dropdown-menu',
+      'hover-card',
+      'label',
+      'menubar',
+      'pin-input',
+      'popover',
+      'progress',
+      'radio-group',
+      'scroll-area',
+      'select',
+      'separator',
+      'sheet',
+      'slider',
+      'switch',
+      'tabs',
+      'tooltip',
+    ]
+
+    for (const name of directoryComponents) {
+      expect(await cli.run(['add', name, '--style', 'sera'], { cwd })).toBe(0)
+      const sourceDir = new URL(
+        `../../components/src/${name}`,
+        import.meta.url,
+      )
+      const sourceFiles = (await fs.readdir(sourceDir)).filter(
+        (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
+      )
+      const outputDir = path.join(cwd, 'components', name)
+      const outputFiles = await fs.readdir(outputDir)
+      expect(outputFiles.sort()).toEqual(
+        [...sourceFiles, `${name}.css`].sort(),
+      )
+
+      for (const file of sourceFiles.filter((file) => file.endsWith('.tsx'))) {
+        const contents = await fs.readFile(path.join(outputDir, file), 'utf8')
+        expect(contents.startsWith(`import './${name}.css'`)).toBe(true)
+      }
+
+      const css = await fs.readFile(
+        path.join(outputDir, `${name}.css`),
+        'utf8',
+      )
+      expect(css.startsWith("@import '../theme.css';")).toBe(true)
+      expect(css).toContain('@layer sd.components')
+      await expect(
+        fs.access(path.join(cwd, 'components', `${name}.tsx`)),
+      ).rejects.toThrow()
     }
   })
 

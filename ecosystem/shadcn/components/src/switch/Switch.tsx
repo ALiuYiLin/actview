@@ -1,21 +1,13 @@
-import { defineComponent } from 'actview'
-import { createElement } from '@actview/jsx'
-import type { ClassValue, Component } from '@actview/jsx'
-import { SwitchRoot, SwitchThumb as RekaSwitchThumb } from '@actview/reka-ui/switch'
+import { SwitchRoot as RekaSwitch } from '@actview/reka-ui/switch'
+import type { SwitchRootProps } from '@actview/reka-ui/switch'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
-  return defineComponent(function StyledPart(props: P) {
-    return () => {
-      const { class: className, ...rest } = props as P & { class?: ClassValue }
-      return createElement(base, {
-        ...rest,
-        'data-slot': slot,
-        class: ['sd-' + slot, className],
-      })
-    }
-  }, slot)
+export function Switch(props: SwitchRootProps<any, any>) {
+  const { class: className, ...rest } = props
+  return (
+    <RekaSwitch
+      {...rest}
+      data-slot="switch"
+      class={['sd-switch', className]}
+    />
+  )
 }
-
-export type { SwitchRootProps as SwitchProps, SwitchThumbProps } from '@actview/reka-ui/switch'
-export const Switch = styled(SwitchRoot, 'switch')
-export const SwitchThumb = styled(RekaSwitchThumb, 'switch-thumb')

@@ -23,6 +23,22 @@ components/theme.css        # 组合后的 tokens，已存在时不覆盖
 
 `button.css` 从主题包的 style 构建产物复制，并在开头引用 `./theme.css`。`theme.css` 由所选 Base Color、Theme、Chart Color、Font、Heading、Radius 等 token 轴组合。`--force` 可覆盖已有组件文件。命令在项目根目录执行，使用当前目录作为输出根目录。
 
+多文件组件（如 `accordion`、`dialog`、`select` 等）会输出为组件目录，每个组件独立成文件，入口 `index.ts` 负责聚合导出：
+
+```text
+components/accordion/
+  Accordion.tsx
+  AccordionContent.tsx
+  AccordionHeader.tsx
+  AccordionItem.tsx
+  AccordionTrigger.tsx
+  index.ts
+  accordion.css       # 开头引用 ../theme.css
+components/theme.css
+```
+
+目录内的每个 `.tsx` 文件开头都会引入同目录的组件 CSS。
+
 CLI 不修改 `package.json`，只负责复制和提示。用户需要自行安装输出中列出的依赖。
 
 ## 命令与选项

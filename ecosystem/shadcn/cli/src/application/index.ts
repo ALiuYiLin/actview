@@ -11,6 +11,7 @@ export { ListCatalog } from './list-catalog/list-catalog.ts'
 export type { ListCatalogDependencies } from './list-catalog/list-catalog.ts'
 export type { ListCatalogResult } from './list-catalog/types.ts'
 export type {
+  ComponentSourceFile,
   ComponentSourceProvider,
   ProjectFile,
   ProjectWriteOptions,

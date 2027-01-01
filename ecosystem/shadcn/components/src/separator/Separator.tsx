@@ -1,20 +1,13 @@
-import { defineComponent } from 'actview'
-import { createElement } from '@actview/jsx'
-import type { ClassValue, Component } from '@actview/jsx'
 import { Separator as RekaSeparator } from '@actview/reka-ui/separator'
+import type { SeparatorProps } from '@actview/reka-ui/separator'
 
-function styled<P extends Record<string, any>>(base: Component<P>, slot: string) {
-  return defineComponent(function StyledPart(props: P) {
-    return () => {
-      const { class: className, ...rest } = props as P & { class?: ClassValue }
-      return createElement(base, {
-        ...rest,
-        'data-slot': slot,
-        class: ['sd-' + slot, className],
-      })
-    }
-  }, slot)
+export function Separator(props: SeparatorProps) {
+  const { class: className, ...rest } = props
+  return (
+    <RekaSeparator
+      {...rest}
+      data-slot="separator"
+      class={['sd-separator', className]}
+    />
+  )
 }
-
-export type { SeparatorProps } from '@actview/reka-ui/separator'
-export const Separator = styled(RekaSeparator, 'separator')
