@@ -83,6 +83,76 @@ import {
 import { Separator } from '@actview/reka-ui/separator'
 import { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'
 import { Toggle } from '@actview/reka-ui/toggle'
+import {
+  ListboxContent,
+  ListboxItem,
+  ListboxRoot,
+} from '@actview/reka-ui/listbox'
+import {
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+  SelectViewport,
+} from '@actview/reka-ui/select'
+import {
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxRoot,
+  ComboboxViewport,
+} from '@actview/reka-ui/combobox'
+import {
+  AutocompleteInput,
+  AutocompleteRoot,
+} from '@actview/reka-ui/autocomplete'
+import {
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  FieldRoot,
+} from '@actview/reka-ui/field'
+import { FormRoot } from '@actview/reka-ui/form'
+import {
+  PinInputInput,
+  PinInputRoot,
+} from '@actview/reka-ui/pin-input'
+import {
+  SliderRange,
+  SliderRoot,
+  SliderThumb,
+  SliderTrack,
+} from '@actview/reka-ui/slider'
+import {
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from '@actview/reka-ui/scroll-area'
+import {
+  ToastProvider,
+  ToastRoot,
+  ToastTitle,
+  ToastViewport,
+} from '@actview/reka-ui/toast'
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+} from '@actview/reka-ui/dropdown-menu'
+import {
+  ContextMenuRoot,
+  ContextMenuTrigger,
+} from '@actview/reka-ui/context-menu'
+import {
+  MenubarMenu,
+  MenubarRoot,
+  MenubarTrigger,
+} from '@actview/reka-ui/menubar'
 import { VisuallyHidden } from '@actview/reka-ui/visually-hidden'
 
 describe('@actview/reka-ui SSR smoke', () => {
@@ -451,5 +521,168 @@ describe('@actview/reka-ui SSR smoke', () => {
     const describedBy = tooltip.match(/aria-describedby="([^"]+)"/)?.[1]
     expect(describedBy).toBeTruthy()
     expect(tooltip).toContain(`id="${describedBy}"`)
+  })
+})
+
+describe('Wave 2 SSR', () => {
+  it('renders the selection families on the server', () => {
+    const listbox = renderToString(
+      <ListboxRoot defaultValue="Apple" name="fruit">
+        <ListboxContent>
+          <ListboxItem value="Apple">Apple</ListboxItem>
+          <ListboxItem value="Banana">Banana</ListboxItem>
+        </ListboxContent>
+      </ListboxRoot>,
+    )
+    expect(listbox).toContain('role="listbox"')
+    expect(listbox).toContain('role="option"')
+    expect(listbox).toContain('aria-selected="true"')
+    expect(listbox).toContain('name="fruit"')
+
+    const select = renderToString(
+      <SelectRoot defaultValue="Apple" name="fruit">
+        <SelectTrigger>
+          <SelectValue placeholder="Pick" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectViewport>
+            <SelectItem value="Apple">
+              <SelectItemText>Apple</SelectItemText>
+            </SelectItem>
+            <SelectItem value="Banana">
+              <SelectItemText>Banana</SelectItemText>
+            </SelectItem>
+          </SelectViewport>
+        </SelectContent>
+      </SelectRoot>,
+    )
+    expect(select).toContain('role="combobox"')
+    expect(select).toContain('aria-expanded="false"')
+    expect(select).toContain('data-reka-select-hidden')
+    expect(select).toContain('Apple')
+    expect(select).toContain('Banana')
+
+    const combobox = renderToString(
+      <ComboboxRoot defaultOpen>
+        <ComboboxInput placeholder="Search" />
+        <ComboboxContent>
+          <ComboboxViewport>
+            <ComboboxItem value="Apple" textValue="Apple">
+              Apple
+            </ComboboxItem>
+          </ComboboxViewport>
+        </ComboboxContent>
+      </ComboboxRoot>,
+    )
+    expect(combobox).toContain('role="combobox"')
+    expect(combobox).toContain('role="listbox"')
+    expect(combobox).toContain('data-state="open"')
+    expect(combobox).toContain('role="option"')
+
+    const autocomplete = renderToString(
+      <AutocompleteRoot defaultValue="ap">
+        <AutocompleteInput placeholder="Search" />
+      </AutocompleteRoot>,
+    )
+    expect(autocomplete).toContain('role="combobox"')
+    expect(autocomplete).toContain('value="ap"')
+    expect(autocomplete).toContain('aria-autocomplete="list"')
+  })
+
+  it('renders Field, Form, PinInput, Slider and ScrollArea on the server', () => {
+    const field = renderToString(
+      <FormRoot>
+        <FieldRoot name="email" required>
+          <FieldLabel>Email</FieldLabel>
+          <FieldControl type="email" />
+          <FieldDescription>We never share it.</FieldDescription>
+        </FieldRoot>
+      </FormRoot>,
+    )
+    expect(field).toContain('<form')
+    expect(field).toContain('novalidate')
+    expect(field).toContain('Email')
+    expect(field).toContain('We never share it.')
+    const labelFor = field.match(/<label[^>]*for="([^"]+)"/)?.[1]
+    const inputId = field.match(/<input[^>]*id="([^"]+)"/)?.[1]
+    expect(labelFor).toBeTruthy()
+    expect(inputId).toBe(labelFor)
+
+    const pin = renderToString(
+      <PinInputRoot name="pin" defaultValue={['1', '2']} otp>
+        <PinInputInput index={0} />
+        <PinInputInput index={1} />
+      </PinInputRoot>,
+    )
+    expect(pin).toContain('name="pin"')
+    expect(pin).toContain('value="1"')
+    expect(pin).toContain('value="2"')
+    expect(pin).toContain('one-time-code')
+
+    const slider = renderToString(
+      <SliderRoot defaultValue={[50]}>
+        <SliderTrack>
+          <SliderRange />
+          <SliderThumb />
+        </SliderTrack>
+      </SliderRoot>,
+    )
+    expect(slider).toContain('role="slider"')
+    expect(slider).toContain('aria-valuenow="50"')
+
+    const scroll = renderToString(
+      <ScrollAreaRoot type="always">
+        <ScrollAreaViewport>
+          <div>Scrollable content</div>
+        </ScrollAreaViewport>
+        <ScrollAreaScrollbar orientation="vertical">
+          <ScrollAreaThumb />
+        </ScrollAreaScrollbar>
+      </ScrollAreaRoot>,
+    )
+    expect(scroll).toContain('data-reka-scroll-area-viewport')
+    expect(scroll).toContain('Scrollable content')
+  })
+
+  it('renders Toast and the three menu families on the server', () => {
+    const toast = renderToString(
+      <ToastProvider label="Notice">
+        <ToastRoot duration={0}>
+          <ToastTitle>Saved</ToastTitle>
+        </ToastRoot>
+        <ToastViewport />
+      </ToastProvider>,
+    )
+    expect(toast).toContain('role="region"')
+
+    const dropdown = renderToString(
+      <DropdownMenuRoot>
+        <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuContent>
+            <DropdownMenuItem>First</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenuRoot>,
+    )
+    expect(dropdown).toContain('Open')
+    expect(dropdown).toContain('aria-haspopup="menu"')
+
+    const contextMenu = renderToString(
+      <ContextMenuRoot>
+        <ContextMenuTrigger>Right click</ContextMenuTrigger>
+      </ContextMenuRoot>,
+    )
+    expect(contextMenu).toContain('Right click')
+
+    const menubar = renderToString(
+      <MenubarRoot>
+        <MenubarMenu value="file">
+          <MenubarTrigger>File</MenubarTrigger>
+        </MenubarMenu>
+      </MenubarRoot>,
+    )
+    expect(menubar).toContain('role="menubar"')
+    expect(menubar).toContain('File')
   })
 })
