@@ -11,7 +11,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from '@actview/shadcn'
-import './basic.css'
+import './basic.scoped.css'
 
 export default function DialogBasic() {
   const open = ref(false)

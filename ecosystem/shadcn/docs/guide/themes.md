@@ -41,4 +41,4 @@ tokens 和组件样式由主题包维护；业务项目可以在 `@layer sd.over
 - `.sd-button`、`.sd-dialog-content` 等稳定类名。
 - `data-slot`、`data-variant`、`data-size`、`data-state` 等状态属性。
 
-不再使用 `data-v-*` 哈希或 scoped CSS。这样同一套主题 CSS 既可以在源组件上工作，也可以对复制后的本地组件生效。
+组件和主题 CSS 不使用 `data-v-*` 哈希或 scoped CSS。这样同一套主题 CSS 既可以在源组件上工作，也可以对复制后的本地组件生效。文档示例的局部布局仍使用 `*.scoped.css` 隔离，避免污染其他页面。

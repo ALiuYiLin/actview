@@ -1,6 +1,6 @@
 # @actview/shadcn 文档
 
-本目录是 shadcn 最小验证包的独立文档站，使用 `@actview/vitepress` 和实时 JSX 示例。组件外观来自 `@actview/shadcn-theme` 的构建产物，示例自身使用普通 CSS。
+本目录是 shadcn 最小验证包的独立文档站，使用 `@actview/vitepress` 和实时 JSX 示例。组件外观来自 `@actview/shadcn-theme` 的构建产物，示例布局使用 `*.scoped.css`，避免污染其他文档页面。
 
 在仓库根目录执行：
 

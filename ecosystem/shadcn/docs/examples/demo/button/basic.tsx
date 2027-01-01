@@ -1,6 +1,6 @@
 import { ArrowRight, X } from '@actview/lucide'
 import { Button } from '@actview/shadcn'
-import './basic.css'
+import './basic.scoped.css'
 
 export default function ButtonBasic() {
   return (

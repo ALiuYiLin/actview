@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter @actview/shadcn-theme build && pnpm --filter @actview/shadcn build",
+    "build": "pnpm --filter @actview/shadcn-theme build && pnpm --filter @actview/shadcn build && pnpm --filter @actview/shadcn-cli build",
     "test": "pnpm --filter @actview/shadcn-cli test",
     "docs:dev": "pnpm --filter @actview/shadcn-docs docs:dev",
     "docs:build": "pnpm --filter @actview/shadcn-docs docs:build",

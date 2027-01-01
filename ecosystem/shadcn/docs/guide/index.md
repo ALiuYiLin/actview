@@ -22,7 +22,7 @@
 
 组件和主题使用稳定的 `.sd-*` 类名与 `data-slot`、`data-variant`、`data-size`、`data-state` 属性，不使用带路径 hash 的 scoped CSS。样式位于 `sd.tokens`、`sd.components` 层，业务项目可以在 `sd.overrides` 或未分层样式中覆盖。
 
-示例自身也使用普通 CSS，通过唯一的 `.sd-doc-*` 类名定位，不再使用 scoped CSS。
+文档示例自身的布局与局部样式使用同目录 `*.scoped.css`，由 `@10coding/jsx-scoped` 隔离，避免污染其他文档页。组件、主题和复制到用户项目的 `button.css` 仍使用普通 CSS，不使用 scoped hash。
 
 ## 复制模式
 

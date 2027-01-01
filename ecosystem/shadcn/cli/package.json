@@ -5,22 +5,42 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "shadcn-actview": "./bin/shadcn-actview.mjs"
+    "shadcn-actview": "./dist/bin/shadcn-actview.js"
   },
   "files": [
-    "bin",
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "pnpm --filter @actview/shadcn-theme build && node --test test/add.test.mjs"
+    "build": "node build/index.mjs",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm --filter @actview/shadcn-theme build && vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "@actview/shadcn": "workspace:^",
-    "@actview/shadcn-theme": "workspace:^"
+    "@actview/shadcn-theme": "workspace:^",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@types/node": "^26.0.1",
+    "rollup": "^4.62.2",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "typescript": "~6.0.2",
+    "vitest": "^4.1.10"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.11.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/shadcn/cli"
   }
 }

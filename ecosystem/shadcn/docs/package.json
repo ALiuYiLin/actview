@@ -17,6 +17,7 @@
     "actview": "workspace:*"
   },
   "devDependencies": {
+    "@10coding/jsx-scoped": "^0.7.0",
     "@actview/vitepress": "workspace:*",
     "@actview/vitepress-plugin-demo": "workspace:*",
     "@types/node": "^26.0.1",

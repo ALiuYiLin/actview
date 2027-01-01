@@ -21,6 +21,7 @@ const packages = [
   ['reka-ui', 'ecosystem/reka-ui'],
   ['shadcn-theme', 'ecosystem/shadcn/theme'],
   ['shadcn', 'ecosystem/shadcn/components'],
+  ['shadcn-cli', 'ecosystem/shadcn/cli'],
   ['store', 'ecosystem/store'],
   ['router', 'ecosystem/router'],
   ['cli', 'ecosystem/cli'],
