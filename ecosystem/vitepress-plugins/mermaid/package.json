@@ -1,0 +1,69 @@
+{
+  "name": "@actview/vitepress-plugin-mermaid",
+  "version": "0.1.0",
+  "description": "ActView VitePress 的 :::mermaid 图表块：客户端渲染 SVG、缩放、拖动、全屏与主题跟随",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actview/actview.git",
+    "directory": "ecosystem/vitepress-plugins/mermaid"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/build/index.ts",
+      "default": "./src/build/index.ts"
+    },
+    "./runtime": {
+      "types": "./src/runtime/index.tsx",
+      "default": "./src/runtime/index.tsx"
+    },
+    "./style.css": "./src/runtime/style.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/runtime/style.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../scripts/build.mjs",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "mermaid": "^11.17.2"
+  },
+  "peerDependencies": {
+    "@actview/jsx": "^1.1.1",
+    "actview": "^5.0.0"
+  },
+  "devDependencies": {
+    "@actview/jsx": "workspace:*",
+    "@types/node": "^26.0.1",
+    "actview": "workspace:*",
+    "typescript": "~6.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/build/index.js",
+    "module": "./dist/build/index.js",
+    "types": "./dist/build/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/build/index.d.ts",
+        "import": "./dist/build/index.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime/index.d.ts",
+        "import": "./dist/runtime/index.js"
+      },
+      "./style.css": "./dist/runtime/style.css",
+      "./package.json": "./package.json"
+    }
+  }
+}

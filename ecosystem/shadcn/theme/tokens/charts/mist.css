@@ -1,0 +1,15 @@
+:root {
+  --sd-chart-1: oklch(0.872 0.007 219.6);
+  --sd-chart-2: oklch(0.56 0.021 213.5);
+  --sd-chart-3: oklch(0.45 0.017 213.2);
+  --sd-chart-4: oklch(0.378 0.015 216);
+  --sd-chart-5: oklch(0.275 0.011 216.9);
+}
+
+.dark {
+  --sd-chart-1: oklch(0.872 0.007 219.6);
+  --sd-chart-2: oklch(0.56 0.021 213.5);
+  --sd-chart-3: oklch(0.45 0.017 213.2);
+  --sd-chart-4: oklch(0.378 0.015 216);
+  --sd-chart-5: oklch(0.275 0.011 216.9);
+}

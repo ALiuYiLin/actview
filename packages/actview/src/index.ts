@@ -1,93 +1,11 @@
 // ============================================================
-// actview — 框架统一入口
-//   使用：import { createApp, reactive } from 'actview'
+// actview — 框架统一公共入口
+//   每个模块对公共导出的 API 由各自目录的 index.ts 收口；
+//   根入口只负责聚合，不再直接维护跨包导出清单。
 // ============================================================
 
-export {
-  createApp,
-  defineComponent,
-  reactive,
-  shallowReactive,
-  readonly,
-  shallowReadonly,
-  markRaw,
-  toRaw,
-  isReactive,
-  isReadonly,
-  isProxy,
-  isShallow,
-  nextTick,
-  computed,
-  ref,
-  shallowRef,
-  triggerRef,
-  isRef,
-  unref,
-  unrefs,
-  toValue,
-  toRef,
-  toRefs,
-  rawRef,
-  watch,
-  watchEffect,
-  onWatcherCleanup,
-  effectScope,
-  onScopeDispose,
-  onBeforeMount,
-  onMounted,
-  onUpdated,
-  onBeforeUnmount,
-  onUnmounted,
-  onActivated,
-  onDeactivated,
-  onErrorCaptured,
-  onServerPrefetch,
-  onRenderTracked,
-  onRenderTriggered,
-  provide,
-  useInjects,
-  useId,
-  useRootElement,
-  useProp,
-  useProps,
-  getCurrentInstance,
-  createContext,
-  renderToString,
-  renderToStringAsync,
-  hydrate,
-  Teleport,
-  Transition,
-  TransitionGroup,
-  KeepAlive,
-  ErrorBoundary,
-  Suspense,
-  lazy,
-  getCurrentScope
-} from '@actview/core'
-
-export type {
-  App,
-  SetupContext,
-  ComponentOptions,
-  Ref,
-  ComputedRef,
-  WritableComputedRef,
-  ComputedOptions,
-  WatchSource,
-  WatchOptions,
-  Context,
-  Reactive,
-  ShallowReactive,
-  ShallowReadonly,
-  RefFactory,
-  ShallowRefFactory,
-  ReactiveFactory,
-  ShallowReactiveFactory,
-  ReadonlyFactory,
-  ShallowReadonlyFactory,
-  ComputedFactory,
-  ToRefFactory,
-  ToRefsFactory,
-  WatchFactory,
-  WatchEffectFactory
-} from '@actview/core'
+export * from './reactivity/index.js'
+export * from './runtime-core/index.js'
+export * from './runtime-dom/index.js'
+export * from './server-renderer/index.js'
+export * from './components/index.js'

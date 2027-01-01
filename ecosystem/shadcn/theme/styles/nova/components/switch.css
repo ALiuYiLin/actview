@@ -1,0 +1,44 @@
+.sd-switch {
+  position: relative;
+  display: inline-flex;
+  width: 2rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--sd-border);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sd-switch[data-state=checked] {
+  background: var(--sd-primary);
+}
+
+.sd-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+}
+
+.sd-switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sd-switch-thumb {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: var(--sd-background);
+  box-shadow: var(--sd-shadow-sm);
+  transform: translateX(0.1062rem);
+  transition: transform 150ms ease;
+}
+
+.sd-switch[data-state=checked] .sd-switch-thumb {
+  transform: translateX(0.7225rem);
+}

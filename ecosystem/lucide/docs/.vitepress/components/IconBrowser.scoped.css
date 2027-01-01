@@ -1,0 +1,292 @@
+.lucide-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.lucide-browser__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.lucide-browser__search:focus-within {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+}
+
+.lucide-browser__search-icon {
+  display: flex;
+  flex: none;
+  color: var(--vp-c-text-3);
+}
+
+.lucide-browser__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.lucide-browser__input::placeholder {
+  color: var(--vp-c-text-3);
+}
+
+.lucide-browser__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lucide-browser__clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-3);
+  cursor: pointer;
+}
+
+.lucide-browser__clear:hover {
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+}
+
+.lucide-browser__clear:focus-visible,
+.lucide-browser__chip:focus-visible,
+.lucide-browser__card:focus-visible,
+.lucide-browser__more-button:focus-visible,
+.lucide-browser__reset:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.lucide-browser__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lucide-browser__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.lucide-browser__chip:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.lucide-browser__chip.is-active {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.lucide-browser__chip-count {
+  color: var(--vp-c-text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lucide-browser__chip.is-active .lucide-browser__chip-count {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.lucide-browser__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+}
+
+.lucide-browser__reset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lucide-browser__reset:hover {
+  text-decoration: underline;
+}
+
+.lucide-browser__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lucide-browser__grid li {
+  margin: 0;
+  padding: 0;
+}
+
+.lucide-browser__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.15s;
+}
+
+.lucide-browser__card:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.lucide-browser__card:active {
+  transform: scale(0.98);
+}
+
+.lucide-browser__card.is-copied {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.lucide-browser__name {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.lucide-browser__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  color: var(--vp-c-brand-1);
+}
+
+.lucide-browser__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  border: 1px dashed var(--vp-c-divider);
+  border-radius: 10px;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.lucide-browser__empty p {
+  margin: 0;
+}
+
+.lucide-browser__more {
+  display: flex;
+  justify-content: center;
+}
+
+.lucide-browser__more-button {
+  padding: 8px 18px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-brand-1);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lucide-browser__more-button:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.lucide-browser__more-button span {
+  color: var(--vp-c-text-3);
+  font-size: 12px;
+}
+
+.lucide-browser__status {
+  min-height: 18px;
+  margin: 0;
+  color: var(--vp-c-text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .lucide-browser__categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .lucide-browser__chip {
+    flex: none;
+  }
+
+  .lucide-browser__grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .lucide-browser__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

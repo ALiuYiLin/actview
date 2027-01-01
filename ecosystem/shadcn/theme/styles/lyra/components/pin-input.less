@@ -1,0 +1,55 @@
+.sd-pin-input {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  font-family: var(--sd-font-sans);
+}
+
+.sd-pin-input-slot {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: calc(var(--sd-radius, 0.625rem) * 0.06);
+  background: var(--sd-background);
+  color: var(--sd-foreground);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-pin-input-slot:focus,
+.sd-pin-input-slot[data-focused] {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
+  border-color: var(--sd-ring);
+}
+
+.sd-pin-input-slot:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sd-pin-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.sd-pin-input-separator {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sd-muted-foreground);
+  font-size: 0.7875rem;
+  line-height: 1;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}

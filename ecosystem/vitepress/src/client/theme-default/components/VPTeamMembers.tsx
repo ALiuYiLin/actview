@@ -1,0 +1,20 @@
+import '../styles/components/VPTeamMembers.scoped.css';
+import { computed } from 'actview';
+import type { DefaultTheme } from 'vitepress-actview/theme';
+import { VPTeamMembersItem } from './VPTeamMembersItem';
+export interface VPTeamMembersProps {
+  size?: 'small' | 'medium';
+  members: DefaultTheme.TeamMember[];
+  [key: string]: any;
+}
+export function VPTeamMembers(props: VPTeamMembersProps) {
+  const size = computed(() => props.size ?? 'medium');
+  const classes = computed(() => [size.value, `count-${props.members.length}`].join(' '));
+  return <div class={['VPTeamMembers', classes.value].join(' ')}>
+      <div class="container">
+        {props.members.map(member => <div key={member.name} class="item">
+            <VPTeamMembersItem size={size.value} member={member} />
+          </div>)}
+      </div>
+    </div>;
+}

@@ -1,0 +1,43 @@
+.rv-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.rv-alert-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 41;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  color: var(--vp-c-text-1);
+  transform: translate(-50%, -50%);
+}
+
+.rv-alert-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.rv-alert-description {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rv-alert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}

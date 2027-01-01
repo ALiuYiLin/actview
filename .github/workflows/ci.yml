@@ -82,6 +82,15 @@ jobs:
         if: steps.changes.outputs.relevant == 'true'
         run: pnpm build:packages
 
+      - name: Type check
+        run: pnpm exec tsc -p tsconfig.json
+
+      - name: Type check tests
+        run: pnpm exec tsc -p tsconfig.test.json
+
+      - name: Build CSR playground
+        run: pnpm build:csr
+
       - name: Run tests
         if: steps.changes.outputs.relevant == 'true'
         run: pnpm test

@@ -1,0 +1,12 @@
+.rv-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.rv-label {
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 500;
+}

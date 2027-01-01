@@ -1,0 +1,9 @@
+{
+  "style": "lyra",
+  "baseColor": "neutral",
+  "theme": "neutral",
+  "chartColor": "neutral",
+  "font": "jetbrains-mono",
+  "heading": "same",
+  "radius": "md"
+}

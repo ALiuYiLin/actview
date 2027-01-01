@@ -1,0 +1,15 @@
+:root {
+  --sd-chart-1: #6d28d9;
+  --sd-chart-2: #7c3aed;
+  --sd-chart-3: #8b5cf6;
+  --sd-chart-4: #a78bfa;
+  --sd-chart-5: #c4b5fd;
+}
+
+.dark {
+  --sd-chart-1: #a78bfa;
+  --sd-chart-2: #c4b5fd;
+  --sd-chart-3: #ddd6fe;
+  --sd-chart-4: #ede9fe;
+  --sd-chart-5: #f5f3ff;
+}

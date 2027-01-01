@@ -123,7 +123,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # dist/ 不进仓库（.gitignore），发布前必须构建所有 packages/* + plugins/*
+      # dist/ 不进仓库（.gitignore），发布前必须构建所有 packages/*
       - name: Build workspace packages
         run: pnpm build:packages
 

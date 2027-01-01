@@ -7,8 +7,8 @@
 - ⚡ **响应式状态**：`reactive` / `ref` / `computed` / `watch` / `watchEffect`，数组方法、`for...in` 全部响应式
 - 🧩 **JSX 编写组件**：类 React 的组件写法，搭配 Vue 风格的组合式 API
 - 🔄 **高效更新**：虚拟 DOM + keyed diff（LIS 最小移动）+ 调度批处理（`nextTick`）
-- 🛠 **完整组件能力**：生命周期钩子、插槽（默认/作用域/具名）、`KeepAlive`、动态组件、`ErrorBoundary`、`Suspense`、`Teleport`、`Transition`
-- 🌐 **路由与生态**：官方路由 `@actview/router`、Vite/Babel 插件 `@actview/plugin-vite` + `@actview/plugin-babel`、脚手架 `@actview/create-cli`
+- 🛠 **完整组件能力**：生命周期钩子、`children` / render props、`KeepAlive`、动态组件、`ErrorBoundary`、`Suspense`、`Teleport`、`Transition`
+- 🧱 **清晰分层**：`actview` 统一入口 + `jsx` / `compiler` / `reactivity` / `render` / `components` 五包各司其职
 - 📄 **构建期能力**：`renderToString`（VNode → HTML 静态序列化）
 
 ## 快速开始
@@ -16,24 +16,40 @@
 ### 方式一：脚手架创建（推荐）
 
 ```bash
-npm create @actview/cli@latest my-app
+npx @actview/cli init my-app
 cd my-app
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-> 脚手架文档：[actview-cli/README.md](https://github.com/actview/actview-cli)
+初始化过程会询问是否启用 router、是否启用 store、使用哪个包管理器，以及是否立即安装依赖。也可以全局安装后使用 `actview init`：
+
+```bash
+npm install -g @actview/cli
+actview init my-app
+```
+
+> 脚手架文档：[ecosystem/cli/README.md](./ecosystem/cli/README.md)
 
 ### 方式二：手动引入
 
 ```bash
-npm install actview @actview/router @actview/jsx @actview/plugin-vite
+npm install actview @actview/jsx
+npm install -D @actview/compiler
 ```
 
-配置 Vite + TypeScript 后：
+`vite.config.ts`：
+
+```ts
+import { defineConfig } from 'vite'
+import { actviewPlugin } from '@actview/compiler/vite'
+
+export default defineConfig({ plugins: [actviewPlugin()] })
+```
+
+`tsconfig.json` 中设置 `"jsx": "react-jsx"`、`"jsxImportSource": "@actview/jsx"`，然后：
 
 ```tsx
-// tsconfig.json: "jsx": "preserve", "jsxImportSource": "@actview/jsx"
 import { createApp, reactive } from 'actview'
 
 function App() {
@@ -41,7 +57,7 @@ function App() {
   return (
     <div>
       <span>hello: {state.count}</span>
-      <button onclick={() => state.count++}>+1</button>
+      <button onClick={() => state.count++}>+1</button>
     </div>
   )
 }
@@ -60,7 +76,7 @@ function Counter() {
   return (
     <div>
       <p>count: {count.value}（double: {double.value}）</p>
-      <button onclick={() => count.value++}>+1</button>
+      <button onClick={() => count.value++}>+1</button>
     </div>
   )
 }
@@ -70,18 +86,29 @@ createApp(Counter).mount('#app')
 
 ## 文档
 
-- **框架文档**：[ActView Docs](https://github.com/actview/docs)（基于 ActPress 构建的官方文档站）
-- **快速创建项目**：[actview-cli/README.md](https://github.com/actview/actview-cli)
+- **框架文档**：[docs/](./docs)（仓库内文档站，基于 `vitepress-actview` 构建）
+- **Lucide 文档**：[ecosystem/lucide/docs](./ecosystem/lucide/docs)（独立文档站，使用 `vitepress-actview` 构建）
+- **快速创建项目**：[ecosystem/cli/README.md](./ecosystem/cli/README.md)
+- **Reka UI 文档**：[ecosystem/reka-ui/docs](./ecosystem/reka-ui/docs)（当前 33 个组件族，含浮层、菜单、选择/输入、滚动与 Toast，使用 `vitepress-actview` 构建）
 
 ## 包结构
 
 | 包 | 说明 |
 |---|---|
 | `actview` | 统一入口（`createApp` / `reactive` / `ref` / ...） |
-| `@actview/core` | 响应式 + 渲染器 + 组件运行时 |
+| `@actview/shared` | 跨包通用工具（[Vue `@vue/shared`](https://github.com/vuejs/core) 子集移植） |
 | `@actview/jsx` | JSX 工厂与类型定义 |
-| `@actview/router` | 路由 |
-| `@actview/plugin-vite` | Vite 插件（defineComponent 转换接入） |
+| `@actview/compiler` | 编译器（Babel 转换 + `./vite` 子路径适配） |
+| `@actview/reactivity` | 响应式系统（Vue 3.5 内核移植 + ActView 调度适配） |
+| `@actview/runtime-core` | 平台无关组件运行时（组件/生命周期/上下文/挂载/VNode 工具） |
+| `@actview/runtime-dom` | DOM 运行时（renderer / createApp / hydrate / 属性与事件） |
+| `@actview/server-renderer` | SSR 序列化（renderToString / renderToStringAsync） |
+| `@actview/components` | 内置组件（Teleport / Transition / KeepAlive / ErrorBoundary / Suspense / lazy） |
+| `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
+| `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
+| `@actview/lucide` | 官方 Lucide 图标包（图标组件 / LucideProvider / 深导入） |
+| `@actview/cli` | 官方脚手架（`actview init`，Handlebars 模板） |
+| `@actview/reka-ui` | 原生无障碍 UI 组件（Dialog / Popover / Tabs / Select / Combobox / DropdownMenu / Field / Slider / ScrollArea / Toast 等，源自 Reka UI） |
 
 ## 开发与贡献
 
@@ -89,8 +116,17 @@ createApp(Counter).mount('#app')
 
 ```bash
 pnpm install
-pnpm dev        # 演示页（覆盖全部能力）
-pnpm test       # 回归测试（vitest + happy-dom）
+pnpm dev:csr        # playground/csr 开发页
+pnpm build:packages # Gulp 编排各包 Rollup 构建
+pnpm build:csr      # 构建 playground
+pnpm test           # 回归测试（vitest + happy-dom）
+pnpm test:reka:browser # @actview/reka-ui 真实浏览器回归
+pnpm docs:dev       # ActView 文档站开发
+pnpm docs:build     # 构建文档站
+pnpm lucide:docs:dev   # @actview/lucide 文档站开发
+pnpm lucide:docs:build # 构建 @actview/lucide 文档站
+pnpm reka-ui:docs:dev   # @actview/reka-ui 文档站开发
+pnpm reka-ui:docs:build # 构建 @actview/reka-ui 文档站
 ```
 
 ## 性能基准（js-framework-benchmark）
@@ -99,7 +135,7 @@ ActView 已加入 [js-framework-benchmark](https://github.com/krausest/js-framew
 
 以下为本地实测数据（Chrome + puppeteer 驱动，3 次迭代取均值，单位 ms），**非官方结果**，仅供参考；官方结果以 [results page](https://krausest.github.io/js-framework-benchmark/index.html) 为准。
 
-> 本次数据对应框架当前实现：P0 运行时短路（patchProps 值比较 / props 引用 / children 引用短路）+ v-memo 指令（行级显式依赖短路）+ `<solid>` 双模细粒度（热点区域编译为 DOM 直连 effect + mapArray 项级 keyed 复用）。
+> 本次数据对应框架当前实现：P0 运行时短路（patchProps 值比较 / props 引用 / children 引用短路）。
 
 ### CPU 基准（total 均值）
 
@@ -140,4 +176,4 @@ cd webdriver-ts && npm run results   # 结果表：http://localhost:8080/webdriv
 
 ## License
 
-MIT
+MIT。部分响应式与共享工具源码移植自 Vue.js（MIT），版权与许可证全文见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

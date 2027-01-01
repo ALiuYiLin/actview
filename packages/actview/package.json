@@ -1,26 +1,27 @@
 {
   "name": "actview",
-  "version": "4.0.3",
+  "version": "5.0.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
-  "peerDependencies": {
-    "@actview/core": "^1.5.1",
-    "@actview/jsx": "^1.1.1"
-  },
-  "devDependencies": {
-    "@actview/core": "workspace:^",
-    "@actview/jsx": "workspace:^"
+  "dependencies": {
+    "@actview/components": "workspace:^",
+    "@actview/jsx": "workspace:^",
+    "@actview/reactivity": "workspace:^",
+    "@actview/runtime-core": "workspace:^",
+    "@actview/runtime-dom": "workspace:^",
+    "@actview/server-renderer": "workspace:^"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node build/index.mjs",
     "prepublishOnly": "pnpm build"
   },
   "files": [
     "dist"
   ],
   "publishConfig": {
+    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

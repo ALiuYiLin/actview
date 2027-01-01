@@ -1,0 +1,29 @@
+:root {
+  --sd-background: #ffffff;
+  --sd-foreground: #2f2a26;
+  --sd-secondary: #f4f1ee;
+  --sd-secondary-foreground: #2f2a26;
+  --sd-muted: #f4f1ee;
+  --sd-muted-foreground: #78716c;
+  --sd-accent: #eee8e2;
+  --sd-accent-foreground: #292524;
+  --sd-popover: #ffffff;
+  --sd-popover-foreground: #2f2a26;
+  --sd-border: #e2dcd5;
+  --sd-ring: #a8a29e;
+}
+
+.dark {
+  --sd-background: #1c1917;
+  --sd-foreground: #f5f0ea;
+  --sd-secondary: #292524;
+  --sd-secondary-foreground: #f5f0ea;
+  --sd-muted: #292524;
+  --sd-muted-foreground: #a8a29e;
+  --sd-accent: #3b3430;
+  --sd-accent-foreground: #f5f0ea;
+  --sd-popover: #211d1a;
+  --sd-popover-foreground: #f5f0ea;
+  --sd-border: #44403c;
+  --sd-ring: #78716c;
+}

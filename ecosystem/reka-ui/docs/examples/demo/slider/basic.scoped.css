@@ -1,0 +1,34 @@
+.rv-slider-root {
+  display: block;
+  max-width: 320px;
+  padding: 12px 0;
+}
+
+.rv-slider-track {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vp-c-default-soft);
+}
+
+.rv-slider-range {
+  position: absolute;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vp-c-brand-1);
+}
+
+.rv-slider-thumb {
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--vp-c-brand-1);
+  border-radius: 50%;
+  background: var(--vp-c-bg);
+}
+
+.rv-slider-thumb:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 2px;
+}

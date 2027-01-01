@@ -1,0 +1,27 @@
+{
+  "name": "@actview/shadcn-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:dev": "pnpm --filter @actview/shadcn-theme build && pnpm --filter vitepress-actview build:node && vitepress-actview dev .",
+    "docs:build": "pnpm --filter @actview/shadcn-theme build && pnpm --filter vitepress-actview build:node && vitepress-actview build .",
+    "docs:preview": "pnpm --filter vitepress-actview build:node && vitepress-actview preview .",
+    "docs:typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@actview/jsx": "workspace:*",
+    "@actview/lucide": "workspace:*",
+    "@actview/reka-ui": "workspace:*",
+    "@actview/shadcn": "workspace:*",
+    "@actview/shadcn-theme": "workspace:*",
+    "actview": "workspace:*"
+  },
+  "devDependencies": {
+    "@10coding/jsx-scoped": "^0.7.0",
+    "vitepress-actview": "workspace:*",
+    "@actview/vitepress-plugin-demo": "workspace:*",
+    "@types/node": "^26.0.1",
+    "typescript": "~6.0.2"
+  }
+}

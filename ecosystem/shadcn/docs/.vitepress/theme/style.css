@@ -1,0 +1,25 @@
+/*
+ * Component styles load in the sd.* cascade layers, while VitePress article
+ * styles live in the unlayered vp-doc scope. Inside demo previews, reset the
+ * vp-doc list/link defaults that would otherwise win over Breadcrumb's theme.
+ */
+.demo-block__showcase .sd-breadcrumb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-block__showcase .sd-breadcrumb-list > li {
+  margin: 0;
+}
+
+.demo-block__showcase .sd-breadcrumb-link {
+  color: var(--sd-muted-foreground);
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.demo-block__showcase .sd-breadcrumb-link:hover {
+  color: var(--sd-foreground);
+  text-decoration: none;
+}
