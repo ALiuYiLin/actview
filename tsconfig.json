@@ -12,6 +12,7 @@
     "packages/compiler",
     "ecosystem/router/src",
     "ecosystem/lucide/src",
+    "ecosystem/reka-ui/src",
     "ecosystem/store/src"
   ],
   "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]

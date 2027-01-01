@@ -99,6 +99,7 @@ createApp(Counter).mount('#app')
 | `@actview/router` | 官方路由（history / 路径匹配 / 导航守卫 / RouterLink / RouterView） |
 | `@actview/store` | 官方状态管理（Pinia 风格 store / 插件 / 订阅） |
 | `@actview/lucide` | 官方 Lucide 图标包（图标组件 / LucideProvider / 深导入） |
+| `@actview/reka-ui` | 原生无障碍 UI 组件（P1：Dialog / Tabs / Checkbox，源自 Reka UI） |
 
 ## 开发与贡献
 
@@ -110,6 +111,7 @@ pnpm dev:csr        # playground/csr 开发页
 pnpm build:packages # Gulp 编排各包 Rollup 构建
 pnpm build:csr      # 构建 playground
 pnpm test           # 回归测试（vitest + happy-dom）
+pnpm test:reka:browser # @actview/reka-ui 真实浏览器回归
 pnpm docs:dev       # ActView 文档站开发
 pnpm docs:build     # 构建文档站
 pnpm lucide:docs:dev   # @actview/lucide 文档站开发

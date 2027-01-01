@@ -18,6 +18,7 @@ const packages = [
   ['compiler', 'packages/compiler'],
   ['actview', 'packages/actview'],
   ['lucide', 'ecosystem/lucide'],
+  ['reka-ui', 'ecosystem/reka-ui'],
   ['store', 'ecosystem/store'],
   ['router', 'ecosystem/router'],
 ]

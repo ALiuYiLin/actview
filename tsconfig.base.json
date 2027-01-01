@@ -41,6 +41,10 @@
       "@actview/store": ["./ecosystem/store/src/index.ts"],
       "@actview/lucide": ["./ecosystem/lucide/src/lucide-actview.ts"],
       "@actview/lucide/*": ["./ecosystem/lucide/src/*"],
+      "@actview/reka-ui": ["./ecosystem/reka-ui/src/index.ts"],
+      "@actview/reka-ui/dialog": ["./ecosystem/reka-ui/src/Dialog/index.ts"],
+      "@actview/reka-ui/tabs": ["./ecosystem/reka-ui/src/Tabs/index.ts"],
+      "@actview/reka-ui/checkbox": ["./ecosystem/reka-ui/src/Checkbox/index.ts"],
       "actview": ["./packages/actview/src/index.ts"]
     },
 
