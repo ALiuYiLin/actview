@@ -46,7 +46,7 @@ const enabled = ref(false)
 | `name` | `string` | - | 存在时渲染视觉隐藏原生 checkbox |
 | `required` | `boolean` | `false` | 传给隐藏输入并输出 `aria-required` |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通内容或 `{ modelValue, checked }` 函数 children |
 
 当前 `checked` 使用 `Object.is(modelValue, trueValue)` 判断；自定义 true/false 值适合字符串、数字等原始值，对象值请使用稳定引用或在父组件中归一化。
@@ -67,7 +67,7 @@ const enabled = ref(false)
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 输出 `data-state="checked|unchecked"` 与 `data-disabled`。
 

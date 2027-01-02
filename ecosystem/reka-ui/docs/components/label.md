@@ -36,7 +36,7 @@ import { Label } from '@actview/reka-ui/label'
 | --- | --- | --- | --- |
 | `for` | `string` | - | 关联控件的 id |
 | `as` | `string` | `'label'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | 节点 | - | 标签文本或内容 |
 
 ## 行为
@@ -44,7 +44,7 @@ import { Label } from '@actview/reka-ui/label'
 - 默认渲染 `<label>`，将 `for` 等 DOM 属性透传到根元素。
 - 双击标签（`event.detail > 1`）会阻止默认的文本选择；消费方 `onMouseDown` 先运行，若已调用 `preventDefault()` 则不再处理。
 - 单次点击、键盘与焦点行为沿用原生 `<label>` 与关联控件。
-- `asChild` 只支持单个原生元素；自定义组件请使用函数 children 显式接收属性。
+- `asChild` 支持单个原生元素或自定义组件；自定义组件需要把收到的 props 透传到根元素。函数 children 仍可用于显式接收属性。
 
 ```tsx
 <Label asChild>

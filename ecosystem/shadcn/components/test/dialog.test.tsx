@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { ref } from 'actview'
 import {
@@ -145,5 +145,44 @@ describe('Dialog', () => {
     await flush()
     await flush()
     expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('supports asChild composition with a custom Button', async () => {
+    const user = userEvent.setup()
+    const buttonClick = vi.fn()
+    const { host } = mountView(() => (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            data-testid="as-child-button"
+            class="custom-trigger"
+            onClick={buttonClick}
+          >
+            打开
+          </Button>
+        </DialogTrigger>
+        <DialogPortal>
+          <DialogContent>
+            <DialogTitle>标题</DialogTitle>
+          </DialogContent>
+        </DialogPortal>
+      </Dialog>
+    ))
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="as-child-button"]',
+    )!
+    expect(trigger).not.toBeNull()
+    expect(trigger.tagName).toBe('BUTTON')
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.classList.contains('sd-button')).toBe(true)
+    expect(trigger.classList.contains('sd-dialog-trigger')).toBe(true)
+    expect(trigger.classList.contains('custom-trigger')).toBe(true)
+
+    await user.click(trigger)
+    await flush()
+    expect(buttonClick).toHaveBeenCalledTimes(1)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
   })
 })

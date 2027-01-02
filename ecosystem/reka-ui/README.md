@@ -309,7 +309,7 @@ ActView 没有 Vue 的具名插槽、emit、attrs fallthrough 和组件 expose�
 
 - 默认插槽使用 `children`；Reka 的 scoped slot 使用函数 children。
 - 具名插槽使用显式 render props（后续组件族按需提供）；事件使用回调 props。
-- `asChild` 只支持**单个原生元素**。自定义组件请使用函数 children 显式接收属性，不要依赖 attrs 自动透传。
+- `asChild` 支持**单个原生元素或自定义组件**。自定义组件会收到合并后的 props，需要由组件透传到根元素；组件内部提供的 `ref` 会解析到其渲染出的第一个 DOM 元素，子组件自己的 `ref` 仍收到组件实例。函数 children 仍可用于显式接收属性。
 - `DialogRoot` 的函数 children 接收 `{ open, close }`，`AlertDialogRoot` 与 `PopoverRoot` 同样提供 `{ open, close }`；`HoverCardRoot` 与 `TooltipRoot` 接收 `{ open }`。`TabsRoot` 接收 `{ modelValue }`，`CheckboxRoot` 接收 `{ modelValue, state }`；`CheckboxGroupRoot`、`RadioGroupRoot`、`ToggleGroupRoot`、`AccordionRoot` 接收各自的根作用域，`RadioGroupItem`、`ToggleGroupItem`、`AccordionItem`、`CollapsibleRoot` 与 `ToolbarToggleItem` 也提供对应作用域。`Toggle`、`SwitchRoot`、`ProgressRoot`、`AspectRatio` 沿用已有作用域。叶子部件（如 `DialogTrigger`）的函数 children 接收应绑定到目标元素的属性对象，包含内部提供的 `ref`。
 - 不承诺 Reka 的组件 ref 形状。需要 DOM 时由函数 children 返回；内部焦点、定位与登记通过 Context 与显式 ref 完成。
 - `onPointerDownOutside` / `onInteractOutside` 接收原生 `PointerEvent` / `FocusEvent`，不是 Vue 的事件包装对象；共享的 `onEscapeKeyDown` / `onOpenAutoFocus` / `onCloseAutoFocus` 也接收原生事件或可取消 `Event`。

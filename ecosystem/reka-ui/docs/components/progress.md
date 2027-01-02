@@ -36,7 +36,7 @@ import {
 | `onUpdateModelValue` | `(value) => void` | - | 值变化或非法值被纠正时调用 |
 | `onUpdateMax` | `(max: number) => void` | - | 非法 max 回退为 100 时调用 |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 内容或 `{ modelValue }` 函数 children |
 
 Root 输出：

@@ -59,7 +59,7 @@ import {
 | `disabled` | `boolean` | `false` | 禁用 Trigger 与状态切换 |
 | `unmountOnHide` | `boolean` | `true` | 关闭时卸载 Content；`false` 时保留并隐藏 |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通节点或 `{ open: boolean }` 函数 children |
 
 设置 `data-state="open|closed"` 与 `data-disabled`。
@@ -71,7 +71,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (attrs) => any` | - | 普通内容或显式属性组合 |
 
 设置 `aria-expanded`、`aria-controls`、`data-state`、`data-disabled`。Root 为 `disabled` 时，原生按钮上的 `disabled` 为真，非表单目标通过 `aria-disabled` 暴露。禁用请设置在 `CollapsibleRoot` 上；Trigger 自身的 `disabled` 不单独生效。
@@ -87,7 +87,7 @@ import {
 | `id` | `string` | 自动生成 | 面板 id；Trigger 的 `aria-controls` 会同步 |
 | `forceMount` | `boolean` | `false` | 始终渲染面板 |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 内容设置 `data-state`、`data-disabled`。`unmountOnHide={false}` 时关闭状态设置原生 `hidden`；等待退出动画期间保持可见，动画完成后再隐藏或卸载。
 

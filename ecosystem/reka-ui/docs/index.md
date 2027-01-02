@@ -49,7 +49,7 @@ features:
     details: "AspectRatio、Avatar、Label、Progress、Separator、VisuallyHidden 与表单隐藏输入，全部保持无样式、ActView 原生。"
   - icon: 🎯
     title: 函数 children 与 asChild
-    details: "把 Vue 的作用域插槽映射为函数 children，将 asChild 限定在单个原生元素，自定义组件通过显式属性组合。"
+details: "把 Vue 的作用域插槽映射为函数 children；asChild 支持单个原生元素与自定义组件，组件将合并后的属性透传到根元素。"
   - icon: 📦
     title: 小体积与可验证
     details: "发布内容只有 ESM 与类型声明；当前 33 个组件族的消费端 gzip 增量约 1.6–21.1 KB，并有树摇隔离与体积守卫。"

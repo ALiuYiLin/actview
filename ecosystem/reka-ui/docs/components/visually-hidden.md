@@ -27,7 +27,7 @@ import { VisuallyHidden } from '@actview/reka-ui/visually-hidden'
 | --- | --- | --- | --- |
 | `feature` | `'focusable' \| 'fully-hidden'` | `'focusable'` | 是否同时从无障碍树与 Tab 顺序中移除 |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | 节点 | - | 内容 |
 
 行为：
