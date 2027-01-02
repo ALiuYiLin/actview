@@ -1,45 +1,83 @@
 import type { AnchorHTMLAttributes, HTMLAttributes } from '@actview/jsx'
 import { Primitive } from '@actview/reka-ui'
 
-function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
-  const { scopedId, ...rest } = props as T & { scopedId?: string }
-  return scopedId ? { ...rest, [scopedId]: '' } : rest
+type BreadcrumbPartProps = HTMLAttributes & {
+  class?: any
+  as?: string
+  asChild?: boolean
+  scopedId?: string
+  [key: string]: any
 }
 
 export interface BreadcrumbProps extends HTMLAttributes {
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function Breadcrumb(props: BreadcrumbProps) {
-  const { class: className, children, ...rest } = props
+  const {
+    class: className,
+    children,
+    as = 'nav',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <nav
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       aria-label={rest['aria-label'] ?? 'breadcrumb'}
       data-slot="breadcrumb"
       class={['sd-breadcrumb', className]}
     >
       {children}
-    </nav>
+    </Primitive>
   )
 }
 
-export function BreadcrumbList(props: HTMLAttributes & { scopedId?: string }) {
-  const { class: className, children, ...rest } = props
+export function BreadcrumbList(props: BreadcrumbPartProps) {
+  const {
+    class: className,
+    children,
+    as = 'ol',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <ol {...withScope(rest)} data-slot="breadcrumb-list" class={['sd-breadcrumb-list', className]}>
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      data-slot="breadcrumb-list"
+      class={['sd-breadcrumb-list', className]}
+    >
       {children}
-    </ol>
+    </Primitive>
   )
 }
 
-export function BreadcrumbItem(props: HTMLAttributes & { scopedId?: string }) {
-  const { class: className, children, ...rest } = props
+export function BreadcrumbItem(props: BreadcrumbPartProps) {
+  const {
+    class: className,
+    children,
+    as = 'li',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <li {...withScope(rest)} data-slot="breadcrumb-item" class={['sd-breadcrumb-item', className]}>
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      data-slot="breadcrumb-item"
+      class={['sd-breadcrumb-item', className]}
+    >
       {children}
-    </li>
+    </Primitive>
   )
 }
 
@@ -72,11 +110,19 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   )
 }
 
-export function BreadcrumbPage(props: HTMLAttributes & { scopedId?: string }) {
-  const { class: className, children, ...rest } = props
+export function BreadcrumbPage(props: BreadcrumbPartProps) {
+  const {
+    class: className,
+    children,
+    as = 'span',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <span
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       role="link"
       aria-disabled="true"
       aria-current="page"
@@ -84,36 +130,52 @@ export function BreadcrumbPage(props: HTMLAttributes & { scopedId?: string }) {
       class={['sd-breadcrumb-page', className]}
     >
       {children}
-    </span>
+    </Primitive>
   )
 }
 
-export function BreadcrumbSeparator(props: HTMLAttributes & { scopedId?: string }) {
-  const { class: className, children, ...rest } = props
+export function BreadcrumbSeparator(props: BreadcrumbPartProps) {
+  const {
+    class: className,
+    children,
+    as = 'li',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <li
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       role="presentation"
       aria-hidden="true"
       data-slot="breadcrumb-separator"
       class={['sd-breadcrumb-separator', className]}
     >
       {children ?? '/'}
-    </li>
+    </Primitive>
   )
 }
 
-export function BreadcrumbEllipsis(props: HTMLAttributes & { scopedId?: string }) {
-  const { class: className, children, ...rest } = props
+export function BreadcrumbEllipsis(props: BreadcrumbPartProps) {
+  const {
+    class: className,
+    children,
+    as = 'span',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <span
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       role="presentation"
       aria-hidden="true"
       data-slot="breadcrumb-ellipsis"
       class={['sd-breadcrumb-ellipsis', className]}
     >
       {children ?? '…'}
-    </span>
+    </Primitive>
   )
 }

@@ -621,4 +621,17 @@ describe('shadcn-actview', () => {
       fs.access(path.join(escaped, 'components', 'theme.css')),
     ).rejects.toThrow()
   })
+
+  it('adds the Reka dependency for newly polymorphic display components', async () => {
+    const cwd = await tempDir()
+    const cli = createCli()
+    const log = vi.spyOn(console, 'log')
+    await initProject(cli, cwd)
+
+    for (const name of ['alert', 'aspect-ratio', 'card']) {
+      log.mockClear()
+      expect(await cli.run(['add', name], { cwd })).toBe(0)
+      expect(consoleOutput(log)).toContain('@actview/reka-ui')
+    }
+  })
 })

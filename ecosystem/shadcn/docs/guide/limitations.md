@@ -31,34 +31,7 @@
 
 这些组件不是“空壳”，目前没有导出；使用它们不会得到部分可用的 API。
 
-## 2. `asChild` 与组件组合
-
-`asChild` 会把当前部件的属性合并到唯一子节点，支持单个原生元素或自定义组件：
-
-```tsx
-<Button asChild>
-  <a href="/docs">文档</a>
-</Button>
-```
-
-或者：
-
-```tsx
-<DialogTrigger asChild>
-  <Button>打开</Button>
-</DialogTrigger>
-```
-
-- `Button`、`Badge`、`BreadcrumbLink` 自身也支持 `asChild` 与 `as` 多态；`Button` 默认仍渲染原生 `<button>`，不会主动设置 `type`。
-- `@actview/reka-ui` 的 `asChild` 支持单个原生元素或自定义组件 VNode；class、style、事件、ARIA/data 属性与 `scopedId` 会被合并。
-- 自定义组件会收到合并后的 props，需要把这些 props 透传到自己的根元素，属性和事件才会作用到 DOM。
-- `asChild` 只接受一个子节点；多个子节点、文本节点、Fragment 等不支持的节点仍会抛错。
-- 内部 `elementRef` 会解析到自定义组件渲染出的第一个 DOM 元素；子组件自己的 `ref` 仍按 ActView 语义收到组件实例。
-- `Alert`、`Card`、`AspectRatio` 等纯展示封装没有实现 `asChild`，仍按各自固定结构渲染。
-
-如果触发器需要 `Button` 的视觉样式，使用 `<DialogTrigger asChild><Button>打开</Button></DialogTrigger>`，不要将 `Button` 作为普通 children 嵌套（会产生嵌套 `<button>`）。
-
-## 3. Trigger / Close 的外观与语义
+## 2. Trigger / Close 的外观与语义
 
 - Dialog 的 `DialogTrigger`、`DialogClose` 已包装为带 `data-slot` 和主题样式的部件；Sheet 也有独立的 Trigger/Close。
 - Popover、Tooltip、HoverCard、DropdownMenu 的触发器默认渲染为 `<button>`，主题会给它们基础按钮样式。它们**不是** `Button` 组件，只是触发器自带外观。
@@ -66,7 +39,7 @@
 - `SheetClose`、`PopoverClose`、`DialogClose` 是可直接点击的按钮式部件；需要自定义图标按钮时可用 `class` 覆盖基础尺寸和颜色。
 - 触发器默认渲染原生 `<button>`，并支持通过 `asChild` 组合 `Button`、原生元素或自定义组件；自定义组件需要透传合并后的 props。
 
-## 4. Command
+## 3. Command
 
 `Command` 复用 Reka 的 Listbox，没有做 shadcn 的 DOM 文本提取：
 
@@ -86,7 +59,7 @@
 - `CommandDialog` 使用 Dialog + 内置 Command，标题和描述默认是“命令面板 / 搜索并执行命令”，可通过 `title`、`description` 覆盖。
 - Command 不读取输入框的 `autoFocus` 之外的额外过滤开关；过滤逻辑是本地实现，不是完整 shadcn-vue 的 `useFilter` 适配。
 
-## 5. 动画与布局
+## 4. 动画与布局
 
 - Dialog、AlertDialog、Sheet、CommandDialog 使用 `data-state` 的淡入/缩放或滑入过渡，退出动画依赖 Reka Presence 的等待。
 - Accordion、Collapsible 没有高度展开动画。Reka 版 Accordion/Collapsible 没有暴露内容高度变量，当前只用 `data-state` 控制显示/隐藏与内边距；展开/收起是即时变化。后续需要在 Reka 底座补内容高度测量，或改用 CSS grid 包裹层。
@@ -94,7 +67,7 @@
 - Sheet 没有移动端手势拖拽/滑动关闭；只支持 `side` 方位和点击外部、Escape 关闭。
 - 打开状态下内容区域的滚动锁、焦点圈定和退出后焦点恢复由 Reka UI 提供；如果自定义内容结构与焦点顺序，需要自行验证。
 
-## 6. 受控与命名约定
+## 5. 受控与命名约定
 
 为了对齐 Reka ActView 适配层和 shadcn-vue 的使用习惯，部分组件与 React shadcn 的写法不同：
 
@@ -106,13 +79,12 @@
 - `Accordion` 的 `type`、`collapsible`、`value` / `defaultValue` 遵循 Reka 约定。
 - 如果需要 React shadcn 风格 API，后续应在包装层做别名，而不是直接修改 Reka 底座。
 
-## 7. 各组件的小缺口
+## 6. 各组件的小缺口
 
 | 组件 | 当前限制 |
 |---|---|
-| AspectRatio | 为保持 `data-slot` 和主题可覆盖，首版使用纯 HTML 实现，支持 `ratio` 与原生 children；不支持 Reka 版的函数 children、`asChild` 或 `as` 多态 |
+| AspectRatio | 外层比例容器固定为 `<div>`；`as` / `asChild` 作用于内部内容节点，支持函数 children 与 `{ aspect }` 回调 |
 | Button | 支持 `asChild` / `as` 多态；没有 `loading` 等业务态属性 |
-| Badge / Breadcrumb / Card | `Badge` 与 `BreadcrumbLink` 支持 `asChild` / `as`；`Breadcrumb` 其他部件与 `Card` 为固定标签 |
 | Dialog | 以受控 `open` + `onOpenChange` 为主要用法；`DialogTrigger` / `DialogClose` 支持 `asChild` 组合 `Button` 或其他元素 |
 | Sheet | 只有滑入面板，没有拖拽手势；`SheetTrigger` / `SheetClose` 支持 `asChild` 组合 |
 | AlertDialog | 遮罩不可关闭；如需可取消的确认流程，使用普通 Dialog 或自行提供取消按钮 |
@@ -128,29 +100,28 @@
 | Progress | 仅数值进度条，没有 React 版的完整自定义文本标签插槽 |
 | Skeleton | 主题提供默认的 `width: 100%; height: 1rem` 和 shimmer 动画；头像、标题、文字行等具体尺寸通过 `class` 或 `style` 覆盖 |
 
-## 8. 暂不包含的 shadcn-vue 能力
+## 7. 暂不包含的 shadcn-vue 能力
 
 以下不是首版组件缺口，但也不应误以为已经实现：
 
 - 没有完整的 shadcn-vue 全量组件 API 别名和 React 版默认参数对齐。
 - 没有 Tailwind、`cn`、`class-variance-authority` 依赖；样式使用组件 CSS 和 `data-*`。
 - 没有 Toast/Sonner、虚拟化表格、图表、数据表格等扩展能力。
-- 没有把所有组件的 `asChild`、slot、attrs fallthrough 和 VNode clone 组合能力补齐。
+- 没有为所有基础部件（如 `Input`、`Textarea`、`Skeleton`、`Table` 结构部件）补齐 `asChild` / `as` 多态。
 - 没有为所有示例和服务端渲染逐一做视觉截图回归；目前验证以构建、类型检查、行为测试和文档示例运行结果为准。
 
-## 9. 后续处理清单
+## 8. 后续处理清单
 
 后续迭代建议按这个顺序推进：
 
-1. 已完成：`Button`、`Badge`、`BreadcrumbLink` 与触发器支持多态/`asChild`，自定义组件需要透传合并后的 props。
-2. 给 `CommandGroup` 增加 JS 层可见 item 计数，替换 `:has()` 兜底。
-3. 为 Accordion / Collapsible 增加内容高度测量和展开/收起动画。
-4. 补齐 Dialog/Sheet 的触发器组合示例与更完整的焦点/键盘回归测试。
-5. 逐个实现首版之外的后置组件，优先处理 Calendar/RangeCalendar、NavigationMenu、Form、Sonner。
-6. 为每个组件补 Props 表和与 shadcn-vue 的差异对照。
+1. 给 `CommandGroup` 增加 JS 层可见 item 计数，替换 `:has()` 兜底。
+2. 为 Accordion / Collapsible 增加内容高度测量和展开/收起动画。
+3. 补齐 Dialog/Sheet 的触发器组合示例与更完整的焦点/键盘回归测试。
+4. 逐个实现首版之外的后置组件，优先处理 Calendar/RangeCalendar、NavigationMenu、Form、Sonner。
+5. 为每个组件补 Props 表和与 shadcn-vue 的差异对照。
 
-## 10. 文档站样式隔离
+## 9. 文档站样式隔离
 
 文档示例位于 VitePress 的 `.vp-doc` 容器内。主题组件 CSS 使用 `@layer sd.*`，而 VitePress 的 `.vp-doc` 基础样式是未分层的，因此 `.vp-doc ol`、`.vp-doc a` 等规则会在示例中覆盖主题的 Breadcrumb 列表和链接样式。文档站已在 `.demo-block__showcase` 作用域下重置这些列表/链接默认样式，避免影响主题；接入其他站点或自定义文档主题时，也需要检查同类的未分层基础样式覆盖。
 
-另外，文档站的 `*.scoped.css` 会通过 `scopedId` 向组件传入作用域属性。`Button`、`Badge`、`BreadcrumbLink` 以及其余基于 Reka 的组件由 Reka Primitive 处理 `scopedId`；纯 HTML 部件（Alert、Breadcrumb 的其他部件、Card、Input、Textarea、Skeleton、Table、AspectRatio）会自行把 `scopedId` 转成真正的 `data-v-*` 属性。如果后续新增纯 HTML 封装，需要沿用同样的转发逻辑，否则作用域样式不会命中组件根节点。
+另外，文档站的 `*.scoped.css` 会通过 `scopedId` 向组件传入作用域属性。`Button`、`Badge`、`Breadcrumb`、`Card`、`Alert` 以及其余基于 Reka 的组件由 Reka Primitive 处理 `scopedId`；`AspectRatio` 在外层比例容器上处理 `scopedId`。纯 HTML 部件（Input、Textarea、Skeleton、Table 等）会自行把 `scopedId` 转成真正的 `data-v-*` 属性。如果后续新增纯 HTML 封装，需要沿用同样的转发逻辑，否则作用域样式不会命中组件根节点。
