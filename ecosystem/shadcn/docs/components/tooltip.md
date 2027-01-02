@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add tooltip
 
 使用组件时需要在外部或页面根部放置 `TooltipProvider`。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 与自定义组合等说明统一记录在[限制说明](/guide/limitations)。

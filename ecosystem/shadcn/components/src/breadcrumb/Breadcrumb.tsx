@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, HTMLAttributes } from '@actview/jsx'
+import { Primitive } from '@actview/reka-ui'
 
 function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
   const { scopedId, ...rest } = props as T & { scopedId?: string }
@@ -44,15 +45,30 @@ export function BreadcrumbItem(props: HTMLAttributes & { scopedId?: string }) {
 
 export interface BreadcrumbLinkProps extends AnchorHTMLAttributes {
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function BreadcrumbLink(props: BreadcrumbLinkProps) {
-  const { class: className, children, ...rest } = props
+  const {
+    class: className,
+    children,
+    as = 'a',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <a {...withScope(rest)} data-slot="breadcrumb-link" class={['sd-breadcrumb-link', className]}>
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      data-slot="breadcrumb-link"
+      class={['sd-breadcrumb-link', className]}
+    >
       {children}
-    </a>
+    </Primitive>
   )
 }
 

@@ -75,19 +75,19 @@ const COMPONENT_REGISTRY = {
     file: 'Badge.tsx',
     sourceDir: 'badge',
     css: 'badge.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   breadcrumb: {
     file: 'Breadcrumb.tsx',
     sourceDir: 'breadcrumb',
     css: 'breadcrumb.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   button: {
     file: 'Button.tsx',
     sourceDir: 'button',
     css: 'button.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   card: {
     file: 'Card.tsx',

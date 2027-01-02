@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add toggle-group
 
 组上设置 `variant` 与 `size`，通过 `data-variant` / `data-size` 传递给组内按钮。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 与自定义组合等说明统一记录在[限制说明](/guide/limitations)。

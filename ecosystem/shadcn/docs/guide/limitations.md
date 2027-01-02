@@ -33,9 +33,7 @@
 
 ## 2. `asChild` 与组件组合
 
-这是当前最大的结构性限制。
-
-ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / Reka 的很多组合依赖：
+`asChild` 会把当前部件的属性合并到唯一子节点，支持单个原生元素或自定义组件：
 
 ```tsx
 <Button asChild>
@@ -51,28 +49,22 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 </DialogTrigger>
 ```
 
-当前状态：
+- `Button`、`Badge`、`BreadcrumbLink` 自身也支持 `asChild` 与 `as` 多态；`Button` 默认仍渲染原生 `<button>`，不会主动设置 `type`。
+- `@actview/reka-ui` 的 `asChild` 支持单个原生元素或自定义组件 VNode；class、style、事件、ARIA/data 属性与 `scopedId` 会被合并。
+- 自定义组件会收到合并后的 props，需要把这些 props 透传到自己的根元素，属性和事件才会作用到 DOM。
+- `asChild` 只接受一个子节点；多个子节点、文本节点、Fragment 等不支持的节点仍会抛错。
+- 内部 `elementRef` 会解析到自定义组件渲染出的第一个 DOM 元素；子组件自己的 `ref` 仍按 ActView 语义收到组件实例。
+- `Alert`、`Card`、`AspectRatio` 等纯展示封装没有实现 `asChild`，仍按各自固定结构渲染。
 
-- 本包的 `Button`、`Badge`、`BreadcrumbLink` 等展示组件**没有实现 `asChild`**。`Button` 始终渲染 `<button>`，不能直接变成路由链接或其他元素。
-- `@actview/reka-ui` 的 `asChild` 只支持**单个原生元素子节点**，不会把属性合并到自定义组件；多个子节点会抛错。
-- 因此 `DialogTrigger asChild`、`PopoverTrigger asChild`、`TooltipTrigger asChild`、`DropdownMenuTrigger asChild` 等只能包装原生元素，不能直接包装本包的 `Button`。
-- 主题给触发器（Dialog/Sheet/Popover/Tooltip/DropdownMenu 等）提供了按钮式基础外观，但它是触发器自身的外观，不是 `Button` 的多态组合。
-
-当前建议：
-
-1. 受控弹层使用独立 `Button` + `open` / `onOpenChange`，例如现有 Dialog、AlertDialog、Sheet 示例。
-2. 菜单、Select 等由触发器自身渲染按钮，直接使用 `class`、`data-*` 或主题覆盖。
-3. 必须使用 `asChild` 时，只能传原生元素，例如 `ContextMenuTrigger asChild` 包裹一个 `<div>`。
-
-后续需要补一个面向 ActView 的多态适配层，至少需要解决属性合并、事件合并、ref 转发和自定义组件显式转发约定。
+如果触发器需要 `Button` 的视觉样式，使用 `<DialogTrigger asChild><Button>打开</Button></DialogTrigger>`，不要将 `Button` 作为普通 children 嵌套（会产生嵌套 `<button>`）。
 
 ## 3. Trigger / Close 的外观与语义
 
 - Dialog 的 `DialogTrigger`、`DialogClose` 已包装为带 `data-slot` 和主题样式的部件；Sheet 也有独立的 Trigger/Close。
 - Popover、Tooltip、HoverCard、DropdownMenu 的触发器默认渲染为 `<button>`，主题会给它们基础按钮样式。它们**不是** `Button` 组件，只是触发器自带外观。
-- 如果把本包的 `Button` 作为触发器的普通 children 嵌套，会得到非法的 `<button>` 嵌套（触发器和 Button 各是一个按钮）。在 `asChild` 受限期间，不要这样嵌套，改用受控状态。
+- 需要把 `Button` 作为触发器时使用 `asChild` 组合（如 `<DialogTrigger asChild><Button>打开</Button></DialogTrigger>`）；不要作为普通 children 嵌套，否则会出现两个嵌套的 `<button>`。
 - `SheetClose`、`PopoverClose`、`DialogClose` 是可直接点击的按钮式部件；需要自定义图标按钮时可用 `class` 覆盖基础尺寸和颜色。
-- 所有触发器默认都是单个原生 `button`，没有完整的 shadcn-vue `asChild` 组合能力。
+- 触发器默认渲染原生 `<button>`，并支持通过 `asChild` 组合 `Button`、原生元素或自定义组件；自定义组件需要透传合并后的 props。
 
 ## 4. Command
 
@@ -119,19 +111,19 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 | 组件 | 当前限制 |
 |---|---|
 | AspectRatio | 为保持 `data-slot` 和主题可覆盖，首版使用纯 HTML 实现，支持 `ratio` 与原生 children；不支持 Reka 版的函数 children、`asChild` 或 `as` 多态 |
-| Button | 不支持 `asChild`；没有 `loading` 等业务态属性 |
-| Badge / Breadcrumb / Card | 纯展示封装，不支持 `asChild` |
-| Dialog | 以受控 `open` + `onOpenChange` 为主要用法；`DialogTrigger` / `DialogClose` 是按钮式外观，不是 `Button` 多态 |
-| Sheet | 只有滑入面板，没有拖拽手势；`SheetTrigger` / `SheetClose` 不是多态组件 |
+| Button | 支持 `asChild` / `as` 多态；没有 `loading` 等业务态属性 |
+| Badge / Breadcrumb / Card | `Badge` 与 `BreadcrumbLink` 支持 `asChild` / `as`；`Breadcrumb` 其他部件与 `Card` 为固定标签 |
+| Dialog | 以受控 `open` + `onOpenChange` 为主要用法；`DialogTrigger` / `DialogClose` 支持 `asChild` 组合 `Button` 或其他元素 |
+| Sheet | 只有滑入面板，没有拖拽手势；`SheetTrigger` / `SheetClose` 支持 `asChild` 组合 |
 | AlertDialog | 遮罩不可关闭；如需可取消的确认流程，使用普通 Dialog 或自行提供取消按钮 |
 | Combobox | 基于 Reka 组合框，使用 `textValue` / `value` 维护项目文本；没有 React 版的高级 `Command` 过滤接口 |
 | Select | `SelectItemText` 需要显式放入文本；图标和指示器由使用方组合；没有完整的 React shadcn API 别名 |
 | DropdownMenu / ContextMenu / Menubar | 子菜单的箭头由 CSS 伪元素补充（视觉层），不是独立的可访问图标节点；触发器多为按钮样式 |
-| Menubar | 根和菜单由本包包装以挂载样式；行为仍是 Reka Menubar，不支持 `asChild` 组合自定义菜单项 |
+| Menubar | 根和菜单由本包包装以挂载样式；行为仍是 Reka Menubar；触发器与菜单部件支持 `asChild` 组合 |
 | Toggle / ToggleGroup | `variant`、`size` 是包装层扩展，通过 `data-variant` / `data-size` 选择；不是 Tailwind cva |
 | Table | 只提供语义与样式，不包含排序、分页、列选择等数据表格功能（完整 shadcn 也不内置） |
 | ScrollArea | 仍需外部给根元素设定宽高，滚动条才会出现；没有 React 版的复杂滚动控制 |
-| Tooltip | 需要外层 `TooltipProvider`；触发器自带基础按钮样式，不能 `asChild` 自定义 Button |
+| Tooltip | 需要外层 `TooltipProvider`；触发器自带基础按钮样式，支持 `asChild` 组合自定义 Button |
 | PinInput | `PinInputGroup` / `PinInputSeparator` 是本包提供的展示包装；底层输入和 `index` 约定来自 Reka |
 | Progress | 仅数值进度条，没有 React 版的完整自定义文本标签插槽 |
 | Skeleton | 主题提供默认的 `width: 100%; height: 1rem` 和 shimmer 动画；头像、标题、文字行等具体尺寸通过 `class` 或 `style` 覆盖 |
@@ -150,7 +142,7 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 
 后续迭代建议按这个顺序推进：
 
-1. 为 `Button`、`Badge` 和触发器补多态/`asChild` 能力，并明确自定义组件如何转发属性。
+1. 已完成：`Button`、`Badge`、`BreadcrumbLink` 与触发器支持多态/`asChild`，自定义组件需要透传合并后的 props。
 2. 给 `CommandGroup` 增加 JS 层可见 item 计数，替换 `:has()` 兜底。
 3. 为 Accordion / Collapsible 增加内容高度测量和展开/收起动画。
 4. 补齐 Dialog/Sheet 的触发器组合示例与更完整的焦点/键盘回归测试。
@@ -161,4 +153,4 @@ ActView 没有 Vue 的 slot、attrs fallthrough 和 `cloneVNode`，而 shadcn / 
 
 文档示例位于 VitePress 的 `.vp-doc` 容器内。主题组件 CSS 使用 `@layer sd.*`，而 VitePress 的 `.vp-doc` 基础样式是未分层的，因此 `.vp-doc ol`、`.vp-doc a` 等规则会在示例中覆盖主题的 Breadcrumb 列表和链接样式。文档站已在 `.demo-block__showcase` 作用域下重置这些列表/链接默认样式，避免影响主题；接入其他站点或自定义文档主题时，也需要检查同类的未分层基础样式覆盖。
 
-另外，文档站的 `*.scoped.css` 会通过 `scopedId` 向组件传入作用域属性。纯 HTML 组件（Button、Alert、Badge、Breadcrumb、Card、Input、Textarea、Skeleton、Table、AspectRatio）已把 `scopedId` 转成真正的 `data-v-*` 属性；其余基于 Reka 的组件由 Reka Primitive 处理。如果后续新增纯 HTML 封装，需要沿用同样的转发逻辑，否则作用域样式不会命中组件根节点。
+另外，文档站的 `*.scoped.css` 会通过 `scopedId` 向组件传入作用域属性。`Button`、`Badge`、`BreadcrumbLink` 以及其余基于 Reka 的组件由 Reka Primitive 处理 `scopedId`；纯 HTML 部件（Alert、Breadcrumb 的其他部件、Card、Input、Textarea、Skeleton、Table、AspectRatio）会自行把 `scopedId` 转成真正的 `data-v-*` 属性。如果后续新增纯 HTML 封装，需要沿用同样的转发逻辑，否则作用域样式不会命中组件根节点。

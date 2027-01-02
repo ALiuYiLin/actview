@@ -1,9 +1,5 @@
 import type { HTMLAttributes } from '@actview/jsx'
-
-function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
-  const { scopedId, ...rest } = props as T & { scopedId?: string }
-  return scopedId ? { ...rest, [scopedId]: '' } : rest
-}
+import { Primitive } from '@actview/reka-ui'
 
 export type BadgeVariant =
   | 'default'
@@ -16,19 +12,31 @@ export type BadgeVariant =
 export interface BadgeProps extends HTMLAttributes {
   variant?: BadgeVariant
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function Badge(props: BadgeProps) {
-  const { variant = 'default', class: className, children, ...rest } = props
+  const {
+    variant = 'default',
+    class: className,
+    children,
+    as = 'span',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <span
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       data-slot="badge"
       data-variant={variant}
       class={['sd-badge', className]}
     >
       {children}
-    </span>
+    </Primitive>
   )
 }
