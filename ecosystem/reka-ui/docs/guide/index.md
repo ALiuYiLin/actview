@@ -4,7 +4,7 @@ description: 安装 @actview/reka-ui，在 ActView 应用中使用当前组件�
 
 # 安装与使用 {#installation}
 
-`@actview/reka-ui` 是 Reka UI 的 ActView 原生移植。当前 0.5.0 提供 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 Indicator）、Checkbox（含 Group）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden，以及 Wave 2 的 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar；组件是无样式的，只提供行为、状态与 ARIA 语义。
+`@actview/reka-ui` 是 Reka UI 的 ActView 原生移植，提供浮层、菜单与选择、表单输入、工具栏与折叠等无障碍组件族。组件是无样式的，只提供行为、状态与 ARIA 语义。
 
 ## 安装
 
@@ -26,7 +26,7 @@ export default defineConfig({
 
 `@actview/reka-ui` 的组件已经预编译，消费方不需要为组件库注册额外插件；上面的编译器配置用于你自己的 `.tsx` 页面组件。
 
-包的运行时依赖只有 `@floating-ui/dom`（供 Popover、HoverCard、Tooltip、Select、Combobox、菜单与 ToastPositioner 的共享 Popper 定位使用）；它不依赖 Vue、VueUse 或任何 Vue 生态包。`actview` 与 `@actview/jsx` 是 peer 依赖。
+`actview` 与 `@actview/jsx` 是 peer 依赖；组件库不依赖 Vue 运行时，也不要求安装 Vue 生态包。
 
 ## 导入方式
 
@@ -71,7 +71,7 @@ import { ToastProvider, ToastRoot, ToastTitle, ToastViewport } from '@actview/re
 import { DialogRoot, TabsRoot, CheckboxRoot, SwitchRoot, Toggle, ToggleGroupRoot, ToolbarRoot, AlertDialogRoot, PopoverRoot, SelectRoot, ComboboxRoot, DropdownMenuRoot, FieldRoot, SliderRoot, ToastProvider } from '@actview/reka-ui'
 ```
 
-根入口经过树摇后只包含实际使用的组件族；Toolbar 会带上其复用的 Separator 与 ToggleGroup 实现，Combobox 会带上 Listbox，Autocomplete 会带上 Combobox 与 Listbox，Field 会带上 Form 与 Label，PinInput/Toast 会带上 VisuallyHidden。子路径适合希望明确依赖边界的应用。
+也可以从根入口统一导入；按组件族导入时只加载对应组件族，依赖边界更清晰。
 
 ## 第一个 Dialog
 
@@ -320,8 +320,6 @@ const progress = ref<number | null>(40)
 
 `DialogContent` 在关闭请求后先把 `data-state` 切换为 `closed`，再等待 CSS transition / animation 结束才卸载；`CheckboxIndicator` 的退出同理。动画期间滚动锁与页面锁保持有效，重新打开会取消待卸载。
 
-在 ActView VitePress 中使用 `@10coding/jsx-scoped` 时，`.scoped.css` 会按文件生成 scope。组件会把 VitePress 注入的 `scopedId="data-v-xxx"` 展开为根 DOM 的 `data-v-xxx` 属性，因此可以直接在文件级样式里写 `.dialog-content`、`.tabs-trigger`、`.checkbox` 等根节点选择器，不需要手动加 `:global()`。
-
 `DialogPortal` 默认把内容 Teleport 到 `body`。自定义容器可直接传选择器：
 
 ```tsx
@@ -350,10 +348,10 @@ const progress = ref<number | null>(40)
 
 ## 下一步
 
-- [与 Reka UI 的差异](/guide/differences)：函数 children、`asChild`、事件命名与当前限制。
+- [与 Reka UI 的差异](/guide/differences)：函数 children、`asChild`、事件命名与受控状态。
 - [可访问性](/guide/accessibility)：当前组件的键盘与焦点行为。
 - [Dialog](/components/dialog)、[Tabs](/components/tabs)、[Checkbox](/components/checkbox)：完整 API 与示例。
-- [AlertDialog](/components/alert-dialog)、[Popover](/components/popover)、[HoverCard](/components/hover-card)、[Tooltip](/components/tooltip)：批次 3 浮层。
+- [AlertDialog](/components/alert-dialog)、[Popover](/components/popover)、[HoverCard](/components/hover-card)、[Tooltip](/components/tooltip)：浮层组件。
 - [RadioGroup](/components/radio-group)、[ToggleGroup](/components/toggle-group)、[Toolbar](/components/toolbar)。
 - [Accordion](/components/accordion)、[Collapsible](/components/collapsible)。
 - [Switch](/components/switch)、[Toggle](/components/toggle)、[Progress](/components/progress)：表单与反馈控件。

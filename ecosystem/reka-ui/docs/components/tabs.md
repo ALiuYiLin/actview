@@ -209,11 +209,3 @@ const tab = ref<string | number>('profile')
 ```
 
 RTL 下 `ArrowLeft` 对应下一个标签、`ArrowRight` 对应上一个；Up/Down 仍按纵向轴处理。
-
-## 当前限制
-
-- `TabsIndicator` 的测量依赖浏览器布局与 `offsetWidth` / `offsetHeight` / `offsetLeft` / `offsetTop`；SSR 与首次客户端渲染不输出元素。没有 `ResizeObserver` 的环境不会响应单纯的尺寸变化，但仍会随标签值、方向等状态刷新。
-- 不存在内置的指示条位置、边框、过渡动画或垂直样式；消费方需要根据 CSS 变量自行定位。当前选中标签被移除或清空时，组件不渲染指示器。
-- 当前 Tabs 光标与键盘逻辑保持自己的 roving tabindex 实现，不复用 RadioGroup、ToggleGroup、Toolbar 的共享 RovingFocus。
-
-完整键盘表见[可访问性](/guide/accessibility)，API 通用差异见[与 Reka UI 的差异](/guide/differences)。

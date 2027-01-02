@@ -63,7 +63,7 @@ export const Counter = defineComponent<{ label?: string }>({
 })
 ```
 
-`ComponentOptions` 的字段是 `setup` 与可选的 `name`。`setup` 接收 `(props, ctx)`；第二个参数 `ctx` 目前是空的 `SetupContext` 对象，没有暴露 attrs、slots、emit 或注入表。
+`ComponentOptions` 的字段是 `setup` 与可选的 `name`。`setup` 接收 `props`；跨层数据通过 `Context` 的 `useContext` 获取。
 
 ### 函数形态
 
@@ -118,11 +118,11 @@ export const ManualBadge = defineComponent((props: { text: string }) => {
 })
 ```
 
-编译器的完整转换规则见[指南：编译器与构建](/guide/in-depth/compiler)，渲染函数写法见[API：渲染函数与 JSX](./render-function)。
+编译器的转换选项见[编译器 API](./compiler)，渲染函数写法见[API：渲染函数与 JSX](./render-function)。
 
 ## setup()
 
-`setup` 的调用签名是 `(props, ctx) => render`，其中 `render` 是 `() => any`；运行时也支持返回 `Promise<render>` 的异步 setup。
+`setup` 的调用签名是 `(props) => render`，其中 `render` 是 `() => any`；运行时也支持返回 `Promise<render>` 的异步 setup。
 
 `setup` 的职责：
 
@@ -413,7 +413,7 @@ export const NameProbe = defineComponent(() => {
 
 ## Context {#context}
 
-ActView 的 Context 是“原样存值”的组件树上下文，不使用 `provide` / `inject`，`SetupContext` 也不暴露注入表。
+ActView 的 Context 是“原样存值”的组件树上下文，不使用 `provide` / `inject`。
 
 ```ts
 import type { Component } from '@actview/jsx'

@@ -62,8 +62,3 @@ import {
 - `ContextMenuTrigger`：默认 `<div>`（可用 `as` 覆盖），监听 `contextmenu`、指针按下与键盘菜单键。
 - `ContextMenuContent`：继承 Popper 定位 props 与共享菜单内容 props（`forceMount`、`loop`、`trapFocus`、自动焦点/外部交互回调等）。
 - 其余 Item / CheckboxItem / RadioGroup / RadioItem / ItemIndicator / Separator / Label / Group / Sub / SubTrigger / SubContent / Portal / Arrow 与 DropdownMenu 同构。
-
-## 限制
-
-- 与 DropdownMenu 共享 Menu 限制：无子菜单指针 grace area 多边形；无 `onEntryFocus`；未复制 Popper 高级选项。
-- 长按打开只提供基础延迟与取消逻辑；不同触屏浏览器的指针事件差异以标准 `pointerdown`/`pointermove`/`pointerup` 为准。

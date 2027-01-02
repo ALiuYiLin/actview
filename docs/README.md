@@ -36,14 +36,18 @@ docs/
 │  ├─ essentials/           响应式、条件、列表、事件、表单、样式、生命周期
 │  ├─ components/           组件、Props、children、Context、属性透传、异步
 │  ├─ built-ins/            Teleport、Transition、KeepAlive、ErrorBoundary、Suspense
-│  ├─ scaling-up/           路由、状态管理、SSR、测试
-│  └─ in-depth/             渲染机制、响应式原理、渲染函数、编译器
+│  └─ scaling-up/           路由、状态管理、SSR、测试
+├─ development/             开发文档：架构、原理、限制、移植方案（仅开发环境）
 ├─ api/                     API 参考
 ├─ examples/                实时示例页面
 │  └─ demo/                 :::demo 引用的 TSX 组件
 ├─ public/                  静态资源
 └─ index.md                 首页
 ```
+
+`development/` 下的页面在 frontmatter 中标记 `env: dev`。开发服务器会显示“开发”顶部入口和侧边栏；生产构建通过 `scripts/docs/dev-only.ts` 自动收集这些页面并加入 `srcExclude`，不会生成对应页面，顶部导航也不会出现“开发”入口。新增开发文档时，在 `.vitepress/config.ts` 的 `sidebarDevelopment()` 中登记即可。
+
+面向用户的 `guide/` 与 `api/` 只保留使用方式、示例与 API；原理、当前限制、后续计划与维护说明放在 `development/`。用户文档中不要链接到开发页面。
 
 ## 内容约定
 
@@ -59,6 +63,6 @@ docs/
 | --- | --- | --- |
 | `@actview/vitepress-plugin-demo` | `:::demo` 实时示例、源码折叠与复制 | 示例页 |
 | `@actview/vitepress-plugin-mermaid` | `:::mermaid` 架构与流程图 | 架构说明页 |
-| `@actview/vitepress-plugin-markmap` | `:::markmap` 学习路径思维导图 | 介绍页 |
+| `@actview/vitepress-plugin-markmap` | `:::markmap` 编译器阶段思维导图 | 开发文档 |
 
 依赖与样式在 `.vitepress/config.ts`、`.vitepress/theme/index.ts` 中统一注册。

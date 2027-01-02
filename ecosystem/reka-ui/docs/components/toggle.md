@@ -87,6 +87,6 @@ const bold = ref(false)
 
 `asChild` 接受单个原生元素或自定义组件。class、style、事件、ARIA、ref 与 `scopedId` 会被合并：原生元素直接落到 DOM；自定义组件以 props 形式收到，需要由组件透传到自己的根元素。
 
-## 当前范围
+## 与 ToggleGroup 的选择
 
 `Toggle` 是独立双态按钮；组级单选/多选、roving focus 与组级禁用请使用 [ToggleGroup](/components/toggle-group)。在 Toolbar 中由 [ToolbarToggleGroup 与 ToolbarToggleItem](/components/toolbar) 提供组合语义，而不是把独立 Toggle 直接放进工具栏。

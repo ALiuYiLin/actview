@@ -1,11 +1,15 @@
 import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { loadPresetCatalog, loadThemeBundle } from './preset-catalog.ts'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
 
 const presetCatalog = loadPresetCatalog()
 const defaultPresetCss = loadThemeBundle('luma')
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const isDev = process.env.NODE_ENV !== 'production'
-const devOnlyPages = ['guide/limitations.md']
+const devOnlyPages = findDevOnlyPages(docsRoot)
 
 export default defineConfig({
   title: 'ActView shadcn',
@@ -13,7 +17,7 @@ export default defineConfig({
   lang: 'zh-Hans',
   lastUpdated: true,
   cleanUrls: true,
-  srcExclude: isDev ? ['README.md'] : ['README.md', ...devOnlyPages],
+  srcExclude: ['README.md', ...(isDev ? [] : devOnlyPages)],
   head: [
     ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
     ['style', { id: 'sd-docs-preset-style' }, defaultPresetCss],
@@ -34,6 +38,9 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
+      ...(isDev
+        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        : []),
     ],
     sidebar: {
       '/guide/': [
@@ -50,16 +57,6 @@ export default defineConfig({
             { text: '主题与样式', link: '/guide/themes' },
           ],
         },
-        ...(isDev
-          ? [
-              {
-                text: '开发',
-                items: [
-                  { text: '能力限制与后续事项', link: '/guide/limitations' },
-                ],
-              },
-            ]
-          : []),
       ],
       '/components/': [
         {
@@ -130,6 +127,19 @@ export default defineConfig({
           ],
         },
       ],
+      ...(isDev
+        ? {
+            '/development/': [
+              {
+                text: '开发文档',
+                items: [
+                  { text: '文档首页', link: '/development/' },
+                  { text: '能力限制与后续事项', link: '/development/limitations' },
+                ],
+              },
+            ],
+          }
+        : {}),
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/actview/actview' },

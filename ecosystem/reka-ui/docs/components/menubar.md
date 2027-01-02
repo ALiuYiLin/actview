@@ -71,9 +71,3 @@ import {
 - `MenubarMenu`：`value`、`open` / `defaultOpen`、`modal`、`unmountOnHide`、`onOpenChange`。
 - `MenubarTrigger`：默认 `<button>`，`role="menuitem"`、`aria-haspopup="menu"`、`aria-expanded`。
 - `MenubarContent` 及项部件：与 DropdownMenu 共享同一实现与 props 语义。
-
-## 限制
-
-- `MenubarRoot` 的 `orientation` 是本包扩展；上游只有水平方向。
-- 与 DropdownMenu/ContextMenu 共享的限制：无子菜单指针 grace area 多边形、无 `onEntryFocus`、未实现 Popper 高级定位选项。
-- 未实现 `ConfigProvider` 全局方向继承。

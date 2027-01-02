@@ -11,6 +11,8 @@ description: 编译器 API：@actview/compiler 的 Vite 插件、defineComponent
 
 组件包装必须在 JSX 降级之前执行，否则源码中的 JSX 已被改写为 `_jsx()` 调用，严格规则无法再识别组件。Vite 插件已经按正确顺序组合了两个转换。
 
+编译器只负责组件与 JSX 转换，不处理 scoped CSS 或样式注入。
+
 包根入口是 `@actview/compiler`，Vite 适配入口是 `@actview/compiler/vite`。ActView **不提供 `@actview/plugin` 包**。
 
 ## Vite 插件
@@ -293,16 +295,7 @@ if (!isExcludedTransform('src/App.tsx')) {
 }
 ```
 
-## 限制与注意事项
-
-- **不实现 scoped CSS**：编译器不处理 `<style scoped>`、样式注入或 class 改写。运行时的 `data-v-*` 只是根节点属性继承默认白名单中的一项（与 `class`、`style` 一起），不是 CSS 作用域实现。
-- `.ts` 按纯 TypeScript 解析；需要 JSX 时请使用 `.tsx`。
-- `include` / `exclude` 只决定源码转换范围，不能绕过 `node_modules` 硬排除。
-- 只能自动识别上述四种组件声明形态；其他写法请手动 `defineComponent` 或改用受支持的形式。
-
 ## 下一步
 
-- [指南：编译器与构建](/guide/in-depth/compiler)：构建管线与插件工作方式
-- [指南：渲染函数与 JSX](/guide/in-depth/render-function)：`defineComponent` 与 `setup` 的渲染函数模式
 - [API：渲染函数与 JSX](./render-function)：JSX 运行时与 VNode 结构
 - [API：内置组件](./built-in-components)：内置组件的 props 与行为

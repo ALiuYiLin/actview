@@ -33,7 +33,8 @@ docs/
 │     ├─ index.ts           默认主题 + 示例组件注册
 │     └─ custom.css         仅全局共享的演示基础样式
 ├─ guide/                   安装、与 Reka UI 的差异、可访问性
-├─ components/              当前 33 个组件族的 API、行为与限制
+├─ components/              当前 33 个组件族的 API、行为与示例
+├─ development/             仅开发环境可见：实现约定、上游差距与已知限制
 ├─ examples/
 │  └─ demo/
 │     ├─ dialog/           对话提示例 + 各自 *.scoped.css
@@ -55,6 +56,9 @@ docs/
 - 示例按组件族分目录：`examples/demo/<family>/<demo>.tsx`；一个 `.tsx` 对应一个同目录同名 `*.scoped.css`。
 - 实时示例直接嵌入对应组件页面，不再维护独立的示例索引页。
 - 单个示例的布局、状态与动画样式写在同目录 `*.scoped.css`，由 `@10coding/jsx-scoped` 隔离；`.vitepress/theme/custom.css` 只保留跨示例共享的基础展示样式。
-- Reka UI 组件会把 VitePress 注入的 `scopedId` 经 `Primitive` 展开为根元素上的 `data-v-*` 属性，因此可以安全地用 scoped 选择器直接命中 `DialogContent`、`TabsTrigger`、`CheckboxRoot` 等组件根节点。
-- 当前范围（0.5.0）：Wave 1 的 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 Indicator）、Checkbox（含 GroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden；Wave 2 的 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。虚拟化选项与日期/颜色/其它专业族尚未实现。
+- 当前范围：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 Indicator）、Checkbox（含 GroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden，以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。
 - 文档站依赖 `@actview/reka-ui` 的公开导出，根依赖由仓库主 `package.json` 提供；`@floating-ui/dom` 是包的运行时依赖，供共享 Popper 使用。
+
+## 开发文档
+
+`development/` 下的页面在 frontmatter 中标记 `env: dev`，只在开发环境显示在顶部导航与侧边栏中，生产构建会自动排除。这里记录实现约定、与 Reka UI 上游的整体差距、各组件已知限制与后续方向；面向用户的 `guide/` 与 `components/` 只保留使用方式、示例与 API。新增开发文档时，在 `.vitepress/config.ts` 的开发侧边栏中登记。

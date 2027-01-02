@@ -67,7 +67,7 @@ export const HelloButton = defineComponent(function () {
 3. `return` 的参数必须直接是 JSX 元素或 JSX Fragment（`<div />` / `<>...</>`），不能是三元表达式、逻辑表达式、`null`、变量、函数调用或类型断言；
 4. 函数体中的嵌套函数与回调里自己的 `return` 不计入上述数量。
 
-这些规则的实现与插件接入方式见[编译器与构建](/guide/in-depth/compiler)。
+编译器会按这些规则识别可自动包装的组件；不使用自动包装时，请手动调用 `defineComponent`。
 
 条件渲染写在 JSX 内部，而不是用早退的 `return`：
 
@@ -152,7 +152,7 @@ export function App() {
 - **render**：首次挂载与依赖变化时执行，负责读取响应式数据并产出 VNode。父组件传入的 props 变化时，子组件会重新 render，但不会重新执行 setup（见 [Props](/guide/components/props)）。
 - setup 中创建的响应式副作用会随组件实例一起管理；组件卸载后不再触发。
 
-组件之间没有单独的 `props` / `attrs` 分离，也没有 `emit`。setup 的第二个参数是预留的 `SetupContext`（当前为空接口），没有 `attrs` 或 `emit` 字段：
+组件之间没有单独的 `props` / `attrs` 分离，也没有 `emit`。组件间的数据传递通过以下方式完成：
 
 - 父传子：props，包括 `children`；根节点属性透传是额外的渲染期镜像，见[根节点属性透传](/guide/components/attrs-fallthrough)；
 - 子传父：调用父组件传入的回调 props，见[组件事件](/guide/components/events)；

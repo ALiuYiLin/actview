@@ -135,9 +135,3 @@ const open = ref(false)
 - Content 的退出动画应只改变视觉属性，不要在动画期间直接设置 `display: none`，否则 Web Animations 观察可能看不到退出动画。
 
 另导出 `useCollapsibleContext`，供自定义子部件读取当前 `open`、`disabled`、`contentId` 与切换方法。完整的键盘与 ARIA 约定见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- 不提供自动高度/宽度 CSS 变量、`beforematch` 查找展开或 `until-found` 隐藏模式。
-- Trigger 只绑定 click；非按钮的 `asChild` 目标需要自行提供 Enter/Space 行为。
-- 不支持 Field 集成或 Reka 的 agent 注册 API。

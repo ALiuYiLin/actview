@@ -4,7 +4,23 @@ description: 从零配置 ActView 项目，编写并运行第一个响应式组�
 
 # 快速上手 {#quick-start}
 
-本节从空项目开始配置 ActView。需要 Node.js 22.11 或更高版本，以及 pnpm / npm 等包管理器。
+本节介绍使用官方 CLI 创建项目，以及从空项目手动配置的方式。需要 Node.js 22.11 或更高版本，以及 pnpm / npm 等包管理器。
+
+## 使用 CLI 创建项目（推荐）
+
+无需全局安装，通过 npm 包名调用官方脚手架：
+
+```bash
+npx @actview/cli init my-app
+cd my-app
+pnpm dev
+```
+
+初始化会询问是否启用 `@actview/router` 和 `@actview/store`、使用哪个包管理器以及是否立即安装依赖。选择“不立即安装”时，请在启动开发服务器前执行对应的安装命令。
+
+`@actview/cli` 是 npm 包名；只有全局安装后，才可以直接使用 `actview` 命令。更多选项见[命令行工具](./cli)。
+
+如果从空项目手动配置，按下面步骤操作。
 
 ## 安装依赖
 
@@ -30,12 +46,7 @@ export default defineConfig({
 })
 ```
 
-`actviewPlugin` 会在 esbuild 处理前执行两件事：
-
-1. 按严格规则把函数组件改写为 `defineComponent` 产物；
-2. 使用 `@actview/jsx/jsx-runtime` / `jsx-dev-runtime` 降级 JSX。
-
-插件带有 `enforce: 'pre'`，`node_modules` 下的文件会被硬排除。库作者应发布已经编译好的组件，或让源码经 alias 脱离 `node_modules` 后由宿主项目编译。
+`actviewPlugin` 负责组件自动转换与 JSX 降级。插件选项与转换规则见 [编译器 API](/api/compiler)。
 
 ## 配置 TypeScript
 

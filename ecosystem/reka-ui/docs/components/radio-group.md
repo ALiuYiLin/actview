@@ -125,9 +125,3 @@ Root 带 `name` 时渲染一个或多个视觉隐藏的 `<input type="text">` �
 - 用 `data-state`、`aria-checked` 与 `:focus-visible` 提供高对比的选中与焦点样式，不要仅靠颜色区分。
 
 另导出 `useRadioGroupContext` 与 `useRadioGroupItemContext` 供自定义部件组合。完整的 ARIA 与焦点表见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- 不导出独立的 `Radio` 部件；请使用 `RadioGroupItem` 与 `RadioGroupRoot`。
-- Indicator 使用 `usePresence` 等待退出动画；`forceMount` 只控制渲染，不自动切换视觉样式。
-- 不提供 Field 集成、Reka 的 agent 注册 API 或 `value` 缺失时的开发期校验；请提供唯一值。

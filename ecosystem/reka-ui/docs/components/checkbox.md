@@ -245,11 +245,3 @@ demo/checkbox/group
 - 达到 `max` 的未选中项使用 `aria-disabled="true"` 但仍可聚焦，避免键盘用户无法发现剩余选项；不要只靠禁用颜色表达。
 
 完整的焦点与键盘说明见[可访问性](/guide/accessibility)；与 Reka UI 的 API 差异见[与 Reka UI 的差异](/guide/differences)。
-
-## 当前限制
-
-- 不提供 `CheckboxGroup` 的默认子项渲染封装；需要显式编写 CheckboxRoot，并放置在同一 `CheckboxGroupRoot` 内。
-- `CheckboxGroupRoot` 不自动设置 `role="group"`，也不提供 Field / agent 集成。
-- 组内单项的 `modelValue` / `trueValue` / `falseValue` 与 `onUpdateModelValue` 不参与组状态；请只通过组值读写。
-- `allValues` 需要消费方显式提供；父级复选框不会从子项自动推导全部值。
-- `required` 只提供原生表单校验用的隐藏输入；不会为每个子项自动设置 `aria-required`。

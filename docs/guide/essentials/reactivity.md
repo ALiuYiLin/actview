@@ -243,4 +243,4 @@ const { count, name } = toRefs(state)
 
 - [计算属性](/guide/essentials/computed)：惰性求值、缓存与可写 computed
 - [生命周期](/guide/essentials/lifecycle)：挂载、更新、卸载钩子
-- [响应式原理](/guide/in-depth/reactivity-in-depth)：`track` / `trigger` / `EffectScope` 的实现
+- [API：响应式核心](/api/reactivity-core)：完整的响应式 API

@@ -1,4 +1,5 @@
 ---
+env: dev
 description: 深入渲染机制：VNode、组件更新、patch 与 diff，以及根节点属性合并和卸载流程。
 ---
 
