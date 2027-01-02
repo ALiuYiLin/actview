@@ -34,7 +34,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | 节点 | - | 内容 |
 
 ### AvatarImage
@@ -49,7 +49,7 @@ import {
 | `crossOrigin` | `string` | - | 映射到 `crossorigin` |
 | `onLoadingStatusChange` | `(status) => void` | - | 状态变化回调：`idle \| loading \| loaded \| error` |
 | `as` | `string` | `'img'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 行为：
 
@@ -66,7 +66,7 @@ import {
 | --- | --- | --- | --- |
 | `delayMs` | `number` | - | 延迟多少毫秒后才允许显示，用于减少慢网下的闪烁；尚未加载完成时显示 |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 `delayMs` 在客户端设置计时器，SSR 不会启动计时器；延迟结束前 Fallback 不渲染。图片加载失败（`error`）或卸载后继续保持 Fallback。
 

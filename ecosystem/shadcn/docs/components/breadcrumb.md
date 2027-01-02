@@ -31,4 +31,6 @@ npx @actview/shadcn-cli add breadcrumb
 
 当前页使用 `BreadcrumbPage`，它会输出 `aria-current="page"`。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+`Breadcrumb`、`BreadcrumbList`、`BreadcrumbItem`、`BreadcrumbLink`、`BreadcrumbPage`、`BreadcrumbSeparator`、`BreadcrumbEllipsis` 都支持 `asChild` 和 `as` 多态，默认保留 `nav`、`ol`、`li`、`a`、`span` 等语义标签；自定义组件需要透传合并后的 props。
+
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。

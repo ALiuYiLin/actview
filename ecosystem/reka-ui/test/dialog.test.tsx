@@ -60,6 +60,19 @@ function DialogExample(props: ExampleProps) {
   )
 }
 
+function CustomTriggerButton(props: any) {
+  const { class: className, children, ...rest } = props
+  return (
+    <button
+      {...rest}
+      data-testid="custom-trigger"
+      class={['custom-trigger', className]}
+    >
+      {children}
+    </button>
+  )
+}
+
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(document.querySelector<HTMLElement>('[data-testid="trigger"]')!)
   await flush()
@@ -275,6 +288,39 @@ describe('Dialog', () => {
     expect(childClick).toHaveBeenCalledTimes(1)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(document.querySelector('[role="dialog"]')?.parentElement).not.toBe(document.body)
+  })
+
+  it('supports asChild custom component triggers', async () => {
+    const user = userEvent.setup()
+    const childClick = vi.fn()
+    const { host } = mountView(() => (
+      <DialogRoot>
+        <DialogTrigger asChild class="from-trigger">
+          <CustomTriggerButton class="from-child" onClick={childClick}>
+            Open custom
+          </CustomTriggerButton>
+        </DialogTrigger>
+        <DialogPortal disabled>
+          <DialogContent>
+            <DialogTitle>Title</DialogTitle>
+            <DialogDescription>Description</DialogDescription>
+          </DialogContent>
+        </DialogPortal>
+      </DialogRoot>
+    ))
+    await flush()
+    const trigger = host.querySelector<HTMLElement>('[data-testid="custom-trigger"]')!
+    expect(trigger).not.toBeNull()
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.classList.contains('from-trigger')).toBe(true)
+    expect(trigger.classList.contains('from-child')).toBe(true)
+
+    await user.click(trigger)
+    await flush()
+    expect(childClick).toHaveBeenCalledTimes(1)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
   })
 
   it('supports function children for explicit custom-element composition', async () => {

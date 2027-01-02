@@ -40,7 +40,7 @@ const bold = ref(false)
 | `name` | `string` | - | 存在时渲染视觉隐藏的原生 checkbox，仅按下时提交 |
 | `required` | `boolean` | `false` | 传给隐藏原生输入 |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通内容或状态作用域函数 |
 
 函数 children 参数：
@@ -85,7 +85,7 @@ const bold = ref(false)
 </Toggle>
 ```
 
-`asChild` 只接受单个原生元素。叶子 VNode 的 class、style、事件、ARIA、ref 与 `scopedId` 会被合并；自定义组件请改用函数 children 显式转发属性。
+`asChild` 接受单个原生元素或自定义组件。class、style、事件、ARIA、ref 与 `scopedId` 会被合并：原生元素直接落到 DOM；自定义组件以 props 形式收到，需要由组件透传到自己的根元素。
 
 ## 当前范围
 

@@ -89,7 +89,7 @@ Item 设置 `data-state`、`data-disabled` 与 `data-orientation`。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'h3'` | 标题标签名，可按页面层级调整 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 设置 `data-state`、`data-disabled` 与 `data-orientation`。
 

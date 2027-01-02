@@ -18,7 +18,7 @@ demo/checkbox/basic
 - Space 切换，Enter 不切换；`asChild` 非按钮目标会补充键盘处理。
 - `disabled`、`required`、`name`、`value` 与原生表单提交。
 - `CheckboxGroupRoot`：值数组、`allValues` 父子汇总、`max` 上限、roving focus 与结构化表单字段。
-- 原生按钮默认 `type="button"`，`asChild` 合并单个原生元素。
+- 原生按钮默认 `type="button"`，`asChild` 合并单个子元素或自定义组件。
 
 ## 安装与导入
 
@@ -85,7 +85,7 @@ import {
 | `value` | `unknown` | `'on'` | 独立使用时提交值；组内表示该项的值 |
 | `id` | `string` | 自动生成 | 可见控件的 id |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通内容或 `{ modelValue, state }` 函数 children；组内 `modelValue` 跟随组状态 |
 
 设置 `role="checkbox"`、`aria-checked`（不确定时为 `"mixed"`）、`aria-required`、`aria-disabled`、`data-state`、`data-disabled` 与 `disabled`（若为原生表单标签）。非表单标签和 `asChild` 非控件会把禁用转换为 `aria-disabled`。
@@ -138,7 +138,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 未选中时也保留节点（可见性由消费方控制） |
 
 设置 `data-state`、`data-disabled` 与 `pointer-events: none`。默认情况下关闭时先把 `data-state` 变为 `unchecked`，等待 CSS 退出动画后再卸载。

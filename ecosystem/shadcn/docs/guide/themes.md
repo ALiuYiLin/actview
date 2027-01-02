@@ -6,7 +6,7 @@
 - **Tokens**：Base Color、Theme 强调色、Chart Color、Font、Heading、Radius 等可组合变量。
 - **Preset**：某个 Style 的默认 token 组合，例如 `vega`、`nova`、`maia`、`lyra`、`mira`、`luma`、`sera`、`rhea` 八套预构建主题。
 
-文档站顶部导航右侧的滑块按钮可以打开“站点预设”面板，实时切换下面这些配置并持久化到浏览器本地存储，面板中会同步生成对应的 CLI 参数。
+文档站顶部导航右侧的滑块按钮可以打开“站点预设”面板，实时切换下面这些配置并持久化到浏览器本地存储，面板中会同步生成可直接复制的初始化命令。
 
 ## Styles
 
@@ -25,7 +25,7 @@
 
 ## Token 轴
 
-| CLI 参数 | 源目录 | 可选值 |
+| `init` 参数 | 源目录 | 可选值 |
 |---|---|---|
 | `--base-color` | `tokens/base-colors/` | `neutral`、`stone`、`zinc`、`mauve`、`olive`、`mist`、`taupe`，兼容 `slate` |
 | `--theme` | `tokens/accents/` | 24 个 shadcn 主题色：`neutral`、`stone`、`zinc`、`mauve`、`olive`、`mist`、`taupe`、`amber`、`blue`、`cyan`、`emerald`、`fuchsia`、`green`、`indigo`、`lime`、`orange`、`pink`、`purple`、`red`、`rose`、`sky`、`teal`、`violet`、`yellow`，兼容 `rust` |

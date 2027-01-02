@@ -14,7 +14,7 @@ description: ActView 版本与 Reka UI 在插槽、事件、asChild、ref、受�
 | 具名插槽 | 显式 render props（当前组件需要时由 API 提供） |
 | `v-model` / `update:xxx` | 受控值 + `onUpdateXxx` / `onOpenChange` 回调 |
 | `@escape-key-down` 等 emits | `onEscapeKeyDown` 等回调 props |
-| `asChild` 合并到任意子组件 | 仅支持单个原生元素；自定义组件用函数 children 显式接收属性 |
+| `asChild` 合并到自定义组件 | 支持单个原生元素或自定义组件；自定义组件需将合并后的 props 透传到根元素 |
 | expose / 模板 ref 方法 | 不承诺实例方法；函数 children 接收属性对象与可用的 `ref` |
 | `provide` / `inject` | 内部使用 ActView `createContext` / `useContext` |
 | VueUse composable | 库内部用浏览器原生 API 实现所需部分 |
@@ -103,7 +103,7 @@ Escape 与指针回调直接收到原生 `KeyboardEvent` / `PointerEvent`，不�
 
 ### `asChild`
 
-`asChild` 保留给单个原生元素：
+`asChild` 支持单个原生元素或自定义组件：
 
 ```tsx
 <DialogTrigger asChild>
@@ -111,7 +111,13 @@ Escape 与指针回调直接收到原生 `KeyboardEvent` / `PointerEvent`，不�
 </DialogTrigger>
 ```
 
-库会合并 class、style、事件处理器、必要的 ARIA 属性与 ref。传入多个子节点、文本节点或自定义组件 VNode 时会抛出错误；请改用上面的函数 children。非表单元素上的 disabled 会转成 `aria-disabled`，而不是生成无效的 `disabled` 属性。
+```tsx
+<DialogTrigger asChild>
+  <Button variant="secondary">打开</Button>
+</DialogTrigger>
+```
+
+库会合并 class、style、事件处理器、必要的 ARIA 属性与 ref。自定义组件会把合并后的属性作为 props 收到，因此组件需要把这些 props 透传到自己的根元素，属性与事件才会作用到 DOM。组件内部提供的 `ref` 会解析到自定义组件渲染出的第一个 DOM 元素；子组件自己的 `ref` 仍按 ActView 语义收到组件实例。自定义组件不会在合并前改写 `disabled`，由组件自身处理。传入多个子节点、文本节点、Fragment 等不支持的节点时仍会抛出错误；函数 children 仍可用于显式属性组合。原生非表单元素上的 disabled 会转成 `aria-disabled`，而不是生成无效的 `disabled` 属性。
 
 ## 事件处理优先级
 

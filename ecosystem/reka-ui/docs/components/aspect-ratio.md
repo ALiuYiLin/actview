@@ -34,7 +34,7 @@ import { AspectRatio } from '@actview/reka-ui/aspect-ratio'
 | --- | --- | --- | --- |
 | `ratio` | `number` | `1` | 期望宽高比，例如 `16 / 9`、`4 / 3`、`2`；应大于 0 |
 | `as` | `string` | `'div'` | 内部内容的原生标签名 |
-| `asChild` | `boolean` | `false` | 将内部内容合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 将内部内容合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 内容或 `{ aspect }` 函数 children |
 
 `aspect` 是 `(1 / ratio) * 100`，即外层 `padding-bottom` 的百分比。例如 `ratio={2}` 时 `aspect` 为 `50`。
@@ -65,4 +65,4 @@ import { AspectRatio } from '@actview/reka-ui/aspect-ratio'
 </AspectRatio>
 ```
 
-`aspect` 为数字百分比。`asChild` 与函数 children 可以组合使用，函数应返回单个原生元素 VNode。
+`aspect` 为数字百分比。`asChild` 与函数 children 可以组合使用，函数应返回单个元素或自定义组件 VNode。

@@ -99,7 +99,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `disabled` | `boolean` | - | 禁止交互 |
 | `children` | 节点或函数 | - | 叶子部件的函数 children 接收属性对象与 `ref` |
 
@@ -124,7 +124,7 @@ SSR 中 Teleport 内联输出，水合后移动到目标容器。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 关闭时仍挂载，由消费方控制可见性 |
 
 设置 `data-state="open|closed"`。在 `unmountOnHide={false}` 且关闭时保留节点并隐藏。
@@ -136,7 +136,7 @@ SSR 中 Teleport 内联输出，水合后移动到目标容器。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 关闭时仍挂载，由消费方控制可见性 |
 | `trapFocus` | `boolean` | 模态时为 `true` | 是否启用 Tab / 编程焦点陷阱 |
 | `disableOutsidePointerEvents` | `boolean` | 模态时为 `true` | 打开期间禁用页面 pointer-events |

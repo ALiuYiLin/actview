@@ -1,5 +1,5 @@
 ---
-description: ActView shadcn 最小验证包中的 Dialog 组件，复用 Reka UI 的焦点与关闭行为，由主题包提供外观。
+description: ActView shadcn 的 Dialog 组件，复用 Reka UI 的焦点与关闭行为，由主题包提供外观。
 ---
 
 # Dialog 对话框
@@ -48,4 +48,4 @@ export function Example() {
 - 外观封装：`DialogContent`、`DialogOverlay`、`DialogHeader`、`DialogTitle`、`DialogDescription`、`DialogFooter`。
 - 复用 Reka：`Dialog`（DialogRoot 别名）、`DialogPortal`、`DialogTrigger`、`DialogClose`。
 
-当前最小示例使用受控 `open` 和 `onOpenChange` 关闭。没有实现 `asChild` 组合，也没有引入 Tailwind 动画类；退出动画由主题 CSS 中的 `data-state` 选择器和 transition 完成。
+当前示例使用受控 `open` 和 `onOpenChange` 关闭。`DialogTrigger` 支持 `asChild`，可以直接组合 `Button`、原生元素或自定义组件；未引入 Tailwind 动画类，退出动画由主题 CSS 中的 `data-state` 选择器和 transition 完成。

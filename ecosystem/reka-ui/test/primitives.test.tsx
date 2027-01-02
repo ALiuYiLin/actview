@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
+import { ref } from 'actview'
 import { AspectRatio } from '@actview/reka-ui/aspect-ratio'
 import { Label } from '@actview/reka-ui/label'
 import { Separator } from '@actview/reka-ui/separator'
@@ -7,10 +8,62 @@ import {
   VisuallyHidden,
   VisuallyHiddenInput,
 } from '@actview/reka-ui/visually-hidden'
+import { Primitive } from '../src/internal/primitive'
 import { cleanupMounted, mountView } from './render'
 
 afterEach(() => {
   cleanupMounted()
+})
+
+function CustomButton(props: any) {
+  const { class: className, children, ...rest } = props
+  return (
+    <button {...rest} class={['custom-button', className]}>
+      {children}
+    </button>
+  )
+}
+
+describe('Primitive asChild custom components', () => {
+  it('merges attrs, handlers, classes and refs into a custom component', async () => {
+    const user = userEvent.setup()
+    const primitiveClick = vi.fn()
+    const childClick = vi.fn()
+    const elementRef = ref<HTMLElement | null>(null)
+    const childRef = ref<any>(null)
+    const { host } = mountView(() => (
+      <Primitive
+        asChild
+        elementRef={elementRef}
+        class="from-primitive"
+        data-testid="custom-button"
+        aria-expanded="true"
+        onClick={primitiveClick}
+      >
+        <CustomButton ref={childRef} class="from-child" onClick={childClick}>
+          Go
+        </CustomButton>
+      </Primitive>
+    ))
+
+    const button = host.querySelector<HTMLButtonElement>(
+      '[data-testid="custom-button"]',
+    )!
+    expect(button).not.toBeNull()
+    expect(button.tagName).toBe('BUTTON')
+    expect(button.textContent).toBe('Go')
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(button.classList.contains('from-primitive')).toBe(true)
+    expect(button.classList.contains('from-child')).toBe(true)
+    expect(button.classList.contains('custom-button')).toBe(true)
+    expect(elementRef.value).toBe(button)
+    expect(childRef.value).toBeTruthy()
+    expect(childRef.value.subTree?.el).toBe(button)
+
+    await user.click(button)
+    expect(primitiveClick).toHaveBeenCalledTimes(1)
+    expect(childClick).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('Separator, Label and AspectRatio', () => {

@@ -67,7 +67,7 @@ import {
 | `dir` | `'ltr' \| 'rtl'` | `'ltr'` | 水平方向键的阅读方向 |
 | `unmountOnHide` | `boolean` | `true` | 隐藏面板是否卸载 children |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通节点或 `{ modelValue }` 函数 children |
 
 根元素设置 `data-orientation`，函数 children 中的 `modelValue` 为当前值或 `undefined`。
@@ -80,7 +80,7 @@ import {
 | --- | --- | --- | --- |
 | `loop` | `boolean` | `true` | 方向键到边界后循环到另一端 |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 设置 `aria-orientation` 与 `data-orientation`，并处理方向键、Home/End/PageUp/PageDown 的焦点移动。
 
@@ -93,7 +93,7 @@ import {
 | `value` | `string \| number` | **必填** | 与 `TabsContent.value` 对应 |
 | `disabled` | `boolean` | `false` | 禁用并跳过该触发器 |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 设置 `role="tab"`、`aria-selected`、`aria-controls`、`data-state="active|inactive"`、`data-orientation`、`data-disabled` 与 roving `tabindex`。没有对应 `TabsContent` 时不输出 `aria-controls`。
 
@@ -113,7 +113,7 @@ import {
 | `value` | `string \| number` | **必填** | 关联的触发器值 |
 | `forceMount` | `boolean` | `false` | 即使未选中也保持可见（同时保留 children） |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 面板设置 `role="tabpanel"`、`aria-labelledby`、`data-state="active|inactive"`、`data-orientation`、`tabindex="0"`，并在未选中时设置 `hidden` 与 `display: none`。默认 `unmountOnHide` 为 `true` 时，未选中面板只保留外壳，不渲染 children。
 
@@ -124,7 +124,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 组件在挂载后等待一个 tick，然后测量当前 `TabsList` 中 `[role="tab"][data-state="active"]` 的尺寸与偏移，并在根元素的行内样式中写入：
 

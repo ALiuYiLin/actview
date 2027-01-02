@@ -1,5 +1,5 @@
 ---
-description: ActView shadcn 最小验证包中的 Button 组件，由主题包提供完整样式。
+description: ActView shadcn 的 Button 组件，由主题包提供完整样式。
 ---
 
 # Button 按钮
@@ -23,13 +23,21 @@ export function SaveButton() {
 
 ## Props
 
-| 属性 | 类型 | 默认值 |
-|---|---|---|
-| `variant` | `default \| destructive \| outline \| secondary \| ghost \| link` | `default` |
-| `size` | `default \| sm \| lg \| icon` | `default` |
-| 其他 | 原生按钮属性 | 透传 |
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `variant` | `default \| destructive \| outline \| secondary \| ghost \| link` | `default` | 样式变体 |
+| `size` | `default \| sm \| lg \| icon` | `default` | 尺寸 |
+| `as` | `string` | 未设置时渲染 `<button>` | 渲染标签；可用于自定义原生标签 |
+| `asChild` | `boolean` | `false` | 将属性合并到单个原生元素或自定义组件子节点 |
+| 其他 | 原生按钮属性 | - | 透传 |
 
-`type` 不设默认值，保持浏览器原生行为。组件不提供 `asChild`；需要链接时可以直接在 `<a>` 上复用自己的样式，或等待后续多态适配层。
+`type` 不设默认值，保持浏览器原生行为。默认渲染 `<button>`；需要渲染为链接或组合其他组件时使用 `asChild`（自定义组件需要透传收到的 props）：
+
+```tsx
+<Button asChild variant="outline">
+  <a href="/docs">文档</a>
+</Button>
+```
 
 使用 CLI 复制组件时，先初始化项目配置，再执行 `add`：
 
