@@ -46,4 +46,4 @@ npx @actview/shadcn-cli add aspect-ratio
 | `asChild` | `boolean` | `false` | 将内容属性合并到单个原生元素或自定义组件子节点 |
 | `children` | 内容或函数 | - | 函数形式接收 `{ aspect }` |
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。其他能力说明见[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。

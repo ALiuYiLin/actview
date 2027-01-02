@@ -33,4 +33,4 @@ npx @actview/shadcn-cli add alert
 
 `Alert`、`AlertTitle`、`AlertDescription` 都支持 `asChild` 和 `as` 多态；默认分别渲染 `<div>`，自定义组件需要透传收到的 props。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。其他能力说明见[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。

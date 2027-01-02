@@ -1,5 +1,5 @@
 ---
-description: ActView shadcn 最小验证包中的 Button 组件，由主题包提供完整样式。
+description: ActView shadcn 的 Button 组件，由主题包提供完整样式。
 ---
 
 # Button 按钮

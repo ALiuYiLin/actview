@@ -273,7 +273,7 @@ export function DocsPresetSettings() {
   ])
 
   const presetCommand = computed(() => [
-    'npx shadcn-actview add button',
+    'npx @actview/shadcn-cli init',
     `--style ${config.value.style}`,
     `--base-color ${config.value.baseColor}`,
     `--theme ${config.value.theme}`,
@@ -281,6 +281,7 @@ export function DocsPresetSettings() {
     `--font ${config.value.font}`,
     `--heading ${config.value.heading}`,
     `--radius ${config.value.radius}`,
+    '--overwrite-theme',
   ].join(' '))
 
   function applyTheme(next: PresetConfig): void {
@@ -506,7 +507,7 @@ export function DocsPresetSettings() {
               onClick={copyPreset}
             >
               {copied.value ? <Check size={15} /> : <Copy size={15} />}
-              <span>{copied.value ? '已复制参数' : '复制 CLI 参数'}</span>
+              <span>{copied.value ? '已复制命令' : '复制初始化命令'}</span>
             </button>
             <div class="sd-docs-preset-actions">
               <button

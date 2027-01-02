@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add command
 
 过滤依据是 `value` 与 `keywords`，不是从 DOM 读取文本；空分组隐藏依赖 CSS `:has()`。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 与自定义组合等说明统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。
