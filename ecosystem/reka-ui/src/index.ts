@@ -31,3 +31,6 @@ export * from './ScrollArea'
 export * from './Select'
 export * from './Slider'
 export * from './Toast'
+
+export { Primitive } from './internal/primitive'
+export type { PrimitiveProps } from './internal/primitive'

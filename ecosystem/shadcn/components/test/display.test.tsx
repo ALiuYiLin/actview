@@ -47,6 +47,24 @@ afterEach(() => {
   cleanupMounted()
 })
 
+function CustomBadge(props: any) {
+  const { class: className, children, ...rest } = props
+  return (
+    <span {...rest} class={['custom-badge', className]}>
+      {children}
+    </span>
+  )
+}
+
+function CustomLink(props: any) {
+  const { class: className, children, ...rest } = props
+  return (
+    <a {...rest} class={['custom-link', className]}>
+      {children}
+    </a>
+  )
+}
+
 describe('display components', () => {
   it('applies scopedId as a scope attribute on pure HTML components', () => {
     const { host } = mountView(() => (
@@ -113,6 +131,62 @@ describe('display components', () => {
     expect(badges[1].getAttribute('data-variant')).toBe('outline')
   })
 
+  it('supports Badge asChild with native and custom children and as polymorphism', () => {
+    const { host } = mountView(() => (
+      <div>
+        <Badge
+          asChild
+          variant="outline"
+          class="from-badge"
+          scopedId="data-v-badge"
+        >
+          <a
+            href="/new"
+            data-testid="badge-link"
+            class="from-child"
+          >
+            New
+          </a>
+        </Badge>
+        <Badge as="a" href="/old" data-testid="badge-as-link">
+          Old
+        </Badge>
+        <Badge asChild>
+          <CustomBadge data-testid="badge-custom">Custom</CustomBadge>
+        </Badge>
+      </div>
+    ))
+
+    const link = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="badge-link"]',
+    )!
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('/new')
+    expect(link.getAttribute('data-slot')).toBe('badge')
+    expect(link.getAttribute('data-variant')).toBe('outline')
+    expect(link.hasAttribute('data-v-badge')).toBe(true)
+    expect(link.classList.contains('sd-badge')).toBe(true)
+    expect(link.classList.contains('from-badge')).toBe(true)
+    expect(link.classList.contains('from-child')).toBe(true)
+
+    const asLink = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="badge-as-link"]',
+    )!
+    expect(asLink.tagName).toBe('A')
+    expect(asLink.getAttribute('href')).toBe('/old')
+    expect(asLink.getAttribute('data-slot')).toBe('badge')
+    expect(asLink.classList.contains('sd-badge')).toBe(true)
+
+    const custom = host.querySelector<HTMLElement>(
+      '[data-testid="badge-custom"]',
+    )!
+    expect(custom.tagName).toBe('SPAN')
+    expect(custom.getAttribute('data-slot')).toBe('badge')
+    expect(custom.getAttribute('data-variant')).toBe('default')
+    expect(custom.classList.contains('sd-badge')).toBe(true)
+    expect(custom.classList.contains('custom-badge')).toBe(true)
+  })
+
   it('renders Breadcrumb semantics and all slots', () => {
     const { host } = mountView(() => (
       <Breadcrumb>
@@ -145,6 +219,79 @@ describe('display components', () => {
       'true',
     )
     expect(nav.querySelector('[data-slot="breadcrumb-ellipsis"]')!.textContent).toBe('…')
+  })
+
+  it('supports BreadcrumbLink asChild and as polymorphism', () => {
+    const { host } = mountView(() => (
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink
+              asChild
+              class="from-link"
+              scopedId="data-v-link"
+            >
+              <CustomLink
+                href="/docs"
+                data-testid="crumb-custom"
+                class="from-child"
+              >
+                文档
+              </CustomLink>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbLink
+              as="button"
+              type="button"
+              data-testid="crumb-button"
+            >
+              操作
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <a
+                href="/native"
+                data-testid="crumb-native"
+                class="from-child"
+              >
+                原生
+              </a>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    ))
+
+    const custom = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="crumb-custom"]',
+    )!
+    expect(custom.tagName).toBe('A')
+    expect(custom.getAttribute('href')).toBe('/docs')
+    expect(custom.getAttribute('data-slot')).toBe('breadcrumb-link')
+    expect(custom.hasAttribute('data-v-link')).toBe(true)
+    expect(custom.classList.contains('sd-breadcrumb-link')).toBe(true)
+    expect(custom.classList.contains('from-link')).toBe(true)
+    expect(custom.classList.contains('from-child')).toBe(true)
+    expect(custom.classList.contains('custom-link')).toBe(true)
+
+    const button = host.querySelector<HTMLButtonElement>(
+      '[data-testid="crumb-button"]',
+    )!
+    expect(button.tagName).toBe('BUTTON')
+    expect(button.getAttribute('type')).toBe('button')
+    expect(button.getAttribute('data-slot')).toBe('breadcrumb-link')
+    expect(button.classList.contains('sd-breadcrumb-link')).toBe(true)
+
+    const native = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="crumb-native"]',
+    )!
+    expect(native.tagName).toBe('A')
+    expect(native.getAttribute('href')).toBe('/native')
+    expect(native.getAttribute('data-slot')).toBe('breadcrumb-link')
+    expect(native.classList.contains('sd-breadcrumb-link')).toBe(true)
+    expect(native.classList.contains('from-child')).toBe(true)
   })
 
   it('renders every Card part with its slot hook', () => {

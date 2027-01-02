@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add pin-input
 
 `PinInput` 使用 Reka 的 `modelValue` / `onUpdateModelValue`；`PinInputGroup` 与 `PinInputSeparator` 是纯展示包装。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 的剩余限制与组件差异统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 与自定义组合等说明统一记录在[限制说明](/guide/limitations)。

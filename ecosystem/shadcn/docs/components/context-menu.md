@@ -29,6 +29,6 @@ npx @actview/shadcn-cli add context-menu
 
 ## 说明
 
-触发器支持 `asChild`，可以接受单个原生元素或自定义组件；自定义组件需要把合并后的属性透传到根元素。详细限制见限制说明。
+触发器支持 `asChild`，可组合单个原生元素或自定义组件；自定义组件需要透传合并后的 props。详细说明见限制说明。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 的剩余限制与组件差异统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 与自定义组合等说明统一记录在[限制说明](/guide/limitations)。
