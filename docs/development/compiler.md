@@ -1,4 +1,5 @@
 ---
+env: dev
 description: 编译器与构建：@actview/compiler 的组件自动包装、JSX 转换、Vite 插件与严格规则边界。
 ---
 

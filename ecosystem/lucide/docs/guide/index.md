@@ -186,15 +186,6 @@ type IconNode = [
 - 默认设置 `aria-hidden="true"`；传入无障碍 props、`aria-*` 或 children 时不再自动设置。详见[可访问性](/guide/accessibility)。
 - `LucideProvider` 基于 ActView Context，可在 `renderToString` / `renderToStringAsync` 中使用。详见[服务端渲染](/guide/ssr)。
 
-## 生成图标快照
-
-`src/icons` 与 `src/aliases` 中的图标模块是 Lucide 生成结果的快照，并作为源码提交到本仓库；日常构建只编译这些文件，不重新生成图标。
-
-- 图标快照约 2,030 个模块，包含 Lucide 图标定义与别名表。
-- 不要手工编辑 `src/icons/*`、`src/aliases/aliases.ts`、`prefixed.ts`、`suffixed.ts`。
-- 更新图标集时，应从 Lucide 上游重新生成并整体替换快照；相关基线记录在该包的 README 中。
-- 文档站的图标名称、标签与分类数据由 `scripts/generate-docs-metadata.mjs` 从同一 Lucide 基线生成。
-
 ## 下一步
 
 - [图标浏览器](/icons/)：按名称或标签搜索图标，按分类筛选并复制导入语句

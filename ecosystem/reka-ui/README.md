@@ -2,7 +2,7 @@
 
 ActView 原生无障碍 UI 基础组件，移植自 [Reka UI](https://github.com/unovue/reka-ui)。
 
-当前版本 **0.5.0** 包含 P1 核心切片、Wave 1 与 Wave 2：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput），以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。组件不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
+当前版本包含 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput），以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。组件不包含样式。完整移植范围与阶段见仓库中的 [`docs/development/plans/reka-ui-port.md`](../../docs/development/plans/reka-ui-port.md)，已知限制见 [`docs/development/limitations.md`](docs/development/limitations.md)。
 
 ## 安装
 
@@ -336,7 +336,7 @@ pnpm --filter @actview/reka-ui docs:build
 ## 限制
 
 - 仅支持 ActView JSX，不提供 Vue 兼容层。
-- 当前 0.5.0 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族与虚拟化选项尚未实现。
+- 当前版本只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族与虚拟化选项尚未实现。
 - 无样式、无图标；消费方负责视觉样式。独立文档站位于 `ecosystem/reka-ui/docs`。
 - 初始 SSR 标记与 ARIA 关联已覆盖；带自定义部件 `id` 的首次服务端输出可能与客户端校准值不同，涉及自定义 ID 的场景应在水合后确认关联属性。
 - `TabsIndicator` 依赖客户端布局，SSR 与首次客户端渲染不输出；Collapsible / Accordion 不提供自动内容高度 CSS 变量或 `beforematch` / `until-found` 模式；`CheckboxGroupRoot` 不自动创建 `role="group"`。

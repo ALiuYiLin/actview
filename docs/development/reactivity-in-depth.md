@@ -1,4 +1,5 @@
 ---
+env: dev
 description: 响应式原理：Dep/Link/Subscriber、ReactiveEffect、computed、watch、调度批处理与 EffectScope。
 ---
 

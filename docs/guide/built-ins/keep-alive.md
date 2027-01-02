@@ -141,7 +141,7 @@ export function PanelA() {
 - **子组件必须渲染单根元素**。KeepAlive 需要移动组件的根 DOM；返回多根 Fragment 的子组件不适合被缓存，请先用一个元素包裹。
 - 缓存期间组件并未卸载，`onUnmounted` 不会触发，effect 也不会停止。需要在失活时停止副作用时，应放在 `onDeactivated` 中处理，并在 `onActivated` 中恢复。
 - `max` 淘汰与 KeepAlive 卸载会真正卸载缓存实例，这是缓存组件执行 `onUnmounted` 的时机。
-- **SSR**：当前 KeepAlive 的 setup 会通过 `document.createElement` 创建隐藏容器，因此不适用于没有 `document` 的 Node 服务端渲染。服务端应避免渲染它，或只在客户端使用。
+- **SSR**：KeepAlive 依赖客户端 DOM，请避免在服务端渲染它，或只在客户端使用。
 
 ## 下一步
 

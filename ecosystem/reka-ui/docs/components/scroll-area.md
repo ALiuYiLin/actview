@@ -44,11 +44,3 @@ import {
   </ScrollAreaScrollbar>
 </ScrollAreaRoot>
 ```
-
-## 限制
-
-- **不包含虚拟滚动**（上游 `ScrollAreaVirtualizer` 未移植）。大数据请使用分页或等待后续方案。
-- 没有 `disabled` prop（上游也没有）；请通过样式或阻止交互处理。
-- 依赖 ResizeObserver/布局测量；在无 ResizeObserver 或尺寸为 0 的环境中不会自动重测内容变化，滚动同步与挂载仍安全。
-- 未提供 `ConfigProvider` 全局 `dir` 继承；root 实例不承诺 expose `scrollTop` 等方法，请通过 Viewport 元素读取。
-- 同方向多个 Scrollbar 启用标志为布尔语义，不做引用计数。

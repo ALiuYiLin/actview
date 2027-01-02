@@ -1,5 +1,12 @@
 import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
+
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const isDev = process.env.NODE_ENV !== 'production'
+const devOnlyPages = findDevOnlyPages(docsRoot)
 
 export default defineConfig({
   title: 'ActView Reka UI',
@@ -7,7 +14,7 @@ export default defineConfig({
   lang: 'zh-Hans',
   lastUpdated: true,
   cleanUrls: true,
-  srcExclude: ['README.md'],
+  srcExclude: ['README.md', ...(isDev ? [] : devOnlyPages)],
   head: [['link', { rel: 'icon', href: '/actview-logo.svg', type: 'image/svg+xml' }]],
 
   markdown: {
@@ -26,6 +33,9 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/dialog', activeMatch: '/components/' },
+      ...(isDev
+        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        : []),
     ],
 
     sidebar: {
@@ -99,6 +109,19 @@ export default defineConfig({
           ],
         },
       ],
+      ...(isDev
+        ? {
+            '/development/': [
+              {
+                text: '开发文档',
+                items: [
+                  { text: '文档首页', link: '/development/' },
+                  { text: '已知限制与后续事项', link: '/development/limitations' },
+                ],
+              },
+            ],
+          }
+        : {}),
     },
 
     socialLinks: [

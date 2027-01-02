@@ -1,3 +1,8 @@
+---
+env: dev
+description: ActView 生态 Reka UI 移植方案与阶段规划（开发文档）。
+---
+
 # ActView 生态：Reka UI 移植方案
 
 > 目标：把 Reka UI 以 ActView 原生组件的形式放进 `ecosystem`，而不是复制一个 Vue 仓库。  

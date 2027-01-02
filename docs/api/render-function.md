@@ -248,7 +248,6 @@ ActView 当前不存在 `@actview/core` 包。旧代码中的 `render` / `patch`
 
 ## 下一步
 
-- [指南：渲染函数与 JSX](/guide/in-depth/render-function)：渲染函数的使用场景与 VNode 更新流程
 - [API：应用实例](./application)：`createApp` 与 `App.mount`
 - [API：内置组件](./built-in-components)：内置组件及其 props
 - [API：服务端渲染](./ssr)：VNode 的 SSR 序列化与水合

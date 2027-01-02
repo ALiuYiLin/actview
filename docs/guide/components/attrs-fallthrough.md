@@ -65,10 +65,6 @@ app.mount('#app')
 - `key`、`ref`、`children` 即使出现在白名单中也不会被透传。
 - 请在 `mount` 之前完成配置。
 
-::: warning 只能全局配置
-当前没有组件级的 `inheritAttrs` 选项：`ComponentOptions` 只有 `setup` 与 `name`，不能通过组件参数或选项关闭某个组件的透传。配置入口只有 `app.setConfig({ inheritAttrs })`，作用域是整个应用。
-:::
-
 ## 透传目标：唯一根
 
 属性只会合并到能够确定唯一根节点的渲染结果上：
@@ -152,4 +148,3 @@ function Panel(props: any) {
 - [Props](/guide/components/props)：属性的完整来源与 props 的响应式行为
 - [组件事件](/guide/components/events)：事件回调为什么不默认落根
 - [服务端渲染](/guide/scaling-up/ssr)：SSR 与水合
-- [编译器与构建](/guide/in-depth/compiler)：组件的自动包装规则

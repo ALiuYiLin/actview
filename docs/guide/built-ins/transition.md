@@ -196,12 +196,6 @@ export function Switcher() {
 - 使用钩子时必须调用 `done()`。进入阶段不调用 `done()` 只会让 `onAfterEnter` 不触发；离开阶段不调用 `done()` 则节点不会被移除。
 - 进入与离开可以分别选择 CSS 或 JS：例如只在离开阶段提供 `onLeave` 时，进入仍然使用 CSS 类。
 
-## 限制
-
-- `Transition` 只支持单个子节点。传入多个可渲染子节点时会告警，并且只处理第一个。
-- `mode` 目前只对 `"out-in"` 做特殊处理。
-- JS 钩子的 `done` 没有自动超时或兜底，需要由动画或异步逻辑主动调用。
-
 ## TransitionGroup {#transitiongroup}
 
 `TransitionGroup` 用于列表项移除时的延迟动画。当前实现只接受 `name` 一个 prop：它根据 `name` 给被移除的列表项播放离开过渡，动画结束后再移除 DOM。它不提供进入动画、移动动画、`appear`、`mode`、`duration`、JS 钩子或额外的标签容器。

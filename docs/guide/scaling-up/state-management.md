@@ -361,16 +361,6 @@ getStore(id)
 
 它们作用于当前 active pinia。`applyPlugin` 注册的回调会在之后创建的 store 上执行，参数为 `{ id, state }`，其中 `state` 就是 store 实例。新代码建议使用 `pinia.use()`、`$dispose()` 与显式 `pinia` 实例。
 
-## 生态范围
-
-`@actview/store` 当前不包含：
-
-- Vue Options API 的 `mapState` / `mapActions` 等映射助手（ActView 没有 Options API）；
-- DevTools 集成与 HMR `acceptHMRUpdate`；
-- 自动持久化插件。
-
-这些能力可以在应用层或第三方插件中基于 `pinia.use()`、`$subscribe()` 与 `$onAction()` 实现。
-
 ## 下一步
 
 - [API：状态管理](/api/store)：所有导出、store 方法与类型

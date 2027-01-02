@@ -72,9 +72,3 @@ import {
 默认 `<input type="text">`；支持 `modelValue`、`autoFocus`、`disabled`、`onUpdateModelValue`。外部修改 `AutocompleteRoot` 的 `modelValue` 会同步到输入框。
 
 其余部件与 Combobox 同构，类型以 `Autocomplete*Props` 别名导出。
-
-## 限制
-
-- 未移植上游 `AutocompleteVirtualizer`；建议列表不做虚拟化。
-- 自动补全只基于不区分大小写的包含过滤，不实现词干、排序评分或远程搜索。
-- 与 Combobox 一样，`position="popper"` 需要 `AutocompleteAnchor` 提供锚点；`AutocompleteTrigger` 只负责打开/关闭与焦点转移，不登记 Popper 锚点。

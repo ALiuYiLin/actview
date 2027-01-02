@@ -133,9 +133,3 @@ Toolbar 是跨组件族的组合入口：它导入 `Separator` 与 `ToggleGroup`
 - 分隔线默认有 separator 语义；纯装饰分隔线可传 `decorative`。
 
 另导出 `useToolbarContext` 供自定义工具栏部件读取方向与 dir。完整的键盘与 ARIA 约定见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- 工具栏始终启用 roving；没有 Reka 的溢出菜单、折叠项或独立 `rovingFocus` 开关。
-- ToolbarToggleItem 依赖外层 Toolbar 与 ToolbarToggleGroup 上下文，不能脱离 Toolbar 单独使用。
-- Toolbar 的 Tab stop 永远选择第一个可用项，不按按下状态或最近焦点预选。

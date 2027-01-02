@@ -103,4 +103,3 @@ export function Collapsible() {
 
 - [列表渲染](/guide/essentials/list)：`map` + `key` 渲染列表
 - [类与样式](/guide/essentials/class-and-style)：条件类名与样式
-- [渲染机制](/guide/in-depth/rendering-mechanism)：条件分支切换时的节点复用与卸载

@@ -62,10 +62,3 @@ import {
 ### FieldValidity
 
 提供函数 children 作用域与字段校验结果，便于自定义提示。
-
-## 限制
-
-- 当前固定上游版本的 `index.ts` 只导出 Root/Control/Label/Description/Error/Validity；没有 `FieldSet` / `FieldLegend`。
-- `FormRoot` 只提供 ActView 可表达的提交、重置与校验语义，不复制 Vue 的 `useForm` / 表单库集成。
-- SSR 时描述/错误的 `aria-describedby` 关联在客户端挂载后补齐（与上游行为一致）。
-- 不承诺组件实例的 Reka expose 形状；`FieldRoot` 实例上提供 `validate()` 便于测试/程序化触发。

@@ -8,9 +8,9 @@ description: 类型参考：@actview/jsx 的 VNode、组件与元素属性类型
 
 | 导入来源 | 主要类型 |
 | --- | --- |
-| `actview` | `App`、`AppConfig`、`InheritAttrs`、`MountOptions`、`Plugin`、`ComponentOptions`、`SetupContext`、`Context`，以及 `Ref`、`ComputedRef`、`WatchHandle` 等响应式类型 |
+| `actview` | `App`、`AppConfig`、`InheritAttrs`、`MountOptions`、`Plugin`、`ComponentOptions`、`Context`，以及 `Ref`、`ComputedRef`、`WatchHandle` 等响应式类型 |
 | `@actview/jsx` | `VNode`、`VNodeTypes`、`VNodeKey`、`VNodeChild`、`VNodeChildren`、`VNodeChildLeaf`、`VNodeArrayChildren`、`LazyVNode`、`Component`、`ComponentFunction`、`PropsOf`、`FormEvent`、`EventHandler`、`DOMAttributes`、`AriaAttributes`、`ClassValue`、`HTMLAttributes`、`SVGAttributes` 及各 HTML 元素属性类型 |
-| `@actview/runtime-core` | `AppConfig`、`AppContext`、`ComponentInstance`、`ComponentOptions`、`SetupContext`、`InheritAttrs`、`Context`、`ErrorCapturedHook`，并再导出 `Component` |
+| `@actview/runtime-core` | `AppConfig`、`AppContext`、`ComponentInstance`、`ComponentOptions`、`InheritAttrs`、`Context`、`ErrorCapturedHook`，并再导出 `Component` |
 | `@actview/reactivity` | 响应式类型；同一组类型也由 `actview` 导出 |
 
 ## Component 与组件函数
@@ -20,7 +20,7 @@ type ComponentFunction<P = any> = (props: P) => any
 
 interface Component<P = any> {
   (props: P): any
-  readonly __setup: (props: P, ctx?: any) => any
+  readonly __setup: (props: P) => any
   readonly name?: string
 }
 ```
@@ -459,13 +459,11 @@ type Plugin<Options extends unknown[] = unknown[]> =
 
 `App`、`MountOptions`、`Plugin` 由 `actview` 导出。行为说明见[应用实例](./application)。
 
-### ComponentOptions、SetupContext 与 Context
+### ComponentOptions 与 Context
 
 ```ts
-interface SetupContext {}
-
 interface ComponentOptions<Props = Record<string, any>> {
-  setup: (props: Props, ctx: SetupContext) => any
+  setup: (props: Props) => any
   name?: string
 }
 
@@ -480,7 +478,7 @@ interface Context<T> extends Component<{
 }
 ```
 
-`SetupContext` 目前是空的预留接口，没有 attrs、slots、emit 或注入表。`Context<T>` 本身是组件标签，`Provider` 是它的 Provider 组件；`Context`、`ComponentOptions`、`SetupContext` 由 `actview` 与 `@actview/runtime-core` 都导出。
+`Context<T>` 本身是组件标签，`Provider` 是它的 Provider 组件；`Context`、`ComponentOptions` 由 `actview` 与 `@actview/runtime-core` 都导出。跨层数据通过 `useContext` 获取。
 
 ### ErrorCapturedHook
 
@@ -524,7 +522,6 @@ import type {
   ComponentOptions,
   Context,
   ErrorCapturedHook,
-  SetupContext,
 } from '@actview/runtime-core'
 ```
 

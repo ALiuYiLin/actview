@@ -47,9 +47,3 @@ import { FormRoot } from '@actview/reka-ui/form'
 | `onSubmit` | `(event: SubmitEvent) => void` | 校验通过后的原生提交回调 |
 | `onFormSubmit` | `(values, event) => void` | 收集值并阻止原生提交 |
 | `onReset` | `(event: Event) => void` | 重置后回调 |
-
-## 限制
-
-- 只覆盖 ActView 可表达的校验与提交语义，不复制 Vue 专属集成。
-- `errors` 仅匹配 `FieldRoot` 的 `name`；无名控件不会进入 `onFormSubmit` 收集结果。
-- 异步 `validate` 在 `onSubmit` 模式下不会阻止同步原生提交（与上游一致）。

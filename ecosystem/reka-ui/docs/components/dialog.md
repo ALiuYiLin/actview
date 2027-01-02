@@ -258,11 +258,3 @@ async function save() {
   </DialogPortal>
 </DialogRoot>
 ```
-
-## 当前限制
-
-- 不提供 `onFocusOutside` 与 focusOutside 自动关闭。
-- 不输出 Reka 的 `data-nested-dialog-open` 与 `--nested-dialogs` CSS 变量；嵌套行为支持，但样式变量需自行维护。
-- 省略 `DialogTitle` 或 `DialogDescription` 时不会发出开发期警告；请保证 ARIA 引用有目标元素。
-
-更多键盘细节与无障碍说明见[可访问性](/guide/accessibility)。API 与 Reka 的通用差异见[与 Reka UI 的差异](/guide/differences)。

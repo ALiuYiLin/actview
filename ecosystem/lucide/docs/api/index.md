@@ -231,13 +231,11 @@ import CameraDefault from '@actview/lucide/icons/camera'
 - 深导入适合希望显式控制模块加载粒度的场景。
 - 每个图标模块的默认导出都是同一个 `defineComponent` 组件。
 
-## 当前范围
+## 补充说明
 
-- 不包含 `DynamicIcon` 动态加载组件。
-- 不包含图标生成脚本；`src/icons` 与 `src/aliases` 是已提交的 Lucide 快照。
 - Context 基于 ActView 的 `createContext` / `useContext`，支持嵌套与 SSR。
-- `title` 子节点的 SVG 命名空间限制仍然存在，可访问性请优先使用 `aria-label` / `<desc>`。
-- `aria-hidden` 按当前 ActView 的 ARIA 语义输出；`aria-hidden={false}` 会得到 `aria-hidden="false"`。
+- `aria-hidden` 按 ActView 的 ARIA 语义输出；`aria-hidden={false}` 会得到 `aria-hidden="false"`。
+- 为图标提供可访问名称时，请优先使用 `aria-label`、`aria-labelledby` 或 `<desc>`，详见[可访问性](/guide/accessibility)。
 
 ## 下一步
 

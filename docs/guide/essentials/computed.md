@@ -165,4 +165,4 @@ watch(displayName, (name) => {
 ## 下一步
 
 - [响应式基础](/guide/essentials/reactivity)：`ref` / `reactive` / `watch` / `watchEffect`
-- [响应式原理](/guide/in-depth/reactivity-in-depth)：脏标记、缓存与惰性求值的实现
+- [API：响应式核心](/api/reactivity-core)：完整的响应式 API
