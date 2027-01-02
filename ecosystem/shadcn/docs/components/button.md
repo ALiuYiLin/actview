@@ -29,7 +29,7 @@ export function SaveButton() {
 | `size` | `default \| sm \| lg \| icon` | `default` |
 | 其他 | 原生按钮属性 | 透传 |
 
-`type` 不设默认值，保持浏览器原生行为。组件不提供 `asChild`；需要链接时可以直接在 `<a>` 上复用自己的样式，或等待后续多态适配层。
+`type` 不设默认值，保持浏览器原生行为。组件自身不提供 `asChild`，需要链接时可以直接在 `<a>` 上复用自己的样式；作为触发器子节点时，可以通过 `DialogTrigger asChild` 等方式复用 `Button` 的样式和语义。
 
 使用 CLI 复制组件时，先初始化项目配置，再执行 `add`：
 

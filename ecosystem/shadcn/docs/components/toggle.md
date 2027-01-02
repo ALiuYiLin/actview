@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add toggle
 
 支持 `variant="default" | "outline"` 与 `size="default" | "sm" | "lg"`，状态来自 Reka UI 的 `aria-pressed`。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 的剩余限制与组件差异统一记录在[限制说明](/guide/limitations)。

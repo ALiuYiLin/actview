@@ -29,6 +29,6 @@ npx @actview/shadcn-cli add dropdown-menu
 
 ## 说明
 
-触发器本身带基础按钮样式；不支持把自定义 `Button` 作为 `asChild` 子元素。
+触发器本身带基础按钮样式；支持通过 `asChild` 包裹本包的 `Button` 或单个原生元素，属性会合并到子组件的根元素。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild` 的剩余限制与组件差异统一记录在[限制说明](/guide/limitations)。

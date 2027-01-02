@@ -48,4 +48,4 @@ export function Example() {
 - 外观封装：`DialogContent`、`DialogOverlay`、`DialogHeader`、`DialogTitle`、`DialogDescription`、`DialogFooter`。
 - 复用 Reka：`Dialog`（DialogRoot 别名）、`DialogPortal`、`DialogTrigger`、`DialogClose`。
 
-当前最小示例使用受控 `open` 和 `onOpenChange` 关闭。没有实现 `asChild` 组合，也没有引入 Tailwind 动画类；退出动画由主题 CSS 中的 `data-state` 选择器和 transition 完成。
+当前最小示例使用受控 `open` 和 `onOpenChange` 关闭。`DialogTrigger` 复用 Reka 的 `asChild`，现可包裹单个原生元素或本包的 `Button`，属性会合并到 `Button` 渲染出的根元素；`Button` 自身仍未实现 `asChild`。组件没有引入 Tailwind 动画类，退出动画由主题 CSS 中的 `data-state` 选择器和 transition 完成。
