@@ -40,7 +40,7 @@ export function patch(
   container: Element,
   index?: number,
   parent?: InternalComponentInstance | null,
-  anchor?: Node | null
+  anchor?: Node | null,
 ) {
   newVnode = resolveDynamicVNode(newVnode)
   if (oldVnode == null) {
@@ -125,7 +125,12 @@ export function mountVNode(
     const builtin = getBuiltin(vnode.type)!
     if (ctx) {
       if (builtin.hydrate) {
-        return builtin.hydrate(vnode, container as Element, ctx.cursor, parent ?? null)
+        return builtin.hydrate(
+          vnode,
+          container as Element,
+          ctx.cursor,
+          parent ?? null,
+        )
       }
       if (!isComponentVNode(vnode)) return null
     } else {
@@ -179,7 +184,7 @@ export function mountVNode(
       container as Element,
       undefined,
       parent,
-      anchor
+      anchor,
     )
     return null
   }
@@ -273,7 +278,7 @@ function patchVNode(
   container: Element,
   index?: number,
   parent?: InternalComponentInstance | null,
-  anchor?: Node | null
+  anchor?: Node | null,
 ) {
   const kind = resolveVNodeKind(newVnode)
   // 内置组件：按注册协议更新
@@ -323,7 +328,7 @@ function patchVNode(
       container,
       oldVnode,
       parent,
-      anchor
+      anchor,
     )
     return
   }
@@ -338,13 +343,13 @@ function patchVNode(
   // 元素内部 children：**不传 anchor**——anchor 是父容器（平级）的定位节点，
   // 元素内部挂载应 append（内部无平级兄弟）；错传父容器 anchor 会让
   // insertBefore 用不在本元素下的 referenceNode，jsdom/真实浏览器抛
-// NotFoundError → 组件更新中断（props 不响应 / Context 断链）
+  // NotFoundError → 组件更新中断（props 不响应 / Context 断链）
   newVnode.__avChildren = patchChildren(
     hasDanger ? undefined : oldVnode.props?.children,
     hasDanger ? undefined : newVnode.props?.children,
     el,
     oldVnode,
-    parent
+    parent,
   )
 }
 
@@ -356,7 +361,7 @@ function patchComponent(
   oldVnode: InternalVNode,
   newVnode: InternalVNode,
   container: Element,
-  parent?: InternalComponentInstance | null
+  parent?: InternalComponentInstance | null,
 ) {
   // keep-alive 缓存复用：newVnode 已带自己的实例（缓存实例）→ 优先使用；
   // 普通组件更新：newVnode 无实例 → 沿用旧 vnode 的实例
@@ -397,7 +402,7 @@ function replace(
   container: Element,
   index?: number,
   parent?: InternalComponentInstance | null,
-  anchor?: Node | null
+  anchor?: Node | null,
 ) {
   // 锚点 = 旧子树结束后的下一个兄弟（getNextHostNode 按类型递归：
   // 组件→subTree、Fragment→末尾子 DOM、Teleport→跳过——比手写 collectDomEls

@@ -13,7 +13,7 @@ export interface Options {
 
 export const imagePlugin = (
   md: MarkdownItAsync,
-  { lazyLoading }: Options = {}
+  { lazyLoading }: Options = {},
 ) => {
   const imageRule = md.renderer.rules.image!
   md.renderer.rules.image = (tokens, idx, options, env, self) => {

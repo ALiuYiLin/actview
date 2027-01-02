@@ -5,12 +5,7 @@ import { useComboboxRootContext } from './context'
 export interface ComboboxEmptyProps extends PrimitiveProps {}
 
 export function ComboboxEmpty(props: ComboboxEmptyProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, children, ...rest } = props
   const root = useComboboxRootContext('ComboboxEmpty')
   return (
     <>

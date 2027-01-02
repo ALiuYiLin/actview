@@ -6,13 +6,7 @@ import { useComboboxRootContext } from './context'
 export interface ComboboxCancelProps extends PrimitiveProps {}
 
 export function ComboboxCancel(props: ComboboxCancelProps) {
-  const {
-    as = 'button',
-    asChild = false,
-    children,
-    onClick,
-    ...rest
-  } = props
+  const { as = 'button', asChild = false, children, onClick, ...rest } = props
   const root = useComboboxRootContext('ComboboxCancel')
   const handleClick = (event: MouseEvent): void => {
     if (event.defaultPrevented) return

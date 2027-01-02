@@ -21,9 +21,7 @@ export function RadioGroupIndicator(props: RadioGroupIndicatorProps) {
   const elementRef = ref<Element | null>(null)
   const presence = usePresence(() => item.checked.value, elementRef)
 
-  const shouldRender = computed(
-    () => forceMount || presence.mounted.value,
-  )
+  const shouldRender = computed(() => forceMount || presence.mounted.value)
 
   return (
     <>

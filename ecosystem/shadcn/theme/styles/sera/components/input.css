@@ -13,7 +13,9 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
   letter-spacing: normal;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-input::-moz-placeholder {
@@ -39,16 +41,17 @@
   opacity: 0.5;
 }
 
-.sd-input[aria-invalid=true] {
+.sd-input[aria-invalid='true'] {
   border-color: var(--sd-destructive);
 }
 
-.sd-input[type=file] {
+.sd-input[type='file'] {
   padding-top: 0.2625rem;
   padding-bottom: 0.2625rem;
 }
 
-.sd-input, .sd-textarea {
+.sd-input,
+.sd-textarea {
   border-width: 0 0 1px;
   border-color: transparent transparent var(--sd-border);
   border-radius: 0;
@@ -56,6 +59,15 @@
   padding-left: 0;
   padding-right: 0;
 }
-.sd-textarea { resize: none; }
-.sd-input:hover:not(:focus-visible), .sd-textarea:hover:not(:focus-visible) { border-color: transparent transparent var(--sd-ring); }
-.sd-input:focus-visible, .sd-textarea:focus-visible { box-shadow: none; border-color: transparent transparent var(--sd-ring); }
+.sd-textarea {
+  resize: none;
+}
+.sd-input:hover:not(:focus-visible),
+.sd-textarea:hover:not(:focus-visible) {
+  border-color: transparent transparent var(--sd-ring);
+}
+.sd-input:focus-visible,
+.sd-textarea:focus-visible {
+  box-shadow: none;
+  border-color: transparent transparent var(--sd-ring);
+}

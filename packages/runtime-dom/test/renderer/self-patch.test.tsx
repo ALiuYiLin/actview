@@ -5,10 +5,38 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, nextTick, computed, ref, isRef, unref, toRef, toRefs, watch, watchEffect } from '@actview/reactivity'
-import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, defineComponent } from '@actview/runtime-dom'
+import {
+  reactive,
+  readonly,
+  shallowReactive,
+  markRaw,
+  nextTick,
+  computed,
+  ref,
+  isRef,
+  unref,
+  toRef,
+  toRefs,
+  watch,
+  watchEffect,
+} from '@actview/reactivity'
+import {
+  createApp,
+  onMounted,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
-import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
+import {
+  Teleport,
+  Transition,
+  KeepAlive,
+  ErrorBoundary,
+  Suspense,
+  lazy,
+} from '@actview/components'
 import { jsx } from '@actview/jsx'
 import { patch } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
@@ -98,7 +126,11 @@ describe('语言切换混合列表不累积（简写组件形态）', () => {
         <div class="flyout">
           <div class="items">
             <p class="title">{lang.value}</p>
-            {[<a key="l" href="#">{lang.value}</a>]}
+            {[
+              <a key="l" href="#">
+                {lang.value}
+              </a>,
+            ]}
           </div>
         </div>
       )
@@ -130,7 +162,9 @@ describe('嵌套组件 children 交替更新（简写形态）', () => {
       return () => (
         <div class="items">
           <p class="title">{lang.value}</p>
-          <a key={lang.value + '-link'} href="#">{lang.value}</a>
+          <a key={lang.value + '-link'} href="#">
+            {lang.value}
+          </a>
         </div>
       )
     })

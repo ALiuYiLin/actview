@@ -30,8 +30,7 @@ export function createActviewJsxPlugin(options: ActviewJsxPluginOptions = {}) {
       const filename: string = opts?.filename ?? ''
       if (/\.ts$/i.test(filename.split('?')[0])) {
         parserOpts.plugins = parserOpts.plugins.filter(
-          (p: any) =>
-            p !== 'jsx' && !(Array.isArray(p) && p[0] === 'jsx'),
+          (p: any) => p !== 'jsx' && !(Array.isArray(p) && p[0] === 'jsx'),
         )
       }
     }

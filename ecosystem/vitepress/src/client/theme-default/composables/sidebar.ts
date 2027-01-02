@@ -5,7 +5,7 @@ import {
   onBeforeUnmount,
   ref,
   watch,
-  watchEffect
+  watchEffect,
 } from 'actview'
 import type { Ref } from 'vitepress-actview'
 import { isActive } from '../../shared'
@@ -65,7 +65,7 @@ export function useSidebarControl(): {
     isOpen,
     open,
     close,
-    toggle
+    toggle,
   }
 }
 
@@ -133,6 +133,6 @@ export function useSidebarItemControl(item: Ref<DefaultTheme.SidebarItem>): {
     isActiveLink,
     hasActiveLink,
     hasChildren,
-    toggle
+    toggle,
   }
 }

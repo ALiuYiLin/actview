@@ -7,13 +7,14 @@ interface ComponentSpecBase {
 }
 
 export type ComponentSpec = ComponentSpecBase &
-  (
-    | { file: string }
-    | { files: readonly string[] }
-  )
+  ({ file: string } | { files: readonly string[] })
 
 const HTML_DEPENDENCIES = ['actview', '@actview/jsx'] as const
-const REKA_DEPENDENCIES = ['actview', '@actview/jsx', '@actview/reka-ui'] as const
+const REKA_DEPENDENCIES = [
+  'actview',
+  '@actview/jsx',
+  '@actview/reka-ui',
+] as const
 
 const COMPONENT_REGISTRY = {
   accordion: {
@@ -61,12 +62,7 @@ const COMPONENT_REGISTRY = {
     dependencies: REKA_DEPENDENCIES,
   },
   avatar: {
-    files: [
-      'Avatar.tsx',
-      'AvatarFallback.tsx',
-      'AvatarImage.tsx',
-      'index.ts',
-    ],
+    files: ['Avatar.tsx', 'AvatarFallback.tsx', 'AvatarImage.tsx', 'index.ts'],
     sourceDir: 'avatar',
     css: 'avatar.css',
     dependencies: REKA_DEPENDENCIES,
@@ -96,11 +92,7 @@ const COMPONENT_REGISTRY = {
     dependencies: REKA_DEPENDENCIES,
   },
   checkbox: {
-    files: [
-      'Checkbox.tsx',
-      'CheckboxIndicator.tsx',
-      'index.ts',
-    ],
+    files: ['Checkbox.tsx', 'CheckboxIndicator.tsx', 'index.ts'],
     sourceDir: 'checkbox',
     css: 'checkbox.css',
     dependencies: REKA_DEPENDENCIES,
@@ -246,10 +238,7 @@ const COMPONENT_REGISTRY = {
     dependencies: HTML_DEPENDENCIES,
   },
   label: {
-    files: [
-      'Label.tsx',
-      'index.ts',
-    ],
+    files: ['Label.tsx', 'index.ts'],
     sourceDir: 'label',
     css: 'label.css',
     dependencies: REKA_DEPENDENCIES,
@@ -311,11 +300,7 @@ const COMPONENT_REGISTRY = {
     dependencies: REKA_DEPENDENCIES,
   },
   progress: {
-    files: [
-      'Progress.tsx',
-      'ProgressIndicator.tsx',
-      'index.ts',
-    ],
+    files: ['Progress.tsx', 'ProgressIndicator.tsx', 'index.ts'],
     sourceDir: 'progress',
     css: 'progress.css',
     dependencies: REKA_DEPENDENCIES,
@@ -369,10 +354,7 @@ const COMPONENT_REGISTRY = {
     dependencies: REKA_DEPENDENCIES,
   },
   separator: {
-    files: [
-      'Separator.tsx',
-      'index.ts',
-    ],
+    files: ['Separator.tsx', 'index.ts'],
     sourceDir: 'separator',
     css: 'separator.css',
     dependencies: REKA_DEPENDENCIES,
@@ -414,11 +396,7 @@ const COMPONENT_REGISTRY = {
     dependencies: REKA_DEPENDENCIES,
   },
   switch: {
-    files: [
-      'Switch.tsx',
-      'SwitchThumb.tsx',
-      'index.ts',
-    ],
+    files: ['Switch.tsx', 'SwitchThumb.tsx', 'index.ts'],
     sourceDir: 'switch',
     css: 'switch.css',
     dependencies: REKA_DEPENDENCIES,

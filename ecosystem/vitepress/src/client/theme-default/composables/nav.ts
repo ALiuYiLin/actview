@@ -44,7 +44,7 @@ export function useNav() {
     isScreenOpen,
     openScreen,
     closeScreen,
-    toggleScreen
+    toggleScreen,
   }
 }
 

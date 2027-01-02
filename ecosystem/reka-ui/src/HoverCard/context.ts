@@ -14,12 +14,11 @@ export interface HoverCardContextValue {
   enableTouch: ComputedRef<boolean>
 }
 
-export const HoverCardContext =
-  createContext<HoverCardContextValue | null>(null)
+export const HoverCardContext = createContext<HoverCardContextValue | null>(
+  null,
+)
 
-export function useHoverCardContext(
-  name = 'HoverCard',
-): HoverCardContextValue {
+export function useHoverCardContext(name = 'HoverCard'): HoverCardContextValue {
   const context = useContext(HoverCardContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside HoverCardRoot.`)

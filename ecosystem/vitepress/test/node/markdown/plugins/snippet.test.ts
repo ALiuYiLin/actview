@@ -1,12 +1,12 @@
 import {
   dedent,
   findRegion,
-  rawPathToToken
+  rawPathToToken,
 } from 'node/markdown/plugins/snippet'
 
 const removeEmptyKeys = <T extends Record<string, unknown>>(obj: T) => {
   return Object.fromEntries(
-    Object.entries(obj).filter(([, value]) => value !== '')
+    Object.entries(obj).filter(([, value]) => value !== ''),
   ) as T
 }
 
@@ -49,9 +49,9 @@ describe('node/markdown/plugins/snippet', () => {
             //
             'fn main() {',
             '  println!("Hello");',
-            '}'
-          ].join('\n')
-        )
+            '}',
+          ].join('\n'),
+        ),
       ).toMatchInlineSnapshot(`
         "fn main() {
           println!("Hello");
@@ -66,9 +66,9 @@ describe('node/markdown/plugins/snippet', () => {
             //
             '    let a = {',
             '        value: 42',
-            '    };'
-          ].join('\n')
-        )
+            '    };',
+          ].join('\n'),
+        ),
       ).toMatchInlineSnapshot(`
         "let a = {
             value: 42
@@ -87,9 +87,9 @@ describe('node/markdown/plugins/snippet', () => {
             //
             '	let a = {',
             '		value: 42',
-            '	};'
-          ].join('\n')
-        )
+            '	};',
+          ].join('\n'),
+        ),
       ).toMatchInlineSnapshot(`
         "let a = {
         	value: 42
@@ -114,7 +114,7 @@ describe('node/markdown/plugins/snippet', () => {
       const lines = [
         '// #region regionA',
         'some code here',
-        '// #endregion regionA'
+        '// #endregion regionA',
       ]
       expect(findRegion(lines, 'regionC')).toBeNull()
     })
@@ -123,7 +123,7 @@ describe('node/markdown/plugins/snippet', () => {
       const lines = [
         '// #region missingEnd',
         'console.log("inside region");',
-        'console.log("still inside");'
+        'console.log("still inside");',
       ]
       expect(findRegion(lines, 'missingEnd')).toBeNull()
     })
@@ -131,7 +131,7 @@ describe('node/markdown/plugins/snippet', () => {
     it('returns null if an end marker exists without a preceding start marker', () => {
       const lines = [
         '// #endregion ghostRegion',
-        'console.log("stray end marker");'
+        'console.log("stray end marker");',
       ]
       expect(findRegion(lines, 'ghostRegion')).toBeNull()
     })
@@ -142,13 +142,13 @@ describe('node/markdown/plugins/snippet', () => {
         '#region hello',
         'Console.WriteLine("Hello, World!");',
         '#endregion hello',
-        'Console.WriteLine("After region");'
+        'Console.WriteLine("After region");',
       ]
       const result = findRegion(lines, 'hello')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'Console.WriteLine("Hello, World!");'
+          'Console.WriteLine("Hello, World!");',
         )
       }
     })
@@ -159,13 +159,13 @@ describe('node/markdown/plugins/snippet', () => {
         '#region hello',
         'Console.WriteLine("Hello, World!");',
         '#endregion',
-        'Console.WriteLine("After region");'
+        'Console.WriteLine("After region");',
       ]
       const result = findRegion(lines, 'hello')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'Console.WriteLine("Hello, World!");'
+          'Console.WriteLine("Hello, World!");',
         )
       }
     })
@@ -176,13 +176,13 @@ describe('node/markdown/plugins/snippet', () => {
         '  #region hello',
         '  Console.WriteLine("Hello, World!");',
         '  #endregion hello',
-        '  Console.WriteLine("After region");'
+        '  Console.WriteLine("After region");',
       ]
       const result = findRegion(lines, 'hello')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          '  Console.WriteLine("Hello, World!");'
+          '  Console.WriteLine("Hello, World!");',
         )
       }
     })
@@ -192,13 +192,13 @@ describe('node/markdown/plugins/snippet', () => {
         'let regexp: RegExp[] = [];',
         '// #region foo',
         'let start = -1;',
-        '// #endregion foo'
+        '// #endregion foo',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'let start = -1;'
+          'let start = -1;',
         )
       }
     })
@@ -210,13 +210,13 @@ describe('node/markdown/plugins/snippet', () => {
         '  padding-left: 15px;',
         '/* #endregion foo */',
         '  padding-right: 15px;',
-        '}'
+        '}',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          '  padding-left: 15px;'
+          '  padding-left: 15px;',
         )
       }
     })
@@ -227,13 +227,13 @@ describe('node/markdown/plugins/snippet', () => {
         '<!-- #region foo -->',
         '  <h1>Hello world</h1>',
         '<!-- #endregion foo -->',
-        '<div>Other content</div>'
+        '<div>Other content</div>',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          '  <h1>Hello world</h1>'
+          '  <h1>Hello world</h1>',
         )
       }
     })
@@ -244,13 +244,13 @@ describe('node/markdown/plugins/snippet', () => {
         '#Region VBRegion',
         '  Console.WriteLine("Inside region")',
         '#End Region VBRegion',
-        'Console.WriteLine("Done")'
+        'Console.WriteLine("Done")',
       ]
       const result = findRegion(lines, 'VBRegion')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          '  Console.WriteLine("Inside region")'
+          '  Console.WriteLine("Inside region")',
         )
       }
     })
@@ -261,7 +261,7 @@ describe('node/markdown/plugins/snippet', () => {
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'echo off'
+          'echo off',
         )
       }
     })
@@ -270,13 +270,13 @@ describe('node/markdown/plugins/snippet', () => {
       const lines = [
         '#pragma region foo',
         'int a = 1;',
-        '#pragma endregion foo'
+        '#pragma endregion foo',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'int a = 1;'
+          'int a = 1;',
         )
       }
     })
@@ -288,13 +288,13 @@ describe('node/markdown/plugins/snippet', () => {
         '// #endregion foo',
         '// #region foo',
         'second region content',
-        '// #endregion foo'
+        '// #endregion foo',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
       if (result) {
         expect(lines.slice(result.start, result.end).join('\n')).toBe(
-          'first region content'
+          'first region content',
         )
       }
     })
@@ -306,7 +306,7 @@ describe('node/markdown/plugins/snippet', () => {
         '// #region bar',
         "console.log('nested content');",
         '// #endregion bar',
-        '// #endregion foo'
+        '// #endregion foo',
       ]
       const result = findRegion(lines, 'foo')
       expect(result).not.toBeNull()
@@ -316,7 +316,7 @@ describe('node/markdown/plugins/snippet', () => {
           "console.log('line before nested');",
           '// #region bar',
           "console.log('nested content');",
-          '// #endregion bar'
+          '// #endregion bar',
         ].join('\n')
         expect(extracted).toBe(expected)
       }

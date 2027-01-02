@@ -9,7 +9,24 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { computed, reactive, shallowReactive, toRaw, isReactive, ref, watch, type Reactive, type ShallowReactive, type Ref, type ComputedRef, type ShallowReadonly, type RefFactory, type ReactiveFactory, type ComputedFactory, type WatchFactory } from '@actview/reactivity'
+import {
+  computed,
+  reactive,
+  shallowReactive,
+  toRaw,
+  isReactive,
+  ref,
+  watch,
+  type Reactive,
+  type ShallowReactive,
+  type Ref,
+  type ComputedRef,
+  type ShallowReadonly,
+  type RefFactory,
+  type ReactiveFactory,
+  type ComputedFactory,
+  type WatchFactory,
+} from '@actview/reactivity'
 
 interface User {
   name: string

@@ -37,14 +37,17 @@
   white-space: nowrap;
   cursor: pointer;
   outline: none;
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-tabs-trigger:hover {
   color: var(--sd-foreground);
 }
 
-.sd-tabs-trigger[data-state=active] {
+.sd-tabs-trigger[data-state='active'] {
   background: var(--sd-background);
   color: var(--sd-foreground);
   box-shadow: var(--sd-shadow-sm);

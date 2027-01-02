@@ -16,24 +16,24 @@ describe('node/config', () => {
           lineNumbers: true,
           config() {
             calls.push('base')
-          }
-        }
+          },
+        },
       },
       {
         markdown: {
           attrs: {
-            allowedAttributes: ['id']
+            allowedAttributes: ['id'],
           },
           async config() {
             calls.push('extended')
-          }
-        }
-      }
+          },
+        },
+      },
     )
 
     expect(merged.markdown?.lineNumbers).toBe(true)
     expect(merged.markdown?.attrs).toEqual({
-      allowedAttributes: ['id']
+      allowedAttributes: ['id'],
     })
 
     await merged.markdown?.config?.(md)
@@ -46,14 +46,14 @@ describe('node/config', () => {
       {
         actview: {
           development: false,
-          babel: { include: [/src/] }
-        }
+          babel: { include: [/src/] },
+        },
       },
       {
         actview: {
-          development: true
-        }
-      }
+          development: true,
+        },
+      },
     )
 
     expect(merged.actview?.development).toBe(true)
@@ -66,12 +66,12 @@ describe('node/config', () => {
       await mkdir(path.join(root, '.vitepress'), { recursive: true })
       await writeFile(
         path.join(root, '.vitepress', 'config.ts'),
-        'export default { vue: {} }'
+        'export default { vue: {} }',
       )
 
-      await expect(
-        resolveConfig(root, 'build', 'production')
-      ).rejects.toThrow(/`vue` option is no longer supported/)
+      await expect(resolveConfig(root, 'build', 'production')).rejects.toThrow(
+        /`vue` option is no longer supported/,
+      )
     } finally {
       await rm(root, { recursive: true, force: true })
     }

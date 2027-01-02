@@ -64,7 +64,8 @@ export interface HTMLAttributes extends AriaAttributes, DOMAttributes {
   translate?: 'yes' | 'no'
   // ---- 对齐 React HTMLAttributes 补全 ----
   /** 移动端虚拟键盘类型提示（Living Standard） */
-  inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'
+  inputMode?:
+    'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'
   /** CSP nonce */
   nonce?: string
   /** 指定自定义内置元素（Living Standard） */
@@ -92,7 +93,7 @@ export interface HTMLAttributes extends AriaAttributes, DOMAttributes {
   prefix?: string
   property?: string
   resource?: string
-  'typeof'?: string
+  typeof?: string
   vocab?: string
   // 非标准
   color?: string
@@ -107,7 +108,7 @@ export interface HTMLAttributes extends AriaAttributes, DOMAttributes {
   manifest?: string
   credentialless?: boolean
   /** React 语义：dangerouslySetInnerHTML（渲染层 setProp 透传） */
-  dangerouslySetInnerHTML?: {__html: string}
+  dangerouslySetInnerHTML?: { __html: string }
   [key: `data-${string}`]: unknown
 }
 

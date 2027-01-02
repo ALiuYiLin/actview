@@ -33,7 +33,7 @@ type SidebarItem = DefaultTheme.SidebarItem
  */
 export function getSidebar(
   _sidebar: DefaultTheme.Sidebar | undefined,
-  path: string
+  path: string,
 ): SidebarItem[] {
   if (Array.isArray(_sidebar)) return addBase(_sidebar)
   if (_sidebar == null) return []
@@ -92,7 +92,7 @@ export function getFlatSideBarLinks(sidebar: SidebarItem[]): SidebarLink[] {
           link: item.link,
           docFooterText: item.docFooterText,
           rel: item.rel,
-          target: item.target
+          target: item.target,
         })
       }
 
@@ -112,7 +112,7 @@ export function getFlatSideBarLinks(sidebar: SidebarItem[]): SidebarLink[] {
  */
 export function hasActiveLink(
   path: string,
-  items: SidebarItem | SidebarItem[]
+  items: SidebarItem | SidebarItem[],
 ): boolean {
   if (Array.isArray(items)) {
     return items.some((item) => hasActiveLink(path, item))

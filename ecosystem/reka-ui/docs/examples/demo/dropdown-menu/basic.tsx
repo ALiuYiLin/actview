@@ -26,15 +26,9 @@ export default function DropdownMenuBasic() {
             align="start"
             sideOffset={6}
           >
-            <DropdownMenuLabel class="rv-menu-label">
-              项目
-            </DropdownMenuLabel>
-            <DropdownMenuItem class="rv-menu-item">
-              重命名
-            </DropdownMenuItem>
-            <DropdownMenuItem class="rv-menu-item">
-              复制链接
-            </DropdownMenuItem>
+            <DropdownMenuLabel class="rv-menu-label">项目</DropdownMenuLabel>
+            <DropdownMenuItem class="rv-menu-item">重命名</DropdownMenuItem>
+            <DropdownMenuItem class="rv-menu-item">复制链接</DropdownMenuItem>
             <DropdownMenuSeparator class="rv-menu-separator" />
             <DropdownMenuCheckboxItem
               class="rv-menu-item"

@@ -36,7 +36,7 @@ describe('Toast SSR', () => {
     await expect(
       manager.promise(Promise.resolve('ok'), {
         loading: 'Loading',
-        success: value => ({ description: value }),
+        success: (value) => ({ description: value }),
         error: 'Failed',
       }),
     ).resolves.toBe('ok')

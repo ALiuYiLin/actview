@@ -1,16 +1,8 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  useAccordionItemContext,
-  useAccordionRootContext,
-} from './context'
+import { useAccordionItemContext, useAccordionRootContext } from './context'
 
 export interface AccordionContentProps extends PrimitiveProps {
   forceMount?: boolean
@@ -38,10 +30,7 @@ export function AccordionContent(props: AccordionContentProps) {
       presence.mounted.value,
   )
   const visible = computed(
-    () =>
-      forceMount === true ||
-      item.open.value ||
-      presence.leaving.value,
+    () => forceMount === true || item.open.value || presence.leaving.value,
   )
 
   watch(

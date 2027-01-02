@@ -21,10 +21,7 @@ export default function FormBasic() {
       >
         <FieldRoot name="name" required>
           <FieldLabel class="rv-form-label">姓名</FieldLabel>
-          <FieldControl
-            class="rv-input"
-            placeholder="Ada Lovelace"
-          />
+          <FieldControl class="rv-input" placeholder="Ada Lovelace" />
           <FieldError class="rv-form-error" match="valueMissing">
             请填写姓名
           </FieldError>

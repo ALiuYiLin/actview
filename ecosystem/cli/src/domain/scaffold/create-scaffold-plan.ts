@@ -10,7 +10,9 @@ export interface CreateScaffoldPlanOptions {
   manifest: VersionManifest
 }
 
-export function createScaffoldPlan(options: CreateScaffoldPlanOptions): ScaffoldPlan {
+export function createScaffoldPlan(
+  options: CreateScaffoldPlanOptions,
+): ScaffoldPlan {
   const layers: TemplateLayer[] = ['base']
   if (options.features.router) layers.push('router')
   if (options.features.store) layers.push('store')

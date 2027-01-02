@@ -1,9 +1,5 @@
 import { createContext, ref, useContext } from 'actview'
-import type {
-  ComputedRef,
-  Ref,
-  WritableComputedRef,
-} from 'actview'
+import type { ComputedRef, Ref, WritableComputedRef } from 'actview'
 import type { ValueComparator } from './utils'
 
 export type SelectDirection = 'ltr' | 'rtl'
@@ -83,18 +79,20 @@ export const SelectContentDefaultContext: SelectContentContextValue = {
   hidden: true,
 }
 
-export const SelectRootContext =
-  createContext<SelectRootContextValue | null>(null)
-export const SelectItemContext =
-  createContext<SelectItemContextValue | null>(null)
-export const SelectGroupContext =
-  createContext<SelectGroupContextValue | null>(null)
-export const SelectContentContext =
-  createContext<SelectContentContextValue>(SelectContentDefaultContext)
+export const SelectRootContext = createContext<SelectRootContextValue | null>(
+  null,
+)
+export const SelectItemContext = createContext<SelectItemContextValue | null>(
+  null,
+)
+export const SelectGroupContext = createContext<SelectGroupContextValue | null>(
+  null,
+)
+export const SelectContentContext = createContext<SelectContentContextValue>(
+  SelectContentDefaultContext,
+)
 
-export function useSelectRootContext(
-  name = 'Select',
-): SelectRootContextValue {
+export function useSelectRootContext(name = 'Select'): SelectRootContextValue {
   const context = useContext(SelectRootContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside SelectRoot.`)
@@ -102,9 +100,7 @@ export function useSelectRootContext(
   return context
 }
 
-export function useSelectItemContext(
-  name = 'Select',
-): SelectItemContextValue {
+export function useSelectItemContext(name = 'Select'): SelectItemContextValue {
   const context = useContext(SelectItemContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside SelectItem.`)

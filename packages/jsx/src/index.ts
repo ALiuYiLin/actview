@@ -14,7 +14,7 @@ export {
   isValidElement,
   Fragment,
   ACTVIEW_ELEMENT_TYPE,
-  ACTVIEW_FRAGMENT_TYPE
+  ACTVIEW_FRAGMENT_TYPE,
 } from './runtime/factory.js'
 
 // types/ 汇总公共类型（Component 为编译产物与 defineComponent 的唯一组件视图）

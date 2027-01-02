@@ -48,9 +48,7 @@ export function tokenizePath(path: string): PathSegment[] {
   if (!path) return [[]]
   if (path === '/') return [[ROOT_TOKEN]]
   if (!isAbsolutePath(path)) {
-    throw new Error(
-      `[actview/router] 路由路径必须以 "/" 开头："${path}"`,
-    )
+    throw new Error(`[actview/router] 路由路径必须以 "/" 开头："${path}"`)
   }
 
   let state = 0
@@ -78,13 +76,8 @@ export function tokenizePath(path: string): PathSegment[] {
     if (state === 0) {
       segment!.push({ type: 0, value: buffer })
     } else if (state === 1 || state === 2 || state === 3) {
-      if (
-        segment!.length > 1 &&
-        (char === '*' || char === '+')
-      ) {
-        crash(
-          `可重复参数 (${buffer}) 必须独占一个路径段，例如 "/:ids+"`,
-        )
+      if (segment!.length > 1 && (char === '*' || char === '+')) {
+        crash(`可重复参数 (${buffer}) 必须独占一个路径段，例如 "/:ids+"`)
       }
       segment!.push({
         type: 1,
@@ -185,10 +178,7 @@ function compareScoreArray(a: number[], b: number[]): number {
 }
 
 /** 分数越高路径越具体；用于在多个可匹配记录中选中正确的一条 */
-export function comparePathParserScore(
-  a: PathParser,
-  b: PathParser,
-): number {
+export function comparePathParserScore(a: PathParser, b: PathParser): number {
   let i = 0
   const aScore = a.score
   const bScore = b.score
@@ -201,7 +191,9 @@ export function comparePathParserScore(
 
   if (Math.abs(bScore.length - aScore.length) === 1) {
     const last = (score: number[][]): number =>
-      score.length > 0 ? score[score.length - 1][score[score.length - 1].length - 1] : 0
+      score.length > 0
+        ? score[score.length - 1][score[score.length - 1].length - 1]
+        : 0
     if (last(aScore) < 0) return 1
     if (last(bScore) < 0) return -1
   }
@@ -232,15 +224,11 @@ export function tokensToParser(
 
     for (let tokenIndex = 0; tokenIndex < segment.length; tokenIndex++) {
       const token = segment[tokenIndex]
-      let subSegmentScore =
-        40 + (options.sensitive ? 0.25 : 0)
+      let subSegmentScore = 40 + (options.sensitive ? 0.25 : 0)
 
       if (token.type === 0) {
         if (!tokenIndex) pattern += '/'
-        pattern += token.value.replace(
-          REGEX_CHARS_RE,
-          '\\$&',
-        )
+        pattern += token.value.replace(REGEX_CHARS_RE, '\\$&')
         subSegmentScore += 40
       } else {
         const { value, repeatable, optional, regexp } = token
@@ -264,9 +252,7 @@ export function tokensToParser(
           }
         }
 
-        let subPattern = repeatable
-          ? `((?:${re})(?:/(?:${re}))*)`
-          : `(${re})`
+        let subPattern = repeatable ? `((?:${re})(?:/(?:${re}))*)` : `(${re})`
 
         if (!tokenIndex) {
           subPattern =
@@ -302,9 +288,7 @@ export function tokensToParser(
 
   const re = new RegExp(pattern, options.sensitive ? '' : 'i')
 
-  function parse(
-    path: string,
-  ): Record<string, string | string[]> | null {
+  function parse(path: string): Record<string, string | string[]> | null {
     const match = path.match(re)
     if (!match) return null
 
@@ -313,8 +297,7 @@ export function tokensToParser(
       const value = match[i] || ''
       const key = keys[i - 1]
       if (!key) continue
-      params[key.name] =
-        value && key.repeatable ? value.split('/') : value
+      params[key.name] = value && key.repeatable ? value.split('/') : value
     }
     return params
   }
@@ -338,9 +321,7 @@ export function tokensToParser(
               `[actview/router] 参数 "${value}" 传入了数组，但它不是可重复参数（* 或 +）`,
             )
           }
-          const text = Array.isArray(param)
-            ? param.join('/')
-            : param
+          const text = Array.isArray(param) ? param.join('/') : param
 
           if (!text) {
             if (optional) {
@@ -349,9 +330,7 @@ export function tokensToParser(
                 else avoidDuplicatedSlash = true
               }
             } else {
-              throw new Error(
-                `[actview/router] 缺少必需的路由参数 "${value}"`,
-              )
+              throw new Error(`[actview/router] 缺少必需的路由参数 "${value}"`)
             }
           }
           path += text

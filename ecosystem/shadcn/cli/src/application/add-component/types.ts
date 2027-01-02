@@ -1,7 +1,4 @@
-import type {
-  ComponentName,
-  ThemeConfig,
-} from '../../domain/index.ts'
+import type { ComponentName, ThemeConfig } from '../../domain/index.ts'
 
 export type AddComponentInput = {
   component: ComponentName

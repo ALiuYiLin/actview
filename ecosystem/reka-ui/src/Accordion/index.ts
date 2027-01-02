@@ -8,7 +8,4 @@ export { AccordionRoot } from './AccordionRoot'
 export type { AccordionRootProps, AccordionRootScope } from './AccordionRoot'
 export { AccordionTrigger } from './AccordionTrigger'
 export type { AccordionTriggerProps } from './AccordionTrigger'
-export {
-  useAccordionItemContext,
-  useAccordionRootContext,
-} from './context'
+export { useAccordionItemContext, useAccordionRootContext } from './context'

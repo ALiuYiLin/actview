@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  useId,
-} from 'actview'
+import { computed, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue, containsValue } from '../internal/equality'
 import { Primitive } from '../internal/primitive'
@@ -42,7 +38,9 @@ export function AccordionItem(props: AccordionItemProps) {
       containsValue(root.modelValue.value, props.value)
     )
   })
-  const disabled = computed(() => root.disabled.value || props.disabled === true)
+  const disabled = computed(
+    () => root.disabled.value || props.disabled === true,
+  )
   const unmountOnHide = computed(
     () => props.unmountOnHide ?? root.unmountOnHide.value,
   )

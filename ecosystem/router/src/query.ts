@@ -125,8 +125,7 @@ export function stringifyQuery(query?: LocationQueryRaw): string {
 
     const values = isArray(value) ? value : [value]
     values.forEach((rawValue) => {
-      const encoded =
-        rawValue == null ? rawValue : encodeQueryValue(rawValue)
+      const encoded = rawValue == null ? rawValue : encodeQueryValue(rawValue)
       if (encoded === undefined) return
       search += (search.length ? '&' : '') + key
       if (encoded != null) search += '=' + encoded
@@ -222,10 +221,7 @@ export function parseURL(
     hash = location.slice(hashPos, location.length)
   }
 
-  path = resolveRelativePath(
-    path != null ? path : location,
-    currentLocation,
-  )
+  path = resolveRelativePath(path != null ? path : location, currentLocation)
 
   return {
     fullPath: path + searchString + hash,
@@ -245,12 +241,7 @@ export function stringifyURL(
   },
 ): string {
   const query = location.query ? stringify(location.query) : ''
-  return (
-    location.path +
-    (query ? '?' : '') +
-    query +
-    (location.hash || '')
-  )
+  return location.path + (query ? '?' : '') + query + (location.hash || '')
 }
 
 /** 供测试 / 高级匹配器使用：把 raw query 中的 number / boolean 转为字符串 */

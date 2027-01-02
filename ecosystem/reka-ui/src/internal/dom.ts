@@ -10,7 +10,10 @@ export function getActiveElement(doc: Document = document): Element | null {
   return active
 }
 
-export function containsTarget(container: Element | null | undefined, target: EventTarget | null): boolean {
+export function containsTarget(
+  container: Element | null | undefined,
+  target: EventTarget | null,
+): boolean {
   return !!container && target instanceof Node && container.contains(target)
 }
 
@@ -20,7 +23,9 @@ export function focusElement(
 ): void {
   if (!element || !(element as HTMLElement).focus) return
   try {
-    ;(element as HTMLElement).focus({ preventScroll: options.preventScroll ?? true })
+    ;(element as HTMLElement).focus({
+      preventScroll: options.preventScroll ?? true,
+    })
   } catch {
     ;(element as HTMLElement).focus()
   }
@@ -34,7 +39,10 @@ export function focusElement(
 }
 
 function viewFor(node: Element): Window | null {
-  return node.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : null)
+  return (
+    node.ownerDocument?.defaultView ??
+    (typeof window !== 'undefined' ? window : null)
+  )
 }
 
 export function isHidden(node: HTMLElement, upTo?: HTMLElement): boolean {
@@ -81,7 +89,9 @@ export function getTabbableCandidates(container: HTMLElement): HTMLElement[] {
 }
 
 export function getVisibleTabbables(container: HTMLElement): HTMLElement[] {
-  return getTabbableCandidates(container).filter((node) => !isHidden(node, container))
+  return getTabbableCandidates(container).filter(
+    (node) => !isHidden(node, container),
+  )
 }
 
 export function focusFirst(
@@ -120,7 +130,9 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export async function waitForAnimations(element: Element | null | undefined): Promise<void> {
+export async function waitForAnimations(
+  element: Element | null | undefined,
+): Promise<void> {
   if (!element || typeof (element as any).getAnimations !== 'function') return
   const animations = (element as any).getAnimations() as Array<{
     finished?: Promise<unknown>
@@ -128,7 +140,9 @@ export async function waitForAnimations(element: Element | null | undefined): Pr
   }>
   if (!animations || animations.length === 0) return
 
-  const running = animations.filter((animation) => animation.playState !== 'finished')
+  const running = animations.filter(
+    (animation) => animation.playState !== 'finished',
+  )
   if (running.length === 0) return
 
   // Web Animations promises may reject if an animation is cancelled. A cancelled

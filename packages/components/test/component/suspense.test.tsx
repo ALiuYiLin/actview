@@ -86,7 +86,12 @@ describe('Suspense 增强', () => {
 describe('场景 15：错误边界 / Suspense / lazy / ref', () => {
   it('Suspense + lazy 异步组件：fallback → loaded', async () => {
     let resolveLoader!: (m: any) => void
-    const LazyComp = lazy(() => new Promise((res) => { resolveLoader = res }))
+    const LazyComp = lazy(
+      () =>
+        new Promise((res) => {
+          resolveLoader = res
+        }),
+    )
     function App() {
       return (
         <div>
@@ -103,7 +108,11 @@ describe('场景 15：错误边界 / Suspense / lazy / ref', () => {
     expect(collectText(host)).toContain('loading...')
 
     // loader 完成 → Suspense resolve → 渲染真实组件（defineComponent 约定 setup 返回 render 函数）
-    resolveLoader({ default: defineComponent(function Loaded() { return () => <i>loaded!</i> }) })
+    resolveLoader({
+      default: defineComponent(function Loaded() {
+        return () => <i>loaded!</i>
+      }),
+    })
     await nextTick()
     await nextTick()
     expect(collectText(host)).toContain('loaded!')

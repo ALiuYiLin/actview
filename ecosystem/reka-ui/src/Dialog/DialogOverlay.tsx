@@ -32,10 +32,7 @@ export function DialogOverlay(props: DialogOverlayProps) {
         presence.mounted.value),
   )
   const visible = computed(
-    () =>
-      !!props.forceMount ||
-      context.open.value ||
-      presence.leaving.value,
+    () => !!props.forceMount || context.open.value || presence.leaving.value,
   )
   const style = computed(() =>
     mergeStyle(

@@ -1,8 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-} from 'actview'
+import { computed, onBeforeUnmount, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { TooltipProviderContext } from './context'
 import type { TooltipProviderContextValue } from './context'
@@ -48,9 +44,7 @@ export function TooltipProvider(props: TooltipProviderProps) {
     disableHoverableContent: computed(
       () => props.disableHoverableContent === true,
     ),
-    disableClosingTrigger: computed(
-      () => props.disableClosingTrigger === true,
-    ),
+    disableClosingTrigger: computed(() => props.disableClosingTrigger === true),
     disabled: computed(() => props.disabled === true),
     ignoreNonKeyboardFocus: computed(
       () => props.ignoreNonKeyboardFocus === true,

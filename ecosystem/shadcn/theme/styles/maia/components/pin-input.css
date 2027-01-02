@@ -22,7 +22,9 @@
   font-weight: 600;
   text-align: center;
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-pin-input-slot:focus,
@@ -50,6 +52,6 @@
   font-size: 0.875rem;
   line-height: 1;
   -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  -moz-user-select: none;
+  user-select: none;
 }

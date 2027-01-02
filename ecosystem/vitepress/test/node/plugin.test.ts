@@ -11,7 +11,9 @@ describe('node/plugin', () => {
   const roots: string[] = []
 
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })))
+    await Promise.all(
+      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
+    )
   })
 
   async function setup(pageCompiler?: PageCompiler) {
@@ -25,16 +27,18 @@ describe('node/plugin', () => {
       {},
       {},
       undefined,
-      pageCompiler
+      pageCompiler,
     )
-    const plugin = plugins.find((plugin) => plugin.name === 'vitepress') as Plugin
+    const plugin = plugins.find(
+      (plugin) => plugin.name === 'vitepress',
+    ) as Plugin
     await (plugin.configResolved as any).call(
       {},
       {
         command: 'build',
         base: '/',
-        publicDir: path.join(root, 'public')
-      }
+        publicDir: path.join(root, 'public'),
+      },
     )
     return { root, file, siteConfig, plugin, plugins }
   }
@@ -47,7 +51,7 @@ describe('node/plugin', () => {
       mode?: 'build' | 'dev'
       watched?: string[]
       hot?: { send: (...args: any[]) => void }
-    } = {}
+    } = {},
   ) {
     return (plugin.transform as any).call(
       {
@@ -57,17 +61,17 @@ describe('node/plugin', () => {
         environment: {
           mode: options.mode ?? 'build',
           name: 'client',
-          hot: options.hot
-        }
+          hot: options.hot,
+        },
       },
       source,
-      id
+      id,
     )
   }
 
   test('uses the injected page compiler with HTML and page data', async () => {
     const compiler = vi.fn<PageCompiler>(async (page) => ({
-      code: `export const __html = ${JSON.stringify(page.html)};export const __pageData = ${JSON.stringify(page.pageData)};`
+      code: `export const __html = ${JSON.stringify(page.html)};export const __pageData = ${JSON.stringify(page.pageData)};`,
     }))
     const { plugin, file } = await setup(compiler)
 
@@ -80,7 +84,7 @@ describe('node/plugin', () => {
     const virtualId = extractVirtualPageId(result)
     expect(virtualId).toMatch(/^virtual:vitepress-page:.*\.tsx$/)
     expect(await loadVirtualPage(plugin, virtualId)).toBe(
-      (await compiler.mock.results[0].value).code
+      (await compiler.mock.results[0].value).code,
     )
   })
 
@@ -106,7 +110,7 @@ describe('node/plugin', () => {
     const firstSource = await loadVirtualPage(plugin, first)
 
     const second = extractVirtualPageId(
-      await transform(plugin, '# Second', file)
+      await transform(plugin, '# Second', file),
     )
     const secondSource = await loadVirtualPage(plugin, second)
 
@@ -132,12 +136,14 @@ describe('node/plugin', () => {
       {},
       {},
       undefined,
-      async () => ({ code: 'export default null' })
+      async () => ({ code: 'export default null' }),
     )
-    const plugin = plugins.find((plugin) => plugin.name === 'vitepress') as Plugin
+    const plugin = plugins.find(
+      (plugin) => plugin.name === 'vitepress',
+    ) as Plugin
     await (plugin.configResolved as any).call(
       {},
-      { command: 'build', base: '/', publicDir: path.join(root, 'public') }
+      { command: 'build', base: '/', publicDir: path.join(root, 'public') },
     )
     const watched: string[] = []
 
@@ -148,26 +154,26 @@ describe('node/plugin', () => {
 
   test('collects dead links and fails in renderStart', async () => {
     const { plugin, file } = await setup(async () => ({
-      code: 'export default null'
+      code: 'export default null',
     }))
     const watched: string[] = []
 
     await transform(plugin, '[Missing](./missing.md)', file, { watched })
 
     expect(() => (plugin.renderStart as any).call({})).toThrow(
-      /dead link\(s\) found/
+      /dead link\(s\) found/,
     )
   })
 
   test('sends page data to the client during dev', async () => {
     const { plugin, file } = await setup(async () => ({
-      code: 'export default null'
+      code: 'export default null',
     }))
     const send = vi.fn()
 
     await transform(plugin, '---\ntitle: Dev Title\n---\n# Heading', file, {
       mode: 'dev',
-      hot: { send }
+      hot: { send },
     })
 
     expect(send).toHaveBeenCalledWith({
@@ -175,32 +181,35 @@ describe('node/plugin', () => {
       event: 'vitepress:pageData',
       data: {
         path: '/index.md',
-        pageData: expect.objectContaining({ title: 'Dev Title' })
-      }
+        pageData: expect.objectContaining({ title: 'Dev Title' }),
+      },
     })
   })
 
   test('skips Vite prebundled dependency cache in the ActView transform', async () => {
     const { root, siteConfig, plugins } = await setup(async () => ({
-      code: 'export default null'
+      code: 'export default null',
     }))
     const actview = plugins.find(
-      (plugin) => plugin.name === 'actview-transform'
+      (plugin) => plugin.name === 'actview-transform',
     ) as Plugin
-    await (actview.configResolved as any).call({}, {
-      command: 'serve',
-      mode: 'development'
-    })
+    await (actview.configResolved as any).call(
+      {},
+      {
+        command: 'serve',
+        mode: 'development',
+      },
+    )
 
     const cacheFile = path.join(
       siteConfig.cacheDir,
       'deps',
-      'chunk-GCM36DVF.js'
+      'chunk-GCM36DVF.js',
     )
     const cached = await (actview.transform as any).call(
       {},
       'function Node(data) { this.data = data }',
-      cacheFile
+      cacheFile,
     )
     expect(cached).toBeNull()
 
@@ -210,7 +219,7 @@ describe('node/plugin', () => {
     const transformed = await (actview.transform as any).call(
       {},
       'function App() { return <div /> }',
-      sourceFile
+      sourceFile,
     )
     expect(transformed?.code).toContain('defineComponent')
   })

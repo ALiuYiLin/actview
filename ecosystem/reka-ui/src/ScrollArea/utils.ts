@@ -16,7 +16,10 @@ function linearScale(
   }
 }
 
-export function getThumbRatio(viewportSize: number, contentSize: number): number {
+export function getThumbRatio(
+  viewportSize: number,
+  contentSize: number,
+): number {
   const ratio = viewportSize / contentSize
   return Number.isFinite(ratio) ? ratio : 0
 }
@@ -89,7 +92,8 @@ export function toInt(value?: string | null): number {
 }
 
 function now(): number {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+  return typeof performance !== 'undefined' &&
+    typeof performance.now === 'function'
     ? performance.now()
     : Date.now()
 }
@@ -110,7 +114,8 @@ export function addUnlinkedScrollListener(
   const requestFrame =
     typeof window !== 'undefined' &&
     typeof window.requestAnimationFrame === 'function'
-      ? (callback: FrameRequestCallback) => window.requestAnimationFrame(callback)
+      ? (callback: FrameRequestCallback) =>
+          window.requestAnimationFrame(callback)
       : undefined
   const cancelFrame =
     typeof window !== 'undefined' &&
@@ -184,7 +189,9 @@ export function getComputedPadding(
   property: 'paddingLeft' | 'paddingRight' | 'paddingTop' | 'paddingBottom',
 ): number {
   try {
-    const view = element.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : undefined)
+    const view =
+      element.ownerDocument?.defaultView ??
+      (typeof window !== 'undefined' ? window : undefined)
     if (!view || typeof view.getComputedStyle !== 'function') return 0
     return toInt(view.getComputedStyle(element)[property])
   } catch {

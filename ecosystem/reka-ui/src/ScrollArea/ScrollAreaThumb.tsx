@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle, setRef } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -21,7 +16,8 @@ export interface ScrollAreaThumbProps extends PrimitiveProps {
 export function ScrollAreaThumb(props: ScrollAreaThumbProps) {
   const { as = 'div', asChild = false, style, children, ...rest } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaThumb')
-  const scrollbarContext = useScrollAreaScrollbarVisibleContext('ScrollAreaThumb')
+  const scrollbarContext =
+    useScrollAreaScrollbarVisibleContext('ScrollAreaThumb')
   const thumbElement = ref<HTMLElement | null>(null)
 
   const setThumbElement = (element: HTMLElement | null): void => {

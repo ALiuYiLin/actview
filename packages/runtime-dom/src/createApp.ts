@@ -4,10 +4,7 @@
 
 import { render, unmount } from './renderer'
 import { hydrate } from './hydrate'
-import {
-  DEFAULT_INHERIT_ATTRS,
-  handleError,
-} from '@actview/runtime-core'
+import { DEFAULT_INHERIT_ATTRS, handleError } from '@actview/runtime-core'
 import type {
   AppConfig,
   AppContext,
@@ -139,9 +136,7 @@ export function createApp(
         installedPlugins.add(plugin)
         plugin.install(app, ...options)
       } else {
-        console.warn(
-          '[actview] app.use: 插件必须是函数或带 install 方法的对象',
-        )
+        console.warn('[actview] app.use: 插件必须是函数或带 install 方法的对象')
       }
       return app
     },

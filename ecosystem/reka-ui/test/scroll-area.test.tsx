@@ -1,11 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { ref, renderToString } from 'actview'
 import {
@@ -52,10 +45,7 @@ class FakeResizeObserver {
       const entries = [...instance.targets].map(
         (target) => ({ target }) as ResizeObserverEntry,
       )
-      instance.callback(
-        entries,
-        instance as unknown as ResizeObserver,
-      )
+      instance.callback(entries, instance as unknown as ResizeObserver)
     }
   }
 
@@ -75,10 +65,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function setBox(
-  element: Element,
-  values: Record<string, number>,
-): void {
+function setBox(element: Element, values: Record<string, number>): void {
   for (const [key, value] of Object.entries(values)) {
     Object.defineProperty(element, key, {
       configurable: true,
@@ -201,9 +188,9 @@ describe('ScrollArea rendering', () => {
 
     expect(root.getAttribute('dir')).toBe('ltr')
     expect(root.style.position).toBe('relative')
-    expect(
-      root.style.getPropertyValue('--reka-scroll-area-corner-width'),
-    ).toBe('0px')
+    expect(root.style.getPropertyValue('--reka-scroll-area-corner-width')).toBe(
+      '0px',
+    )
     expect(
       root.style.getPropertyValue('--reka-scroll-area-corner-height'),
     ).toBe('0px')
@@ -224,8 +211,12 @@ describe('ScrollArea rendering', () => {
     expect(hbar.getAttribute('aria-label')).toBe('Horizontal scrollbar')
     expect(vbar.style.bottom).toBe('var(--reka-scroll-area-corner-height)')
     expect(hbar.style.right).toBe('var(--reka-scroll-area-corner-width)')
-    expect(vbar.style.getPropertyValue('--reka-scroll-area-thumb-height')).toBe('18px')
-    expect(hbar.style.getPropertyValue('--reka-scroll-area-thumb-width')).toBe('18px')
+    expect(vbar.style.getPropertyValue('--reka-scroll-area-thumb-height')).toBe(
+      '18px',
+    )
+    expect(hbar.style.getPropertyValue('--reka-scroll-area-thumb-width')).toBe(
+      '18px',
+    )
 
     // Without layout the thumb reports that there is nothing to scroll.
     expect(vthumb.getAttribute('data-state')).toBe('hidden')
@@ -275,8 +266,12 @@ describe('ScrollArea rendering', () => {
     expect(viewport.tagName).toBe('DIV')
     expect(viewport.getAttribute('tabindex')).toBe('-1')
     // The outer viewport stays a div; asChild merges into the content wrapper.
-    expect(getByTestId(host, 'content').classList.contains('custom-content')).toBe(true)
-    expect(host.querySelector('style')?.getAttribute('nonce')).toBe('test-nonce')
+    expect(
+      getByTestId(host, 'content').classList.contains('custom-content'),
+    ).toBe(true)
+    expect(host.querySelector('style')?.getAttribute('nonce')).toBe(
+      'test-nonce',
+    )
     const vthumb = getByTestId(host, 'vthumb')
     expect(vthumb.tagName).toBe('DIV')
     expect(vthumb.classList.contains('custom-thumb')).toBe(true)
@@ -329,8 +324,12 @@ describe('ScrollArea measurement and visibility modes', () => {
     setBox(hbar, { clientWidth: 100 })
     await remeasure()
 
-    expect(vbar.style.getPropertyValue('--reka-scroll-area-thumb-height')).toBe('18px')
-    expect(hbar.style.getPropertyValue('--reka-scroll-area-thumb-width')).toBe('18px')
+    expect(vbar.style.getPropertyValue('--reka-scroll-area-thumb-height')).toBe(
+      '18px',
+    )
+    expect(hbar.style.getPropertyValue('--reka-scroll-area-thumb-width')).toBe(
+      '18px',
+    )
     expect(vthumb.getAttribute('data-state')).toBe('visible')
     expect(hthumb.getAttribute('data-state')).toBe('visible')
     expect(vthumb.style.transform).toBe('translate3d(0, 0px, 0)')
@@ -349,7 +348,9 @@ describe('ScrollArea measurement and visibility modes', () => {
     // A non-overflowing axis hides only its thumb; `always` keeps the bar mounted.
     setBox(viewport, { scrollHeight: 100 })
     await remeasure()
-    expect(getByTestId(host, 'vthumb').getAttribute('data-state')).toBe('hidden')
+    expect(getByTestId(host, 'vthumb').getAttribute('data-state')).toBe(
+      'hidden',
+    )
     expect(getByTestId(host, 'vbar').getAttribute('data-state')).toBe('visible')
   })
 
@@ -517,7 +518,9 @@ describe('ScrollArea interaction', () => {
     ])
     await flush()
     expect(viewport.scrollTop).toBeCloseTo(900)
-    expect(document.body.style.getPropertyValue('-webkit-user-select')).toBe('none')
+    expect(document.body.style.getPropertyValue('-webkit-user-select')).toBe(
+      'none',
+    )
 
     await user.pointer([
       { keys: '[/MouseLeft]', target: vbar, coords: { x: 5, y: 91 } },
@@ -668,9 +671,9 @@ describe('ScrollArea interaction', () => {
     expect(corner.style.position).toBe('absolute')
     expect(corner.style.right).toBe('0px')
     expect(corner.style.bottom).toBe('0px')
-    expect(
-      root.style.getPropertyValue('--reka-scroll-area-corner-width'),
-    ).toBe('12px')
+    expect(root.style.getPropertyValue('--reka-scroll-area-corner-width')).toBe(
+      '12px',
+    )
     expect(
       root.style.getPropertyValue('--reka-scroll-area-corner-height'),
     ).toBe('14px')
@@ -680,9 +683,9 @@ describe('ScrollArea interaction', () => {
     setBox(hbar, { offsetHeight: 0 })
     await remeasure()
     expect(host.querySelector('[data-testid="corner"]')).toBeNull()
-    expect(
-      root.style.getPropertyValue('--reka-scroll-area-corner-width'),
-    ).toBe('0px')
+    expect(root.style.getPropertyValue('--reka-scroll-area-corner-width')).toBe(
+      '0px',
+    )
   })
 })
 
@@ -696,7 +699,10 @@ describe('ScrollArea reactivity and SSR', () => {
           <ScrollAreaViewport data-testid="viewport">
             content
           </ScrollAreaViewport>
-          <ScrollAreaScrollbar data-testid="bar" orientation={orientation.value}>
+          <ScrollAreaScrollbar
+            data-testid="bar"
+            orientation={orientation.value}
+          >
             <ScrollAreaThumb />
           </ScrollAreaScrollbar>
         </ScrollAreaRoot>
@@ -766,7 +772,11 @@ describe('ScrollArea reactivity and SSR', () => {
 
     const always = mountView(() => <ScrollAreaExample type="always" />)
     await flush()
-    expect(getByTestId(always.host, 'vbar').getAttribute('data-state')).toBe('visible')
-    expect(getByTestId(always.host, 'vthumb').getAttribute('data-state')).toBe('hidden')
+    expect(getByTestId(always.host, 'vbar').getAttribute('data-state')).toBe(
+      'visible',
+    )
+    expect(getByTestId(always.host, 'vthumb').getAttribute('data-state')).toBe(
+      'hidden',
+    )
   })
 })

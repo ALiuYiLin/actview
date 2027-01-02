@@ -1,10 +1,4 @@
-import {
-  cancel,
-  confirm,
-  isCancel,
-  select,
-  text,
-} from '@clack/prompts'
+import { cancel, confirm, isCancel, select, text } from '@clack/prompts'
 import type { Option as ClackOption } from '@clack/prompts'
 import type {
   ConfirmPromptOptions,
@@ -38,7 +32,9 @@ export class ClackPrompter implements Prompter {
   async select<T extends string>(options: SelectPromptOptions<T>): Promise<T> {
     const value = await select<T>({
       message: options.message,
-      options: options.options.map((option) => ({ ...option })) as ClackOption<T>[],
+      options: options.options.map((option) => ({
+        ...option,
+      })) as ClackOption<T>[],
       initialValue: options.initialValue,
     })
     return this.unwrap(value)

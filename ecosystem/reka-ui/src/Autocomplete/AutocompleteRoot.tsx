@@ -1,7 +1,4 @@
-import {
-  computed,
-  watch,
-} from 'actview'
+import { computed, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { ComboboxRoot } from '../Combobox/ComboboxRoot'
 import type { ComboboxRootScope } from '../Combobox/ComboboxRoot'

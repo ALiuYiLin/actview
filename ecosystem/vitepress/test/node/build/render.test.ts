@@ -10,7 +10,7 @@ describe('node/build/render', () => {
 
   afterEach(async () => {
     await Promise.all(
-      roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))
+      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
     )
   })
 
@@ -32,11 +32,17 @@ describe('node/build/render', () => {
         title: 'Rendered Page',
         description: 'Rendered description',
         headers: [],
-        frontmatter: {}
-      })}`
+        frontmatter: {},
+      })}`,
     )
     config.transformHead = async (ctx) => [
-      ['meta', { name: 'x-rendered', content: ctx.content.includes('SSR') ? 'yes' : 'no' }]
+      [
+        'meta',
+        {
+          name: 'x-rendered',
+          content: ctx.content.includes('SSR') ? 'yes' : 'no',
+        },
+      ],
     ]
     config.transformHtml = (html) =>
       html.replace('</body>', '<!-- transformed --></body>')
@@ -44,7 +50,7 @@ describe('node/build/render', () => {
     await renderPage(
       async () => ({
         content: '<main id="content">SSR content</main>',
-        teleports: { body: '<div id="teleported">portal</div>' }
+        teleports: { body: '<div id="teleported">portal</div>' },
       }),
       config,
       'index.md',
@@ -55,13 +61,15 @@ describe('node/build/render', () => {
       {},
       { html: '<script>window.__META__ = true</script>', inHead: false },
       [],
-      new Set()
+      new Set(),
     )
 
     const html = await readFile(path.join(config.outDir, 'index.html'), 'utf8')
     expect(html).toContain('<title>Rendered Page | VitePress</title>')
     expect(html).toContain('<div id="teleported">portal</div>')
-    expect(html).toContain('<div id="app"><main id="content">SSR content</main></div>')
+    expect(html).toContain(
+      '<div id="app"><main id="content">SSR content</main></div>',
+    )
     expect(html).toContain('window.__META__ = true')
     expect(html).toContain('name="x-rendered" content="yes"')
     expect(html).toContain('<!-- transformed -->')
@@ -76,7 +84,7 @@ describe('node/build/render', () => {
     await renderPage(
       async () => ({
         content: '<div id="should-not-render">404</div>',
-        vpSocialIcons: new Set(['github'])
+        vpSocialIcons: new Set(['github']),
       }),
       config,
       '404.md',
@@ -87,7 +95,7 @@ describe('node/build/render', () => {
       {},
       { html: '', inHead: false },
       [],
-      usedIcons
+      usedIcons,
     )
 
     const html = await readFile(path.join(config.outDir, '404.html'), 'utf8')

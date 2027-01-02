@@ -59,10 +59,18 @@ describe('HTML/SVG 属性补全（类型层）', () => {
     )
     expect(img).toBeTruthy()
     const iframe = (
-      <iframe src="x" srcDoc="<p>hi</p>" seamless scrolling="no" frameBorder={0} />
+      <iframe
+        src="x"
+        srcDoc="<p>hi</p>"
+        seamless
+        scrolling="no"
+        frameBorder={0}
+      />
     )
     expect(iframe).toBeTruthy()
-    const link = <link rel="preload" as="style" fetchPriority="high" sizes="1x1" />
+    const link = (
+      <link rel="preload" as="style" fetchPriority="high" sizes="1x1" />
+    )
     expect(link).toBeTruthy()
   })
 
@@ -75,7 +83,14 @@ describe('HTML/SVG 属性补全（类型层）', () => {
     expect(c).toBeTruthy()
     const t = <track default kind="captions" srcLang="en" />
     expect(t).toBeTruthy()
-    const src = <source srcSet="a.webp" type="image/webp" media="(min-width: 800px)" sizes="50vw" />
+    const src = (
+      <source
+        srcSet="a.webp"
+        type="image/webp"
+        media="(min-width: 800px)"
+        sizes="50vw"
+      />
+    )
     expect(src).toBeTruthy()
     const st = <style media="print" nonce="n1" />
     expect(st).toBeTruthy()

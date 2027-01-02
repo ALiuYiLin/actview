@@ -22,14 +22,14 @@ export const VOID_HTML_TAGS = new Set([
   'param',
   'source',
   'track',
-  'wbr'
+  'wbr',
 ])
 
 /** 跳过一个字符串/模板字符串:i 指向引号,返回其后位置 */
 export function skipQuoted(
   text: string,
   i: number,
-  limit = text.length
+  limit = text.length,
 ): number {
   const quote = text[i]
   i++
@@ -52,7 +52,7 @@ export function skipQuoted(
 export function skipBrace(
   text: string,
   i: number,
-  limit = text.length
+  limit = text.length,
 ): number {
   let depth = 0
   while (i < limit) {
@@ -105,7 +105,7 @@ function skipComment(text: string, i: number, limit: number): number {
 export function readTag(
   text: string,
   i: number,
-  limit = text.length
+  limit = text.length,
 ): { name: string; close: boolean; end: number; selfClosing: boolean } | null {
   if (text[i] !== '<') return null
   let j = i + 1
@@ -133,7 +133,7 @@ export function readTag(
         name,
         close,
         end: k + 1,
-        selfClosing: /\/\s*$/.test(text.slice(j, k))
+        selfClosing: /\/\s*$/.test(text.slice(j, k)),
       }
     }
     k++
@@ -148,7 +148,7 @@ export function readTag(
 export function scanElement(
   text: string,
   i: number,
-  limit = text.length
+  limit = text.length,
 ): { end: number; name: string; selfClosing: boolean } | null {
   const open = readTag(text, i, limit)
   if (!open || open.close) return null
@@ -216,7 +216,7 @@ export function scanElementSequence(
   text: string,
   i: number,
   limit = text.length,
-  exclude?: (name: string) => boolean
+  exclude?: (name: string) => boolean,
 ): { raw: string; end: number } | null {
   let pos = i
   let end = i
@@ -245,7 +245,7 @@ export function scanElementSequence(
 export function scanFragment(
   text: string,
   i: number,
-  limit = text.length
+  limit = text.length,
 ): number {
   if (text[i] !== '<' || text[i + 1] !== '>') return -1
   let depth = 1
@@ -293,7 +293,11 @@ export function scanFragment(
  * 引号/模板字符串/注释内的字面 `{`、`<` 不计 —— 这正是 `<>`、`<></>`、
  * `<>纯文字</>`、`a <> b`、`Array<>` 保持字面文本的判据。
  */
-export function hasDynamicPart(text: string, from: number, to: number): boolean {
+export function hasDynamicPart(
+  text: string,
+  from: number,
+  to: number,
+): boolean {
   let i = from
   while (i < to) {
     const c = text[i]

@@ -60,7 +60,9 @@ describe('disclosure and selection controls', () => {
     await flush()
 
     const root = host.querySelector('.sd-accordion')!
-    const trigger = host.querySelector<HTMLButtonElement>('.sd-accordion-trigger')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '.sd-accordion-trigger',
+    )!
     expect(root.getAttribute('data-slot')).toBe('accordion')
     expect(trigger.getAttribute('data-state')).toBe('closed')
     expect(host.querySelector('.sd-accordion-content')).toBeNull()
@@ -86,7 +88,9 @@ describe('disclosure and selection controls', () => {
       </Collapsible>
     ))
     await flush()
-    const trigger = host.querySelector<HTMLButtonElement>('.sd-collapsible-trigger')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '.sd-collapsible-trigger',
+    )!
     expect(trigger.classList.contains('custom-trigger')).toBe(true)
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
 
@@ -135,13 +139,19 @@ describe('disclosure and selection controls', () => {
     const sw = host.querySelector<HTMLButtonElement>('.sd-switch')!
     expect(sw.getAttribute('role')).toBe('switch')
     expect(sw.getAttribute('data-state')).toBe('unchecked')
-    expect(host.querySelector('.sd-switch-thumb')!.classList.contains('custom-thumb')).toBe(true)
+    expect(
+      host
+        .querySelector('.sd-switch-thumb')!
+        .classList.contains('custom-thumb'),
+    ).toBe(true)
 
     await user.click(sw)
     await flush()
     expect(enabled.value).toBe(true)
     expect(sw.getAttribute('data-state')).toBe('checked')
-    expect(host.querySelector('.sd-switch-thumb')!.getAttribute('data-state')).toBe('checked')
+    expect(
+      host.querySelector('.sd-switch-thumb')!.getAttribute('data-state'),
+    ).toBe('checked')
   })
 
   it('RadioGroup selects a single option', async () => {
@@ -157,8 +167,12 @@ describe('disclosure and selection controls', () => {
       </RadioGroup>
     ))
     await flush()
-    const radios = host.querySelectorAll<HTMLButtonElement>('.sd-radio-group-item')
-    expect(host.querySelector('.sd-radio-group')!.getAttribute('data-slot')).toBe('radio-group')
+    const radios = host.querySelectorAll<HTMLButtonElement>(
+      '.sd-radio-group-item',
+    )
+    expect(
+      host.querySelector('.sd-radio-group')!.getAttribute('data-slot'),
+    ).toBe('radio-group')
     expect(radios[0].getAttribute('aria-checked')).toBe('true')
     expect(radios[1].classList.contains('radio-b')).toBe(true)
     expect(host.querySelectorAll('.sd-radio-group-indicator')).toHaveLength(1)
@@ -183,9 +197,12 @@ describe('disclosure and selection controls', () => {
       </Tabs>
     ))
     await flush()
-    const triggers = host.querySelectorAll<HTMLButtonElement>('.sd-tabs-trigger')
+    const triggers =
+      host.querySelectorAll<HTMLButtonElement>('.sd-tabs-trigger')
     const panels = host.querySelectorAll<HTMLElement>('.sd-tabs-content')
-    expect(host.querySelector('.sd-tabs')!.getAttribute('data-slot')).toBe('tabs')
+    expect(host.querySelector('.sd-tabs')!.getAttribute('data-slot')).toBe(
+      'tabs',
+    )
     expect(triggers[0].getAttribute('aria-selected')).toBe('true')
     expect(panels[1].hidden).toBe(true)
 
@@ -228,7 +245,9 @@ describe('toggle, slider and pin input', () => {
     ))
     await flush()
     const group = host.querySelector('.sd-toggle-group')!
-    const items = host.querySelectorAll<HTMLButtonElement>('.sd-toggle-group-item')
+    const items = host.querySelectorAll<HTMLButtonElement>(
+      '.sd-toggle-group-item',
+    )
     expect(group.getAttribute('data-variant')).toBe('outline')
     expect(group.getAttribute('data-size')).toBe('sm')
     expect(items).toHaveLength(2)
@@ -252,8 +271,12 @@ describe('toggle, slider and pin input', () => {
     await flush()
     const slider = host.querySelector('.sd-slider')!
     expect(slider.getAttribute('data-slot')).toBe('slider')
-    expect(host.querySelector('.sd-slider-track')!.getAttribute('data-slot')).toBe('slider-track')
-    expect(host.querySelector('.sd-slider-range')!.getAttribute('data-slot')).toBe('slider-range')
+    expect(
+      host.querySelector('.sd-slider-track')!.getAttribute('data-slot'),
+    ).toBe('slider-track')
+    expect(
+      host.querySelector('.sd-slider-range')!.getAttribute('data-slot'),
+    ).toBe('slider-range')
     const thumb = host.querySelector<HTMLElement>('[role="slider"]')!
     expect(thumb.classList.contains('sd-slider-thumb')).toBe(true)
     expect(thumb.getAttribute('aria-valuenow')).toBe('40')
@@ -280,11 +303,13 @@ describe('toggle, slider and pin input', () => {
     await flush()
     const root = host.querySelector('.sd-pin-input')!
     expect(root.getAttribute('data-slot')).toBe('pin-input')
-    expect(host.querySelector('.sd-pin-input-group')!.getAttribute('data-slot')).toBe(
-      'pin-input-group',
-    )
+    expect(
+      host.querySelector('.sd-pin-input-group')!.getAttribute('data-slot'),
+    ).toBe('pin-input-group')
     expect(host.querySelector('.sd-pin-input-separator')!.textContent).toBe('–')
-    const inputs = Array.from(host.querySelectorAll<HTMLInputElement>('.sd-pin-input-slot'))
+    const inputs = Array.from(
+      host.querySelectorAll<HTMLInputElement>('.sd-pin-input-slot'),
+    )
     expect(inputs).toHaveLength(4)
 
     await user.click(inputs[0])

@@ -10,7 +10,10 @@ export class CliError extends Error {
   readonly hint?: string
 
   constructor(message: string, options: CliErrorOptions = {}) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause })
+    super(
+      message,
+      options.cause === undefined ? undefined : { cause: options.cause },
+    )
     this.name = 'CliError'
     this.code = options.code ?? 'CLI_ERROR'
     this.hint = options.hint

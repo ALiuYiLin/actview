@@ -9,7 +9,9 @@ import { nodeResolve } from '@rollup/plugin-node-resolve'
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
-const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
+const pkg = JSON.parse(
+  fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'),
+)
 const dist = path.join(pkgRoot, 'dist')
 const srcRoot = path.join(pkgRoot, 'src')
 const esmOut = path.join(dist, 'esm')
@@ -31,7 +33,10 @@ function collectSourceFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) collectSourceFiles(full, out)
-    else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.test-d.ts')) {
+    else if (
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !entry.name.endsWith('.test-d.ts')
+    ) {
       out.push(full)
     }
   }

@@ -8,12 +8,7 @@ export interface SheetContentProps extends DialogContentProps {
 }
 
 export function SheetContent(props: SheetContentProps) {
-  const {
-    class: className,
-    side = 'right',
-    children,
-    ...rest
-  } = props
+  const { class: className, side = 'right', children, ...rest } = props
   return (
     <DialogContent
       {...rest}

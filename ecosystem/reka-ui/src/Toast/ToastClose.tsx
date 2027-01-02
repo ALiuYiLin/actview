@@ -6,13 +6,7 @@ import { useToastRootContext } from './context'
 export interface ToastCloseProps extends PrimitiveProps {}
 
 export function ToastClose(props: ToastCloseProps) {
-  const {
-    as = 'button',
-    asChild = false,
-    onClick,
-    children,
-    ...rest
-  } = props
+  const { as = 'button', asChild = false, onClick, children, ...rest } = props
   const rootContext = useToastRootContext('ToastClose', true)!
 
   return (

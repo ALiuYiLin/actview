@@ -24,24 +24,35 @@ function DialogExample() {
   const open = ref(false)
   return (
     <div>
-      <Button data-testid="open" onClick={() => { open.value = true }}>
+      <Button
+        data-testid="open"
+        onClick={() => {
+          open.value = true
+        }}
+      >
         打开
       </Button>
       <Dialog
         open={open.value}
-        onOpenChange={(next: boolean) => { open.value = next }}
+        onOpenChange={(next: boolean) => {
+          open.value = next
+        }}
       >
         <DialogPortal>
           <DialogOverlay data-testid="overlay" />
           <DialogContent data-testid="content" class="custom-dialog">
             <DialogHeader data-testid="header">
               <DialogTitle>发布新版本</DialogTitle>
-              <DialogDescription>发布后所有成员都能看到更新。</DialogDescription>
+              <DialogDescription>
+                发布后所有成员都能看到更新。
+              </DialogDescription>
             </DialogHeader>
             <DialogFooter data-testid="footer">
               <Button
                 data-testid="close"
-                onClick={() => { open.value = false }}
+                onClick={() => {
+                  open.value = false
+                }}
               >
                 完成
               </Button>
@@ -64,7 +75,9 @@ describe('Dialog', () => {
     mountView(() => <DialogExample />)
     await openDialog(user)
 
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const title = content.querySelector('h2')!
     const description = content.querySelector('p')!
 
@@ -75,7 +88,9 @@ describe('Dialog', () => {
     expect(content.classList.contains('custom-dialog')).toBe(true)
     expect(content.getAttribute('aria-labelledby')).toBe(title.id)
     expect(content.getAttribute('aria-describedby')).toBe(description.id)
-    expect(document.querySelector('[data-slot="dialog-overlay"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-slot="dialog-overlay"]'),
+    ).not.toBeNull()
     expect(document.querySelector('[data-slot="dialog-header"]')).not.toBeNull()
     expect(document.querySelector('[data-slot="dialog-footer"]')).not.toBeNull()
   })
@@ -86,7 +101,9 @@ describe('Dialog', () => {
     const trigger = host.querySelector<HTMLElement>('[data-testid="open"]')!
     await openDialog(user)
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="close"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="close"]')!,
+    )
     await flush()
     await flush()
 
@@ -131,13 +148,17 @@ describe('Dialog', () => {
     }
 
     const { host } = mountView(() => <TriggerExample />)
-    const trigger = host.querySelector<HTMLElement>('[data-testid="dialog-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="dialog-trigger"]',
+    )!
     expect(trigger.classList.contains('sd-dialog-trigger')).toBe(true)
     expect(trigger.getAttribute('data-slot')).toBe('dialog-trigger')
 
     await user.click(trigger)
     await flush()
-    const close = document.querySelector<HTMLElement>('[data-testid="dialog-close"]')!
+    const close = document.querySelector<HTMLElement>(
+      '[data-testid="dialog-close"]',
+    )!
     expect(close.classList.contains('sd-dialog-close')).toBe(true)
     expect(close.getAttribute('data-slot')).toBe('dialog-close')
 

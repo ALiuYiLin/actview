@@ -6,10 +6,7 @@
 
 import { createContext, getCurrentInstance } from 'actview'
 import type { Context, Ref } from 'actview'
-import type {
-  RouteLocationNormalizedLoaded,
-  Router,
-} from './types'
+import type { RouteLocationNormalizedLoaded, Router } from './types'
 
 /** 当前应用 / 组件树中的 router */
 export const routerContext = createContext<Router | null>(null)
@@ -18,9 +15,8 @@ export const routerContext = createContext<Router | null>(null)
  * 当前路由 ref。RouterView 用 computed 覆盖它，
  * 使显式 `route` prop 也能传递给嵌套 RouterView。
  */
-export const routeContext = createContext<
-  Ref<RouteLocationNormalizedLoaded> | null
->(null)
+export const routeContext =
+  createContext<Ref<RouteLocationNormalizedLoaded> | null>(null)
 
 /** RouterView 嵌套深度，父 RouterView 提供 depth + 1 */
 export const viewDepthContext = createContext<number | Ref<number>>(0)

@@ -140,7 +140,11 @@ function flushJobs() {
       flushPostFlushCbs(seen)
     } finally {
       // 执行中重新入队的任务 → 下一轮微任务继续（避免深栈递归）
-      if (jobQueue.length || preFlushQueue.length || pendingPostFlushCbs.length) {
+      if (
+        jobQueue.length ||
+        preFlushQueue.length ||
+        pendingPostFlushCbs.length
+      ) {
         queueFlush()
       }
     }

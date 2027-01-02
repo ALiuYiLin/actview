@@ -30,7 +30,10 @@ export interface BuiltinHandler {
     cursor: any,
     parent: InternalComponentInstance | null,
   ): any
-  serialize?(vnode: InternalVNode, serialize: (node: InternalVNode) => string): string
+  serialize?(
+    vnode: InternalVNode,
+    serialize: (node: InternalVNode) => string,
+  ): string
   serializeAsync?(
     vnode: InternalVNode,
     serialize: (node: InternalVNode) => Promise<string>,

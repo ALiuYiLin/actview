@@ -79,7 +79,11 @@ describe('inheritAttrs：默认开启', () => {
       return <div className="root">{props.children}</div>
     }
     function App() {
-      return <Child className="parent" class="extra">x</Child>
+      return (
+        <Child className="parent" class="extra">
+          x
+        </Child>
+      )
     }
 
     const host = makeHost()
@@ -114,13 +118,7 @@ describe('inheritAttrs：默认开启', () => {
       return <Leaf data-v-middle="" />
     }
     function App() {
-      return (
-        <Middle
-          class="from-app"
-          style={{ marginTop: 6 }}
-          data-v-app=""
-        />
-      )
+      return <Middle class="from-app" style={{ marginTop: 6 }} data-v-app="" />
     }
 
     const host = makeHost()

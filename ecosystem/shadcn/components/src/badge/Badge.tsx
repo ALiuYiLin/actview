@@ -2,12 +2,7 @@ import type { HTMLAttributes } from '@actview/jsx'
 import { Primitive } from '@actview/reka-ui'
 
 export type BadgeVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'ghost'
-  | 'link'
+  'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link'
 
 export interface BadgeProps extends HTMLAttributes {
   variant?: BadgeVariant

@@ -8,9 +8,7 @@ export interface SelectItemIndicatorProps extends PrimitiveProps {
   forceMount?: boolean
 }
 
-export function SelectItemIndicator(
-  props: SelectItemIndicatorProps,
-) {
+export function SelectItemIndicator(props: SelectItemIndicatorProps) {
   const {
     as = 'span',
     asChild = false,
@@ -24,9 +22,7 @@ export function SelectItemIndicator(
     () => forceMount === true || item.isSelected.value,
     elementRef,
   )
-  const shouldRender = computed(
-    () => forceMount || presence.mounted.value,
-  )
+  const shouldRender = computed(() => forceMount || presence.mounted.value)
 
   return (
     <>

@@ -9,10 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@actview/reka-ui/dialog'
-import {
-  CheckboxIndicator,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxIndicator, CheckboxRoot } from '@actview/reka-ui/checkbox'
 import {
   TabsContent,
   TabsList,
@@ -43,7 +40,9 @@ describe('scoped style integration', () => {
       </DialogRoot>
     ))
     await flush()
-    const trigger = document.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!
+    const trigger = document.querySelector<HTMLElement>(
+      '[aria-haspopup="dialog"]',
+    )!
     expect(trigger.hasAttribute('data-v-trigger')).toBe(true)
     expect(trigger.hasAttribute('scopedId')).toBe(false)
 
@@ -53,7 +52,9 @@ describe('scoped style integration', () => {
     expect(content.hasAttribute('data-v-content')).toBe(true)
     expect(content.hasAttribute('scopedId')).toBe(false)
     expect(content.querySelector('h2')?.hasAttribute('data-v-title')).toBe(true)
-    expect(content.querySelector('p')?.hasAttribute('data-v-description')).toBe(true)
+    expect(content.querySelector('p')?.hasAttribute('data-v-description')).toBe(
+      true,
+    )
     expect(document.querySelector('[data-v-overlay]')).not.toBeNull()
   })
 
@@ -77,11 +78,31 @@ describe('scoped style integration', () => {
       </div>
     ))
     await flush()
-    expect(document.querySelector('[role="tablist"]')?.hasAttribute('data-v-tabs-list')).toBe(true)
-    expect(document.querySelector('[role="tab"]')?.hasAttribute('data-v-tabs-trigger')).toBe(true)
-    expect(document.querySelector('[role="tabpanel"]')?.hasAttribute('data-v-tabs-content')).toBe(true)
-    expect(document.querySelector('[role="tabpanel"]')?.parentElement?.hasAttribute('data-v-tabs-root')).toBe(true)
-    expect(document.querySelector('[role="checkbox"]')?.hasAttribute('data-v-checkbox')).toBe(true)
+    expect(
+      document
+        .querySelector('[role="tablist"]')
+        ?.hasAttribute('data-v-tabs-list'),
+    ).toBe(true)
+    expect(
+      document
+        .querySelector('[role="tab"]')
+        ?.hasAttribute('data-v-tabs-trigger'),
+    ).toBe(true)
+    expect(
+      document
+        .querySelector('[role="tabpanel"]')
+        ?.hasAttribute('data-v-tabs-content'),
+    ).toBe(true)
+    expect(
+      document
+        .querySelector('[role="tabpanel"]')
+        ?.parentElement?.hasAttribute('data-v-tabs-root'),
+    ).toBe(true)
+    expect(
+      document
+        .querySelector('[role="checkbox"]')
+        ?.hasAttribute('data-v-checkbox'),
+    ).toBe(true)
     expect(document.querySelector('[data-v-indicator]')).toBeNull()
 
     await user.click(document.querySelector<HTMLElement>('[role="checkbox"]')!)
@@ -103,7 +124,9 @@ describe('scoped style integration', () => {
         </DialogPortal>
       </DialogRoot>
     ))
-    const trigger = document.querySelector<HTMLElement>('[data-testid="native-trigger"]')!
+    const trigger = document.querySelector<HTMLElement>(
+      '[data-testid="native-trigger"]',
+    )!
     expect(trigger.hasAttribute('data-v-merge')).toBe(true)
     expect(trigger.hasAttribute('scopedId')).toBe(false)
   })

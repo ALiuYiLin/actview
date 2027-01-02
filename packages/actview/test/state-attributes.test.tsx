@@ -16,16 +16,15 @@ function CompositeItem(props: any) {
   // 函数收单个状态值：属性名去掉 data- 前缀 = state 键，对齐 Base UI
   // getStateAttributesProps；布尔输出 "true"（PD-01/19 规范化），undefined 不输出
   const deriveMerged = (): Record<string, any> => {
-    const { tag, render, state, stateAttributesMapping, ...elementProps } = props
+    const { tag, render, state, stateAttributesMapping, ...elementProps } =
+      props
 
     const stateAttributes: Record<string, any> = {}
     if (stateAttributesMapping) {
       for (const key of Object.keys(stateAttributesMapping)) {
         const raw = stateAttributesMapping[key]
         const v =
-          typeof raw === 'function'
-            ? raw(state[key.replace('data-', '')])
-            : raw
+          typeof raw === 'function' ? raw(state[key.replace('data-', '')]) : raw
         if (v != null) stateAttributes[key] = v
       }
     }
@@ -52,12 +51,14 @@ function CompositeItem(props: any) {
 
   return (
     <>
-      {typeof props.render === 'function'
-        ? renderAsFunction()
-        : props.render
-          ? renderAsElement()
-          : // 分支三（默认）：原样元素标签；派生内联在此处，保持每渲染新鲜求值
-            <component is={props.tag ?? 'div'} {...deriveMerged()} />}
+      {typeof props.render === 'function' ? (
+        renderAsFunction()
+      ) : props.render ? (
+        renderAsElement()
+      ) : (
+        // 分支三（默认）：原样元素标签；派生内联在此处，保持每渲染新鲜求值
+        <component is={props.tag ?? 'div'} {...deriveMerged()} />
+      )}
     </>
   )
 }
@@ -80,7 +81,8 @@ describe('stateAttributesMapping 求值合并', () => {
           class="ci"
           state={state}
           stateAttributesMapping={{
-            'data-highlighted': (highlighted: boolean) => highlighted || undefined,
+            'data-highlighted': (highlighted: boolean) =>
+              highlighted || undefined,
             'data-selected': (selected: boolean) => selected || undefined,
             'data-static': 'fixed',
           }}
@@ -103,15 +105,20 @@ describe('stateAttributesMapping 求值合并', () => {
           class="ci2"
           state={state}
           stateAttributesMapping={{
-            'data-highlighted': (highlighted: boolean) => highlighted || undefined,
+            'data-highlighted': (highlighted: boolean) =>
+              highlighted || undefined,
           }}
         />
       )
     }
     const host = mount(App)
-    expect(host.querySelector('.ci2')!.getAttribute('data-highlighted')).toBeNull()
+    expect(
+      host.querySelector('.ci2')!.getAttribute('data-highlighted'),
+    ).toBeNull()
     state.highlighted = true
     await new Promise((r) => setTimeout(r, 0))
-    expect(host.querySelector('.ci2')!.getAttribute('data-highlighted')).toBe('true')
+    expect(host.querySelector('.ci2')!.getAttribute('data-highlighted')).toBe(
+      'true',
+    )
   })
 })

@@ -43,12 +43,12 @@ export const arrayInstrumentations: Record<string | symbol, Function> = <any>{
   __proto__: null,
 
   [Symbol.iterator]() {
-    return iterator(this, Symbol.iterator, item => toWrapped(this, item))
+    return iterator(this, Symbol.iterator, (item) => toWrapped(this, item))
   },
 
   concat(...args: unknown[]) {
     return reactiveReadArray(this).concat(
-      ...args.map(x => (isArray(x) ? reactiveReadArray(x) : x)),
+      ...args.map((x) => (isArray(x) ? reactiveReadArray(x) : x)),
     )
   },
 
@@ -75,7 +75,7 @@ export const arrayInstrumentations: Record<string | symbol, Function> = <any>{
       'filter',
       fn,
       thisArg,
-      v => v.map((item: unknown) => toWrapped(this, item)),
+      (v) => v.map((item: unknown) => toWrapped(this, item)),
       arguments,
     )
   },
@@ -89,7 +89,7 @@ export const arrayInstrumentations: Record<string | symbol, Function> = <any>{
       'find',
       fn,
       thisArg,
-      item => toWrapped(this, item),
+      (item) => toWrapped(this, item),
       arguments,
     )
   },
@@ -110,7 +110,7 @@ export const arrayInstrumentations: Record<string | symbol, Function> = <any>{
       'findLast',
       fn,
       thisArg,
-      item => toWrapped(this, item),
+      (item) => toWrapped(this, item),
       arguments,
     )
   },
@@ -222,7 +222,7 @@ export const arrayInstrumentations: Record<string | symbol, Function> = <any>{
   },
 
   values() {
-    return iterator(this, 'values', item => toWrapped(this, item))
+    return iterator(this, 'values', (item) => toWrapped(this, item))
   },
 }
 

@@ -22,7 +22,7 @@ interface IndexObject {
 }
 
 export async function localSearchPlugin(
-  siteConfig: SiteConfig<DefaultTheme.Config>
+  siteConfig: SiteConfig<DefaultTheme.Config>,
 ): Promise<Plugin> {
   if (siteConfig.site.themeConfig?.search?.provider !== 'local') {
     return {
@@ -36,7 +36,7 @@ export async function localSearchPlugin(
         if (id.startsWith(LOCAL_SEARCH_INDEX_REQUEST_PATH)) {
           return `export default '{}'`
         }
-      }
+      },
     }
   }
 
@@ -44,7 +44,7 @@ export async function localSearchPlugin(
     siteConfig.srcDir,
     siteConfig.markdown,
     siteConfig.site.base,
-    siteConfig.logger
+    siteConfig.logger,
   )
 
   const options = siteConfig.site.themeConfig.search.options || {}
@@ -72,7 +72,7 @@ export async function localSearchPlugin(
       index = new MiniSearch<IndexObject>({
         fields: ['title', 'titles', 'text'],
         storeFields: ['title', 'titles'],
-        ...options.miniSearch?.options
+        ...options.miniSearch?.options,
       })
       indexByLocales.set(locale, index)
     }
@@ -87,7 +87,7 @@ export async function localSearchPlugin(
     server.moduleGraph.onFileChange(LOCAL_SEARCH_INDEX_REQUEST_PATH)
     // HMR
     const mod = server.moduleGraph.getModuleById(
-      LOCAL_SEARCH_INDEX_REQUEST_PATH
+      LOCAL_SEARCH_INDEX_REQUEST_PATH,
     )
     if (!mod) return
     server.ws.send({
@@ -97,9 +97,9 @@ export async function localSearchPlugin(
           acceptedPath: mod.url,
           path: mod.url,
           timestamp: Date.now(),
-          type: 'js-update'
-        }
-      ]
+          type: 'js-update',
+        },
+      ],
     })
   }
 
@@ -134,7 +134,7 @@ export async function localSearchPlugin(
         id,
         text,
         title: titles.at(-1)!,
-        titles: titles.slice(0, -1)
+        titles: titles.slice(0, -1),
       })
     }
   }
@@ -154,9 +154,9 @@ export async function localSearchPlugin(
       optimizeDeps: {
         include: [
           'vitepress > mark.js/src/vanilla.js',
-          'vitepress > minisearch'
-        ]
-      }
+          'vitepress > minisearch',
+        ],
+      },
     }),
 
     configureServer(_server) {
@@ -180,8 +180,8 @@ export async function localSearchPlugin(
         for (const [locale] of indexByLocales) {
           records.push(
             `${JSON.stringify(
-              locale
-            )}: () => import('${LOCAL_SEARCH_INDEX_ID}${locale}')`
+              locale,
+            )}: () => import('${LOCAL_SEARCH_INDEX_ID}${locale}')`,
           )
         }
         return `export default {${records.join(',')}}`
@@ -190,9 +190,9 @@ export async function localSearchPlugin(
         return `export default ${JSON.stringify(
           JSON.stringify(
             indexByLocales.get(
-              id.replace(LOCAL_SEARCH_INDEX_REQUEST_PATH, '')
-            ) ?? {}
-          )
+              id.replace(LOCAL_SEARCH_INDEX_REQUEST_PATH, ''),
+            ) ?? {},
+          ),
         )}`
       }
     },
@@ -205,7 +205,7 @@ export async function localSearchPlugin(
         debug('🔍️ Updated', file)
         onIndexUpdated()
       }
-    }
+    },
   }
 }
 

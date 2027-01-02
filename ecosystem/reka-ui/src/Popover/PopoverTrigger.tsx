@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { usePopperAnchor } from '../internal/popper'
 import { Primitive } from '../internal/primitive'
@@ -26,9 +21,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
   } = props
   const context = usePopoverContext('PopoverTrigger')
   const elementRef = ref<HTMLElement | null>(null)
-  const resolvedId = computed(
-    () => props.id ?? context.generatedTriggerId,
-  )
+  const resolvedId = computed(() => props.id ?? context.generatedTriggerId)
   watch(
     resolvedId,
     (id) => {
@@ -47,11 +40,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
     context.triggerId.value = context.generatedTriggerId
     context.triggerElement.value = null
   })
-  usePopperAnchor(
-    elementRef,
-    undefined,
-    () => !context.hasCustomAnchor.value,
-  )
+  usePopperAnchor(elementRef, undefined, () => !context.hasCustomAnchor.value)
 
   const handleClick = (event: MouseEvent): void => {
     if (event.defaultPrevented || props.disabled === true) return

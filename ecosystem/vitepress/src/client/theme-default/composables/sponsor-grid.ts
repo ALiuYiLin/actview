@@ -33,23 +33,23 @@ const GridSettings: GridSetting = {
     [768, 5],
     [640, 4],
     [480, 3],
-    [0, 2]
+    [0, 2],
   ],
   medium: [
     [960, 5],
     [832, 4],
     [640, 3],
-    [480, 2]
+    [480, 2],
   ],
   big: [
     [832, 3],
-    [640, 2]
-  ]
+    [640, 2],
+  ],
 }
 
 export function useSponsorsGrid({
   el,
-  size = 'medium'
+  size = 'medium',
 }: UseSponsorsGridOptions) {
   const onResize = throttleAndDebounce(manage, 100)
 
@@ -102,7 +102,7 @@ function manageSlots(
   el: HTMLElement,
   grid: number,
   tsize: number,
-  asize: number
+  asize: number,
 ) {
   const diff = tsize - asize
   const rem = asize % grid

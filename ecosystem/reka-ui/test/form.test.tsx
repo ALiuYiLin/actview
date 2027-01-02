@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { ref } from 'actview'
 import { renderToString } from 'actview'
-import { FieldControl, FieldError, FieldLabel, FieldRoot } from '@actview/reka-ui/field'
+import {
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  FieldRoot,
+} from '@actview/reka-ui/field'
 import { FormRoot } from '@actview/reka-ui/form'
 import { cleanupMounted, flush, mountView } from './render'
 
@@ -199,9 +204,7 @@ describe('FormRoot', () => {
       </FormRoot>
     ))
     await flush()
-    const items = Array.from(
-      host.querySelectorAll('[data-testid="error"] li'),
-    )
+    const items = Array.from(host.querySelectorAll('[data-testid="error"] li'))
     expect(items.map((item) => item.textContent)).toEqual([
       'Taken',
       'Invalid domain',

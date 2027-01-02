@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('Dialog in a real browser', () => {
-  test('traps Tab focus, closes on Escape and returns focus to the trigger', async ({ page }) => {
+  test('traps Tab focus, closes on Escape and returns focus to the trigger', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog')
     const trigger = page.getByTestId('trigger')
     await trigger.click()
@@ -25,7 +27,9 @@ test.describe('Dialog in a real browser', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('blocks pointer interactions outside and restores the page', async ({ page }) => {
+  test('blocks pointer interactions outside and restores the page', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog')
     const trigger = page.getByTestId('trigger')
     await trigger.click()
@@ -49,7 +53,9 @@ test.describe('Dialog in a real browser', () => {
       .toBe('')
   })
 
-  test('keeps scroll lock until a CSS exit animation finishes', async ({ page }) => {
+  test('keeps scroll lock until a CSS exit animation finishes', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog-animated')
     const trigger = page.getByTestId('trigger')
     await trigger.click()
@@ -58,7 +64,9 @@ test.describe('Dialog in a real browser', () => {
 
     await page.getByTestId('close').click()
     expect(
-      await page.evaluate(() => !!document.querySelector('[data-testid="content"]')),
+      await page.evaluate(
+        () => !!document.querySelector('[data-testid="content"]'),
+      ),
     ).toBe(true)
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
@@ -71,7 +79,9 @@ test.describe('Dialog in a real browser', () => {
       .toBe('')
   })
 
-  test('can reopen while the exit animation is still running', async ({ page }) => {
+  test('can reopen while the exit animation is still running', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog-animated')
     const trigger = page.getByTestId('trigger')
     await trigger.click()
@@ -81,14 +91,20 @@ test.describe('Dialog in a real browser', () => {
     await page.getByTestId('close').click()
     await page.waitForTimeout(40)
     await page.evaluate(() => {
-      ;(document.querySelector('[data-testid="trigger"]') as HTMLElement).click()
+      ;(
+        document.querySelector('[data-testid="trigger"]') as HTMLElement
+      ).click()
     })
 
     await page.waitForTimeout(400)
     await expect(content).toBeAttached()
     await expect(content).toHaveAttribute('data-state', 'open')
-    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden')
-    await expect.poll(() => page.evaluate(() => document.body.style.pointerEvents)).toBe('none')
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .toBe('hidden')
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.pointerEvents))
+      .toBe('none')
   })
 })
 
@@ -128,7 +144,9 @@ test.describe('Tabs and Checkbox keyboard behavior in a real browser', () => {
 })
 
 test.describe('Batch 1 controls in a real browser', () => {
-  test('toggles Toggle and Switch once per Enter or Space press', async ({ page }) => {
+  test('toggles Toggle and Switch once per Enter or Space press', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=toggle-switch')
     const toggle = page.getByRole('button', { name: 'Bold' })
     await toggle.focus()
@@ -150,11 +168,15 @@ test.describe('Batch 1 controls in a real browser', () => {
     await expect(page.getByTestId('switch-thumb')).toHaveText('ON')
   })
 
-  test('loads AvatarImage in a real browser and keeps fallback for a broken image', async ({ page }) => {
+  test('loads AvatarImage in a real browser and keeps fallback for a broken image', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=avatar')
     const image = page.getByTestId('avatar-image')
     await expect(image).toBeVisible()
-    await expect(page.getByTestId('avatar-ok').getByTestId('avatar-fallback')).toHaveCount(0)
+    await expect(
+      page.getByTestId('avatar-ok').getByTestId('avatar-fallback'),
+    ).toHaveCount(0)
 
     const broken = page.getByTestId('broken-image')
     await expect(broken).toBeHidden()
@@ -163,7 +185,9 @@ test.describe('Batch 1 controls in a real browser', () => {
 })
 
 test.describe('Batch 2 groups and disclosures in a real browser', () => {
-  test('toggles Collapsible and moves through Accordion triggers with real keys', async ({ page }) => {
+  test('toggles Collapsible and moves through Accordion triggers with real keys', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=collapsible-accordion')
     const trigger = page.getByTestId('collapsible-trigger')
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -190,7 +214,9 @@ test.describe('Batch 2 groups and disclosures in a real browser', () => {
     await expect(page.getByTestId('accordion-ship-content')).toHaveCount(0)
   })
 
-  test('coordinates Toolbar and ToggleGroup roving focus and RadioGroup selection', async ({ page }) => {
+  test('coordinates Toolbar and ToggleGroup roving focus and RadioGroup selection', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=radio-toggle-toolbar')
     const toolbarButton = page.getByTestId('toolbar-button')
     const left = page.getByTestId('toolbar-left')
@@ -226,7 +252,9 @@ test.describe('Batch 2 groups and disclosures in a real browser', () => {
     await expect(a).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('toggles a parent CheckboxGroup while keeping disabled checked values', async ({ page }) => {
+  test('toggles a parent CheckboxGroup while keeping disabled checked values', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=checkbox-group')
     const parent = page.getByTestId('group-parent')
     const a = page.getByTestId('group-a')
@@ -260,65 +288,69 @@ test.describe('Batch 2 groups and disclosures in a real browser', () => {
     await expect(b).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('measures TabsIndicator and updates it after the active tab changes', async ({ page }) => {
+  test('measures TabsIndicator and updates it after the active tab changes', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=tabs-indicator')
     const indicator = page.getByTestId('tabs-indicator')
     await expect(indicator).toBeAttached()
 
-    const read = () => page.evaluate(() => {
-      const node = document.querySelector<HTMLElement>(
-        '[data-testid="tabs-indicator"]',
-      )
-      const active = document.querySelector<HTMLElement>(
-        '[role="tab"][data-state="active"]',
-      )
-      if (!node || !active) return null
-      const style = getComputedStyle(node)
-      return {
-        size: style.getPropertyValue('--reka-tabs-indicator-size').trim(),
-        thickness: style
-          .getPropertyValue('--reka-tabs-indicator-thickness')
-          .trim(),
-        position: style
-          .getPropertyValue('--reka-tabs-indicator-position')
-          .trim(),
-        activeWidth: `${active.offsetWidth}px`,
-        activeHeight: `${active.offsetHeight}px`,
-        activeLeft: `${active.offsetLeft}px`,
-        boxWidth: node.getBoundingClientRect().width,
-        activeBoxWidth: active.getBoundingClientRect().width,
-        activeLabel: active.textContent,
-      }
-    })
+    const read = () =>
+      page.evaluate(() => {
+        const node = document.querySelector<HTMLElement>(
+          '[data-testid="tabs-indicator"]',
+        )
+        const active = document.querySelector<HTMLElement>(
+          '[role="tab"][data-state="active"]',
+        )
+        if (!node || !active) return null
+        const style = getComputedStyle(node)
+        return {
+          size: style.getPropertyValue('--reka-tabs-indicator-size').trim(),
+          thickness: style
+            .getPropertyValue('--reka-tabs-indicator-thickness')
+            .trim(),
+          position: style
+            .getPropertyValue('--reka-tabs-indicator-position')
+            .trim(),
+          activeWidth: `${active.offsetWidth}px`,
+          activeHeight: `${active.offsetHeight}px`,
+          activeLeft: `${active.offsetLeft}px`,
+          boxWidth: node.getBoundingClientRect().width,
+          activeBoxWidth: active.getBoundingClientRect().width,
+          activeLabel: active.textContent,
+        }
+      })
 
     await expect
       .poll(async () => {
         const measurement = await read()
         return measurement
           ? measurement.size === measurement.activeWidth &&
-            measurement.thickness === measurement.activeHeight &&
-            measurement.position === measurement.activeLeft
+              measurement.thickness === measurement.activeHeight &&
+              measurement.position === measurement.activeLeft
           : false
       })
       .toBe(true)
     const before = await read()
     expect(before).not.toBeNull()
     expect(before!.activeLabel).toBe('Overview')
-    expect(Math.abs(before!.boxWidth - before!.activeBoxWidth)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(before!.boxWidth - before!.activeBoxWidth),
+    ).toBeLessThanOrEqual(1)
 
     await page.getByRole('tab', { name: 'Analytics and reports' }).click()
-    await expect(page.getByRole('tab', { name: 'Analytics and reports' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    await expect(
+      page.getByRole('tab', { name: 'Analytics and reports' }),
+    ).toHaveAttribute('aria-selected', 'true')
     await expect
       .poll(async () => {
         const measurement = await read()
         return measurement
           ? measurement.activeLabel === 'Analytics and reports' &&
-            measurement.size === measurement.activeWidth &&
-            measurement.thickness === measurement.activeHeight &&
-            measurement.position === measurement.activeLeft
+              measurement.size === measurement.activeWidth &&
+              measurement.thickness === measurement.activeHeight &&
+              measurement.position === measurement.activeLeft
           : false
       })
       .toBe(true)
@@ -330,7 +362,9 @@ test.describe('Batch 2 groups and disclosures in a real browser', () => {
 })
 
 test.describe('Batch 3 overlays and Popper in a real browser', () => {
-  test('keeps AlertDialog modal, focuses Cancel and ignores overlay dismissal', async ({ page }) => {
+  test('keeps AlertDialog modal, focuses Cancel and ignores overlay dismissal', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=alert-dialog')
     const trigger = page.getByTestId('alert-trigger')
     await trigger.click()
@@ -351,7 +385,9 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('positions Popover content and arrow from the trigger and restores focus', async ({ page }) => {
+  test('positions Popover content and arrow from the trigger and restores focus', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=popover')
     const trigger = page.getByTestId('popover-trigger')
     const content = page.getByTestId('popover-content')
@@ -362,7 +398,8 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(content).toHaveAttribute('data-align', 'center')
     await expect(page.getByTestId('popover-first')).toBeFocused()
     const contentBox = await content.boundingBox()
-    if (!triggerBox || !contentBox) throw new Error('Popover was not measurable')
+    if (!triggerBox || !contentBox)
+      throw new Error('Popover was not measurable')
     const gap = contentBox.y - (triggerBox.y + triggerBox.height)
     expect(gap).toBeGreaterThanOrEqual(11)
     expect(gap).toBeLessThanOrEqual(16)
@@ -373,7 +410,9 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('keeps HoverCard open across the trigger-to-content pointer move and closes after leaving', async ({ page }) => {
+  test('keeps HoverCard open across the trigger-to-content pointer move and closes after leaving', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=hover-card')
     const trigger = page.getByTestId('hover-trigger')
     const content = page.getByTestId('hover-content')
@@ -381,7 +420,10 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await trigger.hover()
     await expect(content).toBeVisible()
     await expect(content).toHaveAttribute('data-side', 'bottom')
-    await expect(page.getByTestId('hover-link')).toHaveAttribute('tabindex', '-1')
+    await expect(page.getByTestId('hover-link')).toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
 
     await content.hover()
     await page.waitForTimeout(180)
@@ -390,7 +432,9 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(content).toHaveCount(0, { timeout: 2_000 })
   })
 
-  test('opens Tooltip on focus and hover, places it to the requested side and closes on pointer exit', async ({ page }) => {
+  test('opens Tooltip on focus and hover, places it to the requested side and closes on pointer exit', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=tooltip')
     const trigger = page.getByTestId('tooltip-trigger')
     const content = page.getByTestId('tooltip-content')
@@ -407,7 +451,8 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
     await expect(content).toHaveAttribute('data-side', 'right')
     const triggerBox = await trigger.boundingBox()
     const contentBox = await content.boundingBox()
-    if (!triggerBox || !contentBox) throw new Error('Tooltip was not measurable')
+    if (!triggerBox || !contentBox)
+      throw new Error('Tooltip was not measurable')
     expect(contentBox.x).toBeGreaterThan(triggerBox.x + triggerBox.width)
     await expect(page.getByTestId('tooltip-arrow')).toBeVisible()
 
@@ -420,7 +465,9 @@ test.describe('Batch 3 overlays and Popper in a real browser', () => {
 })
 
 test.describe('Wave 2 components in a real browser', () => {
-  test('Select positions its list, selects by click and keyboard and restores focus', async ({ page }) => {
+  test('Select positions its list, selects by click and keyboard and restores focus', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=select')
     const trigger = page.getByTestId('select-trigger')
     const content = page.getByTestId('select-content')
@@ -470,7 +517,9 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('Combobox positions its popup, filters while typing and selects with the keyboard', async ({ page }) => {
+  test('Combobox positions its popup, filters while typing and selects with the keyboard', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=combobox')
     const input = page.getByTestId('combo-input')
     const trigger = page.getByTestId('combo-trigger')
@@ -507,12 +556,17 @@ test.describe('Wave 2 components in a real browser', () => {
 
     await page.keyboard.press('ArrowDown')
     await expect(content).toBeVisible()
-    await expect(page.getByTestId('combo-banana')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByTestId('combo-banana')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     await page.mouse.click(5, 5)
     await expect(content).toHaveCount(0)
   })
 
-  test('Slider responds to keyboard and pointer dragging in a real layout', async ({ page }) => {
+  test('Slider responds to keyboard and pointer dragging in a real layout', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=slider')
     const thumb = page.getByTestId('slider-thumb')
     const track = page.getByTestId('slider-track')
@@ -540,12 +594,12 @@ test.describe('Wave 2 components in a real browser', () => {
       { steps: 4 },
     )
     await page.mouse.up()
-    await expect
-      .poll(() => thumb.getAttribute('aria-valuenow'))
-      .toBe('80')
+    await expect.poll(() => thumb.getAttribute('aria-valuenow')).toBe('80')
   })
 
-  test('ScrollArea shows its scrollbar and scrolls with wheel and thumb drag', async ({ page }) => {
+  test('ScrollArea shows its scrollbar and scrolls with wheel and thumb drag', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=scroll-area')
     const viewport = page.getByTestId('scroll-viewport')
     const thumb = page.getByTestId('scroll-thumb')
@@ -584,7 +638,9 @@ test.describe('Wave 2 components in a real browser', () => {
       .toBeGreaterThan(200)
   })
 
-  test('Toast renders, pauses while hovered and closes from its action', async ({ page }) => {
+  test('Toast renders, pauses while hovered and closes from its action', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=toast')
     const item = page.getByTestId('toast-item')
     const region = page.getByTestId('toast-viewport')
@@ -605,7 +661,9 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(item).toHaveCount(0, { timeout: 2_500 })
   })
 
-  test('DropdownMenu opens from the trigger, skips disabled items and restores focus', async ({ page }) => {
+  test('DropdownMenu opens from the trigger, skips disabled items and restores focus', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dropdown-menu')
     const trigger = page.getByTestId('menu-trigger')
     const content = page.getByTestId('menu-content')
@@ -623,7 +681,9 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('ContextMenu opens on right click and closes on Escape', async ({ page }) => {
+  test('ContextMenu opens on right click and closes on Escape', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=context-menu')
     const area = page.getByTestId('context-area')
     const content = page.getByTestId('context-content')
@@ -637,7 +697,9 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(content).toHaveCount(0)
   })
 
-  test('Menubar roves between triggers and opens menus with the keyboard', async ({ page }) => {
+  test('Menubar roves between triggers and opens menus with the keyboard', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=menubar')
     const file = page.getByTestId('menubar-file')
     const edit = page.getByTestId('menubar-edit')
@@ -653,7 +715,9 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(page.locator('[role="menu"]')).toHaveCount(0)
   })
 
-  test('PinInput accepts typed digits, moves focus and handles Backspace', async ({ page }) => {
+  test('PinInput accepts typed digits, moves focus and handles Backspace', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=pin-input')
     const pin0 = page.getByTestId('pin-0')
     const pin1 = page.getByTestId('pin-1')
@@ -673,23 +737,34 @@ test.describe('Wave 2 components in a real browser', () => {
     await expect(pin2).toBeFocused()
   })
 
-  test('Field and Form validate and focus the first invalid control, then submit values', async ({ page }) => {
+  test('Field and Form validate and focus the first invalid control, then submit values', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=form-field')
     const control = page.getByTestId('field-control')
     await page.getByTestId('form-submit').click()
     await expect(control).toBeFocused()
-    await expect(page.getByTestId('field-error')).toHaveText('Email is required')
+    await expect(page.getByTestId('field-error')).toHaveText(
+      'Email is required',
+    )
     const controlId = await control.getAttribute('id')
     expect(controlId).toBeTruthy()
-    await expect(page.getByTestId('field-label')).toHaveAttribute('for', controlId ?? '')
+    await expect(page.getByTestId('field-label')).toHaveAttribute(
+      'for',
+      controlId ?? '',
+    )
     await control.fill('jane@example.com')
     await page.getByTestId('form-submit').click()
-    await expect(page.getByTestId('form-result')).toContainText('jane@example.com')
+    await expect(page.getByTestId('form-result')).toContainText(
+      'jane@example.com',
+    )
   })
 })
 
 test.describe('Body scroll lock in a real browser', () => {
-  test('reserves the scrollbar gutter so the viewport width stays stable', async ({ page }) => {
+  test('reserves the scrollbar gutter so the viewport width stays stable', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog')
     // Headless Chrome uses overlay scrollbars, so emulate a classic scrollbar
     // whose width stays reserved while the lock is held.
@@ -747,7 +822,9 @@ test.describe('Body scroll lock in a real browser', () => {
       .toBe('')
   })
 
-  test('falls back to body padding when the browser reclaims the scrollbar width', async ({ page }) => {
+  test('falls back to body padding when the browser reclaims the scrollbar width', async ({
+    page,
+  }) => {
     await page.goto('/?fixture=dialog')
     await page.evaluate(() => {
       Object.defineProperty(document.documentElement, 'clientWidth', {

@@ -190,7 +190,11 @@ function resolvePlainAttr(name: string, value: unknown): ResolvedAttr {
 
 /** enumerated（Booleanish String）：true→"true"、false→"false" 字符串化 */
 function resolveEnumeratedAttr(name: string, value: unknown): ResolvedAttr {
-  if (value != null && typeof value !== 'function' && typeof value !== 'symbol') {
+  if (
+    value != null &&
+    typeof value !== 'function' &&
+    typeof value !== 'symbol'
+  ) {
     return { name, op: 'set', value: '' + value }
   }
   return { name, op: 'remove' }
@@ -219,7 +223,10 @@ function resolveOverloadedAttr(name: string, value: unknown): ResolvedAttr {
 }
 
 /** 正数（cols/rows/size/span）：数值 >= 1 才输出 */
-function resolvePositiveNumericAttr(name: string, value: unknown): ResolvedAttr {
+function resolvePositiveNumericAttr(
+  name: string,
+  value: unknown,
+): ResolvedAttr {
   if (
     value != null &&
     typeof value !== 'function' &&
@@ -291,17 +298,46 @@ function resolveNsAttr(
  *   polyfill 处理、不落 switch；ActView 无 wrapper，为 SSR/客户端双端一致
  *   走布尔 attribute（浏览器 IDL 反射保证行为一致）。 */
 const BOOLEAN_GROUP = new Set([
-  'inert', 'allowFullScreen', 'async', 'autoPlay', 'controls', 'credentialless',
-  'default', 'defer', 'disabled', 'disablePictureInPicture', 'disableRemotePlayback',
-  'formNoValidate', 'hidden', 'loop', 'noModule', 'noValidate', 'open',
-  'playsInline', 'readOnly', 'required', 'reversed', 'scoped', 'seamless', 'itemScope',
-  'checked', 'selected', 'autofocus', 'novalidate',
+  'inert',
+  'allowFullScreen',
+  'async',
+  'autoPlay',
+  'controls',
+  'credentialless',
+  'default',
+  'defer',
+  'disabled',
+  'disablePictureInPicture',
+  'disableRemotePlayback',
+  'formNoValidate',
+  'hidden',
+  'loop',
+  'noModule',
+  'noValidate',
+  'open',
+  'playsInline',
+  'readOnly',
+  'required',
+  'reversed',
+  'scoped',
+  'seamless',
+  'itemScope',
+  'checked',
+  'selected',
+  'autofocus',
+  'novalidate',
 ])
 
 /** enumerated 组（React：Booleanish String，value 也在内但受控入口先行分流） */
 const ENUMERATED_GROUP = new Set([
-  'contentEditable', 'spellCheck', 'draggable', 'value',
-  'autoReverse', 'externalResourcesRequired', 'focusable', 'preserveAlpha',
+  'contentEditable',
+  'spellCheck',
+  'draggable',
+  'value',
+  'autoReverse',
+  'externalResourcesRequired',
+  'focusable',
+  'preserveAlpha',
 ])
 
 /** xlink 命名空间组（[属性名, 是否 URL 需清洗]） */
@@ -333,7 +369,11 @@ const XML_GROUP: Record<string, string> = {
  *   - autoFocus：React 客户端 noop（polyfill 架构）；ActView 无 polyfill，
  *     保留 attribute 让浏览器原生生效
  */
-export function resolveAttr(key: string, value: unknown, tag: string): ResolvedAttr {
+export function resolveAttr(
+  key: string,
+  value: unknown,
+  tag: string,
+): ResolvedAttr {
   const name = HTML_ATTR_OVERRIDES[key] ?? key
   switch (key) {
     case 'dir':

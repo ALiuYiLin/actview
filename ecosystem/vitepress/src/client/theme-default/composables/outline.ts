@@ -20,12 +20,12 @@ export function resolveTitle(theme: DefaultTheme.Config): string {
 }
 
 export function getHeaders(
-  range: DefaultTheme.Config['outline']
+  range: DefaultTheme.Config['outline'],
 ): DefaultTheme.OutlineItem[] {
   const headers = [
     ...document.querySelectorAll(
-      '.VPDoc h1, .VPDoc h2, .VPDoc h3, .VPDoc h4, .VPDoc h5, .VPDoc h6'
-    )
+      '.VPDoc h1, .VPDoc h2, .VPDoc h3, .VPDoc h4, .VPDoc h5, .VPDoc h6',
+    ),
   ]
     .filter((el) => el.id && el.hasChildNodes())
     .map((el) => {
@@ -34,7 +34,7 @@ export function getHeaders(
         element: el as HTMLHeadElement,
         title: serializeHeader(el),
         link: '#' + el.id,
-        level
+        level,
       }
     })
 
@@ -56,7 +56,7 @@ function serializeHeader(h: Element): string {
 
 export function resolveHeaders(
   headers: DefaultTheme.OutlineItem[],
-  range?: DefaultTheme.Config['outline']
+  range?: DefaultTheme.Config['outline'],
 ): DefaultTheme.OutlineItem[] {
   if (range === false) {
     return []
@@ -79,7 +79,7 @@ export function resolveHeaders(
 
 export function useActiveAnchor(
   container: Ref<HTMLElement | undefined>,
-  marker: Ref<HTMLElement | undefined>
+  marker: Ref<HTMLElement | undefined>,
 ): void {
   const { isAsideEnabled } = useAside()
 
@@ -117,7 +117,7 @@ export function useActiveAnchor(
         link,
         top: getAbsoluteTop(element),
         scrollMarginTop:
-          Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+          Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0,
       }))
       .filter(({ top }) => !Number.isNaN(top))
       .sort((a, b) => a.top - b.top)
@@ -160,7 +160,7 @@ export function useActiveAnchor(
       prevActiveLink = null
     } else {
       prevActiveLink = container.value.querySelector(
-        `a[href="${decodeURIComponent(hash)}"]`
+        `a[href="${decodeURIComponent(hash)}"]`,
       )
     }
 
@@ -196,7 +196,7 @@ function getAbsoluteTop(element: HTMLElement): number {
 function buildTree(
   data: DefaultTheme.OutlineItem[],
   min: number,
-  max: number
+  max: number,
 ): DefaultTheme.OutlineItem[] {
   resolvedHeaders.length = 0
 

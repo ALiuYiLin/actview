@@ -29,7 +29,10 @@ function BasicTabs(props: {
     >
       <TabsList aria-label="Sections">
         <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="analytics" disabled={props.activationMode === 'manual'}>
+        <TabsTrigger
+          value="analytics"
+          disabled={props.activationMode === 'manual'}
+        >
           Analytics
         </TabsTrigger>
         <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -46,8 +49,12 @@ describe('Tabs', () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <BasicTabs />)
     await flush()
-    const triggers = Array.from(host.querySelectorAll<HTMLElement>('[role="tab"]'))
-    const panels = Array.from(host.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+    const triggers = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="tab"]'),
+    )
+    const panels = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="tabpanel"]'),
+    )
     const list = host.querySelector<HTMLElement>('[role="tablist"]')!
 
     expect(list.getAttribute('aria-orientation')).toBe('horizontal')
@@ -109,7 +116,9 @@ describe('Tabs', () => {
   it('activates on arrow focus in automatic mode and wraps at the end', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <BasicTabs />)
-    const triggers = Array.from(host.querySelectorAll<HTMLElement>('[role="tab"]'))
+    const triggers = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="tab"]'),
+    )
     triggers[0].focus()
 
     await user.keyboard('{ArrowRight}')
@@ -134,7 +143,9 @@ describe('Tabs', () => {
     const { host } = mountView(() => (
       <BasicTabs activationMode="manual" onUpdate={changes} />
     ))
-    const triggers = Array.from(host.querySelectorAll<HTMLElement>('[role="tab"]'))
+    const triggers = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="tab"]'),
+    )
     triggers[0].focus()
 
     // BasicTabs disables the middle trigger in manual mode to exercise skipping.
@@ -156,7 +167,9 @@ describe('Tabs', () => {
       <TabsRoot defaultValue="one" dir="rtl">
         <TabsList>
           <TabsTrigger value="one">One</TabsTrigger>
-          <TabsTrigger value="two" disabled>Two</TabsTrigger>
+          <TabsTrigger value="two" disabled>
+            Two
+          </TabsTrigger>
           <TabsTrigger value="three">Three</TabsTrigger>
         </TabsList>
         <TabsContent value="one">One content</TabsContent>
@@ -164,7 +177,9 @@ describe('Tabs', () => {
         <TabsContent value="three">Three content</TabsContent>
       </TabsRoot>
     ))
-    const triggers = Array.from(host.querySelectorAll<HTMLElement>('[role="tab"]'))
+    const triggers = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="tab"]'),
+    )
     triggers[0].focus()
 
     await user.keyboard('{ArrowLeft}')
@@ -207,16 +222,24 @@ describe('Tabs', () => {
       <TabsRoot defaultValue="one" unmountOnHide={false}>
         <TabsList>
           <TabsTrigger asChild value="one" class="root-trigger">
-            <a data-testid="anchor-one" class="child-trigger">One</a>
+            <a data-testid="anchor-one" class="child-trigger">
+              One
+            </a>
           </TabsTrigger>
-          <TabsTrigger value="two" id="custom-tab">Two</TabsTrigger>
+          <TabsTrigger value="two" id="custom-tab">
+            Two
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="one" id="custom-panel">One content</TabsContent>
+        <TabsContent value="one" id="custom-panel">
+          One content
+        </TabsContent>
         <TabsContent value="two">Two content</TabsContent>
       </TabsRoot>
     ))
     await flush()
-    const anchor = host.querySelector<HTMLElement>('[data-testid="anchor-one"]')!
+    const anchor = host.querySelector<HTMLElement>(
+      '[data-testid="anchor-one"]',
+    )!
     const tabs = host.querySelectorAll<HTMLElement>('[role="tab"]')
     const panels = host.querySelectorAll<HTMLElement>('[role="tabpanel"]')
 
@@ -253,10 +276,14 @@ describe('Tabs', () => {
         )}
       </TabsRoot>
     ))
-    expect(host.querySelector('[data-testid="scope-value"]')?.textContent).toBe('one')
+    expect(host.querySelector('[data-testid="scope-value"]')?.textContent).toBe(
+      'one',
+    )
     const triggers = host.querySelectorAll<HTMLElement>('[role="tab"]')
     await user.click(triggers[1])
     await flush()
-    expect(host.querySelector('[data-testid="scope-value"]')?.textContent).toBe('two')
+    expect(host.querySelector('[data-testid="scope-value"]')?.textContent).toBe(
+      'two',
+    )
   })
 })

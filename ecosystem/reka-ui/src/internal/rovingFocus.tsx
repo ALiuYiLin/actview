@@ -65,9 +65,7 @@ export function RovingFocusGroup(props: RovingFocusGroupProps) {
     children,
     ...rest
   } = props
-  const internalTabStopId = ref<string | null>(
-    defaultCurrentTabStopId ?? null,
-  )
+  const internalTabStopId = ref<string | null>(defaultCurrentTabStopId ?? null)
   const orientation = computed(() => orientationProp)
   const dir = computed<RovingDirection>(() => dirProp ?? 'ltr')
   const loop = computed(() => loopProp === true)
@@ -172,8 +170,7 @@ export function useRovingFocusItem(options: UseRovingFocusItemOptions = {}) {
   const context = useContext(RovingFocusContext)
   const generatedId = useId()
   const id = options.id ?? generatedId
-  const isEnabled = (): boolean =>
-    !!context && (options.enabled?.() ?? true)
+  const isEnabled = (): boolean => !!context && (options.enabled?.() ?? true)
   const isDisabled = (): boolean => options.disabled?.() ?? false
   const record: RovingItemRecord = {
     id,
@@ -291,22 +288,20 @@ export function useRovingFocusItem(options: UseRovingFocusItemOptions = {}) {
 
   return {
     id,
-    isArrowNavigating: (): boolean =>
-      context?.arrowNavigating.value ?? false,
+    isArrowNavigating: (): boolean => context?.arrowNavigating.value ?? false,
     attrs: (): RovingFocusItemAttrs =>
       context && isEnabled()
         ? {
             'data-roving-item-id': id,
             'data-disabled': isDisabled() ? '' : undefined,
             'data-active': record.active() ? '' : undefined,
-            tabindex:
-              mounted.value
-                ? !isDisabled() && context.effectiveTabStopId.value === id
-                  ? 0
-                  : -1
-                : isPreMountTabStop
-                  ? 0
-                  : -1,
+            tabindex: mounted.value
+              ? !isDisabled() && context.effectiveTabStopId.value === id
+                ? 0
+                : -1
+              : isPreMountTabStop
+                ? 0
+                : -1,
             onFocus: handleFocus,
             onKeyDown: handleKeyDown,
             onMouseDown: handleMouseDown,

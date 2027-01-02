@@ -117,16 +117,12 @@ export interface FieldRootContext {
 export const FieldContext = createContext<FieldRootContext | null>(null)
 
 export function injectFieldRootContext(): FieldRootContext
-export function injectFieldRootContext(
-  fallback: null,
-): FieldRootContext | null
+export function injectFieldRootContext(fallback: null): FieldRootContext | null
 export function injectFieldRootContext(
   fallback?: null,
 ): FieldRootContext | null {
   const context = useContext(FieldContext)
   if (context) return context
   if (fallback === null) return null
-  throw new Error(
-    '[reka-ui] Field parts must be used inside FieldRoot.',
-  )
+  throw new Error('[reka-ui] Field parts must be used inside FieldRoot.')
 }

@@ -10,7 +10,7 @@ type Options = {
 export function postcssIsolateStyles({
   includeFiles = [/vp-doc\.css/, /base\.css/],
   ignoreFiles,
-  prefix = ':not(:where(.vp-raw, .vp-raw *))'
+  prefix = ':not(:where(.vp-raw, .vp-raw *))',
 }: Options = {}): Plugin {
   const prefixNodes = selectorParser().astSync(prefix).first.nodes
 

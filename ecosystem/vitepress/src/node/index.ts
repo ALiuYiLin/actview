@@ -7,17 +7,17 @@ export * from './init/init'
 export * from './markdown/markdown'
 export {
   createMarkdownToActviewPageCompiler,
-  markdownToActview
+  markdownToActview,
 } from './markdownToActview'
 export type {
   PageCompiler,
   PageCompilerContext,
-  PageCompilerResult
+  PageCompilerResult,
 } from './pageCompiler'
 export {
   defineRoutes,
   type ResolvedRouteConfig,
-  type RouteModule
+  type RouteModule,
 } from './plugins/dynamicRoutesPlugin'
 export { defineLoader, type LoaderModule } from './plugins/staticDataPlugin'
 export * from './postcss/isolateStyles'

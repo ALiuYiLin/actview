@@ -46,23 +46,22 @@ export interface _SubscriptionCallbackMutationBase {
 }
 
 /** 直接修改状态时的订阅上下文 */
-export interface SubscriptionCallbackMutationDirect
-  extends _SubscriptionCallbackMutationBase {
+export interface SubscriptionCallbackMutationDirect extends _SubscriptionCallbackMutationBase {
   type: MutationType.direct
   events?: DebuggerEvent
 }
 
 /** `$patch(object)` 的订阅上下文 */
-export interface SubscriptionCallbackMutationPatchObject<S>
-  extends _SubscriptionCallbackMutationBase {
+export interface SubscriptionCallbackMutationPatchObject<
+  S,
+> extends _SubscriptionCallbackMutationBase {
   type: MutationType.patchObject
   events?: DebuggerEvent[]
   payload: _DeepPartial<UnwrapRef<S>>
 }
 
 /** `$patch(fn)` 的订阅上下文 */
-export interface SubscriptionCallbackMutationPatchFunction
-  extends _SubscriptionCallbackMutationBase {
+export interface SubscriptionCallbackMutationPatchFunction extends _SubscriptionCallbackMutationBase {
   type: MutationType.patchFunction
   events?: DebuggerEvent[]
 }
@@ -137,22 +136,20 @@ export interface StoreProperties<Id extends string> {
 
 /** @internal */
 export type _StoreWithGetters_Readonly<G> = {
-  readonly [K in keyof G as G[K] extends (...args: any[]) => any
-    ? K
-    : ComputedRef extends G[K]
+  readonly [
+    K in keyof G as G[K] extends (...args: any[]) => any
       ? K
-      : never]: G[K] extends (...args: any[]) => infer R
-    ? R
-    : UnwrapRef<G[K]>
+      : ComputedRef extends G[K]
+        ? K
+        : never
+  ]: G[K] extends (...args: any[]) => infer R ? R : UnwrapRef<G[K]>
 }
 
 /** @internal */
 export type _StoreWithGetters_Writable<G> = {
-  [K in keyof G as G[K] extends WritableComputedRef<any> ? K : never]: G[K] extends Readonly<
-    WritableComputedRef<infer R>
-  >
-    ? R
-    : never
+  [
+    K in keyof G as G[K] extends WritableComputedRef<any> ? K : never
+  ]: G[K] extends Readonly<WritableComputedRef<infer R>> ? R : never
 }
 
 /** @internal */
@@ -160,8 +157,12 @@ export type _StoreWithGetters<G> = _StoreWithGetters_Readonly<G> &
   _StoreWithGetters_Writable<G>
 
 /** store 内置方法与属性 */
-export interface _StoreWithState<Id extends string, S extends StateTree, G, A>
-  extends StoreProperties<Id> {
+export interface _StoreWithState<
+  Id extends string,
+  S extends StateTree,
+  G,
+  A,
+> extends StoreProperties<Id> {
   /** 当前状态。整体赋值等价于 `$patch(state => Object.assign(state, next))` */
   $state: UnwrapRef<S> & PiniaCustomStateProperties<S>
 
@@ -236,9 +237,7 @@ export type _ExtractGettersFromSetupStore<SS> = SS extends undefined | void
 /** @internal */
 export type _GettersTree<S extends StateTree> = Record<
   string,
-  | ((
-      state: UnwrapRef<S> & UnwrapRef<PiniaCustomStateProperties<S>>,
-    ) => any)
+  | ((state: UnwrapRef<S> & UnwrapRef<PiniaCustomStateProperties<S>>) => any)
   | (() => any)
 >
 
@@ -391,50 +390,37 @@ export interface SetupStoreHelpers {
 }
 
 /** setup store 定义 */
-export interface SetupStoreDefinition<Id extends string, SS>
-  extends StoreDefinition<
-    Id,
-    _ExtractStateFromSetupStore<SS>,
-    _ExtractGettersFromSetupStore<SS>,
-    _ExtractActionsFromSetupStore<SS>
-  > {}
+export interface SetupStoreDefinition<
+  Id extends string,
+  SS,
+> extends StoreDefinition<
+  Id,
+  _ExtractStateFromSetupStore<SS>,
+  _ExtractGettersFromSetupStore<SS>,
+  _ExtractActionsFromSetupStore<SS>
+> {}
 
 /** 把 store 状态提取为 state */
-export type StoreState<SS> = SS extends Store<
-  string,
-  infer S,
-  _GettersTree<StateTree>,
-  _ActionsTree
->
-  ? UnwrapRef<S>
-  : _ExtractStateFromSetupStore<SS>
+export type StoreState<SS> =
+  SS extends Store<string, infer S, _GettersTree<StateTree>, _ActionsTree>
+    ? UnwrapRef<S>
+    : _ExtractStateFromSetupStore<SS>
 
 /** 提取 getter 值 */
-export type StoreGetters<SS> = SS extends Store<
-  string,
-  StateTree,
-  infer G,
-  _ActionsTree
->
-  ? _StoreWithGetters<G>
-  : _ExtractGettersFromSetupStore<SS>
+export type StoreGetters<SS> =
+  SS extends Store<string, StateTree, infer G, _ActionsTree>
+    ? _StoreWithGetters<G>
+    : _ExtractGettersFromSetupStore<SS>
 
 /** 提取 action */
-export type StoreActions<SS> = SS extends Store<
-  string,
-  StateTree,
-  _GettersTree<StateTree>,
-  infer A
->
-  ? A
-  : _ExtractActionsFromSetupStore<SS>
+export type StoreActions<SS> =
+  SS extends Store<string, StateTree, _GettersTree<StateTree>, infer A>
+    ? A
+    : _ExtractActionsFromSetupStore<SS>
 
 /** @internal */
-type _IfEquals<X, Y, A = true, B = false> = (
-  <T>() => T extends X ? 1 : 2
-) extends <T>() => T extends Y ? 1 : 2
-  ? A
-  : B
+type _IfEquals<X, Y, A = true, B = false> =
+  (<T>() => T extends X ? 1 : 2) extends <T>() => T extends Y ? 1 : 2 ? A : B
 
 /** @internal */
 type _IsReadonly<T, K extends keyof T> = _IfEquals<
@@ -452,16 +438,17 @@ type _ToComputedRefs<SS> = {
 }
 
 /** @internal */
-type _ToStateRefs<SS> = SS extends Store<
-  string,
-  infer UnwrappedState,
-  _GettersTree<StateTree>,
-  _ActionsTree
->
-  ? UnwrappedState extends _UnwrapAll<Pick<infer State, infer Key>>
-    ? { [K in Key]: ToRef<State[K]> }
-    : ToRefs<UnwrappedState>
-  : ToRefs<StoreState<SS>>
+type _ToStateRefs<SS> =
+  SS extends Store<
+    string,
+    infer UnwrappedState,
+    _GettersTree<StateTree>,
+    _ActionsTree
+  >
+    ? UnwrappedState extends _UnwrapAll<Pick<infer State, infer Key>>
+      ? { [K in Key]: ToRef<State[K]> }
+      : ToRefs<UnwrappedState>
+    : ToRefs<StoreState<SS>>
 
 /** `storeToRefs()` 的返回类型 */
 export type StoreToRefs<SS extends StoreGeneric> = SS extends unknown

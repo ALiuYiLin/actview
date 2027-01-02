@@ -1,7 +1,4 @@
-import type {
-  ThemeConfig,
-  ThemeOverrides,
-} from '../../domain/index.ts'
+import type { ThemeConfig, ThemeOverrides } from '../../domain/index.ts'
 
 export type InitThemeInput = ThemeOverrides & {
   cwd: string

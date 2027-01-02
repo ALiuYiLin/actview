@@ -36,7 +36,9 @@ export function ToastAction(props: ToastActionProps) {
   const actionProps = () => rootContext.toast.value?.actionProps
   // A managed toast without `actionProps` renders no action, unless children are given.
   const hasChildren = children !== undefined && children !== null
-  const isRendered = computed(() => Boolean(hasChildren || !rootContext.toast.value || actionProps()))
+  const isRendered = computed(() =>
+    Boolean(hasChildren || !rootContext.toast.value || actionProps()),
+  )
   const resolvedAltText = computed(() => altText ?? actionProps()?.altText)
 
   if (isRendered.value && !resolvedAltText.value)
@@ -52,21 +54,19 @@ export function ToastAction(props: ToastActionProps) {
 
   return (
     <>
-      {isRendered.value && resolvedAltText.value
-        ? (
-            <Primitive
-              {...rest}
-              as={as}
-              asChild={asChild}
-              type={as === 'button' ? 'button' : undefined}
-              data-reka-toast-announce-exclude=""
-              data-reka-toast-announce-alt={resolvedAltText.value}
-              onClick={mergeEventHandlers(onClick, handleClick)}
-            >
-              {children ?? actionProps()?.label}
-            </Primitive>
-          )
-        : null}
+      {isRendered.value && resolvedAltText.value ? (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          type={as === 'button' ? 'button' : undefined}
+          data-reka-toast-announce-exclude=""
+          data-reka-toast-announce-alt={resolvedAltText.value}
+          onClick={mergeEventHandlers(onClick, handleClick)}
+        >
+          {children ?? actionProps()?.label}
+        </Primitive>
+      ) : null}
     </>
   )
 }

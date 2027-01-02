@@ -13,4 +13,4 @@ export default {
   'stroke-width': 2,
   'stroke-linecap': 'round',
   'stroke-linejoin': 'round',
-} satisfies Record<string, string | number>;
+} satisfies Record<string, string | number>

@@ -1,15 +1,9 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import {
-  createPathsMatcher,
-  getTsconfig,
-} from 'get-tsconfig'
+import { createPathsMatcher, getTsconfig } from 'get-tsconfig'
 import type { TsConfigResult } from 'get-tsconfig'
 import type { ProjectPathResolver } from '../../application/index.ts'
-import type {
-  ProjectAliases,
-  ProjectPaths,
-} from '../../domain/index.ts'
+import type { ProjectAliases, ProjectPaths } from '../../domain/index.ts'
 import { deriveUiAlias } from '../../domain/index.ts'
 import { CliError } from '../../shared/index.ts'
 
@@ -58,9 +52,9 @@ function resolveFromTsconfig(
   )) {
     const cleanPattern = pattern.replace(/\/\*$/, '')
     if (
-      cleanPattern !== alias
-      || !Array.isArray(mappings)
-      || mappings.length === 0
+      cleanPattern !== alias ||
+      !Array.isArray(mappings) ||
+      mappings.length === 0
     ) {
       continue
     }
@@ -79,9 +73,7 @@ function resolveFromTsconfig(
   return undefined
 }
 
-async function findTsconfig(
-  cwd: string,
-): Promise<TsConfigResult | null> {
+async function findTsconfig(cwd: string): Promise<TsConfigResult | null> {
   for (const name of CONFIG_NAMES) {
     const file = path.join(cwd, name)
     try {
@@ -100,10 +92,7 @@ async function findTsconfig(
 }
 
 export class TsconfigProjectPathResolver implements ProjectPathResolver {
-  async resolve(
-    cwd: string,
-    aliases: ProjectAliases,
-  ): Promise<ProjectPaths> {
+  async resolve(cwd: string, aliases: ProjectAliases): Promise<ProjectPaths> {
     const projectRoot = path.resolve(cwd)
     const warnings: string[] = []
     const tsconfig = await findTsconfig(projectRoot)
@@ -134,13 +123,14 @@ export class TsconfigProjectPathResolver implements ProjectPathResolver {
       'components',
       'components/',
     )
-    const uiDir = aliases.ui === deriveUiAlias(aliases.components)
-      ? path.join(componentsDir, 'ui')
-      : resolveAlias(
-          aliases.ui,
-          path.relative(projectRoot, path.join(componentsDir, 'ui')),
-          `${toProjectPath(projectRoot, path.join(componentsDir, 'ui')) || '.'}/`,
-        )
+    const uiDir =
+      aliases.ui === deriveUiAlias(aliases.components)
+        ? path.join(componentsDir, 'ui')
+        : resolveAlias(
+            aliases.ui,
+            path.relative(projectRoot, path.join(componentsDir, 'ui')),
+            `${toProjectPath(projectRoot, path.join(componentsDir, 'ui')) || '.'}/`,
+          )
     const themeFile = path.join(componentsDir, 'theme.css')
 
     return {

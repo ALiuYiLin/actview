@@ -38,7 +38,7 @@
 
 .sd-card-action {
   grid-column: 2;
-  grid-row: 1/span 2;
+  grid-row: 1 / span 2;
   align-self: start;
   justify-self: end;
 }
@@ -55,4 +55,6 @@
   padding: 0 1.35rem;
 }
 
-.sd-card { border-radius: min(1.5rem, calc(var(--sd-radius, 0.625rem) * 2.4)); }
+.sd-card {
+  border-radius: min(1.5rem, calc(var(--sd-radius, 0.625rem) * 2.4));
+}

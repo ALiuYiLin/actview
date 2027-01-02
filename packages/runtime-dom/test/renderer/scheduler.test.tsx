@@ -4,10 +4,38 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, nextTick, computed, ref, isRef, unref, toRef, toRefs, watch, watchEffect } from '@actview/reactivity'
-import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, defineComponent } from '@actview/runtime-dom'
+import {
+  reactive,
+  readonly,
+  shallowReactive,
+  markRaw,
+  nextTick,
+  computed,
+  ref,
+  isRef,
+  unref,
+  toRef,
+  toRefs,
+  watch,
+  watchEffect,
+} from '@actview/reactivity'
+import {
+  createApp,
+  onMounted,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
-import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
+import {
+  Teleport,
+  Transition,
+  KeepAlive,
+  ErrorBoundary,
+  Suspense,
+  lazy,
+} from '@actview/components'
 import { jsx } from '@actview/jsx'
 import { patch } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
@@ -40,7 +68,12 @@ describe('场景 10：调度批处理', () => {
     }
     const state = reactive({ count: 0 })
     function Counter() {
-      return <div class="counter">{markRender()}{state.count}</div>
+      return (
+        <div class="counter">
+          {markRender()}
+          {state.count}
+        </div>
+      )
     }
     const host = mount('#s10', Counter)
     expect(renderCount).toBe(1) // 首次挂载同步渲染
@@ -55,7 +88,9 @@ describe('场景 10：调度批处理', () => {
 
     let called = false
     state.count++
-    await nextTick(() => { called = true })
+    await nextTick(() => {
+      called = true
+    })
     expect(called).toBe(true) // nextTick 回调在 flush 后执行
     expect(renderCount).toBe(3)
   })

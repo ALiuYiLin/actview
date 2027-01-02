@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { ref } from 'actview'
-import {
-  CheckboxIndicator,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxIndicator, CheckboxRoot } from '@actview/reka-ui/checkbox'
 import { cleanupMounted, flush, mount } from './render'
 
 afterEach(() => {
@@ -33,7 +30,9 @@ describe('Checkbox', () => {
 
     expect(root.getAttribute('aria-checked')).toBe('true')
     expect(root.getAttribute('data-state')).toBe('checked')
-    expect(host.querySelector('[data-testid="indicator"]')?.textContent).toBe('✓')
+    expect(host.querySelector('[data-testid="indicator"]')?.textContent).toBe(
+      '✓',
+    )
 
     await user.click(root)
     await flush()
@@ -161,11 +160,15 @@ describe('Checkbox', () => {
     }
     const { host } = mount(App)
     const root = host.querySelector<HTMLButtonElement>('[role="checkbox"]')!
-    expect(host.querySelector('[data-testid="state"]')?.textContent).toBe('false')
+    expect(host.querySelector('[data-testid="state"]')?.textContent).toBe(
+      'false',
+    )
 
     await user.click(root)
     await flush()
-    expect(host.querySelector('[data-testid="state"]')?.textContent).toBe('true')
+    expect(host.querySelector('[data-testid="state"]')?.textContent).toBe(
+      'true',
+    )
   })
 
   it('mirrors checked state to a hidden input for form submission', async () => {
@@ -179,7 +182,9 @@ describe('Checkbox', () => {
     }
     const { host } = mount(App)
     const form = host.querySelector<HTMLFormElement>('[data-testid="form"]')!
-    const hidden = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    const hidden = host.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )!
     const root = host.querySelector<HTMLElement>('[role="checkbox"]')!
     const data = () => new FormData(form)
 

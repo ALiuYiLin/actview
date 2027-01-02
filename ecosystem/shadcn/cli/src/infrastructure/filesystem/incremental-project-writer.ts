@@ -30,9 +30,9 @@ export class IncrementalProjectWriter implements ProjectWriter {
       const targetPath = path.resolve(targetDir, file.path)
       const relativePath = path.relative(targetDir, targetPath)
       if (
-        !relativePath
-        || relativePath.startsWith('..')
-        || path.isAbsolute(relativePath)
+        !relativePath ||
+        relativePath.startsWith('..') ||
+        path.isAbsolute(relativePath)
       ) {
         throw new CliError(`非法的输出路径：${file.path}`, {
           code: 'INVALID_OUTPUT_PATH',

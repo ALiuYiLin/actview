@@ -30,7 +30,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
-.sd-radio-group-item[data-state=checked] {
+.sd-radio-group-item[data-state='checked'] {
   border-color: var(--sd-primary);
 }
 

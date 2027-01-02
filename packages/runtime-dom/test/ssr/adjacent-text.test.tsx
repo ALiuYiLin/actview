@@ -26,10 +26,22 @@ describe('SSR 相邻文本节点边界', () => {
       return (
         <div class="root">
           <bdi>{text}: </bdi>
-          <div class="joined">{'a'}{'b'}{'c'}</div>
+          <div class="joined">
+            {'a'}
+            {'b'}
+            {'c'}
+          </div>
           <div class="array">{['d', 'e', 'f']}</div>
-          <div class="fragment"><>{'g'}{'h'}</></div>
-          <div class="element">{'only'}<time>t</time></div>
+          <div class="fragment">
+            <>
+              {'g'}
+              {'h'}
+            </>
+          </div>
+          <div class="element">
+            {'only'}
+            <time>t</time>
+          </div>
         </div>
       )
     }
@@ -45,14 +57,24 @@ describe('SSR 相邻文本节点边界', () => {
 
   it('跨组件输出与空文本节点正确判定边界', () => {
     function Pair() {
-      return <>{'p'}{'q'}</>
+      return (
+        <>
+          {'p'}
+          {'q'}
+        </>
+      )
     }
 
     function App() {
       return (
         <div>
-          <Pair />{'r'}
-          <span class="empty">{'x'}{''}{'y'}</span>
+          <Pair />
+          {'r'}
+          <span class="empty">
+            {'x'}
+            {''}
+            {'y'}
+          </span>
         </div>
       )
     }
@@ -64,7 +86,14 @@ describe('SSR 相邻文本节点边界', () => {
   })
 
   it('raw text / RCDATA 元素内不插入注释分隔符', () => {
-    expect(renderToString(<title>{'a'}{'b'}</title>)).toBe('<title>ab</title>')
+    expect(
+      renderToString(
+        <title>
+          {'a'}
+          {'b'}
+        </title>,
+      ),
+    ).toBe('<title>ab</title>')
   })
 
   it('内置组件透传子文本时保留边界', () => {
@@ -72,7 +101,8 @@ describe('SSR 相邻文本节点边界', () => {
       return (
         <div>
           <Teleport to={null}>
-            {'a'}{'b'}
+            {'a'}
+            {'b'}
           </Teleport>
         </div>
       )
@@ -88,7 +118,10 @@ describe('SSR 相邻文本节点边界', () => {
       return (
         <div>
           <bdi>{text}: </bdi>
-          <span>{'a'}{'b'}</span>
+          <span>
+            {'a'}
+            {'b'}
+          </span>
         </div>
       )
     }
@@ -137,9 +170,9 @@ describe('hydration 与相邻文本节点', () => {
 
     expect(host.querySelector('time')).toBe(time)
     expect(bdi.childNodes.length).toBe(2)
-    expect(Array.from(bdi.childNodes).every((node) => node.nodeType === 3)).toBe(
-      true,
-    )
+    expect(
+      Array.from(bdi.childNodes).every((node) => node.nodeType === 3),
+    ).toBe(true)
     expect(bdi.childNodes[0]).toBe(firstText)
     expect(bdi.childNodes[1]).toBe(secondText)
     expect(bdi.textContent).toBe('最后更新于: ')
@@ -152,15 +185,28 @@ describe('hydration 与相邻文本节点', () => {
 
   it('数组、Fragment 与组件输出的相邻文本水合无告警', () => {
     function Pair() {
-      return <>{'p'}{'q'}</>
+      return (
+        <>
+          {'p'}
+          {'q'}
+        </>
+      )
     }
 
     function App() {
       return (
         <div>
           <div class="array">{['a', 'b', 'c']}</div>
-          <div class="fragment"><>{'d'}{'e'}</></div>
-          <div class="component"><Pair />{'r'}</div>
+          <div class="fragment">
+            <>
+              {'d'}
+              {'e'}
+            </>
+          </div>
+          <div class="component">
+            <Pair />
+            {'r'}
+          </div>
         </div>
       )
     }
@@ -220,7 +266,12 @@ describe('hydration 与相邻文本节点', () => {
     const state = reactive({ first: 'a', second: 'b' })
 
     function App() {
-      return <bdi>{state.first}{state.second}</bdi>
+      return (
+        <bdi>
+          {state.first}
+          {state.second}
+        </bdi>
+      )
     }
 
     const host = makeHost()

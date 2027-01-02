@@ -53,7 +53,9 @@ function DropdownBasic(props: {
     <div>
       <button data-testid="outside">Outside</button>
       <DropdownMenuRoot onOpenChange={props.onUpdate} modal={props.modal}>
-        <DropdownMenuTrigger data-testid="trigger">Open menu</DropdownMenuTrigger>
+        <DropdownMenuTrigger data-testid="trigger">
+          Open menu
+        </DropdownMenuTrigger>
         <DropdownMenuPortal>
           <DropdownMenuContent data-testid="content">
             <DropdownMenuGroup>
@@ -84,12 +86,16 @@ describe('DropdownMenu', () => {
     const { host } = mountView(() => (
       <DropdownBasic onUpdate={updates} onSelect={selected} />
     ))
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
 
     await user.click(trigger)
     await flush()
 
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
     // Portaled content is outside the component host.
     expect(host.querySelector('[data-testid="content"]')).toBeNull()
@@ -106,12 +112,18 @@ describe('DropdownMenu', () => {
     const group = content.querySelector('[role="group"]')!
     const labelId = group.getAttribute('aria-labelledby')
     expect(labelId).toBeTruthy()
-    expect(content.querySelector(`[id="${labelId}"]`)?.textContent).toBe('Actions')
-    expect(content.querySelector('[role="separator"]')?.getAttribute('aria-orientation')).toBe(
-      'horizontal',
+    expect(content.querySelector(`[id="${labelId}"]`)?.textContent).toBe(
+      'Actions',
     )
+    expect(
+      content
+        .querySelector('[role="separator"]')
+        ?.getAttribute('aria-orientation'),
+    ).toBe('horizontal')
 
-    await user.click(content.querySelector<HTMLElement>('[data-testid="item-1"]')!)
+    await user.click(
+      content.querySelector<HTMLElement>('[data-testid="item-1"]')!,
+    )
     await flush()
     await flush()
 
@@ -126,13 +138,17 @@ describe('DropdownMenu', () => {
     const user = userEvent.setup()
     const selected = vi.fn()
     const { host } = mountView(() => <DropdownBasic onSelect={selected} />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
 
     await user.keyboard('{ArrowDown}')
     await flush()
 
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const first = content.querySelector<HTMLElement>('[data-testid="item-1"]')!
     const third = content.querySelector<HTMLElement>('[data-testid="item-3"]')!
     expect(document.activeElement).toBe(first)
@@ -177,7 +193,9 @@ describe('DropdownMenu', () => {
   it('finds items with typeahead', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <DropdownBasic />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
     await user.keyboard('{ArrowDown}')
     await flush()
@@ -222,16 +240,22 @@ describe('DropdownMenu', () => {
         </DropdownMenuContent>
       </DropdownMenuRoot>
     ))
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="cancel"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="cancel"]')!,
+    )
     await flush()
     expect(selected).toHaveBeenCalledTimes(1)
     expect(selected.mock.calls[0][0].defaultPrevented).toBe(true)
     expect(document.querySelector('[role="menu"]')).not.toBeNull()
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="disabled"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="disabled"]')!,
+    )
     await flush()
     expect(disabledSelected).not.toHaveBeenCalled()
     expect(document.querySelector('[role="menu"]')).not.toBeNull()
@@ -246,7 +270,9 @@ describe('DropdownMenu', () => {
     const { host } = mountView(() => (
       <DropdownBasic onUpdate={updates} modal={false} />
     ))
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     expect(document.querySelector('[role="menu"]')).not.toBeNull()
 
@@ -284,9 +310,13 @@ describe('DropdownMenu', () => {
         </DropdownMenuContent>
       </DropdownMenuRoot>
     ))
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
-    const filter = document.querySelector<HTMLInputElement>('[data-testid="filter"]')!
+    const filter = document.querySelector<HTMLInputElement>(
+      '[data-testid="filter"]',
+    )!
     filter.focus()
 
     await user.keyboard('ban')
@@ -299,10 +329,14 @@ describe('DropdownMenu', () => {
     await flush()
     // The filter field keeps focus; only the active item changes.
     expect(document.activeElement).toBe(filter)
-    expect(document.querySelector('[role="menu"] [data-highlighted]')).not.toBeNull()
+    expect(
+      document.querySelector('[role="menu"] [data-highlighted]'),
+    ).not.toBeNull()
     const activeId = filter.getAttribute('aria-activedescendant')
     expect(activeId).toBeTruthy()
-    expect(document.getElementById(activeId!)?.hasAttribute('data-highlighted')).toBe(true)
+    expect(
+      document.getElementById(activeId!)?.hasAttribute('data-highlighted'),
+    ).toBe(true)
 
     await user.keyboard('{Enter}')
     await flush()
@@ -322,7 +356,9 @@ describe('DropdownMenu', () => {
         </DropdownMenuContent>
       </DropdownMenuRoot>
     ))
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     expect(updates).toHaveBeenCalledWith(true)
     expect(document.querySelector('[role="menu"]')).toBeNull()
@@ -423,11 +459,15 @@ describe('DropdownMenu', () => {
     ))
     await flush()
 
-    const checkbox = document.querySelector<HTMLElement>('[data-testid="checkbox"]')!
+    const checkbox = document.querySelector<HTMLElement>(
+      '[data-testid="checkbox"]',
+    )!
     expect(checkbox.getAttribute('role')).toBe('menuitemcheckbox')
     expect(checkbox.getAttribute('aria-checked')).toBe('false')
     expect(checkbox.getAttribute('data-state')).toBe('unchecked')
-    expect(document.querySelector('[data-testid="checkbox-indicator"]')).toBeNull()
+    expect(
+      document.querySelector('[data-testid="checkbox-indicator"]'),
+    ).toBeNull()
 
     await user.click(checkbox)
     await flush()
@@ -436,12 +476,16 @@ describe('DropdownMenu', () => {
     expect(checkbox.getAttribute('aria-checked')).toBe('true')
     expect(checkbox.getAttribute('data-state')).toBe('checked')
     expect(
-      document.querySelector('[data-testid="checkbox-indicator"]')?.getAttribute('data-state'),
+      document
+        .querySelector('[data-testid="checkbox-indicator"]')
+        ?.getAttribute('data-state'),
     ).toBe('checked')
     // The root is controlled open, so selecting does not dismiss it.
     expect(document.querySelector('[role="menu"]')).not.toBeNull()
 
-    const uncontrolled = document.querySelector<HTMLElement>('[data-testid="uncontrolled"]')!
+    const uncontrolled = document.querySelector<HTMLElement>(
+      '[data-testid="uncontrolled"]',
+    )!
     await user.click(uncontrolled)
     await flush()
     expect(uncontrolledUpdates).toHaveBeenLastCalledWith(true)
@@ -451,8 +495,12 @@ describe('DropdownMenu', () => {
     expect(uncontrolledUpdates).toHaveBeenLastCalledWith(false)
     expect(uncontrolled.getAttribute('aria-checked')).toBe('false')
 
-    const radioA = document.querySelector<HTMLElement>('[data-testid="radio-a"]')!
-    const radioB = document.querySelector<HTMLElement>('[data-testid="radio-b"]')!
+    const radioA = document.querySelector<HTMLElement>(
+      '[data-testid="radio-a"]',
+    )!
+    const radioB = document.querySelector<HTMLElement>(
+      '[data-testid="radio-b"]',
+    )!
     expect(radioA.getAttribute('role')).toBe('menuitemradio')
     expect(radioA.getAttribute('aria-checked')).toBe('true')
     expect(radioB.getAttribute('aria-checked')).toBe('false')
@@ -465,7 +513,9 @@ describe('DropdownMenu', () => {
     expect(radioA.getAttribute('aria-checked')).toBe('false')
     expect(radioB.getAttribute('aria-checked')).toBe('true')
     expect(
-      document.querySelector('[data-testid="radio-indicator"]')?.getAttribute('data-state'),
+      document
+        .querySelector('[data-testid="radio-indicator"]')
+        ?.getAttribute('data-state'),
     ).toBe('checked')
 
     const indeterminate = document.querySelector<HTMLElement>(
@@ -505,25 +555,33 @@ describe('DropdownMenu', () => {
         </DropdownMenuPortal>
       </DropdownMenuRoot>
     ))
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
 
     await user.keyboard('{ArrowDown}')
     await flush()
     await user.keyboard('{ArrowDown}')
     await flush()
-    const subTrigger = document.querySelector<HTMLElement>('[data-testid="sub-trigger"]')!
+    const subTrigger = document.querySelector<HTMLElement>(
+      '[data-testid="sub-trigger"]',
+    )!
     expect(document.activeElement).toBe(subTrigger)
     expect(subTrigger.getAttribute('aria-haspopup')).toBe('menu')
     expect(subTrigger.getAttribute('aria-expanded')).toBe('false')
 
     await user.keyboard('{ArrowRight}')
     await flush()
-    const subContent = document.querySelector<HTMLElement>('[data-testid="sub-content"]')!
+    const subContent = document.querySelector<HTMLElement>(
+      '[data-testid="sub-content"]',
+    )!
     expect(subContent).not.toBeNull()
     expect(subTrigger.getAttribute('aria-expanded')).toBe('true')
     expect(subTrigger.getAttribute('aria-controls')).toBe(subContent.id)
-    const subItem = subContent.querySelector<HTMLElement>('[data-testid="sub-item"]')!
+    const subItem = subContent.querySelector<HTMLElement>(
+      '[data-testid="sub-item"]',
+    )!
     expect(document.activeElement).toBe(subItem)
 
     // Left closes only the submenu and returns focus to its trigger.
@@ -553,7 +611,9 @@ describe('DropdownMenu', () => {
     await flush()
     await user.keyboard('{ArrowRight}')
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="sub-item"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="sub-item"]')!,
+    )
     await flush()
     await flush()
     expect(selected).toHaveBeenCalledTimes(1)
@@ -571,12 +631,16 @@ describe('DropdownMenu', () => {
       </DropdownMenuRoot>
     ))
     await flush()
-    let content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    let content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
     expect(content.hidden).toBe(true)
     expect(content.getAttribute('data-state')).toBe('closed')
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     content = document.querySelector<HTMLElement>('[data-testid="content"]')!
     expect(content.hidden).toBe(false)
@@ -600,7 +664,9 @@ describe('DropdownMenu', () => {
       </DropdownMenuRoot>
     ))
     await flush()
-    const forced = document.querySelector<HTMLElement>('[data-testid="forced"]')!
+    const forced = document.querySelector<HTMLElement>(
+      '[data-testid="forced"]',
+    )!
     expect(forced).not.toBeNull()
     expect(forced.hidden).toBe(false)
     expect(forced.getAttribute('data-state')).toBe('closed')
@@ -619,7 +685,10 @@ describe('ContextMenu', () => {
         </ContextMenuTrigger>
         <ContextMenuPortal>
           <ContextMenuContent data-testid="context-content">
-            <ContextMenuItem data-testid="context-item" onSelect={props.onSelect}>
+            <ContextMenuItem
+              data-testid="context-item"
+              onSelect={props.onSelect}
+            >
               Run
             </ContextMenuItem>
             <ContextMenuItem>Second</ContextMenuItem>
@@ -636,12 +705,16 @@ describe('ContextMenu', () => {
     const { host } = mountView(() => (
       <ContextBasic onUpdate={updates} onSelect={selected} />
     ))
-    const trigger = host.querySelector<HTMLElement>('[data-testid="context-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="context-trigger"]',
+    )!
 
     await user.pointer({ keys: '[MouseRight]', target: trigger })
     await flush()
 
-    const content = document.querySelector<HTMLElement>('[data-testid="context-content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="context-content"]',
+    )!
     expect(content).not.toBeNull()
     expect(host.querySelector('[data-testid="context-content"]')).toBeNull()
     expect(content.getAttribute('role')).toBe('menu')
@@ -652,7 +725,9 @@ describe('ContextMenu', () => {
     // Pointer openings focus the content rather than the first item.
     expect(document.activeElement).toBe(content)
 
-    await user.click(content.querySelector<HTMLElement>('[data-testid="context-item"]')!)
+    await user.click(
+      content.querySelector<HTMLElement>('[data-testid="context-item"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="context-content"]')).toBeNull()
@@ -664,13 +739,17 @@ describe('ContextMenu', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => <ContextBasic onUpdate={updates} />)
-    const trigger = host.querySelector<HTMLElement>('[data-testid="context-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="context-trigger"]',
+    )!
     trigger.focus()
     expect(document.activeElement).toBe(trigger)
 
     await user.keyboard('{ContextMenu}')
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="context-content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="context-content"]',
+    )!
     expect(content).not.toBeNull()
     expect(document.activeElement).toBe(
       content.querySelector<HTMLElement>('[data-testid="context-item"]'),
@@ -688,7 +767,9 @@ describe('ContextMenu', () => {
   it('opens with Shift+F10 and supports Portal content', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <ContextBasic />)
-    const trigger = host.querySelector<HTMLElement>('[data-testid="context-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="context-trigger"]',
+    )!
     trigger.focus()
     await user.keyboard('{Shift>}{F10}{/Shift}')
     await flush()
@@ -764,7 +845,9 @@ describe('ContextMenu', () => {
     ))
     await user.pointer({
       keys: '[MouseRight]',
-      target: accepted.host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+      target: accepted.host.querySelector<HTMLElement>(
+        '[data-testid="trigger"]',
+      )!,
     })
     await flush()
     expect(open.value).toBe(true)
@@ -823,11 +906,15 @@ describe('Menubar', () => {
   it('roves horizontal focus with the arrow keys, skipping disabled triggers', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <MenubarExample loop />)
-    const file = host.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
-    const view = host.querySelector<HTMLElement>('[data-testid="view-trigger"]')!
-    expect(host.querySelector('[role="menubar"]')?.getAttribute('aria-orientation')).toBe(
-      'horizontal',
-    )
+    const file = host.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
+    const view = host.querySelector<HTMLElement>(
+      '[data-testid="view-trigger"]',
+    )!
+    expect(
+      host.querySelector('[role="menubar"]')?.getAttribute('aria-orientation'),
+    ).toBe('horizontal')
 
     file.focus()
     await user.keyboard('{ArrowRight}')
@@ -853,11 +940,15 @@ describe('Menubar', () => {
     const { host } = mountView(() => (
       <MenubarExample orientation="vertical" loop />
     ))
-    const file = host.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
-    const view = host.querySelector<HTMLElement>('[data-testid="view-trigger"]')!
-    expect(host.querySelector('[role="menubar"]')?.getAttribute('aria-orientation')).toBe(
-      'vertical',
-    )
+    const file = host.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
+    const view = host.querySelector<HTMLElement>(
+      '[data-testid="view-trigger"]',
+    )!
+    expect(
+      host.querySelector('[role="menubar"]')?.getAttribute('aria-orientation'),
+    ).toBe('vertical')
 
     file.focus()
     await user.keyboard('{ArrowDown}')
@@ -870,12 +961,18 @@ describe('Menubar', () => {
   it('opens a menu, focuses its first item and switches menus with the arrow keys', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <MenubarExample loop />)
-    const file = host.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
-    const view = host.querySelector<HTMLElement>('[data-testid="view-trigger"]')!
+    const file = host.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
+    const view = host.querySelector<HTMLElement>(
+      '[data-testid="view-trigger"]',
+    )!
 
     await user.click(file)
     await flush()
-    expect(document.querySelector('[data-testid="file-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="file-content"]'),
+    ).not.toBeNull()
     expect(file.getAttribute('aria-expanded')).toBe('true')
 
     await user.keyboard('{ArrowDown}')
@@ -887,7 +984,9 @@ describe('Menubar', () => {
     await user.keyboard('{ArrowRight}')
     await flush()
     expect(document.querySelector('[data-testid="file-content"]')).toBeNull()
-    expect(document.querySelector('[data-testid="view-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="view-content"]'),
+    ).not.toBeNull()
     expect(file.getAttribute('aria-expanded')).toBe('false')
     expect(view.getAttribute('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(
@@ -905,16 +1004,24 @@ describe('Menubar', () => {
   it('switches open menus when hovering another trigger', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <MenubarExample />)
-    const file = host.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
-    const view = host.querySelector<HTMLElement>('[data-testid="view-trigger"]')!
+    const file = host.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
+    const view = host.querySelector<HTMLElement>(
+      '[data-testid="view-trigger"]',
+    )!
     await user.click(file)
     await flush()
-    expect(document.querySelector('[data-testid="file-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="file-content"]'),
+    ).not.toBeNull()
 
     await user.hover(view)
     await flush()
     expect(document.querySelector('[data-testid="file-content"]')).toBeNull()
-    expect(document.querySelector('[data-testid="view-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="view-content"]'),
+    ).not.toBeNull()
     expect(view.getAttribute('aria-expanded')).toBe('true')
 
     await user.keyboard('{Escape}')
@@ -951,7 +1058,9 @@ describe('Menubar', () => {
         </MenubarMenu>
       </MenubarRoot>
     ))
-    const trigger = host.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
     await user.click(trigger)
     await flush()
     await user.keyboard('{ArrowDown}')
@@ -960,7 +1069,9 @@ describe('Menubar', () => {
     expect(document.activeElement).toBe(tools)
     await user.keyboard('{ArrowRight}')
     await flush()
-    expect(document.querySelector('[data-testid="tools-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="tools-content"]'),
+    ).not.toBeNull()
     expect(document.activeElement).toBe(
       document.querySelector('[data-testid="tools-item"]'),
     )
@@ -969,12 +1080,16 @@ describe('Menubar', () => {
     await flush()
     expect(document.querySelector('[data-testid="file-content"]')).toBeNull()
     expect(document.querySelector('[data-testid="tools-content"]')).toBeNull()
-    expect(document.querySelector('[data-testid="view-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="view-content"]'),
+    ).not.toBeNull()
     expect(document.activeElement).toBe(
       document.querySelector('[data-testid="zoom-item"]'),
     )
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="zoom-item"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="zoom-item"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="view-content"]')).toBeNull()
@@ -1003,7 +1118,9 @@ describe('Menubar', () => {
     await flush()
     open.value = 'file'
     await flush()
-    expect(document.querySelector('[data-testid="file-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="file-content"]'),
+    ).not.toBeNull()
 
     await user.keyboard('{Escape}')
     await flush()
@@ -1034,7 +1151,9 @@ describe('Menubar', () => {
         </MenubarMenu>
       </MenubarRoot>
     ))
-    const trigger = document.querySelector<HTMLElement>('[data-testid="file-trigger"]')!
+    const trigger = document.querySelector<HTMLElement>(
+      '[data-testid="file-trigger"]',
+    )!
     await user.click(trigger)
     await flush()
     const item = document.querySelector<HTMLElement>('[data-testid="wrap"]')!
@@ -1047,7 +1166,9 @@ describe('Menubar', () => {
 
     await user.click(trigger)
     await flush()
-    const reopened = document.querySelector<HTMLElement>('[data-testid="wrap"]')!
+    const reopened = document.querySelector<HTMLElement>(
+      '[data-testid="wrap"]',
+    )!
     expect(reopened.getAttribute('aria-checked')).toBe('true')
   })
 })

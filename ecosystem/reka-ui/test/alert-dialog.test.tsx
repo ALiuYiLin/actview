@@ -47,7 +47,9 @@ function AlertExample(props: {
 }
 
 async function openAlert(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(document.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+  await user.click(
+    document.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+  )
   await flush()
 }
 
@@ -59,7 +61,9 @@ describe('AlertDialog', () => {
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
 
     await openAlert(user)
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const title = content.querySelector('h2')!
     const description = content.querySelector('p')!
     expect(content.getAttribute('role')).toBe('alertdialog')
@@ -83,7 +87,9 @@ describe('AlertDialog', () => {
       />
     ))
     await openAlert(user)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="overlay"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="overlay"]')!,
+    )
     await flush()
     expect(pointer).toHaveBeenCalledTimes(1)
     expect(interact).toHaveBeenCalledTimes(1)
@@ -96,14 +102,18 @@ describe('AlertDialog', () => {
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
 
     await openAlert(user)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="cancel"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="cancel"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
 
     await openAlert(user)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="action"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="action"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()

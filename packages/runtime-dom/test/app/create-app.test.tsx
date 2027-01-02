@@ -98,9 +98,7 @@ describe('createApp 应用实例', () => {
     }
 
     const handler = vi.fn()
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     const host = makeHost()
     const app = createApp(App)
     app.config.errorHandler = handler

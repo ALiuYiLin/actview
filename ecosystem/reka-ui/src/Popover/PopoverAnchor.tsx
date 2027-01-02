@@ -1,7 +1,4 @@
-import {
-  onBeforeUnmount,
-  ref,
-} from 'actview'
+import { onBeforeUnmount, ref } from 'actview'
 import type { ReferenceElement } from '@floating-ui/dom'
 import { usePopperAnchor } from '../internal/popper'
 import { Primitive } from '../internal/primitive'
@@ -29,12 +26,7 @@ export function PopoverAnchor(props: PopoverAnchorProps) {
     context.hasCustomAnchor.value = false
   })
   return (
-    <Primitive
-      {...rest}
-      as={as}
-      asChild={asChild}
-      elementRef={elementRef}
-    >
+    <Primitive {...rest} as={as} asChild={asChild} elementRef={elementRef}>
       {children}
     </Primitive>
   )

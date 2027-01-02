@@ -9,11 +9,11 @@ describe('node/markdown/plugins/link', () => {
   test('preserves text-fragment hashes on markdown links', async () => {
     const html = await md.renderAsync(
       '[58-61](/resources/server/user#:~:text=58*,time%20authentication%20token)',
-      { cleanUrls: false }
+      { cleanUrls: false },
     )
 
     expect(html).toContain(
-      'href="/resources/server/user.html#:~:text=58*,time%20authentication%20token"'
+      'href="/resources/server/user.html#:~:text=58*,time%20authentication%20token"',
     )
   })
 
@@ -21,18 +21,18 @@ describe('node/markdown/plugins/link', () => {
   test('preserves mixed element and text-fragment hashes', async () => {
     const html = await md.renderAsync(
       '[Section](/guide/getting-started#Hello%20World:~:text=Hello%20World)',
-      { cleanUrls: false }
+      { cleanUrls: false },
     )
 
     expect(html).toContain(
-      'href="/guide/getting-started.html#hello-world:~:text=Hello%20World"'
+      'href="/guide/getting-started.html#hello-world:~:text=Hello%20World"',
     )
   })
 
   test('continues to normalize regular heading hashes', async () => {
     const html = await md.renderAsync(
       '[Section](/guide/getting-started#Hello%20World)',
-      { cleanUrls: false }
+      { cleanUrls: false },
     )
 
     expect(html).toContain('href="/guide/getting-started.html#hello-world"')
@@ -41,11 +41,11 @@ describe('node/markdown/plugins/link', () => {
   test('does not break encoding for text-fragments', async () => {
     const html = await md.renderAsync(
       '[Section](/foo?title=Cat&oldid=916388819#:~:text=Claws-,Like%20almost,the%20Felidae%2C,-cats)',
-      { cleanUrls: false }
+      { cleanUrls: false },
     )
 
     expect(html).toContain(
-      'href="/foo.html?title=Cat&amp;oldid=916388819#:~:text=Claws-,Like%20almost,the%20Felidae%2C,-cats"'
+      'href="/foo.html?title=Cat&amp;oldid=916388819#:~:text=Claws-,Like%20almost,the%20Felidae%2C,-cats"',
     )
   })
 

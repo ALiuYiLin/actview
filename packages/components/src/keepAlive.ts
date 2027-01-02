@@ -3,10 +3,7 @@ import {
   getCurrentInstance,
   onBeforeUnmount,
 } from '@actview/runtime-core'
-import {
-  queuePostHooks,
-  updateProps,
-} from '@actview/runtime-core'
+import { queuePostHooks, updateProps } from '@actview/runtime-core'
 import type {
   InternalComponentInstance,
   InternalVNode,

@@ -15,7 +15,7 @@ import type { SiteConfig } from '../config'
 import {
   createMarkdownRenderer,
   type MarkdownOptions,
-  type MarkdownRenderer
+  type MarkdownRenderer,
 } from './markdown'
 import { getPageDataTransformer } from '../plugins/dynamicRoutesPlugin'
 import {
@@ -25,7 +25,7 @@ import {
   treatAsHtml,
   type HeadConfig,
   type MarkdownEnv,
-  type PageData
+  type PageData,
 } from '../shared'
 import { getGitTimestamp } from '../utils/getGitTimestamp'
 import { processIncludes } from '../utils/processIncludes'
@@ -66,15 +66,15 @@ function getResolutionCache(siteConfig: SiteConfig) {
     __dynamicRoutes = new Map(
       siteConfig.dynamicRoutes.map((r) => [
         r.fullPath,
-        [slash(path.join(siteConfig.srcDir, r.route)), r.loaderPath]
-      ])
+        [slash(path.join(siteConfig.srcDir, r.route)), r.loaderPath],
+      ]),
     )
 
     __rewrites = new Map(
       Object.entries(siteConfig.rewrites.map).map(([key, value]) => [
         slash(path.join(siteConfig.srcDir, key)),
-        slash(path.join(siteConfig.srcDir, value!))
-      ])
+        slash(path.join(siteConfig.srcDir, value!)),
+      ]),
     )
 
     __ts = Date.now()
@@ -87,7 +87,7 @@ function getResolutionCache(siteConfig: SiteConfig) {
     pages: __pages,
     dynamicRoutes: __dynamicRoutes,
     rewrites: __rewrites,
-    ts: __ts
+    ts: __ts,
   }
 }
 
@@ -97,19 +97,19 @@ export async function createMarkdownPageRenderFn(
   base = '/',
   includeLastUpdatedData = false,
   cleanUrls = false,
-  siteConfig: SiteConfig
+  siteConfig: SiteConfig,
 ) {
   const md = await createMarkdownRenderer(
     srcDir,
     options,
     base,
-    siteConfig?.logger
+    siteConfig?.logger,
   )
 
   return async (
     src: string,
     file: string,
-    publicDir: string
+    publicDir: string,
   ): Promise<MarkdownPageResult> => {
     const { pages, dynamicRoutes, rewrites, ts } =
       getResolutionCache(siteConfig)
@@ -118,7 +118,7 @@ export async function createMarkdownPageRenderFn(
     const fileOrig = dynamicRoute?.[0] || file
     const transformPageData = [
       siteConfig?.transformPageData,
-      getPageDataTransformer(dynamicRoute?.[1]!)
+      getPageDataTransformer(dynamicRoute?.[1]!),
     ].filter((fn) => fn != null)
 
     file = rewrites.get(file) || file
@@ -128,7 +128,7 @@ export async function createMarkdownPageRenderFn(
       src,
       ts,
       relativePath,
-      root: siteConfig?.root
+      root: siteConfig?.root,
     })
     if (options.cache !== false) {
       const cached = cache.get(cacheKey)
@@ -147,7 +147,7 @@ export async function createMarkdownPageRenderFn(
       (_, paramsString) => {
         params = JSON.parse(paramsString)
         return ''
-      }
+      },
     )
 
     // resolve includes
@@ -163,7 +163,7 @@ export async function createMarkdownPageRenderFn(
       cleanUrls,
       includes,
       realPath: fileOrig,
-      localeIndex
+      localeIndex,
     }
     const html = await md.renderAsync(src, env)
     const {
@@ -172,16 +172,16 @@ export async function createMarkdownPageRenderFn(
       headers = [],
       linkLines = [],
       links = [],
-      title = ''
+      title = '',
     } = env
     const contentLineOffset = countLineBreaks(
-      content && src.endsWith(content) ? src.slice(0, -content.length) : ''
+      content && src.endsWith(content) ? src.slice(0, -content.length) : '',
     )
 
     const deadLinks: MarkdownPageResult['deadLinks'] = []
     const recordDeadLink = (url: string, line?: number) => {
       deadLinks.push(
-        line == null ? { url, file: fileOrig } : { url, file: fileOrig, line }
+        line == null ? { url, file: fileOrig } : { url, file: fileOrig, line },
       )
     }
 
@@ -222,8 +222,8 @@ export async function createMarkdownPageRenderFn(
           slash(
             url.startsWith('/')
               ? url.slice(1)
-              : path.relative(srcDir, path.resolve(dir, url))
-          )
+              : path.relative(srcDir, path.resolve(dir, url)),
+          ),
         )
         resolved =
           siteConfig?.rewrites.inv[resolved + '.md']?.slice(0, -3) || resolved
@@ -246,7 +246,7 @@ export async function createMarkdownPageRenderFn(
       headers,
       params,
       relativePath,
-      filePath: slash(path.relative(srcDir, fileOrig))
+      filePath: slash(path.relative(srcDir, fileOrig)),
     }
 
     if (includeLastUpdatedData && frontmatter.lastUpdated !== false) {
@@ -275,14 +275,14 @@ export async function createMarkdownPageRenderFn(
 const inferTitle = (
   md: MarkdownRenderer,
   frontmatter: Record<string, any>,
-  title: string
+  title: string,
 ) => {
   if (typeof frontmatter.title === 'string') {
     const titleToken = md.parseInline(frontmatter.title, {})[0]
     if (titleToken) {
       return resolveTitleFromToken(titleToken, {
         shouldAllowHtml: false,
-        shouldEscapeText: false
+        shouldEscapeText: false,
       })
     }
   }

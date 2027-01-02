@@ -36,7 +36,8 @@ function warnClassDiff(
   props: Record<string, any> | null | undefined,
 ) {
   if (!props) return
-  const key = 'class' in props ? 'class' : 'className' in props ? 'className' : null
+  const key =
+    'class' in props ? 'class' : 'className' in props ? 'className' : null
   if (!key) return
   const client = typeof props[key] === 'string' ? props[key] : ''
   const ssr = el.getAttribute('class')
@@ -98,9 +99,7 @@ export function hydrateTextNode(
     return el
   }
   if (dom.textContent !== text) {
-    warnMismatch(
-      `文本不一致：SSR「${dom.textContent}」vs 客户端「${text}」`,
-    )
+    warnMismatch(`文本不一致：SSR「${dom.textContent}」vs 客户端「${text}」`)
     dom.textContent = text
   }
   vnode.el = dom

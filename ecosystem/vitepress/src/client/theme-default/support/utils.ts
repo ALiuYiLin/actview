@@ -23,7 +23,7 @@ export function ensureStartingSlash(path: string): string {
 export function isLinkExternal(
   href?: string,
   target?: string,
-  external?: boolean
+  external?: boolean,
 ): boolean {
   if (external !== undefined) {
     return external
@@ -52,8 +52,8 @@ export function normalizeLink(url: string): string {
           /(?:(^\.+)\/)?.*$/,
           `$1${pathname.replace(
             /(\.md)?$/,
-            site.value.cleanUrls ? '' : '.html'
-          )}${search}${hash}`
+            site.value.cleanUrls ? '' : '.html',
+          )}${search}${hash}`,
         )
 
   return withBase(normalizedPath)

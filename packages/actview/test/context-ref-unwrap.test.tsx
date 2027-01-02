@@ -73,7 +73,11 @@ describe('Provider value 传 ref 的通道（store-as-is）', () => {
       return <i class="probe">{String(bag.count.value)}</i>
     }
     function Host() {
-      return <BagCtx.Provider value={{ count }}><Probe /></BagCtx.Provider>
+      return (
+        <BagCtx.Provider value={{ count }}>
+          <Probe />
+        </BagCtx.Provider>
+      )
     }
 
     const host = mount(Host)

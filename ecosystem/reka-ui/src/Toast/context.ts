@@ -47,10 +47,13 @@ export interface ToastProviderContextValue {
   getToastStack: (entry: ToastStackEntry) => ToastStackState
 }
 
-export const ToastProviderContext = createContext<ToastProviderContextValue | null>(null)
+export const ToastProviderContext =
+  createContext<ToastProviderContextValue | null>(null)
 
 /** @internal */
-export function useToastProviderContext(name = 'ToastProvider'): ToastProviderContextValue {
+export function useToastProviderContext(
+  name = 'ToastProvider',
+): ToastProviderContextValue {
   const context = useContext(ToastProviderContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside ToastProvider.`)
@@ -66,10 +69,15 @@ export interface ToastRootContextValue {
   toast: Ref<ToastObject | undefined>
 }
 
-export const ToastRootContext = createContext<ToastRootContextValue | null>(null)
+export const ToastRootContext = createContext<ToastRootContextValue | null>(
+  null,
+)
 
 /** @internal */
-export function useToastRootContext(name = 'Toast', required = false): ToastRootContextValue | null {
+export function useToastRootContext(
+  name = 'Toast',
+  required = false,
+): ToastRootContextValue | null {
   const context = useContext(ToastRootContext)
   if (!context && required) {
     throw new Error(`[reka-ui] ${name} must be used inside ToastRoot.`)

@@ -4,7 +4,14 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, ref, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  readonly,
+  shallowReactive,
+  markRaw,
+  ref,
+  nextTick,
+} from '@actview/reactivity'
 import { createApp } from 'actview'
 import { runEffect } from '@actview/reactivity'
 
@@ -193,7 +200,13 @@ describe('场景 6：数组方法', () => {
   it('push/pop/splice/reverse/索引赋值触发更新', async () => {
     const state = reactive({ items: ['a', 'b', 'c'] })
     function ArrApp() {
-      return <ul>{state.items.map((item) => <li key={item}>{item}</li>)}</ul>
+      return (
+        <ul>
+          {state.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )
     }
     const host = mount('#s6', ArrApp)
     const ul = host.children[0] as HTMLUListElement
@@ -236,13 +249,15 @@ describe('场景 7：for...in / in 响应', () => {
       return (
         <div class="keys-app">
           <span class="keys">{collectKeys(keysState)}</span>
-          <span class="has-b">{('b' in keysState) ? 'has-b' : 'no-b'}</span>
+          <span class="has-b">{'b' in keysState ? 'has-b' : 'no-b'}</span>
         </div>
       )
     }
     const host = mount('#s7', KeysApp)
     const getText = (cls: string) =>
-      Array.from(host.children[0].children).find((c) => (c as HTMLElement).className === cls)!.textContent
+      Array.from(host.children[0].children).find(
+        (c) => (c as HTMLElement).className === cls,
+      )!.textContent
 
     expect(getText('keys')).toBe('a,b')
     expect(getText('has-b')).toBe('has-b')
@@ -284,7 +299,9 @@ describe('场景 8：markRaw / readonly / shallowReactive', () => {
     }
     const host = mount('#s8', ApiApp)
     const getText = (cls: string) =>
-      Array.from(host.children[0].children).find((c) => (c as HTMLElement).className === cls)!.textContent
+      Array.from(host.children[0].children).find(
+        (c) => (c as HTMLElement).className === cls,
+      )!.textContent
 
     expect(getText('date')).toBe('0') // Date 不代理、方法可调用
     expect(getText('normal')).toBe('1')

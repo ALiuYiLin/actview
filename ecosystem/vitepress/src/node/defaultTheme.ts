@@ -18,7 +18,7 @@ declare module '../../types/default-theme.js' {
       _render?: (
         src: string,
         env: MarkdownEnv,
-        md: MarkdownItAsync
+        md: MarkdownItAsync,
       ) => Awaitable<string>
     }
 
@@ -35,7 +35,7 @@ declare module '../../types/default-theme.js' {
        */
       _splitIntoSections?: (
         path: string,
-        html: string
+        html: string,
       ) =>
         | AsyncGenerator<PageSplitSection>
         | Generator<PageSplitSection>

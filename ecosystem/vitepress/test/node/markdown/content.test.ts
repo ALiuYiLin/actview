@@ -26,7 +26,7 @@ describe('node/markdown JSX and script regions', () => {
       '/',
       false,
       false,
-      siteConfig
+      siteConfig,
     )
     const page = await renderPage(src, file, 'public')
     return { page, code: markdownToActview(page).code }
@@ -55,7 +55,7 @@ describe('node/markdown JSX and script regions', () => {
       '<Counter />',
       '```',
       '',
-      'Inline code: `<Counter />`.'
+      'Inline code: `<Counter />`.',
     ].join('\n')
 
     const { page, code } = await render(src)
@@ -69,11 +69,9 @@ describe('node/markdown JSX and script regions', () => {
     // 只接管作者显式写的 3 个区域;代码块/行内代码中的标签不会被捕获。
     expect(page.env.jsxStore).toHaveLength(3)
     expect(page.env.jsxStore?.[0].html).toContain(
-      '<Counter label={count.value} onClick={() => count.value++} />'
+      '<Counter label={count.value} onClick={() => count.value++} />',
     )
-    expect(page.env.jsxStore?.[1].html).toContain(
-      '{"value-" + count.value}'
-    )
+    expect(page.env.jsxStore?.[1].html).toContain('{"value-" + count.value}')
     expect(page.env.jsxStore?.[2].html).toBe('<Badge />')
 
     // imports 必须是模块顶层;Page 私有代码与 render 共享 setup 作用域。
@@ -86,25 +84,25 @@ describe('node/markdown JSX and script regions', () => {
     expect(code).toContain('const count = ref(0)')
     expect(code).toContain('return () => (')
     expect(code.indexOf('setup() {')).toBeLessThan(
-      code.indexOf('const count = ref(0)')
+      code.indexOf('const count = ref(0)'),
     )
     expect(code.indexOf("import Counter from './Counter'")).toBeLessThan(
-      code.indexOf('export default __vpDefineComponent')
+      code.indexOf('export default __vpDefineComponent'),
     )
 
     // raw JSX 原样还原,表达式/children 不被 HTML 转义。
     expect(code).toContain(
-      '<Counter label={count.value} onClick={() => count.value++} />'
+      '<Counter label={count.value} onClick={() => count.value++} />',
     )
     expect(code).toContain(
-      '<button class="raw" onClick={() => count.value++}>{"value-" + count.value}</button>'
+      '<button class="raw" onClick={() => count.value++}>{"value-" + count.value}</button>',
     )
     expect(code).toContain('{/* JSX md:')
 
     // 未知大写组件降级为文本并产生提示,而不是生成未定义引用。
     expect(code).toContain('{"<Badge />"}')
     expect(code).toContain(
-      'unknown component <Badge> in raw JSX; rendered as text'
+      'unknown component <Badge> in raw JSX; rendered as text',
     )
   })
 
@@ -114,7 +112,7 @@ describe('node/markdown JSX and script regions', () => {
       '',
       '```tsx',
       '<Counter />',
-      '```'
+      '```',
     ].join('\n')
 
     const { page, code } = await render(src)
@@ -131,25 +129,21 @@ describe('node/markdown JSX and script regions', () => {
     const src = [
       '<div class="plain">{notAnExpression}</div>',
       '',
-      'Inline <span title="{x}">{y}</span>.'
+      'Inline <span title="{x}">{y}</span>.',
     ].join('\n')
 
     const { page, code } = await render(src)
 
     expect(page.env.jsxStore).toBeUndefined()
     expect(page.html).not.toContain('data-vp-jsx')
-    expect(code).toContain(
-      '<div class={"plain"}>{"{notAnExpression}"}</div>'
-    )
+    expect(code).toContain('<div class={"plain"}>{"{notAnExpression}"}</div>')
     expect(code).toContain('<span title={"{x}"}>{"{y}"}</span>')
     expect(code).not.toContain('{notAnExpression}</div>')
     expect(code).toContain('export default function Page()')
   })
 
   test('restores :::actview as an explicit dynamic region without a script', async () => {
-    const src = [':::actview', '<p>{"value-" + (1 + 1)}</p>', ':::'].join(
-      '\n'
-    )
+    const src = [':::actview', '<p>{"value-" + (1 + 1)}</p>', ':::'].join('\n')
 
     const { page, code } = await render(src)
 
@@ -167,7 +161,7 @@ describe('node/markdown JSX and script regions', () => {
       '',
       'Foot[^1].',
       '',
-      '[^1]: footnote body'
+      '[^1]: footnote body',
     ].join('\n')
 
     const { page, code } = await render(src)
@@ -194,7 +188,7 @@ describe('node/markdown JSX and script regions', () => {
       'const second = ref(1)',
       '</script>',
       '',
-      '# Multiple scripts'
+      '# Multiple scripts',
     ].join('\n')
 
     const { page, code } = await render(src)

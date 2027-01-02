@@ -8,9 +8,7 @@ export default defineComponent(function Counter() {
   const count = ref(0)
 
   return () => (
-    <div
-      style="display:flex;align-items:center;flex-wrap:wrap;gap:12px"
-    >
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px">
       <button
         type="button"
         style={buttonStyle}

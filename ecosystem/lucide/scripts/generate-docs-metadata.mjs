@@ -17,10 +17,7 @@ if (!lucideRepoArg) {
   process.exit(1)
 }
 
-const pkgRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-)
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const lucideRoot = path.resolve(lucideRepoArg)
 const iconsDir = path.join(lucideRoot, 'icons')
 const categoriesDir = path.join(lucideRoot, 'categories')

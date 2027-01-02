@@ -165,13 +165,19 @@ function appendStyleText(rootText: string, inheritedText: string): string {
  * 同为对象时直接浅合并（传入值优先）；任一为字符串/数组时降级为
  * CSS 文本拼接，保证属性仍然是一个可被客户端和 SSR 共同消费的值。
  */
-function mergeStyleValues(rootStyle: unknown, inheritedStyle: unknown): unknown {
+function mergeStyleValues(
+  rootStyle: unknown,
+  inheritedStyle: unknown,
+): unknown {
   if (isEmptyStyle(inheritedStyle)) return rootStyle
   if (isEmptyStyle(rootStyle)) return inheritedStyle
   if (isStyleObject(rootStyle) && isStyleObject(inheritedStyle)) {
     return { ...rootStyle, ...inheritedStyle }
   }
-  return appendStyleText(styleToCssText(rootStyle), styleToCssText(inheritedStyle))
+  return appendStyleText(
+    styleToCssText(rootStyle),
+    styleToCssText(inheritedStyle),
+  )
 }
 
 function mergePropsForTarget(

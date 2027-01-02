@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url'
 import esbuild from 'esbuild'
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
+const pkg = JSON.parse(
+  fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'),
+)
 
 const BANNED_PACKAGE_PATTERNS = [
   /^vue$/,
@@ -112,10 +114,8 @@ const FAMILY_ENTRIES = {
   'radio-group':
     "export { RadioGroupRoot, RadioGroupItem, RadioGroupIndicator } from '@actview/reka-ui/radio-group'",
   separator: "export { Separator } from '@actview/reka-ui/separator'",
-  switch:
-    "export { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'",
-  tabs:
-    "export { TabsRoot, TabsList, TabsTrigger, TabsContent, TabsIndicator } from '@actview/reka-ui/tabs'",
+  switch: "export { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'",
+  tabs: "export { TabsRoot, TabsList, TabsTrigger, TabsContent, TabsIndicator } from '@actview/reka-ui/tabs'",
   toggle: "export { Toggle } from '@actview/reka-ui/toggle'",
   'toggle-group':
     "export { ToggleGroupRoot, ToggleGroupItem } from '@actview/reka-ui/toggle-group'",
@@ -216,8 +216,7 @@ function isBannedPackage(specifier) {
 
 function importSpecifiers(code) {
   const specifiers = []
-  const pattern =
-    /(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]([^'"]+)['"]/g
+  const pattern = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]([^'"]+)['"]/g
   let match
   while ((match = pattern.exec(code)) !== null) specifiers.push(match[1])
   return specifiers
@@ -254,9 +253,7 @@ function checkDependencyPolicy() {
   )
   const peers = Object.keys(pkg.peerDependencies ?? {}).sort()
   assert(
-    peers.length === 2 &&
-      peers[0] === '@actview/jsx' &&
-      peers[1] === 'actview',
+    peers.length === 2 && peers[0] === '@actview/jsx' && peers[1] === 'actview',
     `unexpected peerDependencies: ${peers.join(', ')}`,
   )
 
@@ -444,7 +441,10 @@ function copyRuntimeDependencies(name, fromDirectory, modulesRoot, seen) {
     recursive: true,
     dereference: true,
     filter: (source) =>
-      !path.relative(directory, source).split(path.sep).includes('node_modules'),
+      !path
+        .relative(directory, source)
+        .split(path.sep)
+        .includes('node_modules'),
   })
   for (const dependency of Object.keys(manifest.dependencies ?? {})) {
     copyRuntimeDependencies(dependency, directory, modulesRoot, seen)
@@ -479,9 +479,7 @@ function assertNoForeignInputs(metafile, allowedDirectories, label) {
     )
   }
   const families = familyNamesFromInputs(metafile)
-  const foreign = [...families].filter(
-    (family) => !allowed.includes(family),
-  )
+  const foreign = [...families].filter((family) => !allowed.includes(family))
   assert(
     foreign.length === 0,
     `${label} pulled in unrelated families: ${foreign.join(', ')}`,

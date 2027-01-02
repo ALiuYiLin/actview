@@ -25,9 +25,7 @@ describe('@actview/lucide exports', () => {
   })
 
   it('renders a generated icon from the package root', () => {
-    const App = defineComponent(() => () => (
-      <Camera size={36} color="green" />
-    ))
+    const App = defineComponent(() => () => <Camera size={36} color="green" />)
     const svg = render(App).container.querySelector('svg')!
 
     expect(svg.getAttribute('width')).toBe('36')

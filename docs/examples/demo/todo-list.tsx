@@ -27,9 +27,7 @@ export default function TodoList() {
   const draft = ref('')
   let nextId = 3
 
-  const remaining = computed(
-    () => todos.filter((todo) => !todo.done).length,
-  )
+  const remaining = computed(() => todos.filter((todo) => !todo.done).length)
 
   function addTodo() {
     const text = draft.value.trim()

@@ -30,11 +30,7 @@ export {
   onRenderTriggered,
   type ErrorCapturedHook,
 } from './lifecycle'
-export {
-  createContext,
-  useContext,
-  type Context,
-} from './context'
+export { createContext, useContext, type Context } from './context'
 export { useProp, useProps } from './useProps'
 export type {
   AppConfig,
@@ -99,11 +95,7 @@ export {
   callWithAsyncErrorHandling,
   type ErrorType,
 } from './errorHandling'
-export {
-  registerBuiltin,
-  getBuiltin,
-  type BuiltinHandler,
-} from './builtins'
+export { registerBuiltin, getBuiltin, type BuiltinHandler } from './builtins'
 export {
   joinSsrSerializedNodes,
   SSR_TEXT_SEPARATOR,

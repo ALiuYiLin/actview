@@ -2,7 +2,7 @@ import type {
   AdditionalConfig,
   HeadConfig,
   PageData,
-  SiteData
+  SiteData,
 } from '../../types/shared'
 
 export type {
@@ -22,7 +22,7 @@ export type {
   SSGContext,
   AdditionalConfig,
   AdditionalConfigDict,
-  AdditionalConfigLoader
+  AdditionalConfigLoader,
 } from '../../types/shared'
 
 export const EXTERNAL_URL_RE = /^(?:[a-z]+:|\/\/)/i
@@ -45,13 +45,13 @@ export const notFoundPageData: PageData = {
   headers: [],
   frontmatter: { sidebar: false, layout: 'page' },
   lastUpdated: 0,
-  isNotFound: true
+  isNotFound: true,
 }
 
 export function isActive(
   currentPath: string,
   matchPath?: string,
-  asRegex: boolean = false
+  asRegex: boolean = false,
 ): boolean {
   if (matchPath === undefined) {
     return false
@@ -88,14 +88,14 @@ export function isExternal(path: string): boolean {
 
 export function getLocaleForPath(
   siteData: SiteData | undefined,
-  relativePath: string
+  relativePath: string,
 ): string {
   return (
     Object.keys(siteData?.locales || {}).find(
       (key) =>
         key !== 'root' &&
         !isExternal(key) &&
-        isActive(relativePath, `^/${key}/`, true)
+        isActive(relativePath, `^/${key}/`, true),
     ) || 'root'
   )
 }
@@ -105,7 +105,7 @@ export function getLocaleForPath(
  */
 export function resolveSiteDataByRoute(
   siteData: SiteData,
-  relativePath: string
+  relativePath: string,
 ): SiteData {
   const localeIndex = getLocaleForPath(siteData, relativePath)
   const { label, link, ...localeConfig } = siteData.locales[localeIndex] ?? {}
@@ -118,7 +118,7 @@ export function resolveSiteDataByRoute(
     reportConfigLayers(relativePath, [
       ...additionalConfigs,
       localeConfig,
-      siteData
+      siteData,
     ])
   }
 
@@ -126,15 +126,15 @@ export function resolveSiteDataByRoute(
     head: mergeHead(
       siteData.head ?? [],
       localeConfig.head ?? [],
-      ...additionalConfigs.map((data) => data.head ?? []).reverse()
-    )
+      ...additionalConfigs.map((data) => data.head ?? []).reverse(),
+    ),
   } as SiteData
 
   return stackView<SiteData>(
     topLayer,
     ...additionalConfigs,
     localeConfig,
-    siteData
+    siteData,
   )
 }
 
@@ -160,7 +160,7 @@ export function createTitle(siteData: SiteData, pageData: PageData): string {
 
 function createTitleTemplate(
   siteTitle: string,
-  template?: string | boolean
+  template?: string | boolean,
 ): string {
   if (template === false) {
     return ''
@@ -274,7 +274,7 @@ export function escapeHtml(str: string): string {
 
 function resolveAdditionalConfig(
   { additionalConfig }: SiteData,
-  path: string
+  path: string,
 ): AdditionalConfig[] {
   if (additionalConfig === undefined) return []
   if (typeof additionalConfig === 'function')
@@ -304,7 +304,7 @@ function reportConfigLayers(path: string, layers: Partial<SiteData>[]) {
   })
 
   console.debug(
-    [summaryTitle, ''.padEnd(summaryTitle.length, '='), ...summary].join('\n')
+    [summaryTitle, ''.padEnd(summaryTitle.length, '='), ...summary].join('\n'),
   )
 }
 
@@ -327,7 +327,7 @@ export function stackView<T extends ObjectType>(..._layers: Partial<T>[]): T {
       return stackView(
         ...layers
           .map((layer) => layer[prop])
-          .filter((v): v is NonNullable<T[string | symbol]> => v !== undefined)
+          .filter((v): v is NonNullable<T[string | symbol]> => v !== undefined),
       )
     },
     set() {
@@ -344,7 +344,7 @@ export function stackView<T extends ObjectType>(..._layers: Partial<T>[]): T {
         const descriptor = Object.getOwnPropertyDescriptor(layer, prop)
         if (descriptor) return descriptor
       }
-    }
+    },
   })
 }
 

@@ -4,7 +4,7 @@ import { useData } from '../composables/data'
  * @param themeObject Can be an object with `translations` and `locales` properties
  */
 export function createSearchTranslate(
-  defaultTranslations: Record<string, any>
+  defaultTranslations: Record<string, any>,
 ): (key: string) => string {
   const { localeIndex, theme } = useData()
 

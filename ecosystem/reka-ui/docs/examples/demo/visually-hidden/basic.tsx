@@ -8,9 +8,7 @@ export default function VisuallyHiddenDemo() {
         <span aria-hidden="true">🔍</span>
         <VisuallyHidden>搜索文档</VisuallyHidden>
       </button>
-      <p class="rv-muted">
-        按钮视觉上只显示图标，屏幕阅读器会读出“搜索文档”。
-      </p>
+      <p class="rv-muted">按钮视觉上只显示图标，屏幕阅读器会读出“搜索文档”。</p>
     </div>
   )
 }

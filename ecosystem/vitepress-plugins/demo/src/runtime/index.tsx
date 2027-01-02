@@ -4,7 +4,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch
+  watch,
 } from 'actview'
 import type { Component } from '@actview/jsx'
 
@@ -44,7 +44,7 @@ function safeDecode(value: string | undefined): string {
 function getProp<T>(
   props: Record<string, any>,
   camel: string,
-  kebab = camel
+  kebab = camel,
 ): T | undefined {
   if (props[camel] !== undefined) return props[camel] as T
   if (props[kebab] !== undefined) return props[kebab] as T
@@ -64,7 +64,7 @@ function normalizeKey(file: string, dir: string): string {
 
 function buildRegistry(
   modules: Record<string, DemoModule>,
-  options: DemoRegistryOptions
+  options: DemoRegistryOptions,
 ): Record<string, Component> {
   const dir = options.dir ?? 'examples'
   const components: Record<string, Component> = {}
@@ -108,7 +108,7 @@ const defaultRegistry = ref<Record<string, Component>>({})
  */
 export function configureDemo(
   modules: Record<string, DemoModule>,
-  options: DemoRegistryOptions = {}
+  options: DemoRegistryOptions = {},
 ): void {
   defaultRegistry.value = buildRegistry(modules, options)
 }
@@ -124,16 +124,14 @@ export function getDemoRegistry(): Record<string, Component> {
  */
 export function createDemo(
   modules: Record<string, DemoModule>,
-  options: DemoRegistryOptions = {}
+  options: DemoRegistryOptions = {},
 ) {
   const components = buildRegistry(modules, options)
 
   return defineComponent(function DemoFromRegistry(
-    props: Omit<DemoProps, 'components'>
+    props: Omit<DemoProps, 'components'>,
   ) {
-    return () => (
-      <Demo {...(props as any)} components={components} />
-    )
+    return () => <Demo {...(props as any)} components={components} />
   })
 }
 
@@ -208,14 +206,14 @@ export const Demo = defineComponent(function Demo(props: DemoProps) {
   const descriptionEl = ref<HTMLDivElement | null>(null)
 
   const registry = computed<Record<string, Component>>(
-    () => props.components ?? defaultRegistry.value
+    () => props.components ?? defaultRegistry.value,
   )
   const example = computed(() => registry.value[props.path])
   const rawSource = computed(() =>
-    safeDecode(getProp<string>(props, 'rawSource', 'raw-source'))
+    safeDecode(getProp<string>(props, 'rawSource', 'raw-source')),
   )
   const descriptionHtml = computed(() =>
-    safeDecode(getProp<string>(props, 'description'))
+    safeDecode(getProp<string>(props, 'description')),
   )
   const descriptionText = computed(() => htmlToText(descriptionHtml.value))
 

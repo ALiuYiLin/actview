@@ -66,7 +66,10 @@ export function convertValueToPercentage(
 /**
  * Returns an accessible label for a thumb when there are two or more thumbs.
  */
-export function getLabel(index: number, totalValues: number): string | undefined {
+export function getLabel(
+  index: number,
+  totalValues: number,
+): string | undefined {
   if (totalValues > 2) return `Value ${index + 1} of ${totalValues}`
   if (totalValues === 2) {
     if (index === 0) return 'Minimum'
@@ -78,7 +81,10 @@ export function getLabel(index: number, totalValues: number): string | undefined
 /**
  * Index of the value closest to `nextValue`; a single value always wins.
  */
-export function getClosestValueIndex(values: number[], nextValue: number): number {
+export function getClosestValueIndex(
+  values: number[],
+  nextValue: number,
+): number {
   if (values.length <= 1) return 0
   const distances = values.map((value) => Math.abs(value - nextValue))
   const closestDistance = Math.min(...distances)
@@ -166,10 +172,7 @@ export const PAGE_KEYS = ['PageUp', 'PageDown']
 export const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 export type SliderSlideDirection =
-  | 'from-left'
-  | 'from-right'
-  | 'from-bottom'
-  | 'from-top'
+  'from-left' | 'from-right' | 'from-bottom' | 'from-top'
 
 /**
  * Keys that move toward the minimum for a given visual slide direction.

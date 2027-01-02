@@ -37,14 +37,17 @@
   white-space: nowrap;
   cursor: pointer;
   outline: none;
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-tabs-trigger:hover {
   color: var(--sd-foreground);
 }
 
-.sd-tabs-trigger[data-state=active] {
+.sd-tabs-trigger[data-state='active'] {
   background: var(--sd-background);
   color: var(--sd-foreground);
   box-shadow: var(--sd-shadow-sm);
@@ -72,4 +75,9 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-ring) 45%, transparent);
 }
 
-.sd-tabs-trigger { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.sd-tabs-trigger {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

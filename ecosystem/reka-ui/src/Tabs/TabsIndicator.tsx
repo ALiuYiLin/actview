@@ -20,13 +20,7 @@ interface IndicatorState {
 }
 
 export function TabsIndicator(props: TabsIndicatorProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    style,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, style, children, ...rest } = props
 
   const context = useTabsContext('TabsIndicator')
   const mounted = ref(false)

@@ -237,7 +237,8 @@ describe('Slider', () => {
         </SliderTrack>
       </SliderRoot>
     ))
-    const rtlRoot = second.host.querySelector<HTMLElement>('[data-slider-impl]')!
+    const rtlRoot =
+      second.host.querySelector<HTMLElement>('[data-slider-impl]')!
     const rtl = second.host.querySelector<HTMLElement>('[role="slider"]')!
     expect(rtlRoot.getAttribute('dir')).toBe('rtl')
 
@@ -253,11 +254,7 @@ describe('Slider', () => {
   it('supports multiple thumbs, accessible labels, independent control and minStepsBetweenThumbs', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => (
-      <SliderRoot
-        defaultValue={[30, 50]}
-        step={10}
-        minStepsBetweenThumbs={2}
-      >
+      <SliderRoot defaultValue={[30, 50]} step={10} minStepsBetweenThumbs={2}>
         <SliderTrack>
           <SliderRange />
           <SliderThumb data-thumb="a" />
@@ -546,18 +543,12 @@ describe('Slider', () => {
     const root = host.querySelector<HTMLElement>('[data-slider-impl]')!
     mockRect(root)
 
-    root.dispatchEvent(
-      pointerEvent('pointerdown', { clientX: 50, clientY: 5 }),
-    )
-    root.dispatchEvent(
-      pointerEvent('pointermove', { clientX: 85, clientY: 5 }),
-    )
+    root.dispatchEvent(pointerEvent('pointerdown', { clientX: 50, clientY: 5 }))
+    root.dispatchEvent(pointerEvent('pointermove', { clientX: 85, clientY: 5 }))
     await flush()
     host.querySelector<HTMLElement>('[data-testid="bounds"]')!.click()
     await flush()
-    root.dispatchEvent(
-      pointerEvent('pointerup', { clientX: 85, clientY: 5 }),
-    )
+    root.dispatchEvent(pointerEvent('pointerup', { clientX: 85, clientY: 5 }))
     await flush()
 
     expect(commits).toHaveBeenCalledTimes(1)

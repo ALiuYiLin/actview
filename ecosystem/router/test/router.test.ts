@@ -141,9 +141,7 @@ describe('@actview/router 匹配与路径', () => {
       tag: ['a', 'b'],
     })
     expect(user.hash).toBe('#bio')
-    expect(user.fullPath).toBe(
-      '/users/42?tab=profile&tag=a&tag=b#bio',
-    )
+    expect(user.fullPath).toBe('/users/42?tab=profile&tag=a&tag=b#bio')
 
     const optional = router.resolve({ name: 'items' })
     expect(optional.path).toBe('/items')
@@ -155,12 +153,10 @@ describe('@actview/router 匹配与路径', () => {
     expect(value.hash).toBe('#bio')
     expect(value.fullPath).toBe('/users/42?tab=posts#bio')
 
-    expect(() =>
-      router.resolve({ name: 'user', params: {} }),
-    ).toThrow(/缺少必需的路由参数 "id"/)
-    expect(() =>
-      router.resolve({ name: 'missing' }),
-    ).toThrow(/找不到命名路由/)
+    expect(() => router.resolve({ name: 'user', params: {} })).toThrow(
+      /缺少必需的路由参数 "id"/,
+    )
+    expect(() => router.resolve({ name: 'missing' })).toThrow(/找不到命名路由/)
   })
 
   it('相对路径解析与 query 工具', async () => {
@@ -178,9 +174,7 @@ describe('@actview/router 匹配与路径', () => {
     expect(router.resolve('../other').path).toBe('/other')
     expect(router.resolve('/parent/other').path).toBe('/parent/other')
 
-    expect(
-      parseQuery('?a=1&b=hello+world&a=2&flag'),
-    ).toEqual({
+    expect(parseQuery('?a=1&b=hello+world&a=2&flag')).toEqual({
       a: ['1', '2'],
       b: 'hello world',
       flag: null,
@@ -195,9 +189,7 @@ describe('@actview/router 匹配与路径', () => {
       skip: undefined,
     }
     const serialized = stringifyQuery(query)
-    expect(serialized).toBe(
-      'a=1&a=2&b=hello+world&flag&ok=true',
-    )
+    expect(serialized).toBe('a=1&a=2&b=hello+world&flag&ok=true')
     expect(parseQuery(serialized)).toEqual({
       a: ['1', '2'],
       b: 'hello world',
@@ -302,12 +294,8 @@ describe('@actview/router 导航', () => {
     expect(router.currentRoute.value.path).toBe('/users/7')
     expect(router.currentRoute.value.query).toEqual({ tab: 'posts' })
     expect(router.currentRoute.value.hash).toBe('#bio')
-    expect(router.currentRoute.value.fullPath).toBe(
-      '/users/7?tab=posts#bio',
-    )
-    expect(router.options.history.location).toBe(
-      '/users/7?tab=posts#bio',
-    )
+    expect(router.currentRoute.value.fullPath).toBe('/users/7?tab=posts#bio')
+    expect(router.options.history.location).toBe('/users/7?tab=posts#bio')
 
     router.back()
     expect(router.currentRoute.value.path).toBe('/about')
@@ -350,9 +338,7 @@ describe('@actview/router 导航', () => {
       order.push('beforeResolve')
     })
     router.afterEach((to, _from, failure) => {
-      order.push(
-        `afterEach:${to.path}${failure ? `:${failure.type}` : ''}`,
-      )
+      order.push(`afterEach:${to.path}${failure ? `:${failure.type}` : ''}`)
     })
 
     await router.push('/target')
@@ -365,9 +351,9 @@ describe('@actview/router 导航', () => {
 
     order.length = 0
     const blocked = await router.push('/blocked')
-    expect(
-      isNavigationFailure(blocked, NavigationFailureType.aborted),
-    ).toBe(true)
+    expect(isNavigationFailure(blocked, NavigationFailureType.aborted)).toBe(
+      true,
+    )
     expect(order).toEqual([
       'beforeEach:/blocked',
       'beforeEnter',
@@ -377,11 +363,7 @@ describe('@actview/router 导航', () => {
     order.length = 0
     removeGlobal()
     await router.push({ path: '/target', force: true })
-    expect(order).toEqual([
-      'beforeEnter',
-      'beforeResolve',
-      'afterEach:/target',
-    ])
+    expect(order).toEqual(['beforeEnter', 'beforeResolve', 'afterEach:/target'])
   })
 
   it('守卫返回值与 next() 回调两种写法、异步与 void 放行', async () => {
@@ -414,10 +396,7 @@ describe('@actview/router 导航', () => {
 
     const nextBlocked = await router.push('/next-blocked')
     expect(
-      isNavigationFailure(
-        nextBlocked,
-        NavigationFailureType.aborted,
-      ),
+      isNavigationFailure(nextBlocked, NavigationFailureType.aborted),
     ).toBe(true)
     expect(router.currentRoute.value.path).toBe('/new')
 
@@ -493,10 +472,7 @@ describe('@actview/router 导航', () => {
     release(true)
     const slowFailure = await slow
     expect(
-      isNavigationFailure(
-        slowFailure,
-        NavigationFailureType.cancelled,
-      ),
+      isNavigationFailure(slowFailure, NavigationFailureType.cancelled),
     ).toBe(true)
     expect(slowFailure!.from.path).toBe('/')
     expect(slowFailure!.to.path).toBe('/slow')
@@ -636,9 +612,7 @@ describe('@actview/router 重定向', () => {
     expect(router.currentRoute.value.path).toBe('/named-target/9')
     expect(router.currentRoute.value.name).toBe('namedTarget')
     expect(router.currentRoute.value.params).toEqual({ id: '9' })
-    expect(router.currentRoute.value.redirectedFrom?.path).toBe(
-      '/name-old',
-    )
+    expect(router.currentRoute.value.redirectedFrom?.path).toBe('/name-old')
 
     await router.push('/fn-old?a=1')
     expect(router.currentRoute.value.query).toEqual({

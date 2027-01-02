@@ -13,7 +13,8 @@ afterEach(() => {
   cleanupMounted()
 })
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 function TooltipExample(props: {
   delay?: number
@@ -49,10 +50,14 @@ describe('Tooltip', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => <TooltipExample onUpdate={updates} />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
     expect(content.getAttribute('role')).toBe('tooltip')
     expect(content.textContent).toContain('Tooltip body')
@@ -98,7 +103,9 @@ describe('Tooltip', () => {
     await user.hover(trigger)
     await flush()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
 
     await user.unhover(trigger)
@@ -116,7 +123,9 @@ describe('Tooltip', () => {
   it('closes on trigger click unless disableClosingTrigger is set', async () => {
     const user = userEvent.setup()
     const first = mountView(() => <TooltipExample delay={0} />)
-    const firstTrigger = first.host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const firstTrigger = first.host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     firstTrigger.focus()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).not.toBeNull()
@@ -128,8 +137,9 @@ describe('Tooltip', () => {
     const second = mountView(() => (
       <TooltipExample delay={0} disableClosingTrigger />
     ))
-    const secondTrigger =
-      second.host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const secondTrigger = second.host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     secondTrigger.focus()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).not.toBeNull()
@@ -141,7 +151,9 @@ describe('Tooltip', () => {
   it('does not open when disabled at the root/provider', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <TooltipExample disabled />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
     await user.hover(trigger)
     await flush()

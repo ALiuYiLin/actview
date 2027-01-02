@@ -10,7 +10,14 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, reactive, ref, watch, watchEffect, onWatcherCleanup } from 'actview'
+import {
+  createApp,
+  reactive,
+  ref,
+  watch,
+  watchEffect,
+  onWatcherCleanup,
+} from 'actview'
 
 function mount(app: any) {
   const host = document.createElement('div')
@@ -33,7 +40,7 @@ describe('watch onCleanup 卸载行为', () => {
           onCleanup(() => {
             cleaned = true
           })
-        }
+        },
       )
       return <div class="a">{state.n}</div>
     }
@@ -64,7 +71,7 @@ describe('watch onCleanup 卸载行为', () => {
             cleaned = true
           })
         },
-        { flush: 'sync' }
+        { flush: 'sync' },
       )
       return <div class="b">{state.n}</div>
     }
@@ -89,7 +96,7 @@ describe('watch onCleanup 卸载行为', () => {
       () => state.n,
       (_v, _o, onCleanup) => {
         onCleanup(() => cleaned++)
-      }
+      },
     )
     state.n = 1
     await flush()

@@ -1,6 +1,4 @@
-import {
-  DEFAULT_STYLE,
-} from '../../domain/index.ts'
+import { DEFAULT_STYLE } from '../../domain/index.ts'
 import type {
   ThemeConfig,
   ThemeOverrides,
@@ -41,8 +39,7 @@ export async function resolveThemeConfig(
     style,
     baseColor: overrides.baseColor ?? base.baseColor ?? defaults.baseColor,
     theme: overrides.theme ?? base.theme ?? defaults.theme,
-    chartColor:
-      overrides.chartColor ?? base.chartColor ?? defaults.chartColor,
+    chartColor: overrides.chartColor ?? base.chartColor ?? defaults.chartColor,
     font: overrides.font ?? base.font ?? defaults.font,
     heading: overrides.heading ?? base.heading ?? defaults.heading,
     radius: overrides.radius ?? base.radius ?? defaults.radius,

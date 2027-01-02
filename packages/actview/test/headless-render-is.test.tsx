@@ -32,12 +32,14 @@ function Headless(props: any) {
   }
   return (
     <>
-      {typeof props.render === 'function'
-        ? renderAsFunction()
-        : props.render
-          ? // string（'span'）或组件 —— <component is> 统一，is 由 PD-24 剥离
-            <component is={props.render} {...computeMerged()} />
-          : <div {...computeMerged()} />}
+      {typeof props.render === 'function' ? (
+        renderAsFunction()
+      ) : props.render ? (
+        // string（'span'）或组件 —— <component is> 统一，is 由 PD-24 剥离
+        <component is={props.render} {...computeMerged()} />
+      ) : (
+        <div {...computeMerged()} />
+      )}
     </>
   )
 }

@@ -10,7 +10,7 @@ export {
   createMarkdownRenderer,
   disposeMdItInstance,
   type MarkdownOptions,
-  type MarkdownRenderer
+  type MarkdownRenderer,
 } from './markdown'
 
 /**
@@ -24,7 +24,7 @@ export {
 export async function renderMarkdownToHtml(
   source: string,
   options: MarkdownOptions = {},
-  env: Record<string, unknown> = {}
+  env: Record<string, unknown> = {},
 ): Promise<string> {
   const md = await createMarkdownRenderer(process.cwd(), options)
   return md.renderAsync(source, env)

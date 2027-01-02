@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, nextTick, reactive, renderToStringAsync } from 'actview'
+import {
+  defineComponent,
+  nextTick,
+  reactive,
+  renderToStringAsync,
+} from 'actview'
 import createLucideIcon from '../src/createLucideIcon'
 import { LucideProvider } from '../src/context'
 import { house } from './testIconNodes'

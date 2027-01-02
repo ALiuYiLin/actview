@@ -8,7 +8,7 @@ import {
   type EnvironmentModuleGraph,
   type EnvironmentModuleNode,
   type Logger,
-  type Plugin
+  type Plugin,
 } from 'vite'
 import type { Awaitable } from '../shared'
 import { type SiteConfig, type UserConfig } from '../siteConfig'
@@ -75,7 +75,7 @@ type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 
 export async function resolvePages(
   siteConfig: Optional<SiteConfig, 'pages' | 'dynamicRoutes' | 'rewrites'>,
-  rebuildCache = false
+  rebuildCache = false,
 ): Promise<void> {
   if (rebuildCache) {
     moduleGraph = new ModuleGraph()
@@ -85,7 +85,7 @@ export async function resolvePages(
 
   const allMarkdownFiles = await glob(['**/*.md'], {
     cwd: siteConfig.srcDir,
-    ignore: siteConfig.userConfig.srcExclude
+    ignore: siteConfig.userConfig.srcExclude,
   })
 
   const pages: string[] = []
@@ -99,7 +99,7 @@ export async function resolvePages(
   const dynamicRoutes = await resolveDynamicRoutes(
     siteConfig.srcDir,
     dynamicRouteFiles,
-    siteConfig.logger
+    siteConfig.logger,
   )
   pages.push(...dynamicRoutes.map((r) => r.path))
 
@@ -109,7 +109,7 @@ export async function resolvePages(
     siteConfig.pages?.filter((p) => !discoveredPages.has(p)) || []
 
   const finalDynamicRoutes = [...dynamicRoutes, ...externalDynamicRoutes].sort(
-    (a, b) => a.path.localeCompare(b.path)
+    (a, b) => a.path.localeCompare(b.path),
   )
   const finalPages = [...pages, ...externalPages].sort()
 
@@ -120,14 +120,14 @@ export async function resolvePages(
     dynamicRoutes: finalDynamicRoutes,
     rewrites,
     // @ts-expect-error internal flag to reload the resolution cache in ../markdown/page.ts
-    __dirty: true
+    __dirty: true,
   } satisfies Partial<SiteConfig>)
 
   discoveredPages = new Set(pages)
 }
 
 export const dynamicRoutesPlugin = async (
-  config: SiteConfig
+  config: SiteConfig,
 ): Promise<Plugin> => {
   return {
     name: 'vitepress:dynamic-routes',
@@ -139,7 +139,7 @@ export const dynamicRoutesPlugin = async (
         ? id
         : normalizePath(path.resolve(config.srcDir, id.replace(/^\//, '')))
       const matched = config.dynamicRoutes.find(
-        (r) => r.fullPath === normalizedId
+        (r) => r.fullPath === normalizedId,
       )
       if (matched) return normalizedId
     },
@@ -162,7 +162,7 @@ export const dynamicRoutesPlugin = async (
         if (content) {
           baseContent = baseContent.replace(
             /<!--\s*@content\s*-->/,
-            content.replace(/\$/g, '$$$')
+            content.replace(/\$/g, '$$$'),
           )
         }
 
@@ -204,12 +204,12 @@ export const dynamicRoutesPlugin = async (
       }
 
       return modules.length ? [...existingMods, ...modules] : undefined
-    }
+    },
   }
 }
 
 export function getPageDataTransformer(
-  loaderPath: string
+  loaderPath: string,
 ): UserConfig['transformPageData'] | undefined {
   return routeModuleCache.get(loaderPath)?.transformPageData
 }
@@ -217,7 +217,7 @@ export function getPageDataTransformer(
 async function resolveDynamicRoutes(
   srcDir: string,
   routes: string[],
-  logger: Logger
+  logger: Logger,
 ): Promise<ResolvedRouteConfig[]> {
   const pendingResolveRoutes: Promise<ResolvedRouteConfig[]>[] = []
   const newModuleGraph = moduleGraph.clone()
@@ -227,7 +227,7 @@ async function resolveDynamicRoutes(
     const fullPath = normalizePath(path.resolve(srcDir, route))
 
     const paths = ['js', 'ts', 'mjs', 'mts'].map((ext) =>
-      fullPath.replace(/\.md$/, `.paths.${ext}`)
+      fullPath.replace(/\.md$/, `.paths.${ext}`),
     )
 
     const pathsFile = paths.find((p) => fs.existsSync(p))
@@ -236,8 +236,8 @@ async function resolveDynamicRoutes(
       logger.warn(
         c.yellow(
           `Missing paths file for dynamic route ${route}: ` +
-            `a corresponding ${paths[0]} (or .ts/.mjs/.mts) file is needed.`
-        )
+            `a corresponding ${paths[0]} (or .ts/.mjs/.mts) file is needed.`,
+        ),
       )
       continue
     }
@@ -266,11 +266,11 @@ async function resolveDynamicRoutes(
           {} as any,
           pathsFile,
           undefined,
-          'silent'
+          'silent',
         )
       } catch (err: any) {
         logger.warn(
-          `${c.yellow(`Failed to load ${pathsFile}:`)}\n${err.message}\n${err.stack}`
+          `${c.yellow(`Failed to load ${pathsFile}:`)}\n${err.message}\n${err.stack}`,
         )
         continue
       }
@@ -279,8 +279,8 @@ async function resolveDynamicRoutes(
         logger.warn(
           c.yellow(
             `Invalid paths file export in ${pathsFile}. ` +
-              `Missing "default" export.`
-          )
+              `Missing "default" export.`,
+          ),
         )
         continue
       }
@@ -295,8 +295,8 @@ async function resolveDynamicRoutes(
         logger.warn(
           c.yellow(
             `Invalid paths file export in ${pathsFile}. ` +
-              `Missing "paths" property from default export.`
-          )
+              `Missing "paths" property from default export.`,
+          ),
         )
         continue
       }
@@ -304,7 +304,7 @@ async function resolveDynamicRoutes(
       // record deps for hmr
       newModuleGraph.add(
         loaderPath,
-        mod.dependencies.map((p) => normalizePath(path.resolve(p)))
+        mod.dependencies.map((p) => normalizePath(path.resolve(p))),
       )
     }
 
@@ -314,7 +314,7 @@ async function resolveDynamicRoutes(
       if (typeof loader === 'function') {
         const watchedFiles = await glob(watch, {
           absolute: true,
-          ...options.globOptions
+          ...options.globOptions,
         })
         pathsData = await loader(watchedFiles)
       } else {
@@ -324,14 +324,14 @@ async function resolveDynamicRoutes(
       const routes = pathsData.map((userConfig) => {
         const resolvedPath = route.replace(
           dynamicRouteRE,
-          (_, key) => userConfig.params[key]
+          (_, key) => userConfig.params[key],
         )
         return {
           path: resolvedPath,
           fullPath: normalizePath(path.resolve(srcDir, resolvedPath)),
           route,
           loaderPath,
-          ...userConfig
+          ...userConfig,
         }
       })
 
@@ -353,7 +353,7 @@ async function resolveDynamicRoutes(
 function getModules(
   id: string,
   envModuleGraph: EnvironmentModuleGraph,
-  deleteFromRouteModuleCache = true
+  deleteFromRouteModuleCache = true,
 ) {
   const modules: EnvironmentModuleNode[] = []
   for (const file of moduleGraph.delete(id)) {

@@ -74,7 +74,9 @@ function CustomTriggerButton(props: any) {
 }
 
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(document.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+  await user.click(
+    document.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+  )
   await flush()
 }
 
@@ -82,7 +84,9 @@ describe('Dialog', () => {
   it('opens through the trigger, portals content, wires ARIA and focuses the first control', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <DialogExample />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
 
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
@@ -90,7 +94,9 @@ describe('Dialog', () => {
 
     await openDialog(user)
 
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const title = content.querySelector('h2')!
     const description = content.querySelector('p')!
     expect(content.parentElement).toBe(document.body)
@@ -100,7 +106,9 @@ describe('Dialog', () => {
     expect(content.getAttribute('aria-describedby')).toBe(description.id)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(trigger.getAttribute('aria-controls')).toBe(content.id)
-    expect(document.activeElement).toBe(content.querySelector('[data-testid="first"]'))
+    expect(document.activeElement).toBe(
+      content.querySelector('[data-testid="first"]'),
+    )
     expect(content.querySelector('[data-testid="overlay"]')).toBeNull()
   })
 
@@ -125,14 +133,18 @@ describe('Dialog', () => {
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
     await openDialog(user)
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="overlay"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="overlay"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
 
     await openDialog(user)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="close"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="close"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
@@ -141,9 +153,7 @@ describe('Dialog', () => {
   it('respects controlled state, including a refused close', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
-    mountView(() => (
-      <DialogExample open={true} onOpenChange={onOpenChange} />
-    ))
+    mountView(() => <DialogExample open={true} onOpenChange={onOpenChange} />)
     await flush()
 
     await user.keyboard('{Escape}')
@@ -166,7 +176,9 @@ describe('Dialog', () => {
     }
     cleanupMounted()
     const second = mount(App).host
-    const trigger = second.querySelector<HTMLElement>('[data-testid="trigger"]')!
+    const trigger = second.querySelector<HTMLElement>(
+      '[data-testid="trigger"]',
+    )!
     await user.click(trigger)
     await flush()
     expect(accepted).toHaveBeenCalledWith(true)
@@ -175,8 +187,12 @@ describe('Dialog', () => {
 
   it('lets consumers cancel Escape and outside-pointer dismissal', async () => {
     const user = userEvent.setup()
-    const onEscapeKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault())
-    const onPointerDownOutside = vi.fn((event: PointerEvent) => event.preventDefault())
+    const onEscapeKeyDown = vi.fn((event: KeyboardEvent) =>
+      event.preventDefault(),
+    )
+    const onPointerDownOutside = vi.fn((event: PointerEvent) =>
+      event.preventDefault(),
+    )
     mountView(() => (
       <DialogExample
         onEscapeKeyDown={onEscapeKeyDown}
@@ -190,7 +206,9 @@ describe('Dialog', () => {
     expect(onEscapeKeyDown).toHaveBeenCalledTimes(1)
     expect(document.querySelector('[data-testid="content"]')).not.toBeNull()
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="overlay"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="overlay"]')!,
+    )
     await flush()
     expect(onPointerDownOutside).toHaveBeenCalledTimes(1)
     expect(document.querySelector('[data-testid="content"]')).not.toBeNull()
@@ -200,9 +218,13 @@ describe('Dialog', () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <DialogExample />)
     await openDialog(user)
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const first = content.querySelector<HTMLElement>('[data-testid="first"]')!
-    const lastInside = content.querySelector<HTMLElement>('[data-testid="close"]')!
+    const lastInside = content.querySelector<HTMLElement>(
+      '[data-testid="close"]',
+    )!
     expect(document.activeElement).toBe(first)
 
     await user.tab({ shift: true })
@@ -240,13 +262,17 @@ describe('Dialog', () => {
     const user = userEvent.setup()
     mountView(() => <DialogExample unmountOnHide={false} />)
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
     expect(content.hasAttribute('hidden')).toBe(true)
 
     await openDialog(user)
     expect(content.hasAttribute('hidden')).toBe(false)
-    const trigger = document.querySelector<HTMLElement>('[data-testid="trigger"]')!
+    const trigger = document.querySelector<HTMLElement>(
+      '[data-testid="trigger"]',
+    )!
     await user.keyboard('{Escape}')
     await flush()
     await flush()
@@ -278,7 +304,9 @@ describe('Dialog', () => {
       </DialogRoot>
     ))
     await flush()
-    const trigger = host.querySelector<HTMLElement>('[data-testid="as-child-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="as-child-trigger"]',
+    )!
     expect(trigger.getAttribute('role')).toBeNull()
     expect(trigger.classList.contains('from-trigger')).toBe(true)
     expect(trigger.classList.contains('from-child')).toBe(true)
@@ -287,7 +315,9 @@ describe('Dialog', () => {
     await flush()
     expect(childClick).toHaveBeenCalledTimes(1)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(document.querySelector('[role="dialog"]')?.parentElement).not.toBe(document.body)
+    expect(document.querySelector('[role="dialog"]')?.parentElement).not.toBe(
+      document.body,
+    )
   })
 
   it('supports asChild custom component triggers', async () => {
@@ -309,7 +339,9 @@ describe('Dialog', () => {
       </DialogRoot>
     ))
     await flush()
-    const trigger = host.querySelector<HTMLElement>('[data-testid="custom-trigger"]')!
+    const trigger = host.querySelector<HTMLElement>(
+      '[data-testid="custom-trigger"]',
+    )!
     expect(trigger).not.toBeNull()
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
@@ -329,11 +361,7 @@ describe('Dialog', () => {
       <DialogRoot>
         <DialogTrigger>
           {({ ref, ...attrs }: any) => (
-            <button
-              {...attrs}
-              ref={ref}
-              data-testid="function-trigger"
-            >
+            <button {...attrs} ref={ref} data-testid="function-trigger">
               Custom trigger
             </button>
           )}
@@ -372,7 +400,9 @@ describe('Dialog', () => {
                 <DialogContent data-testid="inner-content">
                   <DialogTitle>Inner</DialogTitle>
                   <DialogDescription>Inner description</DialogDescription>
-                  <DialogClose data-testid="inner-close">Close inner</DialogClose>
+                  <DialogClose data-testid="inner-close">
+                    Close inner
+                  </DialogClose>
                 </DialogContent>
               </DialogPortal>
             </DialogRoot>
@@ -380,13 +410,21 @@ describe('Dialog', () => {
         </DialogPortal>
       </DialogRoot>
     ))
-    await user.click(document.querySelector<HTMLElement>('[data-testid="outer-trigger"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="outer-trigger"]')!,
+    )
     await flush()
-    expect(document.querySelector('[data-testid="outer-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="outer-content"]'),
+    ).not.toBeNull()
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="inner-trigger"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="inner-trigger"]')!,
+    )
     await flush()
-    expect(document.querySelector('[data-testid="inner-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="inner-content"]'),
+    ).not.toBeNull()
     expect(document.body.style.overflow).toBe('hidden')
     expect(document.body.style.pointerEvents).toBe('none')
 
@@ -394,7 +432,9 @@ describe('Dialog', () => {
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="inner-content"]')).toBeNull()
-    expect(document.querySelector('[data-testid="outer-content"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="outer-content"]'),
+    ).not.toBeNull()
     expect(document.body.style.overflow).toBe('hidden')
     expect(document.body.style.pointerEvents).toBe('none')
 
@@ -410,12 +450,16 @@ describe('Dialog', () => {
     const user = userEvent.setup()
     mountView(() => <DialogExample modal={false} />)
     await openDialog(user)
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content.getAttribute('aria-modal')).toBeNull()
     expect(document.body.style.overflow).toBe('')
     expect(document.body.style.pointerEvents).toBe('')
 
-    const lastInside = content.querySelector<HTMLElement>('[data-testid="close"]')!
+    const lastInside = content.querySelector<HTMLElement>(
+      '[data-testid="close"]',
+    )!
     lastInside.focus()
     await user.tab()
     expect(document.activeElement).not.toBe(lastInside)

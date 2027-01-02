@@ -1,10 +1,4 @@
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { getActiveElement, isBrowser } from '../internal/dom'
 import { getFormInputDescriptors } from '../internal/form'
@@ -18,10 +12,7 @@ import {
   getNextTypeaheadMatch,
   isSelectAllShortcut,
 } from '../internal/typeahead'
-import {
-  ListboxRootContext,
-  useListboxRootContext,
-} from './context'
+import { ListboxRootContext, useListboxRootContext } from './context'
 import type {
   ListboxDirection,
   ListboxItemRecord,
@@ -299,9 +290,9 @@ export function ListboxRoot(props: ListboxRootProps) {
     if (isMetaKey && !event.shiftKey) return
     if (!event.shiftKey) return
     const collection = enabledRecords()
-    let lastValue = collection.find(
-      (item) => item.element() === targetElement,
-    )?.value()
+    let lastValue = collection
+      .find((item) => item.element() === targetElement)
+      ?.value()
     if (event.key === 'End') lastValue = collection.at(-1)?.value()
     else if (event.key === 'Home') lastValue = collection[0]?.value()
     if (lastValue === undefined || firstValue.value === undefined) return
@@ -328,8 +319,7 @@ export function ListboxRoot(props: ListboxRootProps) {
       } else if (intent === 'prev' || intent === 'next') {
         if (intent === 'prev') collection = collection.reverse()
         const currentIndex = collection.indexOf(highlightedElement.value)
-        const shouldLoop =
-          loop.value && currentIndex === collection.length - 1
+        const shouldLoop = loop.value && currentIndex === collection.length - 1
         collection = shouldLoop
           ? collection.slice(0, 1)
           : collection.slice(currentIndex + 1)
@@ -373,11 +363,8 @@ export function ListboxRoot(props: ListboxRootProps) {
       const current = collection.find(
         (item) => item.element() === highlightedElement.value,
       )
-      const match = getNextTypeaheadMatch(
-        collection,
-        search,
-        current,
-        (item) => (item.element()?.textContent ?? '').trim(),
+      const match = getNextTypeaheadMatch(collection, search, current, (item) =>
+        (item.element()?.textContent ?? '').trim(),
       )
       const matchElement = match?.element()
       if (matchElement) changeHighlight(matchElement)
@@ -436,10 +423,7 @@ export function ListboxRoot(props: ListboxRootProps) {
     })
   }
 
-  function highlightItem(
-    value: any,
-    options: { focus?: boolean } = {},
-  ): void {
+  function highlightItem(value: any, options: { focus?: boolean } = {}): void {
     const focus = options.focus === false ? false : undefined
     const match = items.value.find((item) =>
       compareListboxValue(item.value(), value, props.by),
@@ -453,8 +437,7 @@ export function ListboxRoot(props: ListboxRootProps) {
     await nextTick()
     const collection = enabledRecords()
     const selected = collection.find((item) => isSelected(item.value()))
-    const target =
-      selected?.element() ?? collection[0]?.element() ?? null
+    const target = selected?.element() ?? collection[0]?.element() ?? null
     if (!target) return
     const focus = scroll ? undefined : false
     changeHighlight(target, scroll, focus)
@@ -491,18 +474,11 @@ export function ListboxRoot(props: ListboxRootProps) {
       nextTick(() => {
         if (isStale() || !isBrowser()) return
         const collection = enabledRecords()
-        const selected = collection.find((item) =>
-          isSelected(item.value()),
-        )
-        const target =
-          selected?.element() ?? collection[0]?.element() ?? null
+        const selected = collection.find((item) => isSelected(item.value()))
+        const target = selected?.element() ?? collection[0]?.element() ?? null
         if (!target) return
         const shouldScroll = scroll && !keepFocus
-        changeHighlight(
-          target,
-          shouldScroll,
-          shouldScroll ? undefined : false,
-        )
+        changeHighlight(target, shouldScroll, shouldScroll ? undefined : false)
       })
     },
     { immediate: true, deep: true },

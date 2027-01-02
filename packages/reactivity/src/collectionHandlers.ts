@@ -260,7 +260,7 @@ function createInstrumentations(
     Symbol.iterator,
   ] as const
 
-  iteratorMethods.forEach(method => {
+  iteratorMethods.forEach((method) => {
     instrumentations[method] = createIterableMethod(method, readonly, shallow)
   })
 

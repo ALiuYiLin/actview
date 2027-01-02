@@ -8,7 +8,10 @@ interface MountedApp {
 const mounted: MountedApp[] = []
 let hostSequence = 0
 
-export function mount(component: any): { host: HTMLElement; app: ReturnType<typeof createApp> } {
+export function mount(component: any): {
+  host: HTMLElement
+  app: ReturnType<typeof createApp>
+} {
   const host = document.createElement('div')
   host.id = `reka-ui-test-host-${hostSequence++}`
   document.body.appendChild(host)
@@ -22,9 +25,10 @@ export function mount(component: any): { host: HTMLElement; app: ReturnType<type
  * Mount a plain view function. Test files use this for concise inline views so
  * they do not depend on the test compiler wrapping arrow functions.
  */
-export function mountView(
-  view: () => any,
-): { host: HTMLElement; app: ReturnType<typeof createApp> } {
+export function mountView(view: () => any): {
+  host: HTMLElement
+  app: ReturnType<typeof createApp>
+} {
   return mount(
     defineComponent(function TestFixture() {
       return view

@@ -6,7 +6,21 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, nextTick } from '@actview/reactivity'
-import { createApp, onBeforeMount, onMounted, onUpdated, onBeforeUnmount, onUnmounted, onActivated, onDeactivated, onErrorCaptured, onServerPrefetch, onRenderTracked, onRenderTriggered, defineComponent } from '@actview/runtime-dom'
+import {
+  createApp,
+  onBeforeMount,
+  onMounted,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted,
+  onActivated,
+  onDeactivated,
+  onErrorCaptured,
+  onServerPrefetch,
+  onRenderTracked,
+  onRenderTriggered,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
 
 // ---------- helpers（来自 test/runtime-enhance.test.tsx）----------
@@ -146,9 +160,12 @@ describe('场景 12：生命周期钩子', () => {
       return <span>{(childRuns++, state.n)}</span>
     }
     function App() {
-      return <div>{(pageRuns++, 'upd:' + counts.updated)}
-        <Child />
-      </div>
+      return (
+        <div>
+          {(pageRuns++, 'upd:' + counts.updated)}
+          <Child />
+        </div>
+      )
     }
     const host = mountId('#s12b', App)
     expect(counts.updated).toBe(0)

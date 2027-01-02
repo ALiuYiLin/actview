@@ -1,7 +1,4 @@
-import {
-  computed,
-  ref,
-} from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { mergeEventHandlers } from '../internal/merge'
@@ -11,10 +8,7 @@ import { useControllableState } from '../internal/state'
 import { SwitchContext } from './context'
 import type { SwitchContextValue } from './context'
 
-export interface SwitchRootScope<
-  TrueValue = boolean,
-  FalseValue = TrueValue,
-> {
+export interface SwitchRootScope<TrueValue = boolean, FalseValue = TrueValue> {
   modelValue: TrueValue | FalseValue | null | undefined
   checked: boolean
 }
@@ -35,8 +29,7 @@ export interface SwitchRootProps<
   required?: boolean
   onUpdateModelValue?: (value: TrueValue | FalseValue) => void
   children?:
-    | VNodeChildren
-    | ((scope: SwitchRootScope<TrueValue, FalseValue>) => any)
+    VNodeChildren | ((scope: SwitchRootScope<TrueValue, FalseValue>) => any)
 }
 
 export function SwitchRoot(props: SwitchRootProps<any, any>) {

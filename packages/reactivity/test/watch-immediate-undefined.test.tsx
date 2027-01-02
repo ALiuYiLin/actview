@@ -21,7 +21,11 @@ describe('watch immediate 首次值为 undefined（Vue 3 哨兵语义）', () =>
 
   it('B：getter 首次值为 undefined → immediate 首次回调应执行一次', () => {
     const calls: Array<[any, any]> = []
-    watch(() => undefined, (n, o) => calls.push([n, o]), { immediate: true })
+    watch(
+      () => undefined,
+      (n, o) => calls.push([n, o]),
+      { immediate: true },
+    )
     expect(calls).toEqual([[undefined, undefined]])
   })
 
@@ -54,6 +58,9 @@ describe('watch immediate 首次值为 undefined（Vue 3 哨兵语义）', () =>
     watch(r, (n, o) => calls.push([n, o]), { immediate: true })
     r.value = 'x'
     await Promise.resolve()
-    expect(calls).toEqual([[undefined, undefined], ['x', undefined]])
+    expect(calls).toEqual([
+      [undefined, undefined],
+      ['x', undefined],
+    ])
   })
 })

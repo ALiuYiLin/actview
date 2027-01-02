@@ -6,7 +6,7 @@
   opacity: 0;
   transition: opacity 160ms ease;
 }
-.sd-dialog-overlay[data-state=open] {
+.sd-dialog-overlay[data-state='open'] {
   opacity: 1;
 }
 .sd-dialog-content {
@@ -27,13 +27,15 @@
   box-shadow: var(--sd-shadow-xl);
   opacity: 0;
   transform: translate(-50%, -48%) scale(0.97);
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
 }
-.sd-dialog-content[data-state=open] {
+.sd-dialog-content[data-state='open'] {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
-.sd-dialog-content[data-state=closed] {
+.sd-dialog-content[data-state='closed'] {
   opacity: 0;
   transform: translate(-50%, -48%) scale(0.97);
 }
@@ -97,7 +99,10 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 :where(.sd-dialog-trigger),
 :where(.sd-dialog-close):hover {

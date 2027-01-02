@@ -65,9 +65,7 @@ export function FieldLabel(props: FieldLabelProps) {
       asChild={asChild}
       id={labelValueId.value}
       for={
-        nativeLabel.value
-          ? (htmlFor ?? fieldContext.getControlId())
-          : undefined
+        nativeLabel.value ? (htmlFor ?? fieldContext.getControlId()) : undefined
       }
       onClick={mergeEventHandlers(onClick, handleClick)}
       onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}

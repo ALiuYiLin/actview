@@ -1,10 +1,7 @@
 export { ListboxContent } from './ListboxContent'
 export type { ListboxContentProps } from './ListboxContent'
 export { ListboxFilter } from './ListboxFilter'
-export type {
-  ListboxFilterProps,
-  ListboxFilterScope,
-} from './ListboxFilter'
+export type { ListboxFilterProps, ListboxFilterScope } from './ListboxFilter'
 export { ListboxGroup } from './ListboxGroup'
 export type { ListboxGroupProps } from './ListboxGroup'
 export { ListboxGroupLabel } from './ListboxGroupLabel'

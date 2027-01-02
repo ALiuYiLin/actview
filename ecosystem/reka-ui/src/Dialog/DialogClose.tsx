@@ -6,13 +6,7 @@ import { useDialogContext } from './context'
 export interface DialogCloseProps extends PrimitiveProps {}
 
 export function DialogClose(props: DialogCloseProps) {
-  const {
-    as = 'button',
-    asChild = false,
-    children,
-    onClick,
-    ...rest
-  } = props
+  const { as = 'button', asChild = false, children, onClick, ...rest } = props
   const context = useDialogContext('DialogClose')
   const handleClose = (): void => {
     context.close('trigger')

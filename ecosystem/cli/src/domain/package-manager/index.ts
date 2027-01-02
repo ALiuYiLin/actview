@@ -1,7 +1,4 @@
-export {
-  PACKAGE_MANAGERS,
-  isPackageManager,
-} from './package-manager.ts'
+export { PACKAGE_MANAGERS, isPackageManager } from './package-manager.ts'
 export type { PackageManager } from './package-manager.ts'
 export {
   formatCommand,

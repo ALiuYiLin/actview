@@ -158,9 +158,9 @@ export function watch(
     forceTrigger = true
   } else if (isArray(source)) {
     isMultiSource = true
-    forceTrigger = source.some(s => isReactive(s) || isShallow(s))
+    forceTrigger = source.some((s) => isReactive(s) || isShallow(s))
     getter = () =>
-      source.map(s => {
+      source.map((s) => {
         if (isRef(s)) {
           return s.value
         } else if (isReactive(s)) {
@@ -291,7 +291,7 @@ export function watch(
     ? () => scheduler(job, false)
     : (job as EffectScheduler)
 
-  boundCleanup = fn => onWatcherCleanup(fn, false, effect)
+  boundCleanup = (fn) => onWatcherCleanup(fn, false, effect)
 
   cleanup = effect.onStop = () => {
     const cleanups = cleanupMap.get(effect)

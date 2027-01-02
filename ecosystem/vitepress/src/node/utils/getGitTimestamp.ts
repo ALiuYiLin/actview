@@ -32,7 +32,7 @@ class GitLogParser extends Transform {
   override _transform(
     chunk: Buffer,
     _enc: BufferEncoding,
-    cb: TransformCallback
+    cb: TransformCallback,
   ): void {
     try {
       for (let i = 0; i < chunk.length; i++) {
@@ -92,7 +92,7 @@ class GitLogParser extends Transform {
     const ts = Buffer.from(this.#tsBytes).toString('utf8')
     const rec: GitLogRecord = {
       ts: Number.parseInt(ts, 10) * 1000,
-      files: this.#files.slice()
+      files: this.#files.slice(),
     }
     if (rec.ts > 0 && rec.files.length > 0) this.push(rec)
 
@@ -105,7 +105,7 @@ class GitLogParser extends Transform {
 
 export async function cacheAllGitTimestamps(
   root: string,
-  pathspec: string[] = ['*.md']
+  pathspec: string[] = ['*.md'],
 ): Promise<void> {
   const cp = sync('git', ['rev-parse', '--show-toplevel'], { cwd: root })
   if (cp.error) throw cp.error
@@ -117,7 +117,7 @@ export async function cacheAllGitTimestamps(
     '--name-only',
     '-z',
     '--',
-    ...pathspec
+    ...pathspec,
   ]
 
   return new Promise((resolve, reject) => {
@@ -152,7 +152,7 @@ export async function getGitTimestamp(file: string): Promise<number> {
     const child = spawn(
       'git',
       ['log', '-1', '--pretty=%at', '--', path.basename(file)],
-      { cwd: path.dirname(file) }
+      { cwd: path.dirname(file) },
     )
 
     let output = ''

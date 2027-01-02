@@ -13,11 +13,10 @@ import { PopperContent } from '../internal/popper'
 import type { PopperContentProps } from '../internal/popper'
 import { useHoverCardContext } from './context'
 
-export interface HoverCardContentProps
-  extends Omit<
-    PopperContentProps,
-    'present' | 'onPlaced' | 'contentElementRef'
-  > {
+export interface HoverCardContentProps extends Omit<
+  PopperContentProps,
+  'present' | 'onPlaced' | 'contentElementRef'
+> {
   forceMount?: boolean
   onEscapeKeyDown?: (event: KeyboardEvent) => void
   onPointerDownOutside?: (event: PointerEvent) => void
@@ -162,8 +161,14 @@ export function HoverCardContent(props: HoverCardContentProps) {
           data-state={root.open.value ? 'open' : 'closed'}
           hidden={!visible.value}
           style={hoverStyle.value}
-          onPointerEnter={mergeEventHandlers(onPointerEnter, handlePointerEnter)}
-          onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
+          onPointerEnter={mergeEventHandlers(
+            onPointerEnter,
+            handlePointerEnter,
+          )}
+          onPointerLeave={mergeEventHandlers(
+            onPointerLeave,
+            handlePointerLeave,
+          )}
           onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
           onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
         >

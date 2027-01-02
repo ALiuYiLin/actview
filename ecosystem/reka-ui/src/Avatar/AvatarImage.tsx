@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'actview'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -67,11 +61,10 @@ export function AvatarImage(props: AvatarImageProps) {
     mounted.value = true
     updateFromImage()
   })
-  watch(
-    [() => props.src, imageElement],
-    () => updateFromImage(),
-    { immediate: true, flush: 'post' },
-  )
+  watch([() => props.src, imageElement], () => updateFromImage(), {
+    immediate: true,
+    flush: 'post',
+  })
   watch(
     imageLoadingStatus,
     (status) => {

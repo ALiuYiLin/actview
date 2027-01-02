@@ -2,10 +2,7 @@ import { ref, watch } from 'actview'
 import type { Ref } from 'actview'
 import { getActiveElement } from './dom'
 import { containsTarget } from './dom'
-import {
-  acquireBodyPointerEventsLock,
-  registerLayer,
-} from './layers'
+import { acquireBodyPointerEventsLock, registerLayer } from './layers'
 import type { ActiveLayer } from './layers'
 
 export type DismissReason = 'escape' | 'pointerdown' | 'focus'
@@ -36,9 +33,7 @@ export function useDismissableLayer(options: UseDismissableLayerOptions) {
   const layerHandle = ref<ActiveLayer | null>(null)
 
   const isTop = (): boolean =>
-    layerHandle.value
-      ? layerHandle.value.isTop()
-      : options.present()
+    layerHandle.value ? layerHandle.value.isTop() : options.present()
 
   watch(
     [options.element, options.present],

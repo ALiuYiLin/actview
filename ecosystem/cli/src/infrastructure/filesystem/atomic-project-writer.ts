@@ -9,13 +9,7 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises'
-import {
-  dirname,
-  isAbsolute,
-  join,
-  relative,
-  resolve,
-} from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type {
   ProjectFile,
   ProjectWriteOptions,
@@ -54,7 +48,9 @@ export class AtomicProjectWriter implements ProjectWriter {
       }
 
       await mkdir(dirname(targetDir), { recursive: true })
-      const stagingDir = await mkdtemp(join(dirname(targetDir), '.actview-cli-'))
+      const stagingDir = await mkdtemp(
+        join(dirname(targetDir), '.actview-cli-'),
+      )
 
       try {
         for (const file of files) {

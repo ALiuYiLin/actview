@@ -5,7 +5,20 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, ref, shallowRef, triggerRef, shallowReadonly, computed, isRef, isReactive, toRef, toRefs, toValue, proxyRefs } from '@actview/reactivity'
+import {
+  reactive,
+  ref,
+  shallowRef,
+  triggerRef,
+  shallowReadonly,
+  computed,
+  isRef,
+  isReactive,
+  toRef,
+  toRefs,
+  toValue,
+  proxyRefs,
+} from '@actview/reactivity'
 import { runEffect } from '@actview/reactivity'
 
 // ------------------------------------------------------------

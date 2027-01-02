@@ -15,5 +15,5 @@ export const webFontsPlugin = (enabled = false): Plugin => ({
         return code.replace(webfontMarkerRE, '')
       }
     }
-  }
+  },
 })

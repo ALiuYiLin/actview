@@ -6,8 +6,7 @@ export interface AspectRatioScope {
   aspect: number
 }
 
-export interface AspectRatioProps
-  extends Omit<HTMLAttributes, 'children'> {
+export interface AspectRatioProps extends Omit<HTMLAttributes, 'children'> {
   ratio?: number
   as?: string
   asChild?: boolean

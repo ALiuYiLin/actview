@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useId,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
@@ -67,10 +61,7 @@ export function FieldError(props: FieldErrorProps) {
   // A specific constraint shows the validation messages; otherwise server
   // errors take over while present.
   const messages = computed(() => {
-    if (
-      !isSpecificMatch.value &&
-      fieldContext.serverErrors.value.length > 0
-    ) {
+    if (!isSpecificMatch.value && fieldContext.serverErrors.value.length > 0) {
       return fieldContext.serverErrors.value
     }
     return fieldContext.validationErrors.value
@@ -109,9 +100,7 @@ export function FieldError(props: FieldErrorProps) {
     errorElement,
   )
 
-  const shouldRender = computed(
-    () => forceMount || presence.mounted.value,
-  )
+  const shouldRender = computed(() => forceMount || presence.mounted.value)
 
   return (
     <>

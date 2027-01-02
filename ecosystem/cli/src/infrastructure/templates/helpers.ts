@@ -3,5 +3,8 @@ interface HelperRegistry {
 }
 
 export function registerTemplateHelpers(handlebars: HelperRegistry): void {
-  handlebars.registerHelper('eq', (left: unknown, right: unknown) => left === right)
+  handlebars.registerHelper(
+    'eq',
+    (left: unknown, right: unknown) => left === right,
+  )
 }

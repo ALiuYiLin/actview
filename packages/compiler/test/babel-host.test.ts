@@ -20,10 +20,16 @@ describe('babel-host：node_modules 硬排除', () => {
   it('node_modules 下的文件返回 null（不转换）', () => {
     const transform = createBabelTransform(defineComponentPlugin)
     expect(
-      transform('function A() { return <div/> }', 'E:/proj/node_modules/pkg/A.tsx'),
+      transform(
+        'function A() { return <div/> }',
+        'E:/proj/node_modules/pkg/A.tsx',
+      ),
     ).toBeNull()
     expect(
-      transform('function A() { return <div/> }', 'E:/proj/node_modules/@scope/pkg/A.tsx'),
+      transform(
+        'function A() { return <div/> }',
+        'E:/proj/node_modules/@scope/pkg/A.tsx',
+      ),
     ).toBeNull()
   })
 
@@ -37,13 +43,19 @@ describe('babel-host：node_modules 硬排除', () => {
       include: [/node_modules\/my-lib/],
     })
     expect(
-      transform('function A() { return <div/> }', 'E:/proj/node_modules/my-lib/A.tsx'),
+      transform(
+        'function A() { return <div/> }',
+        'E:/proj/node_modules/my-lib/A.tsx',
+      ),
     ).toBeNull()
   })
 
   it('项目内源码正常转换', () => {
     const transform = createBabelTransform(defineComponentPlugin)
-    const r = transform('function A() { return <div>hi</div> }', 'E:/proj/src/A.tsx')
+    const r = transform(
+      'function A() { return <div>hi</div> }',
+      'E:/proj/src/A.tsx',
+    )
     expect(r?.code).toContain('defineComponent')
   })
 
@@ -83,7 +95,9 @@ describe('babel-host：include / exclude 规则', () => {
   })
 
   it('transformWithBabel 同步应用排除规则', () => {
-    expect(transformWithBabel('x', 'E:/proj/node_modules/pkg/A.tsx', item)).toBeNull()
+    expect(
+      transformWithBabel('x', 'E:/proj/node_modules/pkg/A.tsx', item),
+    ).toBeNull()
     expect(
       transformWithBabel(
         'function A() { return <div/> }',

@@ -42,7 +42,7 @@ export interface ContentOptions<T = ContentData[]> {
           content: string
           excerpt?: string
         },
-        options?: any
+        options?: any,
       ) => void)
     | string
 
@@ -75,13 +75,13 @@ export function createContentLoader<T = ContentData[]>(
    * files to glob / watch - relative to srcDir
    */
   watch: string | string[],
-  options: ContentOptions<T> = {}
+  options: ContentOptions<T> = {},
 ) {
   const config: SiteConfig = (global as any).VITEPRESS_CONFIG
   if (!config) {
     throw new Error(
       'content loader invoked without an active vitepress process, ' +
-        'or before vitepress config is resolved.'
+        'or before vitepress config is resolved.',
     )
   }
 
@@ -97,14 +97,14 @@ export function createContentLoader<T = ContentData[]>(
       // the loader is being called directly, do a fresh glob
       files ??= await glob(watch, {
         absolute: true,
-        ...options.globOptions
+        ...options.globOptions,
       })
 
       const md = await createMarkdownRenderer(
         config.srcDir,
         config.markdown,
         config.site.base,
-        config.logger
+        config.logger,
       )
 
       const raw = await pMap(
@@ -124,7 +124,7 @@ export function createContentLoader<T = ContentData[]>(
             src,
             typeof renderExcerpt === 'string'
               ? { excerpt_separator: renderExcerpt }
-              : { excerpt: renderExcerpt as any } // gray-matter types are wrong
+              : { excerpt: renderExcerpt as any }, // gray-matter types are wrong
           )
 
           const url =
@@ -143,17 +143,17 @@ export function createContentLoader<T = ContentData[]>(
             html,
             frontmatter,
             excerpt: renderedExcerpt,
-            url
+            url,
           }
 
           cache.set(file, { data, timestamp })
           return data
         },
-        { concurrency: config.buildConcurrency }
+        { concurrency: config.buildConcurrency },
       )
 
       const filtered = raw.filter((i) => i !== null)
       return options.transform?.(filtered) ?? (filtered as T)
-    }
+    },
   }
 }

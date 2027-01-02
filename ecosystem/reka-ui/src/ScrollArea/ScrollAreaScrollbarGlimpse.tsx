@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-  watchEffect,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -19,18 +13,15 @@ export interface ScrollAreaScrollbarGlimpseProps extends PrimitiveProps {
   children?: VNodeChildren
 }
 
-type GlimpseState =
-  | 'hidden'
-  | 'glimpse'
-  | 'scrolling'
-  | 'interacting'
-  | 'idle'
+type GlimpseState = 'hidden' | 'glimpse' | 'scrolling' | 'interacting' | 'idle'
 
 /**
  * Shows the overflow scrollbars briefly when the pointer enters the area,
  * then hides them until the user scrolls or interacts with the scrollbar.
  */
-export function ScrollAreaScrollbarGlimpse(props: ScrollAreaScrollbarGlimpseProps) {
+export function ScrollAreaScrollbarGlimpse(
+  props: ScrollAreaScrollbarGlimpseProps,
+) {
   const {
     forceMount: _forceMount,
     children,
@@ -39,7 +30,9 @@ export function ScrollAreaScrollbarGlimpse(props: ScrollAreaScrollbarGlimpseProp
     ...rest
   } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaScrollbarGlimpse')
-  const scrollbarContext = useScrollAreaScrollbarContext('ScrollAreaScrollbarGlimpse')
+  const scrollbarContext = useScrollAreaScrollbarContext(
+    'ScrollAreaScrollbarGlimpse',
+  )
   const state = ref<GlimpseState>('hidden')
   let scrollEndTimeout: ReturnType<typeof setTimeout> | undefined
 

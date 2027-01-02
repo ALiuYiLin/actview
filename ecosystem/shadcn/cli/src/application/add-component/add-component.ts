@@ -1,7 +1,5 @@
 import path from 'node:path'
-import {
-  getComponentSpec,
-} from '../../domain/index.ts'
+import { getComponentSpec } from '../../domain/index.ts'
 import { CliError } from '../../shared/index.ts'
 import type {
   ComponentSourceProvider,
@@ -12,10 +10,7 @@ import type {
 } from '../ports/index.ts'
 import { formatThemeCss } from '../theme/format-theme-css.ts'
 import { resolveThemeConfig } from '../theme/resolve-theme-config.ts'
-import type {
-  AddComponentInput,
-  AddComponentResult,
-} from './types.ts'
+import type { AddComponentInput, AddComponentResult } from './types.ts'
 
 export interface AddComponentDependencies {
   componentSourceProvider: ComponentSourceProvider
@@ -24,10 +19,7 @@ export interface AddComponentDependencies {
   projectWriter: ProjectWriter
 }
 
-function cssImportPath(
-  componentDir: string,
-  themeFile: string,
-): string {
+function cssImportPath(componentDir: string, themeFile: string): string {
   const relative = path.posix.relative(componentDir, themeFile)
   return relative.startsWith('.') ? relative : `./${relative}`
 }

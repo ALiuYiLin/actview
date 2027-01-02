@@ -8,7 +8,7 @@ import {
   EXTERNAL_URL_RE,
   isExternal,
   treatAsHtml,
-  type MarkdownEnv
+  type MarkdownEnv,
 } from '../../shared'
 
 const indexRE = /(^|.*\/)index.md(#?.*)$/i
@@ -17,7 +17,7 @@ export const linkPlugin = (
   md: MarkdownItAsync,
   externalAttrs: Record<string, string>,
   base: string,
-  slugify: (str: string) => string
+  slugify: (str: string) => string,
 ) => {
   md.core.ruler.after('inline', 'vitepress_link_lines', (state) => {
     for (const token of state.tokens) {
@@ -38,7 +38,7 @@ export const linkPlugin = (
     idx,
     options,
     env: MarkdownEnv,
-    self
+    self,
   ) => {
     const token = tokens[idx]
     const hrefIndex = token.attrIndex('href')
@@ -92,7 +92,7 @@ export const linkPlugin = (
   function normalizeHref(
     hrefAttr: [string, string],
     env: MarkdownEnv,
-    line?: number
+    line?: number,
   ) {
     let url = hrefAttr[1]
 

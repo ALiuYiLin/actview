@@ -163,7 +163,11 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
     isPointerOpen.value ? virtualElement.value : menu.trigger.value,
   )
 
-  usePopperAnchor(elementRef, () => reference.value as any, () => true)
+  usePopperAnchor(
+    elementRef,
+    () => reference.value as any,
+    () => true,
+  )
 
   watch(
     resolvedId,
@@ -299,11 +303,10 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
 // Content
 // ---------------------------------------------------------------------------
 
-export interface ContextMenuContentProps
-  extends Omit<
-    MenuContentProps,
-    'side' | 'sideOffset' | 'align' | 'arrowPadding' | 'updatePositionStrategy'
-  > {}
+export interface ContextMenuContentProps extends Omit<
+  MenuContentProps,
+  'side' | 'sideOffset' | 'align' | 'arrowPadding' | 'updatePositionStrategy'
+> {}
 
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const {
@@ -370,8 +373,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           'var(--reka-popper-available-width)',
         '--reka-context-menu-content-available-height':
           'var(--reka-popper-available-height)',
-        '--reka-context-menu-trigger-width':
-          'var(--reka-popper-anchor-width)',
+        '--reka-context-menu-trigger-width': 'var(--reka-popper-anchor-width)',
         '--reka-context-menu-trigger-height':
           'var(--reka-popper-anchor-height)',
       })}
@@ -408,9 +410,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
 }
 
 export interface ContextMenuItemIndicatorProps extends MenuItemIndicatorProps {}
-export function ContextMenuItemIndicator(
-  props: ContextMenuItemIndicatorProps,
-) {
+export function ContextMenuItemIndicator(props: ContextMenuItemIndicatorProps) {
   return <MenuItemIndicator {...props} />
 }
 
@@ -469,8 +469,7 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
           'var(--reka-popper-available-width)',
         '--reka-context-menu-content-available-height':
           'var(--reka-popper-available-height)',
-        '--reka-context-menu-trigger-width':
-          'var(--reka-popper-anchor-width)',
+        '--reka-context-menu-trigger-width': 'var(--reka-popper-anchor-width)',
         '--reka-context-menu-trigger-height':
           'var(--reka-popper-anchor-height)',
       })}

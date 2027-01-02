@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import path from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { build } from 'node/build/build'
@@ -10,7 +17,7 @@ describe('node/build/build', () => {
   afterEach(async () => {
     process.env.NODE_ENV = originalNodeEnv
     await Promise.all(
-      roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))
+      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
     )
   })
 
@@ -18,20 +25,30 @@ describe('node/build/build', () => {
     // Keep the fixture under the package so the generated page can resolve the
     // workspace's ActView peer dependencies from package/node_modules.
     await mkdir(path.join(import.meta.dirname, '../../.temp'), {
-      recursive: true
+      recursive: true,
     })
-    const root = await mkdtemp(path.join(import.meta.dirname, '../../.temp/build-'))
+    const root = await mkdtemp(
+      path.join(import.meta.dirname, '../../.temp/build-'),
+    )
     roots.push(root)
     const configDir = path.join(root, '.vitepress')
     await mkdir(configDir, { recursive: true })
     await writeFile(
       path.join(root, 'index.md'),
-      ['# Fixture Page', '', 'Built from Markdown.', '', '::: tip', 'Tip body.', ':::'].join('\n')
+      [
+        '# Fixture Page',
+        '',
+        'Built from Markdown.',
+        '',
+        '::: tip',
+        'Tip body.',
+        ':::',
+      ].join('\n'),
     )
 
     const appEntries = {
       client: path.join(configDir, 'fixture-client.js'),
-      ssr: path.join(configDir, 'fixture-ssr.tsx')
+      ssr: path.join(configDir, 'fixture-ssr.tsx'),
     }
     await writeFile(appEntries.client, 'export const clientReady = true\n')
     await writeFile(
@@ -43,15 +60,18 @@ describe('node/build/build', () => {
         'export async function render() {',
         '  return { content: renderToString(createElement(Page, null)) }',
         '}',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
 
     await build(root, {
-      appEntries
+      appEntries,
     })
 
-    const html = await readFile(path.join(root, '.vitepress', 'dist', 'index.html'), 'utf8')
+    const html = await readFile(
+      path.join(root, '.vitepress', 'dist', 'index.html'),
+      'utf8',
+    )
     expect(html).toContain('<h1 id="fixture-page"')
     expect(html).toContain('Fixture Page')
     expect(html).toContain('Built from Markdown.')
@@ -63,18 +83,23 @@ describe('node/build/build', () => {
 
     const notFound = await readFile(
       path.join(root, '.vitepress', 'dist', '404.html'),
-      'utf8'
+      'utf8',
     )
     expect(notFound).toContain('<div id="app"></div>')
 
     const hashmap = JSON.parse(
-      await readFile(path.join(root, '.vitepress', 'dist', 'hashmap.json'), 'utf8')
+      await readFile(
+        path.join(root, '.vitepress', 'dist', 'hashmap.json'),
+        'utf8',
+      ),
     )
     expect(hashmap['index.md']).toMatch(/^[\w-]+$/)
 
-    const outputFiles = await collectFiles(path.join(root, '.vitepress', 'dist'))
+    const outputFiles = await collectFiles(
+      path.join(root, '.vitepress', 'dist'),
+    )
     const jsFiles = outputFiles.filter(
-      (file) => file.endsWith('.js') && !file.endsWith('hashmap.json')
+      (file) => file.endsWith('.js') && !file.endsWith('hashmap.json'),
     )
     expect(jsFiles.some((file) => file.endsWith('.lean.js'))).toBe(false)
     for (const file of jsFiles) {
@@ -86,10 +111,10 @@ describe('node/build/build', () => {
 
   test('builds Markdown pages with script-imported components and raw ActView JSX', async () => {
     await mkdir(path.join(import.meta.dirname, '../../.temp'), {
-      recursive: true
+      recursive: true,
     })
     const root = await mkdtemp(
-      path.join(import.meta.dirname, '../../.temp/components-')
+      path.join(import.meta.dirname, '../../.temp/components-'),
     )
     roots.push(root)
     const configDir = path.join(root, '.vitepress')
@@ -103,8 +128,8 @@ describe('node/build/build', () => {
         '  const count = ref(0)',
         '  return <button class="counter" onClick={() => count.value++}>{props.label}: {count.value}</button>',
         '}',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
     await writeFile(
       path.join(root, 'index.md'),
@@ -123,13 +148,13 @@ describe('node/build/build', () => {
         '<p class="raw">{"raw-" + (1 + 1)}</p>',
         ':::',
         '',
-        '<Unknown />'
-      ].join('\n')
+        '<Unknown />',
+      ].join('\n'),
     )
 
     const appEntries = {
       client: path.join(configDir, 'fixture-client.js'),
-      ssr: path.join(configDir, 'fixture-ssr.tsx')
+      ssr: path.join(configDir, 'fixture-ssr.tsx'),
     }
     await writeFile(appEntries.client, 'export const clientReady = true\n')
     await writeFile(
@@ -141,19 +166,19 @@ describe('node/build/build', () => {
         'export async function render() {',
         '  return { content: renderToString(createElement(Page, null)) }',
         '}',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
 
     await build(root, { appEntries })
 
     const html = await readFile(
       path.join(root, '.vitepress', 'dist', 'index.html'),
-      'utf8'
+      'utf8',
     )
     expect(html).toContain('Component page')
     expect(html).toContain(
-      '<button class="counter">clicks<!-- -->: <!-- -->0</button>'
+      '<button class="counter">clicks<!-- -->: <!-- -->0</button>',
     )
     expect(html).toContain('<p class="raw">raw-2</p>')
     // Unknown components are downgraded to escaped text instead of producing

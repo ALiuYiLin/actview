@@ -31,9 +31,7 @@ export function useCheckboxGroupContext(
 ): CheckboxGroupContextValue {
   const context = useContext(CheckboxGroupContext)
   if (!context) {
-    throw new Error(
-      `[reka-ui] ${name} must be used inside CheckboxGroupRoot.`,
-    )
+    throw new Error(`[reka-ui] ${name} must be used inside CheckboxGroupRoot.`)
   }
   return context
 }

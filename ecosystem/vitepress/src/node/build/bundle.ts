@@ -7,7 +7,7 @@ import {
   normalizePath,
   type BuildOptions,
   type Rollup,
-  type InlineConfig as ViteInlineConfig
+  type InlineConfig as ViteInlineConfig,
 } from 'vite'
 import { APP_PATH } from '../alias'
 import type { SiteConfig } from '../config'
@@ -22,7 +22,7 @@ const CSS_LANGS_RE =
   /\.(css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/
 
 const clientDir = normalizePath(
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client')
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client'),
 )
 
 // these deps are also being used in the client code (outside of the theme)
@@ -31,7 +31,7 @@ const excludedModules = [
   '/@siteData',
   'node_modules/actview/',
   'node_modules/@actview/',
-  clientDir
+  clientDir,
 ]
 
 // bundles the VitePress app for both client AND server.
@@ -39,7 +39,7 @@ export async function bundle(
   config: SiteConfig,
   options: BuildOptions,
   pageCompiler?: PageCompiler,
-  appEntries?: { client?: string; ssr?: string }
+  appEntries?: { client?: string; ssr?: string },
 ): Promise<{
   clientResult: Rollup.RollupOutput | null
   serverResult: Rollup.RollupOutput
@@ -69,15 +69,15 @@ export async function bundle(
 
   const themeEntryRE = new RegExp(
     `^${escapeRegExp(
-      path.resolve(config.themeDir, 'index').replace(/\\/g, '/')
-    )}\\.(?:[cm]?[jt]sx?)$`
+      path.resolve(config.themeDir, 'index').replace(/\\/g, '/'),
+    )}\\.(?:[cm]?[jt]sx?)$`,
   )
 
   // resolve options to pass to vite
   const { rollupOptions } = options
 
   const resolveViteConfig = async (
-    ssr: boolean
+    ssr: boolean,
   ): Promise<ViteInlineConfig> => ({
     root: config.srcDir,
     cacheDir: config.cacheDir,
@@ -89,10 +89,15 @@ export async function bundle(
       pageToHashMap,
       clientJSMap,
       undefined,
-      pageCompiler
+      pageCompiler,
     ),
     ssr: {
-      noExternal: ['vitepress-actview', 'actview', /^@actview\//, '@docsearch/css']
+      noExternal: [
+        'vitepress-actview',
+        'actview',
+        /^@actview\//,
+        '@docsearch/css',
+      ],
     },
     build: {
       ...options,
@@ -107,10 +112,10 @@ export async function bundle(
         input: {
           // use different entry based on ssr or not
           app: appEntries
-            ? (ssr ? appEntries.ssr : appEntries.client) ??
-              resolveAppEntry(ssr)
+            ? ((ssr ? appEntries.ssr : appEntries.client) ??
+              resolveAppEntry(ssr))
             : resolveAppEntry(ssr),
-          ...input
+          ...input,
         },
         // important so that each page chunk and the index export things for each
         // other
@@ -122,7 +127,7 @@ export async function bundle(
           ...(ssr
             ? {
                 entryFileNames: '[name].js',
-                chunkFileNames: '[name].[hash].js'
+                chunkFileNames: '[name].[hash].js',
               }
             : {
                 entryFileNames: `${config.assetsDir}/[name].[hash].js`,
@@ -138,7 +143,7 @@ export async function bundle(
                   : {
                       manualChunks(
                         id: string,
-                        ctx: Pick<Rollup.PluginContext, 'getModuleInfo'>
+                        ctx: Pick<Rollup.PluginContext, 'getModuleInfo'>,
                       ) {
                         // move known framework code into a stable chunk so that
                         // custom theme changes do not invalidate hash for all pages
@@ -168,18 +173,18 @@ export async function bundle(
                             id,
                             ctx.getModuleInfo,
                             cacheTheme,
-                            themeEntryRE
+                            themeEntryRE,
                           )
                         ) {
                           return 'theme'
                         }
-                      }
-                    })
-              })
-        }
-      }
+                      },
+                    }),
+              }),
+        },
+      },
     },
-    configFile: config.vite?.configFile
+    configFile: config.vite?.configFile,
   })
 
   let clientResult!: Rollup.RollupOutput | null
@@ -190,7 +195,7 @@ export async function bundle(
       ? null
       : ((await build(await resolveViteConfig(false))) as Rollup.RollupOutput)
     serverResult = (await build(
-      await resolveViteConfig(true)
+      await resolveViteConfig(true),
     )) as Rollup.RollupOutput
   })
 
@@ -204,7 +209,7 @@ export async function bundle(
           const outPath = path.resolve(config.outDir, chunk.fileName)
           await fs.copy(tempPath, outPath)
         }
-      })
+      }),
     )
     // also copy over public dir
     const publicDir = path.resolve(config.srcDir, 'public')
@@ -249,7 +254,7 @@ function staticImportedByEntry(
   getModuleInfo: Rollup.GetModuleInfo,
   cache: Map<string, boolean>,
   entryRE: RegExp | null = null,
-  importStack: string[] = []
+  importStack: string[] = [],
 ): boolean {
   if (cache.has(id)) {
     return !!cache.get(id)
@@ -275,8 +280,8 @@ function staticImportedByEntry(
       getModuleInfo,
       cache,
       entryRE,
-      importStack.concat(id)
-    )
+      importStack.concat(id),
+    ),
   )
   cache.set(id, someImporterIs)
   return someImporterIs

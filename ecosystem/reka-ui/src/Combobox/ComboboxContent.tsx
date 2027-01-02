@@ -16,17 +16,13 @@ import { PopperContent } from '../internal/popper'
 import type { PopperContentProps } from '../internal/popper'
 import { Primitive } from '../internal/primitive'
 import { useListboxRootContext } from '../Listbox/context'
-import {
-  ComboboxContentContext,
-  useComboboxRootContext,
-} from './context'
+import { ComboboxContentContext, useComboboxRootContext } from './context'
 import type { ComboboxPosition } from './context'
 
-export interface ComboboxContentProps
-  extends Omit<
-    PopperContentProps,
-    'present' | 'contentElementRef' | 'role' | 'onPlaced' | 'children'
-  > {
+export interface ComboboxContentProps extends Omit<
+  PopperContentProps,
+  'present' | 'contentElementRef' | 'role' | 'onPlaced' | 'children'
+> {
   forceMount?: boolean
   position?: ComboboxPosition
   bodyLock?: boolean
@@ -91,9 +87,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     { immediate: true, flush: 'sync' },
   )
 
-  const isEventTargetWithinCombobox = (
-    target: EventTarget | null,
-  ): boolean => {
+  const isEventTargetWithinCombobox = (target: EventTarget | null): boolean => {
     if (root.parentElement.value?.contains(target as Node)) return true
     const element = target instanceof Element ? target : null
     const label = element?.closest('label') as HTMLLabelElement | null
@@ -104,13 +98,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
   useDismissableLayer({
     element: contentElement,
     present: () => forceMount === true || root.open.value,
-    disableOutsidePointerEvents: () =>
-      disableOutsidePointerEvents === true,
+    disableOutsidePointerEvents: () => disableOutsidePointerEvents === true,
     trackFocusOutside: () => true,
-    isPointerDownIgnored: (event) =>
-      isEventTargetWithinCombobox(event.target),
-    isFocusOutsideIgnored: (event) =>
-      isEventTargetWithinCombobox(event.target),
+    isPointerDownIgnored: (event) => isEventTargetWithinCombobox(event.target),
+    isFocusOutsideIgnored: (event) => isEventTargetWithinCombobox(event.target),
     onEscapeKeyDown: (event) => {
       onEscapeKeyDown?.(event)
     },
@@ -174,12 +165,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
     }
   })
 
-  const present = computed(
-    () => forceMount === true || root.open.value,
-  )
-  const visible = computed(
-    () => present.value || presence.leaving.value,
-  )
+  const present = computed(() => forceMount === true || root.open.value)
+  const visible = computed(() => present.value || presence.leaving.value)
   const shouldRender = computed(
     () =>
       forceMount === true ||
@@ -189,8 +176,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
   const isEmpty = computed(() => root.isEmpty.value)
   const contentStyle = computed(() =>
     mergeStyle(style, {
-      display:
-        hideWhenEmpty === true && isEmpty.value ? 'none' : 'flex',
+      display: hideWhenEmpty === true && isEmpty.value ? 'none' : 'flex',
       flexDirection: 'column',
       outline: 'none',
       boxSizing: 'border-box',
@@ -202,8 +188,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
               'var(--reka-popper-available-width)',
             '--reka-combobox-content-available-height':
               'var(--reka-popper-available-height)',
-            '--reka-combobox-trigger-width':
-              'var(--reka-popper-anchor-width)',
+            '--reka-combobox-trigger-width': 'var(--reka-popper-anchor-width)',
             '--reka-combobox-trigger-height':
               'var(--reka-popper-anchor-height)',
           }
@@ -230,9 +215,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
   return (
     <>
       {shouldRender.value ? (
-        <ComboboxContentContext.Provider
-          value={{ position: resolvedPosition }}
-        >
+        <ComboboxContentContext.Provider value={{ position: resolvedPosition }}>
           {resolvedPosition.value === 'popper' ? (
             <PopperContent
               {...rest}

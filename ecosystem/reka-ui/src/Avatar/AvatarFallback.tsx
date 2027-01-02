@@ -1,8 +1,4 @@
-import {
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { onBeforeUnmount, ref, watch } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useAvatarContext } from './context'
@@ -52,7 +48,8 @@ export function AvatarFallback(props: AvatarFallbackProps) {
 
   return (
     <>
-      {!canRender.value || context.imageLoadingStatus.value === 'loaded' ? null : (
+      {!canRender.value ||
+      context.imageLoadingStatus.value === 'loaded' ? null : (
         <Primitive {...rest} as={as} asChild={asChild}>
           {children}
         </Primitive>

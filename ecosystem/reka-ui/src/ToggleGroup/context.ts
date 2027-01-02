@@ -12,8 +12,9 @@ export interface ToggleGroupContextValue {
   loop: ComputedRef<boolean>
 }
 
-export const ToggleGroupContext =
-  createContext<ToggleGroupContextValue | null>(null)
+export const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(
+  null,
+)
 
 export function useToggleGroupContext(
   name = 'ToggleGroup',

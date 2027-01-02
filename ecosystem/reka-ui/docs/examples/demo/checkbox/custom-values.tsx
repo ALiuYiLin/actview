@@ -1,9 +1,6 @@
 import './custom-values.scoped.css'
 import { ref } from 'actview'
-import {
-  CheckboxIndicator,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxIndicator, CheckboxRoot } from '@actview/reka-ui/checkbox'
 
 export default function CheckboxCustomValues() {
   const enabled = ref<'yes' | 'no'>('no')

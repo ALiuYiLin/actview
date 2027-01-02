@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  shallowRef,
-} from 'actview'
+import { computed, ref, shallowRef } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { focusElement } from '../internal/dom'
 import { getFormInputDescriptors } from '../internal/form'
@@ -12,10 +8,7 @@ import type { PrimitiveProps } from '../internal/primitive'
 import { useControllableState } from '../internal/state'
 import { VISUALLY_HIDDEN_STYLE } from '../internal/visuallyHidden'
 import { SliderRootContext } from './context'
-import type {
-  SliderRootContextValue,
-  SliderThumbRecord,
-} from './context'
+import type { SliderRootContextValue, SliderThumbRecord } from './context'
 import {
   ARROW_KEYS,
   BACK_KEYS,
@@ -177,9 +170,7 @@ export function SliderRoot(props: SliderRootProps) {
   const valueIndexToChange = computed(() => {
     const records = thumbRecords.value
     if (records.length === 0) return 0
-    const index = activeThumb.value
-      ? records.indexOf(activeThumb.value)
-      : -1
+    const index = activeThumb.value ? records.indexOf(activeThumb.value) : -1
     return index >= 0 ? index : 0
   })
 
@@ -290,8 +281,7 @@ export function SliderRoot(props: SliderRootProps) {
     const rect = rectRef ?? listeningElement?.getBoundingClientRect()
     if (!rect) return min.value
 
-    const thumb =
-      thumbRecords.value[valueIndexToChange.value]?.elementRef.value
+    const thumb = thumbRecords.value[valueIndexToChange.value]?.elementRef.value
     const thumbSize =
       thumbAlignment.value === 'contain' && thumb
         ? orientationValue === 'horizontal'
@@ -324,8 +314,7 @@ export function SliderRoot(props: SliderRootProps) {
     }
 
     const maxPosition =
-      (orientationValue === 'horizontal' ? rect.width : rect.height) -
-      thumbSize
+      (orientationValue === 'horizontal' ? rect.width : rect.height) - thumbSize
     const output: [number, number] =
       orientationValue === 'horizontal'
         ? info.startEdge === 'left'
@@ -528,11 +517,9 @@ export function SliderRoot(props: SliderRootProps) {
     const direction = isBackKey ? -1 : 1
     const atIndex = valueIndexToChange.value
     const current = currentModelValue.value[atIndex] ?? min.value
-    updateValues(
-      current + step.value * multiplier * direction,
-      atIndex,
-      { commit: true },
-    )
+    updateValues(current + step.value * multiplier * direction, atIndex, {
+      commit: true,
+    })
   }
 
   const context: SliderRootContextValue = {
@@ -559,10 +546,7 @@ export function SliderRoot(props: SliderRootProps) {
   const hiddenInputs = computed(() => {
     const inputs: any[] = []
     if (!name) return inputs
-    const descriptors = getFormInputDescriptors(
-      name,
-      currentModelValue.value,
-    )
+    const descriptors = getFormInputDescriptors(name, currentModelValue.value)
     if (descriptors.length === 0 && required) {
       descriptors.push({ name, value: '' })
     }

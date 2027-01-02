@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  useId,
-} from 'actview'
+import { computed, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'

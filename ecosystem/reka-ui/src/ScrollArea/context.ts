@@ -28,9 +28,12 @@ export interface ScrollAreaRootContextValue {
   onCornerHeightChange: (height: number) => void
 }
 
-export const ScrollAreaRootContext = createContext<ScrollAreaRootContextValue | null>(null)
+export const ScrollAreaRootContext =
+  createContext<ScrollAreaRootContextValue | null>(null)
 
-export function useScrollAreaRootContext(name = 'ScrollAreaRoot'): ScrollAreaRootContextValue {
+export function useScrollAreaRootContext(
+  name = 'ScrollAreaRoot',
+): ScrollAreaRootContextValue {
   const context = useContext(ScrollAreaRootContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside ScrollAreaRoot.`)
@@ -52,7 +55,9 @@ export function useScrollAreaScrollbarContext(
 ): ScrollAreaScrollbarContextValue {
   const context = useContext(ScrollAreaScrollbarContext)
   if (!context) {
-    throw new Error(`[reka-ui] ${name} must be used inside ScrollAreaScrollbar.`)
+    throw new Error(
+      `[reka-ui] ${name} must be used inside ScrollAreaScrollbar.`,
+    )
   }
   return context
 }
@@ -75,7 +80,9 @@ export function useScrollAreaScrollbarVisibleContext(
 ): ScrollAreaScrollbarVisibleContextValue {
   const context = useContext(ScrollAreaScrollbarVisibleContext)
   if (!context) {
-    throw new Error(`[reka-ui] ${name} must be used inside ScrollAreaScrollbar.`)
+    throw new Error(
+      `[reka-ui] ${name} must be used inside ScrollAreaScrollbar.`,
+    )
   }
   return context
 }

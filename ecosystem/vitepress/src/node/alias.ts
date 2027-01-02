@@ -33,20 +33,20 @@ export function resolveAliases(root: string, ssr: boolean): AliasOptions {
   const aliases: Alias[] = [
     {
       find: /^vitepress$/,
-      replacement: clientEntry('index')
+      replacement: clientEntry('index'),
     },
     {
       find: /^vitepress\/theme$/,
-      replacement: clientEntry('theme-default/index')
+      replacement: clientEntry('theme-default/index'),
     },
     {
       find: /^vitepress-actview$/,
-      replacement: clientEntry('index')
+      replacement: clientEntry('index'),
     },
     {
       find: /^vitepress-actview\/theme$/,
-      replacement: clientEntry('theme-default/index')
-    }
+      replacement: clientEntry('theme-default/index'),
+    },
   ]
 
   return aliases

@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onDeactivated,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers, mergeStyle, setRef } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -38,7 +32,7 @@ export interface ScrollAreaScrollbarVisibleProps extends PrimitiveProps {
 function dragStyle(property: string, value: string) {
   const owners = new WeakMap<
     HTMLElement,
-    { count: number, previous: string, priority: string }
+    { count: number; previous: string; priority: string }
   >()
   return (element: HTMLElement) => {
     let state = owners.get(element)
@@ -72,7 +66,9 @@ interface DragState {
   restoreStyles: () => void
 }
 
-export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProps) {
+export function ScrollAreaScrollbarVisible(
+  props: ScrollAreaScrollbarVisibleProps,
+) {
   const {
     as = 'div',
     asChild = false,
@@ -88,7 +84,9 @@ export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProp
     ...rest
   } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaScrollbarVisible')
-  const scrollbarContext = useScrollAreaScrollbarContext('ScrollAreaScrollbarVisible')
+  const scrollbarContext = useScrollAreaScrollbarContext(
+    'ScrollAreaScrollbarVisible',
+  )
   const isHorizontal = scrollbarContext.isHorizontal
 
   const sizes = ref<ScrollAreaSizes>({
@@ -259,7 +257,9 @@ export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProp
     const body = element.ownerDocument?.body
     const restoreSelection = body ? disableTextSelection(body) : () => {}
     const viewport = rootContext.viewport.value
-    const restoreScrolling = viewport ? disableSmoothScrolling(viewport) : undefined
+    const restoreScrolling = viewport
+      ? disableSmoothScrolling(viewport)
+      : undefined
     drag = {
       pointerId: event.pointerId,
       element,
@@ -354,10 +354,7 @@ export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProp
     (element, _oldElement, onCleanup) => {
       if (!element) return
       const handleWheel = (event: WheelEvent): void => {
-        handleWheelScroll(
-          event,
-          sizes.value.content - sizes.value.viewport,
-        )
+        handleWheelScroll(event, sizes.value.content - sizes.value.viewport)
       }
       element.addEventListener('wheel', handleWheel, { passive: false })
       onCleanup(() => {
@@ -384,8 +381,7 @@ export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProp
     return horizontal
       ? {
           bottom: 0,
-          left:
-            dir === 'rtl' ? 'var(--reka-scroll-area-corner-width)' : 0,
+          left: dir === 'rtl' ? 'var(--reka-scroll-area-corner-width)' : 0,
           right:
             dir === 'ltr' ? 'var(--reka-scroll-area-corner-width)' : undefined,
           '--reka-scroll-area-thumb-width': `${thumbSize}px`,
@@ -420,10 +416,7 @@ export function ScrollAreaScrollbarVisible(props: ScrollAreaScrollbarVisibleProp
         onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
         onPointerUp={mergeEventHandlers(onPointerUp, endDrag)}
         onPointerCancel={mergeEventHandlers(onPointerCancel, endDrag)}
-        onLostPointerCapture={mergeEventHandlers(
-          onLostPointerCapture,
-          endDrag,
-        )}
+        onLostPointerCapture={mergeEventHandlers(onLostPointerCapture, endDrag)}
       >
         {children}
       </Primitive>

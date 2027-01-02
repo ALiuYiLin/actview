@@ -26,10 +26,14 @@
         background: white;
       }
       @keyframes dialog-out {
-        from { opacity: 1; }
-        to { opacity: 0; }
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
       }
-      .animated-content[data-state="closed"] {
+      .animated-content[data-state='closed'] {
         animation: dialog-out 300ms linear;
       }
       .indicator-tabs-list {
@@ -38,7 +42,7 @@
         gap: 8px;
         padding: 4px 12px 10px;
       }
-      .indicator-tabs-list [role="tab"] {
+      .indicator-tabs-list [role='tab'] {
         padding: 8px 16px;
       }
       .tabs-indicator {

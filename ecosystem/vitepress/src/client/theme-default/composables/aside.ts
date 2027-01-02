@@ -33,6 +33,6 @@ export function useAside(): { isAsideEnabled: Ref<boolean> } {
   })
 
   return {
-    isAsideEnabled
+    isAsideEnabled,
   }
 }

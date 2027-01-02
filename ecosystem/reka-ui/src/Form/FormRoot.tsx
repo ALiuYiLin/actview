@@ -1,10 +1,4 @@
-import {
-  computed,
-  getCurrentInstance,
-  nextTick,
-  ref,
-  watch,
-} from 'actview'
+import { computed, getCurrentInstance, nextTick, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -63,9 +57,7 @@ export function FormRoot(props: FormRootProps) {
 
   function validate(fieldName?: string) {
     const targets = fieldName
-      ? Array.from(fields).filter(
-          (field) => field.name.value === fieldName,
-        )
+      ? Array.from(fields).filter((field) => field.name.value === fieldName)
       : Array.from(fields)
     // Validate every field (no short-circuit), so each one shows its errors.
     return targets.map((field) => field.validate()).every(Boolean)

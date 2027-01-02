@@ -47,9 +47,9 @@ async function renderInternal(path: string): Promise<SSGContext> {
         createElement(
           Fragment,
           null,
-          Theme.floatingChildrens.map((C, i) => createElement(C, { key: i }))
-        )
-      )}</div>`
+          Theme.floatingChildrens.map((C, i) => createElement(C, { key: i })),
+        ),
+      )}</div>`,
     }
   }
 

@@ -28,10 +28,7 @@ export default function ComboboxBasic() {
         }}
       >
         <ComboboxAnchor class="rv-combobox-anchor">
-          <ComboboxInput
-            class="rv-combobox-input"
-            placeholder="搜索水果"
-          />
+          <ComboboxInput class="rv-combobox-input" placeholder="搜索水果" />
           <ComboboxTrigger class="rv-combobox-trigger" aria-label="打开列表">
             ▼
           </ComboboxTrigger>

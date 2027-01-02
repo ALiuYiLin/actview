@@ -53,7 +53,11 @@ describe('sameIndexAnchor 回归：动态列表', () => {
       return (
         <div class="list">
           {state.g ? <span class="g">G</span> : null}
-          {state.alt ? <span class="alt">ALT</span> : <button class="b">B</button>}
+          {state.alt ? (
+            <span class="alt">ALT</span>
+          ) : (
+            <button class="b">B</button>
+          )}
           <button class="c">C</button>
         </div>
       )

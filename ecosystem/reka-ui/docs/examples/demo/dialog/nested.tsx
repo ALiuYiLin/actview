@@ -20,7 +20,8 @@ export default function DialogNested() {
           <DialogContent class="rv-dialog-content">
             <DialogTitle class="rv-dialog-title">外层对话框</DialogTitle>
             <DialogDescription class="rv-dialog-description">
-              内层打开时，Escape 只关闭最上层；焦点、页面锁和辅助技术隐藏会逐层恢复。
+              内层打开时，Escape
+              只关闭最上层；焦点、页面锁和辅助技术隐藏会逐层恢复。
             </DialogDescription>
             <div class="rv-field">
               <DialogRoot>
@@ -30,7 +31,9 @@ export default function DialogNested() {
                 <DialogPortal>
                   <DialogOverlay class="rv-dialog-overlay" />
                   <DialogContent class="rv-dialog-content">
-                    <DialogTitle class="rv-dialog-title">内层对话框</DialogTitle>
+                    <DialogTitle class="rv-dialog-title">
+                      内层对话框
+                    </DialogTitle>
                     <DialogDescription class="rv-dialog-description">
                       关闭后焦点返回“打开内层对话框”，外层仍然保持打开。
                     </DialogDescription>

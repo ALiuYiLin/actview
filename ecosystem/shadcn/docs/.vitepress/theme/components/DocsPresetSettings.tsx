@@ -100,24 +100,39 @@ const FONT_STACKS: Record<string, string> = {
   inter: '"Inter", ui-sans-serif, system-ui, sans-serif',
   roboto: '"Roboto", ui-sans-serif, system-ui, sans-serif',
   geist: '"Geist", "Inter", ui-sans-serif, sans-serif',
-  'geist-sans': '"Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif',
+  'geist-sans':
+    '"Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif',
   'geist-mono': '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace',
-  'noto-sans': '"Noto Sans Variable", "Noto Sans", ui-sans-serif, system-ui, sans-serif',
-  'nunito-sans': '"Nunito Sans Variable", "Nunito Sans", ui-sans-serif, system-ui, sans-serif',
-  figtree: '"Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif',
+  'noto-sans':
+    '"Noto Sans Variable", "Noto Sans", ui-sans-serif, system-ui, sans-serif',
+  'nunito-sans':
+    '"Nunito Sans Variable", "Nunito Sans", ui-sans-serif, system-ui, sans-serif',
+  figtree:
+    '"Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif',
   raleway: '"Raleway", ui-sans-serif, system-ui, sans-serif',
-  'dm-sans': '"DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif',
-  'public-sans': '"Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif',
+  'dm-sans':
+    '"DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif',
+  'public-sans':
+    '"Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif',
   outfit: '"Outfit Variable", "Outfit", ui-sans-serif, system-ui, sans-serif',
-  'jetbrains-mono': '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
-  'playfair-display': '"Playfair Display Variable", "Playfair Display", Georgia, serif',
-  oxanium: '"Oxanium Variable", "Oxanium", ui-sans-serif, system-ui, sans-serif',
-  manrope: '"Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif',
-  'space-grotesk': '"Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif',
-  montserrat: '"Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, sans-serif',
-  'ibm-plex-sans': '"IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
-  'source-sans-3': '"Source Sans 3 Variable", "Source Sans 3", ui-sans-serif, system-ui, sans-serif',
-  'instrument-sans': '"Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif',
+  'jetbrains-mono':
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+  'playfair-display':
+    '"Playfair Display Variable", "Playfair Display", Georgia, serif',
+  oxanium:
+    '"Oxanium Variable", "Oxanium", ui-sans-serif, system-ui, sans-serif',
+  manrope:
+    '"Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif',
+  'space-grotesk':
+    '"Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif',
+  montserrat:
+    '"Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, sans-serif',
+  'ibm-plex-sans':
+    '"IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
+  'source-sans-3':
+    '"Source Sans 3 Variable", "Source Sans 3", ui-sans-serif, system-ui, sans-serif',
+  'instrument-sans':
+    '"Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif',
   'noto-serif': '"Noto Serif Variable", "Noto Serif", Georgia, serif',
   'roboto-slab': '"Roboto Slab Variable", "Roboto Slab", Georgia, serif',
   merriweather: '"Merriweather Variable", "Merriweather", Georgia, serif',
@@ -176,8 +191,8 @@ function buildThemeCss(catalog: PresetCatalog, config: PresetConfig): string {
   const { tokens } = catalog
   const components = style
     ? Object.keys(style.components)
-      .sort()
-      .map((name) => style.components[name])
+        .sort()
+        .map((name) => style.components[name])
     : []
 
   return [
@@ -189,7 +204,9 @@ function buildThemeCss(catalog: PresetCatalog, config: PresetConfig): string {
     tokens.headings[config.heading],
     tokens.radii[config.radius],
     ...components,
-  ].filter(Boolean).join('\n')
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 function isValidConfig(
@@ -199,20 +216,20 @@ function isValidConfig(
   if (!value || typeof value !== 'object') return false
   const candidate = value as Partial<PresetConfig>
   return (
-    typeof candidate.style === 'string'
-    && Object.hasOwn(catalog.styles, candidate.style)
-    && typeof candidate.baseColor === 'string'
-    && Object.hasOwn(catalog.tokens.baseColors, candidate.baseColor)
-    && typeof candidate.theme === 'string'
-    && Object.hasOwn(catalog.tokens.accents, candidate.theme)
-    && typeof candidate.chartColor === 'string'
-    && Object.hasOwn(catalog.tokens.charts, candidate.chartColor)
-    && typeof candidate.font === 'string'
-    && Object.hasOwn(catalog.tokens.fonts, candidate.font)
-    && typeof candidate.heading === 'string'
-    && Object.hasOwn(catalog.tokens.headings, candidate.heading)
-    && typeof candidate.radius === 'string'
-    && Object.hasOwn(catalog.tokens.radii, candidate.radius)
+    typeof candidate.style === 'string' &&
+    Object.hasOwn(catalog.styles, candidate.style) &&
+    typeof candidate.baseColor === 'string' &&
+    Object.hasOwn(catalog.tokens.baseColors, candidate.baseColor) &&
+    typeof candidate.theme === 'string' &&
+    Object.hasOwn(catalog.tokens.accents, candidate.theme) &&
+    typeof candidate.chartColor === 'string' &&
+    Object.hasOwn(catalog.tokens.charts, candidate.chartColor) &&
+    typeof candidate.font === 'string' &&
+    Object.hasOwn(catalog.tokens.fonts, candidate.font) &&
+    typeof candidate.heading === 'string' &&
+    Object.hasOwn(catalog.tokens.headings, candidate.heading) &&
+    typeof candidate.radius === 'string' &&
+    Object.hasOwn(catalog.tokens.radii, candidate.radius)
   )
 }
 
@@ -272,17 +289,19 @@ export function DocsPresetSettings() {
     },
   ])
 
-  const presetCommand = computed(() => [
-    'npx @actview/shadcn-cli init',
-    `--style ${config.value.style}`,
-    `--base-color ${config.value.baseColor}`,
-    `--theme ${config.value.theme}`,
-    `--chart-color ${config.value.chartColor}`,
-    `--font ${config.value.font}`,
-    `--heading ${config.value.heading}`,
-    `--radius ${config.value.radius}`,
-    '--overwrite-theme',
-  ].join(' '))
+  const presetCommand = computed(() =>
+    [
+      'npx @actview/shadcn-cli init',
+      `--style ${config.value.style}`,
+      `--base-color ${config.value.baseColor}`,
+      `--theme ${config.value.theme}`,
+      `--chart-color ${config.value.chartColor}`,
+      `--font ${config.value.font}`,
+      `--heading ${config.value.heading}`,
+      `--radius ${config.value.radius}`,
+      '--overwrite-theme',
+    ].join(' '),
+  )
 
   function applyTheme(next: PresetConfig): void {
     if (!inBrowser) return

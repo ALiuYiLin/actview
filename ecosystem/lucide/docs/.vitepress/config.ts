@@ -4,7 +4,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
 
-const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const docsRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const isDev = process.env.NODE_ENV !== 'production'
 const devOnlyPages = findDevOnlyPages(docsRoot)
 
@@ -35,7 +38,13 @@ export default defineConfig({
       { text: 'API', link: '/api/', activeMatch: '/api/' },
       { text: '示例', link: '/examples/', activeMatch: '/examples/' },
       ...(isDev
-        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        ? [
+            {
+              text: '开发',
+              link: '/development/',
+              activeMatch: '/development/',
+            },
+          ]
         : []),
     ],
 
@@ -70,7 +79,10 @@ export default defineConfig({
                 text: '开发文档',
                 items: [
                   { text: '文档首页', link: '/development/' },
-                  { text: '已知限制与后续事项', link: '/development/limitations' },
+                  {
+                    text: '已知限制与后续事项',
+                    link: '/development/limitations',
+                  },
                 ],
               },
             ],

@@ -3,19 +3,9 @@
 //   组件使用 defineComponent 手动定义（发布产物不依赖 Babel 插件）。
 // ============================================================
 
-import {
-  computed,
-  defineComponent,
-  lazy,
-  unref,
-  useContext,
-} from 'actview'
+import { computed, defineComponent, lazy, unref, useContext } from 'actview'
 import { jsx as jsxImpl } from '@actview/jsx'
-import {
-  provideContext,
-  routeContext,
-  viewDepthContext,
-} from './context'
+import { provideContext, routeContext, viewDepthContext } from './context'
 import { useLink, useRouter } from './composables'
 import type {
   RouteLocationNormalizedLoaded,
@@ -24,10 +14,7 @@ import type {
   RouterViewProps,
 } from './types'
 
-const createVNode = jsxImpl as (
-  type: any,
-  props: Record<string, any>,
-) => any
+const createVNode = jsxImpl as (type: any, props: Record<string, any>) => any
 
 /** 懒加载 loader → lazy 组件缓存，避免每次渲染创建新的异步组件 */
 const lazyCache = new WeakMap<Function, any>()
@@ -45,10 +32,7 @@ function resolveRouteComponent(component: any): any {
 }
 
 function hasComponents(record: RouteRecordNormalized): boolean {
-  return (
-    !!record.components &&
-    Object.keys(record.components).length > 0
-  )
+  return !!record.components && Object.keys(record.components).length > 0
 }
 
 function routePropsFor(
@@ -98,9 +82,7 @@ export const RouterLink = defineComponent(function RouterLink(
       router.options.linkExactActiveClass ??
       'router-link-exact-active',
   )
-  const ariaCurrent = computed(
-    () => props.ariaCurrentValue ?? 'page',
-  )
+  const ariaCurrent = computed(() => props.ariaCurrentValue ?? 'page')
 
   return () => {
     if (props.custom) {
@@ -155,10 +137,7 @@ export const RouterLink = defineComponent(function RouterLink(
       if (event.defaultPrevented) return
 
       const startTransition = (document as any)?.startViewTransition
-      if (
-        viewTransition &&
-        typeof startTransition === 'function'
-      ) {
+      if (viewTransition && typeof startTransition === 'function') {
         startTransition.call(document, () => navigate(event))
       } else {
         navigate(event)
@@ -170,9 +149,7 @@ export const RouterLink = defineComponent(function RouterLink(
       href: href.value,
       class: classes.length > 0 ? classes : undefined,
       style: userStyle,
-      'aria-current': isExactActive.value
-        ? ariaCurrent.value
-        : null,
+      'aria-current': isExactActive.value ? ariaCurrent.value : null,
       onClick: handleClick,
       children,
     })
@@ -205,10 +182,7 @@ export const RouterView = defineComponent(function RouterView(
   const depth = computed(() => {
     const matched = routeRef.value.matched
     let index = unref(parentDepth)
-    while (
-      index < matched.length &&
-      !hasComponents(matched[index])
-    ) {
+    while (index < matched.length && !hasComponents(matched[index])) {
       index++
     }
     return index
@@ -223,8 +197,7 @@ export const RouterView = defineComponent(function RouterView(
   return () => {
     const route = routeRef.value
     const matchedRecord = route.matched[depth.value]
-    const viewComponent =
-      matchedRecord?.components?.[viewName.value]
+    const viewComponent = matchedRecord?.components?.[viewName.value]
 
     if (!matchedRecord || !viewComponent) {
       return props.children ?? null

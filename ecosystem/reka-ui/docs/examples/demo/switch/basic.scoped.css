@@ -19,11 +19,11 @@
   transition: background 0.15s;
 }
 
-.rv-switch[data-state="checked"] {
+.rv-switch[data-state='checked'] {
   background: var(--vp-c-brand-1);
 }
 
-.rv-switch[aria-disabled="true"],
+.rv-switch[aria-disabled='true'],
 .rv-switch:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -42,7 +42,7 @@
   transition: transform 0.15s;
 }
 
-.rv-switch[data-state="checked"] .rv-switch-thumb {
+.rv-switch[data-state='checked'] .rv-switch-thumb {
   transform: translateX(20px);
 }
 

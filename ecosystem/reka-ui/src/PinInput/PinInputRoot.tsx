@@ -1,10 +1,4 @@
-import {
-  computed,
-  ref,
-  shallowRef,
-  watch,
-  watchEffect,
-} from 'actview'
+import { computed, ref, shallowRef, watch, watchEffect } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -51,15 +45,12 @@ export interface PinInputRootProps<Type extends PinInputType = 'text'>
   /** When `true`, indicates that the user must set the value before the owning form can be submitted. */
   required?: boolean
   children?:
-    | VNodeChildren
-    | ((scope: { modelValue: PinInputValue<Type> }) => any)
+    VNodeChildren | ((scope: { modelValue: PinInputValue<Type> }) => any)
 }
 
 const DOCUMENT_POSITION_FOLLOWING = 4
 
-export function PinInputRoot<
-  Type extends PinInputType = 'text',
->(
+export function PinInputRoot<Type extends PinInputType = 'text'>(
   props: PinInputRootProps<Type>,
 ) {
   const {
@@ -145,7 +136,12 @@ export function PinInputRoot<
   const hiddenInput = ref<HTMLInputElement | null>(null)
   watchEffect((onCleanup) => {
     const input = hiddenInput.value
-    if (input && props.required && props.requireComplete && !isCompleted.value) {
+    if (
+      input &&
+      props.required &&
+      props.requireComplete &&
+      !isCompleted.value
+    ) {
       input.setCustomValidity('Please fill in every PIN field.')
       onCleanup(() => input.setCustomValidity(''))
     }

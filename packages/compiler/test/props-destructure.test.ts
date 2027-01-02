@@ -13,10 +13,7 @@ import {
 function transform(code: string): string {
   const result = transformSync(code, {
     filename: 'Button.tsx',
-    plugins: [
-      [defineComponentPlugin],
-      [createActviewJsxPlugin()],
-    ] as any,
+    plugins: [[defineComponentPlugin], [createActviewJsxPlugin()]] as any,
     parserOpts: { plugins: ['jsx', 'typescript'] },
     configFile: false,
     babelrc: false,

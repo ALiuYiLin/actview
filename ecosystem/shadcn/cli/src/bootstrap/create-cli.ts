@@ -1,8 +1,4 @@
-import {
-  AddComponent,
-  InitTheme,
-  ListCatalog,
-} from '../application/index.ts'
+import { AddComponent, InitTheme, ListCatalog } from '../application/index.ts'
 import { runCli } from '../cli/index.ts'
 import {
   IncrementalProjectWriter,

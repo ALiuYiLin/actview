@@ -11,10 +11,7 @@ import {
 } from 'actview'
 import type { ComputedRef, Ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
-import {
-  containsTarget,
-  focusElement,
-} from '../internal/dom'
+import { containsTarget, focusElement } from '../internal/dom'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import {
   MenuArrow,
@@ -115,14 +112,7 @@ function DropdownMenuRootBridge(props: { children?: any }) {
 export interface DropdownMenuRootProps extends MenuRootProps {}
 
 export function DropdownMenuRoot(props: DropdownMenuRootProps) {
-  const {
-    open,
-    defaultOpen,
-    modal,
-    dir,
-    unmountOnHide,
-    onOpenChange,
-  } = props
+  const { open, defaultOpen, modal, dir, unmountOnHide, onOpenChange } = props
   const renderChildren = (scope: MenuRootScope): any => {
     const children =
       typeof props.children === 'function'
@@ -201,7 +191,11 @@ export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 
   function handleKeyDown(event: KeyboardEvent): void {
     if (event.defaultPrevented || props.disabled === true) return
-    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+    if (
+      event.key === 'Enter' ||
+      event.key === ' ' ||
+      event.key === 'Spacebar'
+    ) {
       menu.onOpenChange(!menu.open.value)
       event.preventDefault()
     } else if (event.key === 'ArrowDown') {
@@ -273,7 +267,8 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     const target = event.target as Node | null
     const pointerEvent = event as PointerEvent
     const isRightClick =
-      pointerEvent.button === 2 || (pointerEvent.button === 0 && pointerEvent.ctrlKey === true)
+      pointerEvent.button === 2 ||
+      (pointerEvent.button === 0 && pointerEvent.ctrlKey === true)
     // Outside actions leave focus where the user put it, and right clicks are
     // treated like outside interactions even in modal menus.
     if (!rootContext.modal.value || isRightClick) {
@@ -294,8 +289,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
           'var(--reka-popper-available-width)',
         '--reka-dropdown-menu-content-available-height':
           'var(--reka-popper-available-height)',
-        '--reka-dropdown-menu-trigger-width':
-          'var(--reka-popper-anchor-width)',
+        '--reka-dropdown-menu-trigger-width': 'var(--reka-popper-anchor-width)',
         '--reka-dropdown-menu-trigger-height':
           'var(--reka-popper-anchor-height)',
       })}
@@ -317,9 +311,7 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
 }
 
 export interface DropdownMenuCheckboxItemProps extends MenuCheckboxItemProps {}
-export function DropdownMenuCheckboxItem(
-  props: DropdownMenuCheckboxItemProps,
-) {
+export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
   return <MenuCheckboxItem {...props} />
 }
 
@@ -395,8 +387,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
           'var(--reka-popper-available-width)',
         '--reka-dropdown-menu-content-available-height':
           'var(--reka-popper-available-height)',
-        '--reka-dropdown-menu-trigger-width':
-          'var(--reka-popper-anchor-width)',
+        '--reka-dropdown-menu-trigger-width': 'var(--reka-popper-anchor-width)',
         '--reka-dropdown-menu-trigger-height':
           'var(--reka-popper-anchor-height)',
       })}

@@ -20,13 +20,9 @@ export function ToastDescription(props: ToastDescriptionProps) {
 
   return (
     <>
-      {hasContent.value
-        ? (
-            <Primitive {...rest}>
-              {children ?? toast.value?.description}
-            </Primitive>
-          )
-        : null}
+      {hasContent.value ? (
+        <Primitive {...rest}>{children ?? toast.value?.description}</Primitive>
+      ) : null}
     </>
   )
 }

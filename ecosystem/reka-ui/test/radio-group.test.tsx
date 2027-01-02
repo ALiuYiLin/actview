@@ -34,20 +34,13 @@ function RadioGroupExample(props: {
       onUpdateModelValue={props.onUpdate}
     >
       <RadioGroupItem value="a" data-testid="radio-a">
-        <RadioGroupIndicator data-testid="indicator-a">•</RadioGroupIndicator>
-        A
+        <RadioGroupIndicator data-testid="indicator-a">•</RadioGroupIndicator>A
       </RadioGroupItem>
-      <RadioGroupItem
-        value="b"
-        data-testid="radio-b"
-        disabled={props.disableB}
-      >
-        <RadioGroupIndicator data-testid="indicator-b">•</RadioGroupIndicator>
-        B
+      <RadioGroupItem value="b" data-testid="radio-b" disabled={props.disableB}>
+        <RadioGroupIndicator data-testid="indicator-b">•</RadioGroupIndicator>B
       </RadioGroupItem>
       <RadioGroupItem value="c" data-testid="radio-c">
-        <RadioGroupIndicator data-testid="indicator-c">•</RadioGroupIndicator>
-        C
+        <RadioGroupIndicator data-testid="indicator-c">•</RadioGroupIndicator>C
       </RadioGroupItem>
     </RadioGroupRoot>
   )
@@ -88,7 +81,9 @@ describe('RadioGroup', () => {
     expect(second.getAttribute('aria-checked')).toBe('true')
     expect(radios.map((radio) => radio.tabIndex)).toEqual([-1, 0, -1])
     expect(host.querySelector('[data-testid="indicator-a"]')).toBeNull()
-    expect(host.querySelector('[data-testid="indicator-b"]')?.textContent).toBe('•')
+    expect(host.querySelector('[data-testid="indicator-b"]')?.textContent).toBe(
+      '•',
+    )
   })
 
   it('selects the focused radio during arrow navigation and loops by default', async () => {
@@ -243,9 +238,9 @@ describe('RadioGroup', () => {
     expect(hidden.required).toBe(true)
     expect(group.getAttribute('aria-required')).toBe('true')
     expect(
-      host.querySelector<HTMLButtonElement>('[role="radio"]')?.getAttribute(
-        'aria-required',
-      ),
+      host
+        .querySelector<HTMLButtonElement>('[role="radio"]')
+        ?.getAttribute('aria-required'),
     ).toBe('true')
     expect(new FormData(form).get('choice')).toBe('a')
 
@@ -286,19 +281,23 @@ describe('RadioGroup', () => {
     }
     const { host } = mount(Scoped)
     const second = host.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1]
-    expect(host.querySelector('[data-testid="group-value"]')?.textContent).toBe('a')
+    expect(host.querySelector('[data-testid="group-value"]')?.textContent).toBe(
+      'a',
+    )
     expect(host.querySelector('[data-testid="item-scope"]')?.textContent).toBe(
       'true/false/true',
     )
-    expect(host.querySelector('[data-testid="item-scope-b"]')?.textContent).toBe(
-      'false/false/true',
-    )
+    expect(
+      host.querySelector('[data-testid="item-scope-b"]')?.textContent,
+    ).toBe('false/false/true')
 
     await user.click(second)
     await flush()
-    expect(host.querySelector('[data-testid="group-value"]')?.textContent).toBe('b')
-    expect(host.querySelector('[data-testid="item-scope-b"]')?.textContent).toBe(
-      'true/false/true',
+    expect(host.querySelector('[data-testid="group-value"]')?.textContent).toBe(
+      'b',
     )
+    expect(
+      host.querySelector('[data-testid="item-scope-b"]')?.textContent,
+    ).toBe('true/false/true')
   })
 })

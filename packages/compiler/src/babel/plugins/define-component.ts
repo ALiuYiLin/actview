@@ -42,10 +42,7 @@ function getManualSetup(path: any): any | null {
   const firstArg = path.get('arguments.0')
   if (!firstArg || !firstArg.node) return null
 
-  if (
-    firstArg.isFunctionExpression() ||
-    firstArg.isArrowFunctionExpression()
-  ) {
+  if (firstArg.isFunctionExpression() || firstArg.isArrowFunctionExpression()) {
     return firstArg
   }
 
@@ -104,7 +101,12 @@ export default function defineComponentPlugin() {
           if (!alreadyImported) {
             path.node.body.unshift(
               t.importDeclaration(
-                [t.importSpecifier(t.identifier('defineComponent'), t.identifier('defineComponent'))],
+                [
+                  t.importSpecifier(
+                    t.identifier('defineComponent'),
+                    t.identifier('defineComponent'),
+                  ),
+                ],
                 t.stringLiteral('actview'),
               ),
             )
@@ -122,15 +124,19 @@ export default function defineComponentPlugin() {
         if (path.parentPath?.isExportDefaultDeclaration()) return
 
         // 函数声明 → 匿名函数表达式（组件名从变量名传递）
-        const fn = t.functionExpression(null, node.params, node.body, false, false)
+        const fn = t.functionExpression(
+          null,
+          node.params,
+          node.body,
+          false,
+          false,
+        )
         if (node.typeParameters) fn.typeParameters = node.typeParameters
 
         const call = wrapComponentFn(fn, name, path)
         hasTransformed = true
         path.replaceWith(
-          t.variableDeclaration('const', [
-            t.variableDeclarator(node.id, call),
-          ]),
+          t.variableDeclaration('const', [t.variableDeclarator(node.id, call)]),
         )
       },
 
@@ -140,7 +146,11 @@ export default function defineComponentPlugin() {
         if (!t.isIdentifier(id) || !COMPONENT_NAME_RE.test(id.name)) return
 
         const declaration = path.parentPath?.node
-        if (!t.isVariableDeclaration(declaration) || declaration.kind !== 'const') return
+        if (
+          !t.isVariableDeclaration(declaration) ||
+          declaration.kind !== 'const'
+        )
+          return
         // 只支持 const App = function；export const 不在白名单
         if (path.parentPath?.parentPath?.isExportNamedDeclaration()) return
 
@@ -163,7 +173,13 @@ export default function defineComponentPlugin() {
         if (decl.async || decl.generator) return
 
         // 保留函数名，保证默认导出函数内部的自引用
-        const fn = t.functionExpression(decl.id, decl.params, decl.body, false, false)
+        const fn = t.functionExpression(
+          decl.id,
+          decl.params,
+          decl.body,
+          false,
+          false,
+        )
         if (decl.typeParameters) fn.typeParameters = decl.typeParameters
 
         const declPath = path.get('declaration')

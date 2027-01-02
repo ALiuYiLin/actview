@@ -14,7 +14,7 @@
   transition: background-color 150ms ease;
 }
 
-.sd-switch[data-state=checked] {
+.sd-switch[data-state='checked'] {
   background: var(--sd-primary);
 }
 
@@ -39,6 +39,6 @@
   transition: transform 150ms ease;
 }
 
-.sd-switch[data-state=checked] .sd-switch-thumb {
+.sd-switch[data-state='checked'] .sd-switch-thumb {
   transform: translateX(0.68rem);
 }

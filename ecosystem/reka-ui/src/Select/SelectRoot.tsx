@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  useId,
-} from 'actview'
+import { computed, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -41,12 +37,7 @@ export interface SelectRootProps {
 }
 
 export function SelectRoot(props: SelectRootProps) {
-  const {
-    nullableValue,
-    autocomplete,
-    name,
-    children,
-  } = props
+  const { nullableValue, autocomplete, name, children } = props
   const multiple = computed(() => props.multiple === true)
   const disabled = computed(() => props.disabled === true)
   const required = computed(() => props.required === true)
@@ -70,9 +61,7 @@ export function SelectRoot(props: SelectRootProps) {
   const triggerElement = ref<HTMLElement | null>(null)
   const valueElement = ref<HTMLElement | null>(null)
   const contentId = ref(`${baseId}-select-content`)
-  const triggerPointerDownPosRef = ref<{ x: number; y: number } | null>(
-    null,
-  )
+  const triggerPointerDownPosRef = ref<{ x: number; y: number } | null>(null)
   const options = ref<SelectOptionRecord[]>([])
   const textVersion = ref(0)
 
@@ -104,12 +93,8 @@ export function SelectRoot(props: SelectRootProps) {
 
   const handleValueChange = (value: any): void => {
     if (multiple.value) {
-      const array = Array.isArray(modelValue.value)
-        ? [...modelValue.value]
-        : []
-      const index = array.findIndex((entry) =>
-        compare(entry, value, props.by),
-      )
+      const array = Array.isArray(modelValue.value) ? [...modelValue.value] : []
+      const index = array.findIndex((entry) => compare(entry, value, props.by))
       if (index === -1) array.push(value)
       else array.splice(index, 1)
       modelValue.value = array

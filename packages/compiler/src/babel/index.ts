@@ -14,7 +14,4 @@ export {
   transformWithBabel,
   isExcludedTransform,
 } from './babel-host.ts'
-export type {
-  BabelHostResult,
-  BabelTransformOptions,
-} from './babel-host.ts'
+export type { BabelHostResult, BabelTransformOptions } from './babel-host.ts'

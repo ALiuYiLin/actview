@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -83,18 +78,16 @@ export function ScrollAreaCorner(props: ScrollAreaCornerProps) {
 
   return (
     <>
-      {!hasCorner.value || !hasSize.value
-        ? null
-        : (
-            <Primitive
-              {...rest}
-              as={as}
-              asChild={asChild}
-              style={cornerStyle.value}
-            >
-              {children}
-            </Primitive>
-          )}
+      {!hasCorner.value || !hasSize.value ? null : (
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          style={cornerStyle.value}
+        >
+          {children}
+        </Primitive>
+      )}
     </>
   )
 }

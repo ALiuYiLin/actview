@@ -6,13 +6,7 @@ import { useCollapsibleContext } from './context'
 export interface CollapsibleTriggerProps extends PrimitiveProps {}
 
 export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
-  const {
-    as = 'button',
-    asChild = false,
-    children,
-    onClick,
-    ...rest
-  } = props
+  const { as = 'button', asChild = false, children, onClick, ...rest } = props
 
   const context = useCollapsibleContext('CollapsibleTrigger')
   const handleClick = (event: MouseEvent): void => {

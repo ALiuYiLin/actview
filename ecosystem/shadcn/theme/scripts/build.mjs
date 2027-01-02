@@ -144,9 +144,7 @@ const presetFiles = fs
 
 for (const presetFile of presetFiles) {
   const presetName = path.basename(presetFile, '.json')
-  const preset = JSON.parse(
-    readSource(path.join(presetsRoot, presetFile)),
-  )
+  const preset = JSON.parse(readSource(path.join(presetsRoot, presetFile)))
   const styleDir = path.join(stylesRoot, preset.style)
   if (!fs.existsSync(styleDir)) {
     throw new Error(

@@ -130,7 +130,10 @@ describe('迁移：effect 基础', () => {
   it('should discover new branches while running', () => {
     let dummy: any
     let run = 0
-    const obj = reactive<{ prop?: string; run?: boolean }>({ prop: 'value', run: false })
+    const obj = reactive<{ prop?: string; run?: boolean }>({
+      prop: 'value',
+      run: false,
+    })
     const conditional = () => (obj.run ? obj.prop : 'other')
     runEffect(() => {
       dummy = conditional()
@@ -174,7 +177,10 @@ describe('迁移：effect 基础', () => {
 
   it('should cleanup dependencies on re-run (stale dep not triggered)', () => {
     let dummy: any
-    const obj = reactive<{ ok?: boolean; count?: number }>({ ok: true, count: 0 })
+    const obj = reactive<{ ok?: boolean; count?: number }>({
+      ok: true,
+      count: 0,
+    })
     const effect = runEffect(() => {
       dummy = obj.ok ? obj.count : 0
     })
@@ -230,7 +236,13 @@ describe('场景 17：effect 内修改数组', () => {
     const state = reactive({ items: [1] })
     function App() {
       state.items.push(state.items.length) // 渲染期内 push（反模式，但不应崩）
-      return <ul>{state.items.map((i) => <li key={i}>{i}</li>)}</ul>
+      return (
+        <ul>
+          {state.items.map((i) => (
+            <li key={i}>{i}</li>
+          ))}
+        </ul>
+      )
     }
     const host = document.createElement('div')
     host.id = 's17'

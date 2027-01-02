@@ -11,10 +11,7 @@ import type { MarkdownEnv, MarkdownImport } from '../shared'
 import type { MarkdownPageResult } from './page'
 import type { PlaceholderStore } from './placeholders'
 import { SCRIPT_CLIENT_RE } from './jsx/scriptTags'
-import {
-  extractComponentNames,
-  serializeHtmlToJsx
-} from './serializeHtmlToJsx'
+import { extractComponentNames, serializeHtmlToJsx } from './serializeHtmlToJsx'
 
 /** 让两个 script 块里重复的同一句 import 只保留一次 */
 function dedupeImportStatements(lines: string[]): string {
@@ -87,7 +84,9 @@ function stripExportDefault(code: string): string {
     if (/^\s*export\s+default\b/.test(line)) {
       let depth = countBrackets(line)
       if (depth <= 0 && !/;\s*$/.test(line) && !/\}\s*$/.test(line)) {
-        out.push('// removed: user export-default (page component is generated)')
+        out.push(
+          '// removed: user export-default (page component is generated)',
+        )
         i++
         continue
       }
@@ -167,7 +166,7 @@ function indentLines(code: string, spaces: number): string {
 
 function pageDataCode(data: MarkdownPageResult['pageData']): string {
   return `export const __pageData = JSON.parse(${JSON.stringify(
-    JSON.stringify(data)
+    JSON.stringify(data),
   )})`
 }
 
@@ -177,7 +176,7 @@ export interface ActviewPageModule {
 }
 
 export function createActviewPageModule(
-  page: MarkdownPageResult
+  page: MarkdownPageResult,
 ): ActviewPageModule {
   const { html, pageData, env } = page
   const sfcBlocks: MarkdownEnv['sfcBlocks'] = env.sfcBlocks
@@ -200,19 +199,19 @@ export function createActviewPageModule(
       // script client 是 MPA 客户端脚本,不进入页面组件模块;保留为注释
       // 以免内容静默丢失。
       scriptComments.push(
-        '// <script client> (not part of the ActView page component module)'
+        '// <script client> (not part of the ActView page component module)',
       )
       scriptComments.push(
         block.contentStripped
           .split('\n')
           .map((l) => `//   ${l}`)
-          .join('\n')
+          .join('\n'),
       )
       continue
     }
     hasPageScript = true
     const { imports, restModule, body } = splitTopLevel(
-      stripExportDefault(block.contentStripped)
+      stripExportDefault(block.contentStripped),
     )
     moduleImports.push(...imports)
     moduleRest.push(...restModule)
@@ -221,7 +220,7 @@ export function createActviewPageModule(
 
   // 组件名来自 imports、模块顶层 export 声明和 Page setup 里的局部声明。
   const componentNames = extractComponentNames(
-    [...moduleImports, ...moduleRest, ...pageCode].join('\n')
+    [...moduleImports, ...moduleRest, ...pageCode].join('\n'),
   )
 
   // markdown-it plugins (containers / custom blocks) request module imports
@@ -239,17 +238,14 @@ export function createActviewPageModule(
       !IDENTIFIER_RE.test(spec.name)
     ) {
       importWarnings.push(
-        `ignored invalid plugin import ${JSON.stringify(spec)}`
+        `ignored invalid plugin import ${JSON.stringify(spec)}`,
       )
       continue
     }
     const exportedName = spec.as ?? spec.name
-    if (
-      typeof exportedName !== 'string' ||
-      !IDENTIFIER_RE.test(exportedName)
-    ) {
+    if (typeof exportedName !== 'string' || !IDENTIFIER_RE.test(exportedName)) {
       importWarnings.push(
-        `ignored invalid plugin import ${JSON.stringify(spec)}`
+        `ignored invalid plugin import ${JSON.stringify(spec)}`,
       )
       continue
     }
@@ -272,20 +268,16 @@ export function createActviewPageModule(
 
   if (dynamic) {
     parts.push(
-      "import { defineComponent as __vpDefineComponent } from 'actview'"
+      "import { defineComponent as __vpDefineComponent } from 'actview'",
     )
   }
 
   if (moduleImports.length) {
-    parts.push(
-      '// ---- <script> imports (module top; shared scope) ----'
-    )
+    parts.push('// ---- <script> imports (module top; shared scope) ----')
     parts.push(dedupeImportStatements(moduleImports))
   }
   if (moduleRest.length) {
-    parts.push(
-      '// ---- <script> named exports (module top; shared scope) ----'
-    )
+    parts.push('// ---- <script> named exports (module top; shared scope) ----')
     parts.push(moduleRest.join('\n'))
   }
   if (scriptComments.length) {
@@ -298,12 +290,12 @@ export function createActviewPageModule(
   const styles = sfcBlocks?.styles ?? []
   if (styles.length) {
     parts.push(
-      `// NOTE: ${styles.length} <style> block(s) extracted from Markdown are not injected in this phase`
+      `// NOTE: ${styles.length} <style> block(s) extracted from Markdown are not injected in this phase`,
     )
   }
   if (sfcBlocks?.customBlocks?.length) {
     parts.push(
-      `// NOTE: ${sfcBlocks.customBlocks.length} custom block(s) extracted from Markdown are not emitted in this phase`
+      `// NOTE: ${sfcBlocks.customBlocks.length} custom block(s) extracted from Markdown are not emitted in this phase`,
     )
   }
 
@@ -322,8 +314,8 @@ export function createActviewPageModule(
     parts.push('export default __vpDefineComponent({')
     parts.push(
       `  name: ${JSON.stringify(
-        pageData.relativePath || pageData.filePath || 'MarkdownPage'
-      )},`
+        pageData.relativePath || pageData.filePath || 'MarkdownPage',
+      )},`,
     )
     parts.push('  setup() {')
     if (pageCode.length) {

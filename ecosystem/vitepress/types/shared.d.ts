@@ -233,7 +233,7 @@ export type AdditionalConfigDict<ThemeConfig = any> = Record<
 >
 
 export type AdditionalConfigLoader<ThemeConfig = any> = (
-  relativePath: string
+  relativePath: string,
 ) => AdditionalConfig<ThemeConfig>[] | void
 
 // Manually declaring all properties as rollup-plugin-dts

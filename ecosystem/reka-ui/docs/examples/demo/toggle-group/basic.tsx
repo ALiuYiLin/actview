@@ -1,9 +1,6 @@
 import './basic.scoped.css'
 import { ref } from 'actview'
-import {
-  ToggleGroupItem,
-  ToggleGroupRoot,
-} from '@actview/reka-ui/toggle-group'
+import { ToggleGroupItem, ToggleGroupRoot } from '@actview/reka-ui/toggle-group'
 
 export default function ToggleGroupBasic() {
   const align = ref<string | undefined>('left')

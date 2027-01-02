@@ -25,12 +25,8 @@ export interface FormRootContext {
 export const FormContext = createContext<FormRootContext | null>(null)
 
 export function injectFormRootContext(): FormRootContext
-export function injectFormRootContext(
-  fallback: null,
-): FormRootContext | null
-export function injectFormRootContext(
-  fallback?: null,
-): FormRootContext | null {
+export function injectFormRootContext(fallback: null): FormRootContext | null
+export function injectFormRootContext(fallback?: null): FormRootContext | null {
   const context = useContext(FormContext)
   if (context) return context
   if (fallback === null) return null

@@ -4,7 +4,29 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, shallowReactive, readonly, shallowReadonly, markRaw, toRaw, isReactive, isReadonly, isProxy, isShallow, ref, shallowRef, triggerRef, watch, watchEffect, onWatcherCleanup, effectScope, onScopeDispose, toValue, computed, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  shallowReactive,
+  readonly,
+  shallowReadonly,
+  markRaw,
+  toRaw,
+  isReactive,
+  isReadonly,
+  isProxy,
+  isShallow,
+  ref,
+  shallowRef,
+  triggerRef,
+  watch,
+  watchEffect,
+  onWatcherCleanup,
+  effectScope,
+  onScopeDispose,
+  toValue,
+  computed,
+  nextTick,
+} from '@actview/reactivity'
 import { createApp } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
 
@@ -27,7 +49,11 @@ function mount(component: any) {
 describe('P0: dangerouslySetInnerHTML', () => {
   it('注入 HTML 字符串', () => {
     function App() {
-      return <div dangerouslySetInnerHTML={{ __html: '<span class="x">hi</span>' }} />
+      return (
+        <div
+          dangerouslySetInnerHTML={{ __html: '<span class="x">hi</span>' }}
+        />
+      )
     }
     const host = mount(App)
     const span = host.querySelector('.x')!

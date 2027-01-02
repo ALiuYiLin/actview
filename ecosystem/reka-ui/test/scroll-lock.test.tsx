@@ -53,11 +53,7 @@ function setViewportMetrics(
       delete (document.documentElement as any).clientWidth
     }
     if (originalBodyClient) {
-      Object.defineProperty(
-        document.body,
-        'clientWidth',
-        originalBodyClient,
-      )
+      Object.defineProperty(document.body, 'clientWidth', originalBodyClient)
     } else {
       delete (document.body as any).clientWidth
     }

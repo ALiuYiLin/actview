@@ -2,16 +2,9 @@
 // 路由组合式 API：useRouter / useRoute / useLink
 // ============================================================
 
-import {
-  computed,
-  unref,
-  useContext,
-} from 'actview'
+import { computed, unref, useContext } from 'actview'
 import type { Ref } from 'actview'
-import {
-  routeContext,
-  routerContext,
-} from './context'
+import { routeContext, routerContext } from './context'
 import { currentRouter } from './router'
 import type {
   NavigationFailure,
@@ -36,10 +29,7 @@ const ROUTE_FIELDS = [
 ] as const
 
 /** 一个 ref 只创建一个稳定的路由外观对象；读取字段时始终解引用最新路由。 */
-const routeFacades = new WeakMap<
-  object,
-  RouteLocationNormalizedLoaded
->()
+const routeFacades = new WeakMap<object, RouteLocationNormalizedLoaded>()
 
 function getRouteFacade(
   routeRef: Ref<RouteLocationNormalizedLoaded>,
@@ -178,8 +168,7 @@ export function useLink(props: {
   const isExactActive = computed(() => {
     const target = route.value
     const targetLast = target.matched[target.matched.length - 1]
-    const currentLast =
-      currentRoute.matched[currentRoute.matched.length - 1]
+    const currentLast = currentRoute.matched[currentRoute.matched.length - 1]
     return (
       !!targetLast &&
       targetLast === currentLast &&
@@ -187,16 +176,12 @@ export function useLink(props: {
     )
   })
 
-  function navigate(
-    e?: MouseEvent,
-  ): Promise<NavigationFailure | void> {
+  function navigate(e?: MouseEvent): Promise<NavigationFailure | void> {
     if (e && !guardEvent(e)) return Promise.resolve()
 
     const target = unref(props.to) as RouteLocationRaw
     const replace = unref(props.replace) === true
-    const navigation = replace
-      ? router.replace(target)
-      : router.push(target)
+    const navigation = replace ? router.replace(target) : router.push(target)
 
     // RouterLink 的点击事件不应因为守卫拒绝 / 抛错产生未处理 Promise。
     return navigation.catch(() => {})

@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-  watchEffect,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -26,7 +20,9 @@ type ScrollState = 'hidden' | 'scrolling' | 'interacting' | 'idle'
  * mounted while the pointer is over it, even if scrolling pauses longer than
  * `scrollHideDelay`, so a slow thumb drag never loses its pointerup.
  */
-export function ScrollAreaScrollbarScroll(props: ScrollAreaScrollbarScrollProps) {
+export function ScrollAreaScrollbarScroll(
+  props: ScrollAreaScrollbarScrollProps,
+) {
   const {
     forceMount: _forceMount,
     children,
@@ -36,7 +32,9 @@ export function ScrollAreaScrollbarScroll(props: ScrollAreaScrollbarScrollProps)
     ...rest
   } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaScrollbarScroll')
-  const scrollbarContext = useScrollAreaScrollbarContext('ScrollAreaScrollbarScroll')
+  const scrollbarContext = useScrollAreaScrollbarContext(
+    'ScrollAreaScrollbarScroll',
+  )
   const state = ref<ScrollState>('hidden')
   const isPointerInside = ref(false)
   let scrollEndTimeout: ReturnType<typeof setTimeout> | undefined
@@ -110,25 +108,23 @@ export function ScrollAreaScrollbarScroll(props: ScrollAreaScrollbarScrollProps)
 
   return (
     <>
-      {forceMount.value || visible.value
-        ? (
-            <ScrollAreaScrollbarVisible
-              {...rest}
-              data-state={visible.value ? 'visible' : 'hidden'}
-              onPointerEnter={mergeEventHandlers(
-                onPointerEnter,
-                handlePointerEnter,
-              )}
-              onPointerDown={mergeEventHandlers(onPointerDown, handlePointerEnter)}
-              onPointerLeave={mergeEventHandlers(
-                onPointerLeave,
-                handlePointerLeave,
-              )}
-            >
-              {children}
-            </ScrollAreaScrollbarVisible>
-          )
-        : null}
+      {forceMount.value || visible.value ? (
+        <ScrollAreaScrollbarVisible
+          {...rest}
+          data-state={visible.value ? 'visible' : 'hidden'}
+          onPointerEnter={mergeEventHandlers(
+            onPointerEnter,
+            handlePointerEnter,
+          )}
+          onPointerDown={mergeEventHandlers(onPointerDown, handlePointerEnter)}
+          onPointerLeave={mergeEventHandlers(
+            onPointerLeave,
+            handlePointerLeave,
+          )}
+        >
+          {children}
+        </ScrollAreaScrollbarVisible>
+      ) : null}
     </>
   )
 }

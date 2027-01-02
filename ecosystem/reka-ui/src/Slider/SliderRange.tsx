@@ -3,21 +3,12 @@ import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useSliderRootContext } from './context'
-import {
-  convertValueToPercentage,
-  getSliderOrientationInfo,
-} from './utils'
+import { convertValueToPercentage, getSliderOrientationInfo } from './utils'
 
 export interface SliderRangeProps extends PrimitiveProps {}
 
 export function SliderRange(props: SliderRangeProps) {
-  const {
-    as = 'span',
-    asChild = false,
-    children,
-    style,
-    ...rest
-  } = props
+  const { as = 'span', asChild = false, children, style, ...rest } = props
   const context = useSliderRootContext('SliderRange')
   const info = computed(() =>
     getSliderOrientationInfo(
@@ -36,9 +27,7 @@ export function SliderRange(props: SliderRangeProps) {
       ? Math.min(...percentages.value)
       : 0,
   )
-  const offsetEnd = computed(() =>
-    100 - Math.max(...percentages.value, 0),
-  )
+  const offsetEnd = computed(() => 100 - Math.max(...percentages.value, 0))
 
   return (
     <Primitive

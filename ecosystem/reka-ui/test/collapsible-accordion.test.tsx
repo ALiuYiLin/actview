@@ -108,7 +108,8 @@ describe('Collapsible', () => {
       )
     }
     const enabled = mount(EnabledApp)
-    const enabledTrigger = enabled.host.querySelector<HTMLButtonElement>('button')!
+    const enabledTrigger =
+      enabled.host.querySelector<HTMLButtonElement>('button')!
     await user.click(enabledTrigger)
     await flush()
     expect(clicks).toHaveBeenCalledTimes(1)
@@ -142,7 +143,9 @@ describe('Collapsible', () => {
         <CollapsibleRoot>
           {({ open }) => (
             <>
-              <CollapsibleTrigger>{open ? 'Open' : 'Closed'}</CollapsibleTrigger>
+              <CollapsibleTrigger>
+                {open ? 'Open' : 'Closed'}
+              </CollapsibleTrigger>
               <CollapsibleContent forceMount>
                 <span data-testid="forced">Forced content</span>
               </CollapsibleContent>
@@ -154,16 +157,18 @@ describe('Collapsible', () => {
     const { host } = mount(App)
     const trigger = host.querySelector<HTMLButtonElement>('button')!
     expect(host.querySelector('[data-testid="forced"]')).not.toBeNull()
-    expect((host.querySelector('[data-testid="forced"]')!.parentElement!).hidden).toBe(false)
+    expect(
+      host.querySelector('[data-testid="forced"]')!.parentElement!.hidden,
+    ).toBe(false)
     expect(trigger.textContent).toBe('Closed')
 
     await user.click(trigger)
     await flush()
     expect(trigger.textContent).toBe('Open')
     expect(
-      host.querySelector('[data-testid="forced"]')!.parentElement!.getAttribute(
-        'data-state',
-      ),
+      host
+        .querySelector('[data-testid="forced"]')!
+        .parentElement!.getAttribute('data-state'),
     ).toBe('open')
   })
 })
@@ -212,7 +217,9 @@ describe('Accordion', () => {
   it('opens one item at a time in single mode and respects collapsible', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <AccordionExample type="single" />)
-    const triggers = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
+    const triggers = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('button'),
+    )
     const [first, , third] = triggers
 
     await user.click(first)
@@ -236,9 +243,9 @@ describe('Accordion', () => {
 
   it('allows closing the open single item when collapsible is true', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(
-      () => <AccordionExample type="single" collapsible defaultValue="a" />,
-    )
+    const { host } = mountView(() => (
+      <AccordionExample type="single" collapsible defaultValue="a" />
+    ))
     const first = host.querySelector<HTMLButtonElement>('button')!
     expect(first.getAttribute('aria-expanded')).toBe('true')
     await user.click(first)
@@ -249,10 +256,12 @@ describe('Accordion', () => {
 
   it('toggles independent items in multiple mode', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(
-      () => <AccordionExample type="multiple" defaultValue={['a']} />,
+    const { host } = mountView(() => (
+      <AccordionExample type="multiple" defaultValue={['a']} />
+    ))
+    const buttons = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('button'),
     )
-    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
     const [first, , third] = buttons
 
     await user.click(third)
@@ -266,15 +275,19 @@ describe('Accordion', () => {
     await user.click(first)
     await flush()
     expect(first.getAttribute('aria-expanded')).toBe('false')
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('["c"]')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      '["c"]',
+    )
   })
 
   it('skips disabled items during arrow, Home and End navigation', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(
-      () => <AccordionExample type="single" defaultValue="a" />,
+    const { host } = mountView(() => (
+      <AccordionExample type="single" defaultValue="a" />
+    ))
+    const buttons = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('button'),
     )
-    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
     const [first, second, third] = buttons
     expect(second.disabled).toBe(true)
     expect(second.getAttribute('data-disabled')).toBe('')
@@ -322,9 +335,9 @@ describe('Accordion', () => {
 
   it('keeps closed accordion panels mounted and hidden when requested', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(
-      () => <AccordionExample type="single" unmountOnHide={false} />,
-    )
+    const { host } = mountView(() => (
+      <AccordionExample type="single" unmountOnHide={false} />
+    ))
     const first = host.querySelector<HTMLButtonElement>('button')!
     const panel = host.querySelector<HTMLElement>('#panel-a')!
     expect(panel.hidden).toBe(true)

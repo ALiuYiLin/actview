@@ -8,19 +8,19 @@ export default defineConfig({
     alias: [
       {
         find: /^node\//,
-        replacement: resolve(root, 'src/node') + '/'
+        replacement: resolve(root, 'src/node') + '/',
       },
       {
         find: /^shared\//,
-        replacement: resolve(root, 'src/shared') + '/'
-      }
-    ]
+        replacement: resolve(root, 'src/shared') + '/',
+      },
+    ],
   },
   test: {
     environment: 'node',
     globals: true,
     include: ['test/**/*.test.ts'],
     testTimeout: 120000,
-    hookTimeout: 120000
-  }
+    hookTimeout: 120000,
+  },
 })

@@ -128,9 +128,7 @@ function normalizeHash(hash: string | undefined): string {
   return text[0] === '#' ? text : '#' + text
 }
 
-function encodeParams(
-  params?: Record<string, any>,
-): Record<string, any> {
+function encodeParams(params?: Record<string, any>): Record<string, any> {
   const encoded: Record<string, any> = {}
   if (!params) return encoded
 
@@ -138,17 +136,13 @@ function encodeParams(
     const value = params[key]
     if (value == null) continue
     encoded[key] = Array.isArray(value)
-      ? value
-          .filter((item) => item != null)
-          .map((item) => encodeParam(item))
+      ? value.filter((item) => item != null).map((item) => encodeParam(item))
       : encodeParam(value)
   }
   return encoded
 }
 
-function decodeParams(
-  params?: Record<string, any>,
-): RouteParams {
+function decodeParams(params?: Record<string, any>): RouteParams {
   const decoded: RouteParams = {}
   if (!params) return decoded
 
@@ -204,9 +198,7 @@ function sameParams(
 /** 创建 router 实例 */
 export function createRouter(options: RouterOptions): Router {
   if (!options || !options.history) {
-    throw new Error(
-      '[actview/router] createRouter 需要 history 选项',
-    )
+    throw new Error('[actview/router] createRouter 需要 history 选项')
   }
 
   const history: RouterHistory = options.history
@@ -229,10 +221,7 @@ export function createRouter(options: RouterOptions): Router {
     ) => void
   > = []
 
-  function addToCallbacks<T>(
-    list: T[],
-    callback: T,
-  ): () => void {
+  function addToCallbacks<T>(list: T[], callback: T): () => void {
     list.push(callback)
     return () => {
       const index = list.indexOf(callback)
@@ -241,9 +230,7 @@ export function createRouter(options: RouterOptions): Router {
   }
 
   // 当前路由同时提供 shallowRef（Vue Router 风格）与旧版字段访问。
-  const currentRoute = shallowRef(
-    START_LOCATION,
-  ) as unknown as CurrentRoute
+  const currentRoute = shallowRef(START_LOCATION) as unknown as CurrentRoute
   for (const key of ROUTE_KEYS) {
     Object.defineProperty(currentRoute, key, {
       configurable: true,
@@ -315,10 +302,9 @@ export function createRouter(options: RouterOptions): Router {
   }
 
   function createLocation(
-    fields: Omit<
-      RouteLocationNormalizedLoaded,
-      'redirectedFrom' | 'href'
-    > & { href?: string },
+    fields: Omit<RouteLocationNormalizedLoaded, 'redirectedFrom' | 'href'> & {
+      href?: string
+    },
   ): RouteLocationNormalizedLoaded {
     const href = fields.href ?? history.createHref(fields.fullPath)
     return {
@@ -344,10 +330,7 @@ export function createRouter(options: RouterOptions): Router {
   ): RouteLocationNormalizedLoaded {
     if (typeof raw === 'string') {
       const parsed = parseURL(parseQueryImpl, raw, current.path)
-      const matched = matcher.resolve(
-        { path: parsed.path },
-        current,
-      )
+      const matched = matcher.resolve({ path: parsed.path }, current)
       return createLocation({
         path: matched.path,
         name: matched.name,
@@ -362,9 +345,7 @@ export function createRouter(options: RouterOptions): Router {
     }
 
     if (!raw || typeof raw !== 'object') {
-      throw new Error(
-        '[actview/router] 路由位置必须是字符串或对象',
-      )
+      throw new Error('[actview/router] 路由位置必须是字符串或对象')
     }
     const location = raw as {
       path?: string
@@ -380,11 +361,7 @@ export function createRouter(options: RouterOptions): Router {
     let matched: ReturnType<typeof matcher.resolve>
 
     if (location.path != null) {
-      const parsed = parseURL(
-        parseQueryImpl,
-        location.path,
-        current.path,
-      )
+      const parsed = parseURL(parseQueryImpl, location.path, current.path)
       path = parsed.path
       query =
         location.query !== undefined
@@ -393,9 +370,7 @@ export function createRouter(options: RouterOptions): Router {
             : (location.query as unknown as RouteLocationNormalizedLoaded['query'])
           : parsed.query
       hash =
-        location.hash !== undefined
-          ? normalizeHash(location.hash)
-          : parsed.hash
+        location.hash !== undefined ? normalizeHash(location.hash) : parsed.hash
 
       matched = matcher.resolve({ path }, current)
     } else if (location.name != null) {
@@ -486,11 +461,7 @@ export function createRouter(options: RouterOptions): Router {
     let target: any = rawTarget
     if (typeof target === 'string') {
       if (target.includes('?') || target.includes('#')) {
-        const parsed = parseURL(
-          parseQueryImpl,
-          target,
-          from.path,
-        )
+        const parsed = parseURL(parseQueryImpl, target, from.path)
         target = {
           path: parsed.path,
           query: parsed.query,
@@ -506,9 +477,7 @@ export function createRouter(options: RouterOptions): Router {
       throw new Error('[actview/router] 非法的重定向目标')
     }
     if (target.path == null && target.name == null) {
-      throw new Error(
-        '[actview/router] 重定向目标必须包含 path 或 name',
-      )
+      throw new Error('[actview/router] 重定向目标必须包含 path 或 name')
     }
 
     return {
@@ -529,14 +498,10 @@ export function createRouter(options: RouterOptions): Router {
 
     const redirect = last.redirect
     const result =
-      typeof redirect === 'function'
-        ? redirect(to, from)
-        : redirect
+      typeof redirect === 'function' ? redirect(to, from) : redirect
 
     if (isThenable(result)) {
-      return result.then((target) =>
-        normalizeRedirectTarget(target, to, from),
-      )
+      return result.then((target) => normalizeRedirectTarget(target, to, from))
     }
     return normalizeRedirectTarget(result, to, from)
   }
@@ -550,18 +515,13 @@ export function createRouter(options: RouterOptions): Router {
     if (aLast < 0 || aLast !== bLast) return false
     if (a.matched[aLast] !== b.matched[bLast]) return false
     if (!sameParams(a.params, b.params)) return false
-    if (
-      stringifyQueryImpl(a.query) !==
-      stringifyQueryImpl(b.query)
-    ) {
+    if (stringifyQueryImpl(a.query) !== stringifyQueryImpl(b.query)) {
       return false
     }
     return a.hash === b.hash
   }
 
-  function hasAnyGuards(
-    to: RouteLocationNormalizedLoaded,
-  ): boolean {
+  function hasAnyGuards(to: RouteLocationNormalizedLoaded): boolean {
     if (beforeGuards.length > 0 || beforeResolveGuards.length > 0) {
       return true
     }
@@ -580,9 +540,7 @@ export function createRouter(options: RouterOptions): Router {
     return { ...to, redirectedFrom }
   }
 
-  function collectGuards(
-    to: RouteLocationNormalizedLoaded,
-  ): NavigationGuard[] {
+  function collectGuards(to: RouteLocationNormalizedLoaded): NavigationGuard[] {
     const guards = [...beforeGuards]
     for (const record of to.matched) {
       if (!record.beforeEnter) continue
@@ -628,8 +586,7 @@ export function createRouter(options: RouterOptions): Router {
       let result: NavigationGuardReturn | Promise<NavigationGuardReturn>
       try {
         result = guard(to, from, next) as
-          | NavigationGuardReturn
-          | Promise<NavigationGuardReturn>
+          NavigationGuardReturn | Promise<NavigationGuardReturn>
       } catch (error) {
         if (!settled) {
           settled = true
@@ -767,17 +724,11 @@ export function createRouter(options: RouterOptions): Router {
     const last = to.matched[to.matched.length - 1]
 
     // 重定向与守卫都需要异步链路；不要把重定向函数调用两次。
-    if (
-      (last && last.redirect != null) ||
-      hasAnyGuards(to)
-    ) {
+    if ((last && last.redirect != null) || hasAnyGuards(to)) {
       return NOT_SYNC
     }
 
-    if (
-      !ctx.force &&
-      isSameRouteLocation(ctx.from, to)
-    ) {
+    if (!ctx.force && isSameRouteLocation(ctx.from, to)) {
       const failure = duplicateFailure(to, ctx.from)
       return finishNavigation(to, ctx.from, failure)
     }
@@ -832,9 +783,7 @@ export function createRouter(options: RouterOptions): Router {
 
           if (!redirectedFrom) redirectedFrom = to
           if (++redirectCount > 30) {
-            throw new Error(
-              '[actview/router] 检测到无限重定向（超过 30 次）',
-            )
+            throw new Error('[actview/router] 检测到无限重定向（超过 30 次）')
           }
 
           to = resolveLocation(target, ctx.from)
@@ -845,10 +794,7 @@ export function createRouter(options: RouterOptions): Router {
           continue
         }
 
-        if (
-          !ctx.force &&
-          isSameRouteLocation(ctx.from, to)
-        ) {
+        if (!ctx.force && isSameRouteLocation(ctx.from, to)) {
           const failure = duplicateFailure(to, ctx.from)
           return finishNavigation(to, ctx.from, failure)
         }
@@ -864,11 +810,7 @@ export function createRouter(options: RouterOptions): Router {
           )
         }
         if (outcome.type === 'abort') {
-          return finishNavigation(
-            to,
-            ctx.from,
-            abortedFailure(to, ctx.from),
-          )
+          return finishNavigation(to, ctx.from, abortedFailure(to, ctx.from))
         }
         if (outcome.type === 'redirect') {
           const targetRaw = outcome.to
@@ -885,9 +827,7 @@ export function createRouter(options: RouterOptions): Router {
 
           if (!redirectedFrom) redirectedFrom = to
           if (++redirectCount > 30) {
-            throw new Error(
-              '[actview/router] 检测到无限重定向（超过 30 次）',
-            )
+            throw new Error('[actview/router] 检测到无限重定向（超过 30 次）')
           }
           to = resolveLocation(outcome.to, ctx.from)
           if (redirectedFrom) {
@@ -947,18 +887,14 @@ export function createRouter(options: RouterOptions): Router {
     )
   }
 
-  function stateOfRaw(
-    raw: RouteLocationRaw,
-  ): HistoryState | undefined {
+  function stateOfRaw(raw: RouteLocationRaw): HistoryState | undefined {
     if (raw && typeof raw === 'object') {
       return (raw as { state?: HistoryState }).state
     }
     return undefined
   }
 
-  function push(
-    to: RouteLocationRaw,
-  ): Promise<NavigationFailure | void> {
+  function push(to: RouteLocationRaw): Promise<NavigationFailure | void> {
     if (!started) started = true
     return navigateInternal(to, {
       token: ++pendingToken,
@@ -970,9 +906,7 @@ export function createRouter(options: RouterOptions): Router {
     })
   }
 
-  function replace(
-    to: RouteLocationRaw,
-  ): Promise<NavigationFailure | void> {
+  function replace(to: RouteLocationRaw): Promise<NavigationFailure | void> {
     if (!started) started = true
     return navigateInternal(to, {
       token: ++pendingToken,
@@ -1008,9 +942,7 @@ export function createRouter(options: RouterOptions): Router {
     route?: RouteRecordRaw,
   ): () => void {
     if (route !== undefined) {
-      const parent = matcher.getRecordMatcher(
-        parentOrRoute as RouteRecordName,
-      )
+      const parent = matcher.getRecordMatcher(parentOrRoute as RouteRecordName)
       if (!parent) {
         console.warn(
           `[actview/router] addRoute: 找不到父路由 "${String(parentOrRoute)}"`,
@@ -1096,8 +1028,7 @@ export function createRouter(options: RouterOptions): Router {
 
     resolve,
     beforeEach: (guard) => addToCallbacks(beforeGuards, guard),
-    beforeResolve: (guard) =>
-      addToCallbacks(beforeResolveGuards, guard),
+    beforeResolve: (guard) => addToCallbacks(beforeResolveGuards, guard),
     afterEach: (hook) => addToCallbacks(afterHooks, hook),
     onError: (handler) => addToCallbacks(errorHandlers, handler),
 

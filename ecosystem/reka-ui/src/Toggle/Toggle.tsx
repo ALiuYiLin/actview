@@ -46,9 +46,7 @@ export function Toggle(props: ToggleProps) {
 
   const model = useControllableState<boolean>({
     value: () =>
-      props.modelValue === undefined
-        ? undefined
-        : (props.modelValue ?? false),
+      props.modelValue === undefined ? undefined : (props.modelValue ?? false),
     defaultValue: props.defaultValue ?? false,
     onChange: (value) => props.onUpdateModelValue?.(value),
   })

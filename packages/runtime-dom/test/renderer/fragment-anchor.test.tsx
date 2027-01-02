@@ -23,7 +23,11 @@ function mount(component: any) {
 function seq(el: Element): string {
   return Array.from(el.childNodes)
     .filter((n) => !(n.nodeType === 3 && n.textContent === '\u200B'))
-    .map((n) => (n.nodeType === 3 ? '#' + n.textContent : '<' + (n as Element).className + '>'))
+    .map((n) =>
+      n.nodeType === 3
+        ? '#' + n.textContent
+        : '<' + (n as Element).className + '>',
+    )
     .join(',')
 }
 
@@ -93,7 +97,12 @@ describe('Fragment 结束锚点（Step 4）', () => {
     function App() {
       return (
         <div class="list">
-          {state.show ? (<>{'a'}<span class="m">M</span></>) : null}
+          {state.show ? (
+            <>
+              {'a'}
+              <span class="m">M</span>
+            </>
+          ) : null}
           <span class="tail">T</span>
         </div>
       )

@@ -17,7 +17,10 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 :where(.sd-sheet-trigger):hover {
@@ -61,7 +64,10 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 :where(.sd-sheet-close):hover {
@@ -95,7 +101,7 @@
   transition: opacity 150ms ease;
 }
 
-.sd-sheet-overlay[data-state=open] {
+.sd-sheet-overlay[data-state='open'] {
   opacity: 1;
 }
 
@@ -115,7 +121,7 @@
   transition: transform 150ms ease;
 }
 
-.sd-sheet-content[data-side=right] {
+.sd-sheet-content[data-side='right'] {
   top: 0;
   right: 0;
   bottom: 0;
@@ -124,7 +130,7 @@
   transform: translateX(100%);
 }
 
-.sd-sheet-content[data-side=left] {
+.sd-sheet-content[data-side='left'] {
   top: 0;
   left: 0;
   bottom: 0;
@@ -133,7 +139,7 @@
   transform: translateX(-100%);
 }
 
-.sd-sheet-content[data-side=top] {
+.sd-sheet-content[data-side='top'] {
   top: 0;
   right: 0;
   left: 0;
@@ -143,7 +149,7 @@
   transform: translateY(-100%);
 }
 
-.sd-sheet-content[data-side=bottom] {
+.sd-sheet-content[data-side='bottom'] {
   right: 0;
   bottom: 0;
   left: 0;
@@ -153,7 +159,7 @@
   transform: translateY(100%);
 }
 
-.sd-sheet-content[data-state=open] {
+.sd-sheet-content[data-state='open'] {
   transform: translate(0, 0);
 }
 

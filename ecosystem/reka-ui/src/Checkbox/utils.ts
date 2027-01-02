@@ -4,11 +4,15 @@ export { isEqualValue }
 
 export type CheckedState = boolean | 'indeterminate'
 
-export function isIndeterminate(checked?: CheckedState | null): checked is 'indeterminate' {
+export function isIndeterminate(
+  checked?: CheckedState | null,
+): checked is 'indeterminate' {
   return checked === 'indeterminate'
 }
 
-export function getState(checked: CheckedState): 'checked' | 'unchecked' | 'indeterminate' {
+export function getState(
+  checked: CheckedState,
+): 'checked' | 'unchecked' | 'indeterminate' {
   if (isIndeterminate(checked)) return 'indeterminate'
   return checked ? 'checked' : 'unchecked'
 }
@@ -32,7 +36,9 @@ export function getParentToggleValue(
   max?: number | null,
 ): any[] {
   const toggleable = allValues.filter((value) => !isDisabled(value))
-  const unchecked = selected.filter((value) => !containsValue(toggleable, value))
+  const unchecked = selected.filter(
+    (value) => !containsValue(toggleable, value),
+  )
   if (getParentState(allValues, selected) !== true) {
     const checked = [...selected]
     for (const value of toggleable) {

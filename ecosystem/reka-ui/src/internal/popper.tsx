@@ -59,9 +59,7 @@ export function PopperRoot(props: { children?: any }) {
     },
   }
   return (
-    <PopperContext.Provider value={context}>
-      {children}
-    </PopperContext.Provider>
+    <PopperContext.Provider value={context}>{children}</PopperContext.Provider>
   )
 }
 
@@ -75,7 +73,8 @@ export function usePopperAnchor(
     [element, () => reference?.(), () => enabled?.() ?? true],
     ([currentElement, customReference, active], _old, onCleanup) => {
       if (!active) return
-      const anchor = customReference ?? (currentElement as ReferenceElement | null)
+      const anchor =
+        customReference ?? (currentElement as ReferenceElement | null)
       if (!anchor) return
       context.setAnchor(anchor)
       onCleanup(() => {
@@ -225,9 +224,7 @@ export function PopperContent(props: PopperContentProps) {
   const context = usePopperContext('PopperContent')
   const contentRef = ref<HTMLElement | null>(null)
   const arrowElement = ref<HTMLElement | null>(null)
-  const placedSide = ref<Side>(
-    props.side ?? 'bottom',
-  )
+  const placedSide = ref<Side>(props.side ?? 'bottom')
   const placedAlign = ref<Align>(props.align ?? 'center')
   const arrowX = ref(0)
   const arrowY = ref(0)
@@ -336,7 +333,11 @@ export function PopperContent(props: PopperContentProps) {
         middleware.push(
           size({
             ...detectOverflowOptions,
-            apply: ({ rects, availableWidth: width, availableHeight: height }) => {
+            apply: ({
+              rects,
+              availableWidth: width,
+              availableHeight: height,
+            }) => {
               availableWidth.value = width
               availableHeight.value = height
               anchorWidth.value = rects.reference.width
@@ -369,11 +370,15 @@ export function PopperContent(props: PopperContentProps) {
         }
 
         try {
-          const result = await computePosition(referenceElement, floatingElement, {
-            strategy: props.positionStrategy ?? 'fixed',
-            placement: placement.value,
-            middleware,
-          })
+          const result = await computePosition(
+            referenceElement,
+            floatingElement,
+            {
+              strategy: props.positionStrategy ?? 'fixed',
+              placement: placement.value,
+              middleware,
+            },
+          )
           if (cancelled) return
           const [side, align] = getSideAndAlign(result.placement)
           placedSide.value = side
@@ -381,16 +386,14 @@ export function PopperContent(props: PopperContentProps) {
           arrowX.value = result.middlewareData.arrow?.x ?? 0
           arrowY.value = result.middlewareData.arrow?.y ?? 0
           shouldHideArrow.value =
-            (props.hideShiftedArrow !== false) &&
+            props.hideShiftedArrow !== false &&
             result.middlewareData.arrow?.centerOffset !== 0
           referenceHidden.value = !!(
             result.middlewareData.hide as
-              | { referenceHidden?: boolean }
-              | undefined
+              { referenceHidden?: boolean } | undefined
           )?.referenceHidden
           const origin = result.middlewareData.transformOrigin as
-            | { x?: string; y?: string }
-            | undefined
+            { x?: string; y?: string } | undefined
           transformOriginValue.value = [origin?.x, origin?.y]
             .filter((part) => part != null)
             .join(' ')
@@ -405,12 +408,18 @@ export function PopperContent(props: PopperContentProps) {
       }
 
       isPositioned.value = false
-      const stop = autoUpdate(referenceElement, floatingElement, () => {
-        void update()
-      }, {
-        animationFrame: (props.updatePositionStrategy ?? 'optimized') === 'always',
-        layoutShift: true,
-      })
+      const stop = autoUpdate(
+        referenceElement,
+        floatingElement,
+        () => {
+          void update()
+        },
+        {
+          animationFrame:
+            (props.updatePositionStrategy ?? 'optimized') === 'always',
+          layoutShift: true,
+        },
+      )
       void update()
       onCleanup(() => {
         cancelled = true
@@ -442,9 +451,7 @@ export function PopperContent(props: PopperContentProps) {
     '--reka-popper-available-height': `${availableHeight.value}px`,
     '--reka-popper-anchor-width': `${anchorWidth.value}px`,
     '--reka-popper-anchor-height': `${anchorHeight.value}px`,
-    ...(!isPositioned.value
-      ? { transform: 'translate(0, -200%)' }
-      : {}),
+    ...(!isPositioned.value ? { transform: 'translate(0, -200%)' } : {}),
     ...(referenceHidden.value
       ? { visibility: 'hidden', pointerEvents: 'none' }
       : {}),
@@ -468,9 +475,7 @@ export function PopperContent(props: PopperContentProps) {
           style,
           mergeStyle(
             positioningStyle.value,
-            !isPositioned.value
-              ? { animationName: 'none' }
-              : undefined,
+            !isPositioned.value ? { animationName: 'none' } : undefined,
           ),
         )}
       >

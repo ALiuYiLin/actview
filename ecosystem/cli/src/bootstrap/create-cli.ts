@@ -13,7 +13,9 @@ import type { Cli } from './types.ts'
 
 export function createCli(): Cli {
   const layout = resolvePackageLayout()
-  const versionProvider = new BundledVersionProvider(layout.versionsManifestPath)
+  const versionProvider = new BundledVersionProvider(
+    layout.versionsManifestPath,
+  )
   const initProject = new InitProject({
     prompter: new ClackPrompter(),
     packageManagerDetector: new EnvironmentPackageManagerDetector(process.env),

@@ -31,13 +31,13 @@ export function resolveMode(
   options: Pick<
     DefaultTheme.AlgoliaSearchOptions,
     'appId' | 'apiKey' | 'indexName' | 'askAi' | 'mode'
-  >
+  >,
 ): ResolvedMode {
   const mode = options.mode ?? 'auto'
   const hasKeyword = hasKeywordSearch(options)
   const askAi = options.askAi
   const hasSidePanelConfig = Boolean(
-    askAi && typeof askAi === 'object' && askAi.sidePanel
+    askAi && typeof askAi === 'object' && askAi.sidePanel,
   )
 
   switch (mode) {
@@ -46,20 +46,20 @@ export function resolveMode(
       return {
         mode,
         showKeywordSearch: false,
-        useSidePanel: true
+        useSidePanel: true,
       }
 
     case 'hybrid':
       // Force hybrid - keyword search must be configured
       if (!hasKeyword) {
         console.error(
-          '[vitepress] mode: "hybrid" requires keyword search credentials (appId, apiKey, indexName).'
+          '[vitepress] mode: "hybrid" requires keyword search credentials (appId, apiKey, indexName).',
         )
       }
       return {
         mode,
         showKeywordSearch: hasKeyword,
-        useSidePanel: true
+        useSidePanel: true,
       }
 
     case 'modal':
@@ -67,7 +67,7 @@ export function resolveMode(
       return {
         mode,
         showKeywordSearch: hasKeyword,
-        useSidePanel: false
+        useSidePanel: false,
       }
 
     case 'auto':
@@ -76,7 +76,7 @@ export function resolveMode(
       return {
         mode: 'auto',
         showKeywordSearch: hasKeyword,
-        useSidePanel: hasSidePanelConfig
+        useSidePanel: hasSidePanelConfig,
       }
   }
 }
@@ -85,13 +85,13 @@ export function hasKeywordSearch(
   options: Pick<
     DefaultTheme.AlgoliaSearchOptions,
     'appId' | 'apiKey' | 'indexName'
-  >
+  >,
 ): boolean {
   return Boolean(options.appId && options.apiKey && options.indexName)
 }
 
 export function hasAskAi(
-  askAi: DefaultTheme.AlgoliaSearchOptions['askAi']
+  askAi: DefaultTheme.AlgoliaSearchOptions['askAi'],
 ): boolean {
   if (!askAi) return false
   if (typeof askAi === 'string') return askAi.length > 0
@@ -104,7 +104,7 @@ export function hasAskAi(
  */
 export function mergeLangFacetFilters(
   rawFacetFilters: FacetFilter | FacetFilter[] | undefined,
-  lang: string
+  lang: string,
 ): FacetFilter[] {
   const input = Array.isArray(rawFacetFilters)
     ? rawFacetFilters
@@ -117,7 +117,7 @@ export function mergeLangFacetFilters(
       if (Array.isArray(filter)) {
         // Handle nested arrays (OR conditions)
         return filter.filter(
-          (f) => typeof f === 'string' && !f.startsWith('lang:')
+          (f) => typeof f === 'string' && !f.startsWith('lang:'),
         )
       }
       return filter
@@ -140,7 +140,7 @@ export function validateCredentials(
   options: Pick<
     DefaultTheme.AlgoliaSearchOptions,
     'appId' | 'apiKey' | 'indexName'
-  >
+  >,
 ): ValidatedCredentials {
   const appId = options.appId
   const apiKey = options.apiKey
@@ -150,7 +150,7 @@ export function validateCredentials(
     valid: Boolean(appId && apiKey && indexName),
     appId,
     apiKey,
-    indexName
+    indexName,
   }
 }
 
@@ -160,7 +160,7 @@ export function validateCredentials(
 export function buildAskAiConfig(
   askAiProp: NonNullable<DefaultTheme.AlgoliaSearchOptions['askAi']>,
   options: DefaultTheme.AlgoliaSearchOptions,
-  lang: string
+  lang: string,
 ): DocSearchAskAi {
   const isAskAiString = typeof askAiProp === 'string'
 
@@ -177,12 +177,12 @@ export function buildAskAiConfig(
     options.searchParameters?.facetFilters
   const askAiFacetFilters = mergeLangFacetFilters(
     askAiFacetFiltersSource as FacetFilter | FacetFilter[] | undefined,
-    lang
+    lang,
   )
 
   const mergedAskAiSearchParameters = {
     ...askAiSearchParameters,
-    facetFilters: askAiFacetFilters.length ? askAiFacetFilters : undefined
+    facetFilters: askAiFacetFilters.length ? askAiFacetFilters : undefined,
   }
 
   const result: Record<string, any> = {
@@ -190,7 +190,7 @@ export function buildAskAiConfig(
     indexName: isAskAiString ? options.indexName : askAiProp.indexName,
     apiKey: isAskAiString ? options.apiKey : askAiProp.apiKey,
     appId: isAskAiString ? options.appId : askAiProp.appId,
-    assistantId: isAskAiString ? askAiProp : askAiProp.assistantId
+    assistantId: isAskAiString ? askAiProp : askAiProp.assistantId,
   }
 
   // Keep `searchParameters` undefined unless it has at least one key.
@@ -208,13 +208,13 @@ export function buildAskAiConfig(
 export function resolveOptionsForLanguage(
   options: DefaultTheme.AlgoliaSearchOptions,
   localeIndex: string,
-  lang: string
+  lang: string,
 ): DefaultTheme.AlgoliaSearchOptions {
   options = deepMerge(options, options.locales?.[localeIndex] || {})
 
   const facetFilters = mergeLangFacetFilters(
     options.searchParameters?.facetFilters,
-    lang
+    lang,
   )
   const askAi = options.askAi
     ? buildAskAiConfig(options.askAi, options, lang)
@@ -223,7 +223,7 @@ export function resolveOptionsForLanguage(
   return {
     ...options,
     searchParameters: { ...options.searchParameters, facetFilters },
-    askAi
+    askAi,
   }
 }
 

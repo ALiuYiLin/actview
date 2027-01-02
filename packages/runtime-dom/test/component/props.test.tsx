@@ -5,7 +5,15 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, ref, computed, watch, toRaw, isProxy, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  ref,
+  computed,
+  watch,
+  toRaw,
+  isProxy,
+  nextTick,
+} from '@actview/reactivity'
 import { createApp, onUpdated, defineComponent } from '@actview/runtime-dom'
 
 // ---------- helpers（来自 test/props-reactive.test.tsx）----------
@@ -85,7 +93,10 @@ describe('props 响应式（shallowReactive）', () => {
     const state = reactive({ n: 1 })
     const seen: any[] = []
     function Child(props: any) {
-      watch(() => props.n, (n, o) => seen.push([n, o]))
+      watch(
+        () => props.n,
+        (n, o) => seen.push([n, o]),
+      )
       return <span>{props.n}</span>
     }
     function App() {
@@ -99,7 +110,7 @@ describe('props 响应式（shallowReactive）', () => {
     await flush()
     expect(seen).toEqual([
       [2, 1],
-      [3, 2]
+      [3, 2],
     ])
   })
 
@@ -133,7 +144,7 @@ describe('props 响应式（shallowReactive）', () => {
       const cls = computed(() =>
         ['VPLink', props.class ?? '', props.active ? 'on' : '']
           .filter(Boolean)
-          .join(' ')
+          .join(' '),
       )
       return <a class={cls.value}>{props.children ?? null}</a>
     }
@@ -211,7 +222,11 @@ describe('场景 3：props 细粒度更新', () => {
     }
     const state = reactive({ msg: 'hello' })
     function Parent() {
-      return <div class="parent"><Child msg={state.msg} /></div>
+      return (
+        <div class="parent">
+          <Child msg={state.msg} />
+        </div>
+      )
     }
     const host = mountId('#s3', Parent)
     const span = host.children[0].children[0]
@@ -240,7 +255,9 @@ describe('场景 4：依赖隔离', () => {
     function ChildWithLocal(props: { msg: string }) {
       return (
         <div class="child-local">
-          <span>prop: {props.msg} | local: {innerState.local}</span>
+          <span>
+            prop: {props.msg} | local: {innerState.local}
+          </span>
         </div>
       )
     }
@@ -285,7 +302,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
       return <div class="content-body">{props.children}</div>
     }
     function App() {
-      return <Content class="vp-doc" title="t" features={[1, 2]}>内容</Content>
+      return (
+        <Content class="vp-doc" title="t" features={[1, 2]}>
+          内容
+        </Content>
+      )
     }
     mountId('#s27a', App)
     expect(captured.class).toBe('vp-doc')
@@ -298,7 +319,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
       return <div class="content-body">{props.children}</div>
     }
     function App() {
-      return <Content class="vp-doc" title="t">内容</Content>
+      return (
+        <Content class="vp-doc" title="t">
+          内容
+        </Content>
+      )
     }
     const host = mountId('#s27b', App)
     const root = host.querySelector('.content-body')!
@@ -308,7 +333,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
 
   it('显式 {...props} 透传：title/data-* 落根，class 仍自动合并', () => {
     function Panel(props: any) {
-      return <div {...props} class="panel">P</div>
+      return (
+        <div {...props} class="panel">
+          P
+        </div>
+      )
     }
     function App() {
       return <Panel class="extra" title="t" data-x="1" />
@@ -323,7 +352,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
 
   it('class 手动拼接：组件自带 + 外部共存', () => {
     function Panel({ class: cls, ...rest }: any) {
-      return <div class={['panel', cls].filter(Boolean).join(' ')} {...rest}>P</div>
+      return (
+        <div class={['panel', cls].filter(Boolean).join(' ')} {...rest}>
+          P
+        </div>
+      )
     }
     function App() {
       return <Panel class="extra-1 extra-2" />
@@ -338,7 +371,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
   it('事件 props：父组件传回调，子组件显式绑定', () => {
     let clicked = 0
     function Wrap(props: any) {
-      return <button class="wrap" onClick={props.onClick}>W</button>
+      return (
+        <button class="wrap" onClick={props.onClick}>
+          W
+        </button>
+      )
     }
     function App() {
       return <Wrap onClick={() => clicked++} />
@@ -356,7 +393,11 @@ describe('场景 27：props 全量 + 根节点属性透传', () => {
       return <li class="item">{props.children}</li>
     }
     function App() {
-      return <Item key="k1" ref={(el: any) => (refVal = el)}>文本</Item>
+      return (
+        <Item key="k1" ref={(el: any) => (refVal = el)}>
+          文本
+        </Item>
+      )
     }
     const host = mountId('#s27g', App)
     // key/ref 都是 VNode 保留字段，不进入 props

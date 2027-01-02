@@ -78,9 +78,15 @@ describe('Separator, Label and AspectRatio', () => {
         </Separator>
       </div>
     ))
-    const horizontal = host.querySelector<HTMLElement>('[data-testid="horizontal"]')!
-    const vertical = host.querySelector<HTMLElement>('[data-testid="vertical"]')!
-    const decorative = host.querySelector<HTMLElement>('[data-testid="decorative"]')!
+    const horizontal = host.querySelector<HTMLElement>(
+      '[data-testid="horizontal"]',
+    )!
+    const vertical = host.querySelector<HTMLElement>(
+      '[data-testid="vertical"]',
+    )!
+    const decorative = host.querySelector<HTMLElement>(
+      '[data-testid="decorative"]',
+    )!
     const asChild = host.querySelector<HTMLElement>('[data-testid="as-child"]')!
 
     expect(horizontal.getAttribute('role')).toBe('separator')
@@ -118,7 +124,9 @@ describe('Separator, Label and AspectRatio', () => {
     const wrapper = host.querySelector<HTMLElement>(
       '[data-reka-aspect-ratio-wrapper]',
     )!
-    const content = host.querySelector<HTMLElement>('[data-testid="ratio-content"]')!
+    const content = host.querySelector<HTMLElement>(
+      '[data-testid="ratio-content"]',
+    )!
     expect(wrapper.style.paddingBottom).toBe('56.25%')
     expect(content.style.position).toBe('absolute')
     expect(content.classList.contains('child')).toBe(true)

@@ -39,7 +39,11 @@ describe('children 透传与 render-prop', () => {
       return (
         <div>
           <List items={['a', 'b']}>
-            {(scope: any) => <b>{scope.i}:{scope.item}</b>}
+            {(scope: any) => (
+              <b>
+                {scope.i}:{scope.item}
+              </b>
+            )}
           </List>
         </div>
       )

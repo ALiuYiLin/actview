@@ -227,10 +227,7 @@ describe('@actview/store', () => {
     expect(seenDefault).toEqual([MutationType.direct])
 
     store.$patch({ count: 6 })
-    expect(seenDefault).toEqual([
-      MutationType.direct,
-      MutationType.patchObject,
-    ])
+    expect(seenDefault).toEqual([MutationType.direct, MutationType.patchObject])
     await nextTick()
     expect(seenDefault).toHaveLength(2)
     stopDefault()
@@ -311,11 +308,15 @@ describe('@actview/store', () => {
     const store = useS()
     const events: any[] = []
 
-    const stop = store.$onAction(({ name, args, store: actionStore, after, onError }) => {
-      events.push(['before', name, args, actionStore === store])
-      after((result) => events.push(['after', name, result]))
-      onError((error) => events.push(['error', name, (error as Error).message]))
-    })
+    const stop = store.$onAction(
+      ({ name, args, store: actionStore, after, onError }) => {
+        events.push(['before', name, args, actionStore === store])
+        after((result) => events.push(['after', name, result]))
+        onError((error) =>
+          events.push(['error', name, (error as Error).message]),
+        )
+      },
+    )
 
     expect(store.inc()).toBe(1)
     expect(events).toEqual([
@@ -502,10 +503,12 @@ describe('@actview/store', () => {
     expect(shouldHydrate({})).toBe(true)
 
     let initialSeen = -1
-    const hydrate = vi.fn((state: { count: number }, initial: { count: number }) => {
-      initialSeen = initial.count
-      state.count = initial.count + 1
-    })
+    const hydrate = vi.fn(
+      (state: { count: number }, initial: { count: number }) => {
+        initialSeen = initial.count
+        state.count = initial.count + 1
+      },
+    )
     const useOptions = defineStore('hydrate-options', {
       state: () => ({ count: 0 }),
       hydrate,

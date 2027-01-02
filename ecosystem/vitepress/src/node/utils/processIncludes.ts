@@ -11,7 +11,7 @@ export function processIncludes(
   src: string,
   file: string,
   includes: string[],
-  cleanUrls: boolean
+  cleanUrls: boolean,
 ): string {
   const includesRE = /<!--\s*@include:\s*(.*?)\s*-->/g
   const regionRE = /(#[^\s\{]+)/
@@ -49,11 +49,11 @@ export function processIncludes(
           .parse(content, {
             path: includePath,
             relativePath: slash(path.relative(srcDir, includePath)),
-            cleanUrls
+            cleanUrls,
           } satisfies MarkdownEnv)
           .filter((t) => t.type === 'heading_open' && t.map)
         const idx = tokens.findIndex(
-          (t) => t.attrGet('id') === regionName.slice(1)
+          (t) => t.attrGet('id') === regionName.slice(1),
         )
         const token = tokens[idx]
         if (token) {
@@ -77,7 +77,7 @@ export function processIncludes(
       content = lines
         .slice(
           startLine ? parseInt(startLine) - 1 : undefined,
-          endLine ? parseInt(endLine) : undefined
+          endLine ? parseInt(endLine) : undefined,
         )
         .join('\n')
     }
@@ -95,7 +95,7 @@ export function processIncludes(
       content,
       includePath,
       includes,
-      cleanUrls
+      cleanUrls,
     )
   })
 }

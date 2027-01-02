@@ -196,7 +196,11 @@ describe('Vue lifecycle semantics', () => {
     function Parent() {
       onBeforeUnmount(() => log.push('parent:beforeUnmount'))
       onUnmounted(() => log.push('parent:unmounted'))
-      return <div><Child /></div>
+      return (
+        <div>
+          <Child />
+        </div>
+      )
     }
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -255,7 +259,11 @@ describe('Vue lifecycle semantics', () => {
         captured = (err as Error).message
         return false
       })
-      return <div><Child /></div>
+      return (
+        <div>
+          <Child />
+        </div>
+      )
     }
 
     const host = document.createElement('div')

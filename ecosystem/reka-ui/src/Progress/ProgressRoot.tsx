@@ -1,16 +1,10 @@
-import {
-  computed,
-  watch,
-} from 'actview'
+import { computed, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useControllableState } from '../internal/state'
 import { ProgressContext } from './context'
-import type {
-  ProgressContextValue,
-  ProgressState,
-} from './context'
+import type { ProgressContextValue, ProgressState } from './context'
 
 export interface ProgressRootScope {
   /** Validated value, or `null` / `undefined` for indeterminate progress. */
@@ -70,11 +64,7 @@ export function ProgressRoot(props: ProgressRootProps) {
 
   const effectiveMax = computed(() => {
     const raw = props.max ?? DEFAULT_MAX
-    if (
-      typeof raw === 'number' &&
-      !Number.isNaN(raw) &&
-      raw > 0
-    ) {
+    if (typeof raw === 'number' && !Number.isNaN(raw) && raw > 0) {
       return raw
     }
     console.error(
@@ -121,7 +111,10 @@ export function ProgressRoot(props: ProgressRootProps) {
     return 'loading'
   })
   const label = computed(() =>
-    (getValueLabel ?? defaultValueLabel)(validatedValue.value, effectiveMax.value),
+    (getValueLabel ?? defaultValueLabel)(
+      validatedValue.value,
+      effectiveMax.value,
+    ),
   )
   const text = computed(() =>
     getValueText?.(validatedValue.value, effectiveMax.value),

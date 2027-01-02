@@ -12,11 +12,11 @@ import type {
   LocaleSpecificConfig,
   PageData,
   SSGContext,
-  SiteData
+  SiteData,
 } from './shared'
 import type {
   AdditionalConfigDict,
-  AdditionalConfigLoader
+  AdditionalConfigLoader,
 } from '../../types/shared'
 
 export interface ActViewPluginOptions {
@@ -45,7 +45,7 @@ export interface TransformPageContext<ThemeConfig = any> {
 }
 
 export interface UserConfig<
-  ThemeConfig = any
+  ThemeConfig = any,
 > extends LocaleSpecificConfig<ThemeConfig> {
   extends?: RawConfigExports<ThemeConfig>
 
@@ -166,7 +166,7 @@ export interface UserConfig<
    * This build hook will allow you to modify the head adding new entries that cannot be statically added.
    */
   transformHead?: (
-    ctx: TransformContext<ThemeConfig>
+    ctx: TransformContext<ThemeConfig>,
   ) => Awaitable<HeadConfig[] | void>
 
   /**
@@ -175,7 +175,7 @@ export interface UserConfig<
   transformHtml?: (
     code: string,
     id: string,
-    ctx: TransformContext<ThemeConfig>
+    ctx: TransformContext<ThemeConfig>,
   ) => Awaitable<string | void>
 
   /**
@@ -183,7 +183,7 @@ export interface UserConfig<
    */
   transformPageData?: (
     pageData: PageData,
-    ctx: TransformPageContext<ThemeConfig>
+    ctx: TransformPageContext<ThemeConfig>,
   ) => Awaitable<Partial<PageData> | { [key: string]: any } | void>
 
   /**

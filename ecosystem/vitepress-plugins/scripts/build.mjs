@@ -6,12 +6,10 @@ import esbuild from 'rollup-plugin-esbuild'
 import dts from 'rollup-plugin-dts'
 
 const pkgDir = process.cwd()
-const pkg = JSON.parse(
-  readFileSync(path.join(pkgDir, 'package.json'), 'utf8')
-)
+const pkg = JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8'))
 const deps = new Set([
   ...Object.keys(pkg.dependencies ?? {}),
-  ...Object.keys(pkg.peerDependencies ?? {})
+  ...Object.keys(pkg.peerDependencies ?? {}),
 ])
 
 const external = (id) =>
@@ -21,7 +19,7 @@ const external = (id) =>
 
 const entries = [
   ['src/build/index.ts', 'dist/build/index.js'],
-  ['src/runtime/index.tsx', 'dist/runtime/index.js']
+  ['src/runtime/index.tsx', 'dist/runtime/index.js'],
 ]
 
 for (const [input, output] of entries) {
@@ -32,24 +30,24 @@ for (const [input, output] of entries) {
       esbuild({
         target: 'es2020',
         jsx: 'automatic',
-        jsxImportSource: '@actview/jsx'
-      })
-    ]
+        jsxImportSource: '@actview/jsx',
+      }),
+    ],
   })
   await jsBundle.write({
     file: path.join(pkgDir, output),
-    format: 'esm'
+    format: 'esm',
   })
   await jsBundle.close()
 
   const dtsBundle = await rollup({
     input: path.join(pkgDir, input),
     external,
-    plugins: [dts({ respectExternal: true })]
+    plugins: [dts({ respectExternal: true })],
   })
   await dtsBundle.write({
     file: path.join(pkgDir, output.replace(/\.js$/, '.d.ts')),
-    format: 'esm'
+    format: 'esm',
   })
   await dtsBundle.close()
 }
@@ -58,5 +56,5 @@ const distRuntime = path.join(pkgDir, 'dist/runtime')
 mkdirSync(distRuntime, { recursive: true })
 copyFileSync(
   path.join(pkgDir, 'src/runtime/style.css'),
-  path.join(distRuntime, 'style.css')
+  path.join(distRuntime, 'style.css'),
 )

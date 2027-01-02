@@ -4,7 +4,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
 
-const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const docsRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const isDev = process.env.NODE_ENV !== 'production'
 const devOnlyPages = findDevOnlyPages(docsRoot)
 
@@ -15,7 +18,9 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   srcExclude: ['README.md', ...(isDev ? [] : devOnlyPages)],
-  head: [['link', { rel: 'icon', href: '/actview-logo.svg', type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: '/actview-logo.svg', type: 'image/svg+xml' }],
+  ],
 
   markdown: {
     headers: true,
@@ -34,7 +39,13 @@ export default defineConfig({
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/dialog', activeMatch: '/components/' },
       ...(isDev
-        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        ? [
+            {
+              text: '开发',
+              link: '/development/',
+              activeMatch: '/development/',
+            },
+          ]
         : []),
     ],
 
@@ -54,7 +65,10 @@ export default defineConfig({
           text: '浮层与导航',
           items: [
             { text: 'Dialog 对话框', link: '/components/dialog' },
-            { text: 'AlertDialog 警告对话框', link: '/components/alert-dialog' },
+            {
+              text: 'AlertDialog 警告对话框',
+              link: '/components/alert-dialog',
+            },
             { text: 'Popover 弹出层', link: '/components/popover' },
             { text: 'HoverCard 悬停卡片', link: '/components/hover-card' },
             { text: 'Tooltip 工具提示', link: '/components/tooltip' },
@@ -64,8 +78,14 @@ export default defineConfig({
         {
           text: '菜单与选择',
           items: [
-            { text: 'DropdownMenu 下拉菜单', link: '/components/dropdown-menu' },
-            { text: 'ContextMenu 上下文菜单', link: '/components/context-menu' },
+            {
+              text: 'DropdownMenu 下拉菜单',
+              link: '/components/dropdown-menu',
+            },
+            {
+              text: 'ContextMenu 上下文菜单',
+              link: '/components/context-menu',
+            },
             { text: 'Menubar 菜单栏', link: '/components/menubar' },
             { text: 'Select 选择器', link: '/components/select' },
             { text: 'Combobox 组合框', link: '/components/combobox' },
@@ -82,7 +102,10 @@ export default defineConfig({
             { text: 'Slider 滑块', link: '/components/slider' },
             { text: 'Checkbox 复选框', link: '/components/checkbox' },
             { text: 'RadioGroup 单选组', link: '/components/radio-group' },
-            { text: 'ToggleGroup 切换按钮组', link: '/components/toggle-group' },
+            {
+              text: 'ToggleGroup 切换按钮组',
+              link: '/components/toggle-group',
+            },
             { text: 'Switch 开关', link: '/components/switch' },
             { text: 'Toggle 切换按钮', link: '/components/toggle' },
             { text: 'Label 标签', link: '/components/label' },
@@ -105,7 +128,10 @@ export default defineConfig({
             { text: 'ScrollArea 滚动区域', link: '/components/scroll-area' },
             { text: 'Toast 通知', link: '/components/toast' },
             { text: 'Separator 分隔线', link: '/components/separator' },
-            { text: 'VisuallyHidden 视觉隐藏', link: '/components/visually-hidden' },
+            {
+              text: 'VisuallyHidden 视觉隐藏',
+              link: '/components/visually-hidden',
+            },
           ],
         },
       ],
@@ -116,7 +142,10 @@ export default defineConfig({
                 text: '开发文档',
                 items: [
                   { text: '文档首页', link: '/development/' },
-                  { text: '已知限制与后续事项', link: '/development/limitations' },
+                  {
+                    text: '已知限制与后续事项',
+                    link: '/development/limitations',
+                  },
                 ],
               },
             ],

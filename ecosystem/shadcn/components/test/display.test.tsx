@@ -118,10 +118,12 @@ describe('display components', () => {
     expect(alert.getAttribute('data-slot')).toBe('alert')
     expect(alert.getAttribute('data-variant')).toBe('destructive')
     expect(alert.classList.contains('custom-alert')).toBe(true)
-    expect(host.querySelector('[data-slot="alert-title"]')!.textContent).toBe('部署失败')
-    expect(host.querySelector('[data-slot="alert-description"]')!.textContent).toBe(
-      '请检查构建日志。',
+    expect(host.querySelector('[data-slot="alert-title"]')!.textContent).toBe(
+      '部署失败',
     )
+    expect(
+      host.querySelector('[data-slot="alert-description"]')!.textContent,
+    ).toBe('请检查构建日志。')
   })
 
   it('supports as and asChild on Alert and its parts', () => {
@@ -134,7 +136,9 @@ describe('display components', () => {
           data-testid="alert-as"
           scopedId="data-v-alert"
         >
-          <AlertTitle as="h2" data-testid="alert-title-as">失败</AlertTitle>
+          <AlertTitle as="h2" data-testid="alert-title-as">
+            失败
+          </AlertTitle>
           <AlertDescription as="p" data-testid="alert-description-as">
             详情
           </AlertDescription>
@@ -195,7 +199,9 @@ describe('display components', () => {
   it('renders Badge variants with semantic slots and merged classes', () => {
     const { host } = mountView(() => (
       <div>
-        <Badge variant="secondary" class="custom-badge">Beta</Badge>
+        <Badge variant="secondary" class="custom-badge">
+          Beta
+        </Badge>
         <Badge variant="outline">Outline</Badge>
       </div>
     ))
@@ -217,11 +223,7 @@ describe('display components', () => {
           class="from-badge"
           scopedId="data-v-badge"
         >
-          <a
-            href="/new"
-            data-testid="badge-link"
-            class="from-child"
-          >
+          <a href="/new" data-testid="badge-link" class="from-child">
             New
           </a>
         </Badge>
@@ -286,16 +288,28 @@ describe('display components', () => {
     const nav = host.querySelector('nav')!
     expect(nav.getAttribute('aria-label')).toBe('breadcrumb')
     expect(nav.getAttribute('data-slot')).toBe('breadcrumb')
-    expect(nav.querySelector('[data-slot="breadcrumb-list"]')!.tagName).toBe('OL')
-    expect(nav.querySelector('[data-slot="breadcrumb-link"]')!.getAttribute('href')).toBe('/')
-    expect(nav.querySelector('[data-slot="breadcrumb-page"]')!.getAttribute('aria-current')).toBe(
-      'page',
+    expect(nav.querySelector('[data-slot="breadcrumb-list"]')!.tagName).toBe(
+      'OL',
     )
-    expect(nav.querySelectorAll('[data-slot="breadcrumb-separator"]')).toHaveLength(2)
-    expect(nav.querySelector('[data-slot="breadcrumb-separator"]')!.getAttribute('aria-hidden')).toBe(
-      'true',
-    )
-    expect(nav.querySelector('[data-slot="breadcrumb-ellipsis"]')!.textContent).toBe('…')
+    expect(
+      nav.querySelector('[data-slot="breadcrumb-link"]')!.getAttribute('href'),
+    ).toBe('/')
+    expect(
+      nav
+        .querySelector('[data-slot="breadcrumb-page"]')!
+        .getAttribute('aria-current'),
+    ).toBe('page')
+    expect(
+      nav.querySelectorAll('[data-slot="breadcrumb-separator"]'),
+    ).toHaveLength(2)
+    expect(
+      nav
+        .querySelector('[data-slot="breadcrumb-separator"]')!
+        .getAttribute('aria-hidden'),
+    ).toBe('true')
+    expect(
+      nav.querySelector('[data-slot="breadcrumb-ellipsis"]')!.textContent,
+    ).toBe('…')
   })
 
   it('supports BreadcrumbLink asChild and as polymorphism', () => {
@@ -303,11 +317,7 @@ describe('display components', () => {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink
-              asChild
-              class="from-link"
-              scopedId="data-v-link"
-            >
+            <BreadcrumbLink asChild class="from-link" scopedId="data-v-link">
               <CustomLink
                 href="/docs"
                 data-testid="crumb-custom"
@@ -328,11 +338,7 @@ describe('display components', () => {
           </BreadcrumbItem>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <a
-                href="/native"
-                data-testid="crumb-native"
-                class="from-child"
-              >
+              <a href="/native" data-testid="crumb-native" class="from-child">
                 原生
               </a>
             </BreadcrumbLink>
@@ -508,11 +514,15 @@ describe('display components', () => {
       'card-content',
       'card-footer',
     ]) {
-      expect(host.querySelector(`[data-slot="${slot}"]`)!.classList.contains(`sd-${slot}`)).toBe(
-        true,
-      )
+      expect(
+        host
+          .querySelector(`[data-slot="${slot}"]`)!
+          .classList.contains(`sd-${slot}`),
+      ).toBe(true)
     }
-    expect(host.querySelector('[data-slot="card-title"]')!.textContent).toBe('订阅')
+    expect(host.querySelector('[data-slot="card-title"]')!.textContent).toBe(
+      '订阅',
+    )
   })
 
   it('supports as and asChild on Card and every Card part', () => {
@@ -525,23 +535,25 @@ describe('display components', () => {
           scopedId="data-v-card"
         >
           <CardHeader as="header" data-testid="card-header-as">
-            <CardTitle as="h2" data-testid="card-title-as">方案</CardTitle>
+            <CardTitle as="h2" data-testid="card-title-as">
+              方案
+            </CardTitle>
             <CardDescription as="p" data-testid="card-description-as">
               说明
             </CardDescription>
-            <CardAction as="aside" data-testid="card-action-as">操作</CardAction>
+            <CardAction as="aside" data-testid="card-action-as">
+              操作
+            </CardAction>
           </CardHeader>
           <CardContent as="section" data-testid="card-content-as">
             内容
           </CardContent>
-          <CardFooter as="footer" data-testid="card-footer-as">底部</CardFooter>
+          <CardFooter as="footer" data-testid="card-footer-as">
+            底部
+          </CardFooter>
         </Card>
         <Card asChild class="card-as-child-outer">
-          <a
-            href="/pricing"
-            data-testid="card-link"
-            class="card-from-child"
-          >
+          <a href="/pricing" data-testid="card-link" class="card-from-child">
             查看套餐
           </a>
         </Card>
@@ -593,7 +605,12 @@ describe('display components', () => {
     const { host } = mountView(() => (
       <div>
         <Label for="name">名称</Label>
-        <Input id="name" placeholder="请输入名称" disabled class="custom-input" />
+        <Input
+          id="name"
+          placeholder="请输入名称"
+          disabled
+          class="custom-input"
+        />
         <Textarea placeholder="备注" rows={3} class="custom-textarea" />
       </div>
     ))
@@ -642,8 +659,14 @@ describe('display components', () => {
     expect(ratio.getAttribute('data-slot')).toBe('aspect-ratio')
     expect((ratio as HTMLElement).style.paddingBottom).toBeTruthy()
 
-    expect(host.querySelector('[data-slot="avatar"]')!.classList.contains('sd-avatar')).toBe(true)
-    expect(host.querySelector('[data-slot="avatar-fallback"]')!.textContent).toBe('AV')
+    expect(
+      host
+        .querySelector('[data-slot="avatar"]')!
+        .classList.contains('sd-avatar'),
+    ).toBe(true)
+    expect(
+      host.querySelector('[data-slot="avatar-fallback"]')!.textContent,
+    ).toBe('AV')
   })
 
   it('supports AspectRatio content polymorphism and function children', () => {
@@ -662,11 +685,7 @@ describe('display components', () => {
           class="ratio-as-child-outer"
           scopedId="data-v-ratio"
         >
-          <a
-            href="/media"
-            data-testid="aspect-link"
-            class="ratio-child"
-          >
+          <a href="/media" data-testid="aspect-link" class="ratio-child">
             媒体
           </a>
         </AspectRatio>
@@ -692,9 +711,7 @@ describe('display components', () => {
     expect(section.classList.contains('sd-aspect-ratio-content')).toBe(true)
     expect(section.parentElement).toBe(outer)
 
-    const childOuter = host.querySelector<HTMLElement>(
-      '.ratio-as-child-outer',
-    )!
+    const childOuter = host.querySelector<HTMLElement>('.ratio-as-child-outer')!
     expect(childOuter.hasAttribute('data-v-ratio')).toBe(true)
     const link = host.querySelector<HTMLAnchorElement>(
       '[data-testid="aspect-link"]',
@@ -705,9 +722,9 @@ describe('display components', () => {
     expect(link.classList.contains('ratio-child')).toBe(true)
     expect(link.parentElement).toBe(childOuter)
 
-    expect(host.querySelector('[data-testid="aspect-function"]')!.textContent).toBe(
-      '100',
-    )
+    expect(
+      host.querySelector('[data-testid="aspect-function"]')!.textContent,
+    ).toBe('100')
     const custom = host.querySelector<HTMLElement>(
       '[data-testid="aspect-custom"]',
     )!
@@ -771,9 +788,11 @@ describe('display components', () => {
       </Table>
     ))
 
-    expect(host.querySelector('[data-slot="table-container"]')!.classList.contains('sd-table-container')).toBe(
-      true,
-    )
+    expect(
+      host
+        .querySelector('[data-slot="table-container"]')!
+        .classList.contains('sd-table-container'),
+    ).toBe(true)
     expect(host.querySelector('table')!.getAttribute('data-slot')).toBe('table')
     expect(host.querySelectorAll('thead tr')).toHaveLength(1)
     expect(host.querySelectorAll('tbody tr')).toHaveLength(1)

@@ -1,9 +1,4 @@
-import {
-  Slider,
-  SliderRange,
-  SliderThumb,
-  SliderTrack,
-} from '@actview/shadcn'
+import { Slider, SliderRange, SliderThumb, SliderTrack } from '@actview/shadcn'
 import './basic.scoped.css'
 
 export default function SliderBasic() {

@@ -1,9 +1,4 @@
-import {
-  createContext,
-  nextTick,
-  ref,
-  useContext,
-} from 'actview'
+import { createContext, nextTick, ref, useContext } from 'actview'
 import { DialogContent } from '../Dialog'
 import type { DialogContentProps } from '../Dialog'
 
@@ -20,9 +15,7 @@ export function useAlertDialogContentContext(
 ): AlertDialogContentContextValue {
   const context = useContext(AlertDialogContentContext)
   if (!context) {
-    throw new Error(
-      `[reka-ui] ${name} must be used inside AlertDialogContent.`,
-    )
+    throw new Error(`[reka-ui] ${name} must be used inside AlertDialogContent.`)
   }
   return context
 }
@@ -30,12 +23,8 @@ export function useAlertDialogContentContext(
 export interface AlertDialogContentProps extends DialogContentProps {}
 
 export function AlertDialogContent(props: AlertDialogContentProps) {
-  const {
-    onPointerDownOutside,
-    onInteractOutside,
-    onOpenAutoFocus,
-    ...rest
-  } = props
+  const { onPointerDownOutside, onInteractOutside, onOpenAutoFocus, ...rest } =
+    props
   const cancelElement = ref<HTMLElement | null>(null)
   const context: AlertDialogContentContextValue = {
     cancelElement,

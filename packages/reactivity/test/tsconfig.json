@@ -1,9 +1,5 @@
 {
   // 让编辑器对 test 目录使用测试 TS 配置（JSX runtime 指向 @actview/jsx）
   "extends": "../../../tsconfig.test.json",
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "../../reactivity/src/env.d.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", "../../reactivity/src/env.d.ts"]
 }

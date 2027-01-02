@@ -139,10 +139,7 @@ export function createMemoryHistory(initial = '/'): RouterHistory {
     go(delta: number, triggerListeners = true) {
       const fromPosition = position
       const from = history.location
-      position = Math.max(
-        0,
-        Math.min(position + delta, entries.length - 1),
-      )
+      position = Math.max(0, Math.min(position + delta, entries.length - 1))
       const actualDelta = position - fromPosition
       if (!actualDelta) return
 
@@ -191,8 +188,7 @@ export function createWebHistory(base?: string): RouterHistory {
   const browserHistory = window.history
   const browserLocation = window.location
 
-  let currentLocation =
-    readonlyCurrentLocation() || '/'
+  let currentLocation = readonlyCurrentLocation() || '/'
   let currentState: HistoryState = {}
   let currentPosition = 0
 
@@ -236,11 +232,7 @@ export function createWebHistory(base?: string): RouterHistory {
           to
 
     try {
-      browserHistory[replace ? 'replaceState' : 'pushState'](
-        state,
-        '',
-        url,
-      )
+      browserHistory[replace ? 'replaceState' : 'pushState'](state, '', url)
     } catch {
       // 原始记录可能包含无法序列化的内容，退化为整页导航。
       if (replace) browserLocation.replace(url)
@@ -248,10 +240,7 @@ export function createWebHistory(base?: string): RouterHistory {
     }
   }
 
-  function replace(
-    to: string,
-    state: HistoryState = {},
-  ): void {
+  function replace(to: string, state: HistoryState = {}): void {
     const from = currentLocation
     const nextState = withPosition(state, currentPosition)
     changeLocation(to, nextState, true)
@@ -380,9 +369,7 @@ export function createWebHashHistory(base?: string): RouterHistory {
   }
 
   const loc = window.location
-  let normalized = loc.host
-    ? base || loc.pathname + loc.search
-    : ''
+  let normalized = loc.host ? base || loc.pathname + loc.search : ''
   if (!normalized.includes('#')) normalized += '#'
   return createWebHistory(normalized)
 }

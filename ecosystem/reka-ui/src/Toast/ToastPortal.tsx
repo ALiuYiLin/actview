@@ -10,9 +10,5 @@ export interface ToastPortalProps {
 
 export function ToastPortal(props: ToastPortalProps) {
   const { to, disabled, children } = props
-  return (
-    <Teleport to={disabled ? null : (to ?? 'body')}>
-      {children}
-    </Teleport>
-  )
+  return <Teleport to={disabled ? null : (to ?? 'body')}>{children}</Teleport>
 }

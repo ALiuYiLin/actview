@@ -3,12 +3,7 @@ import { Fragment, Text, isComponentVNode } from './vnode'
 import type { VNode } from './vnode'
 
 export type VNodeKind =
-  | 'fragment'
-  | 'text'
-  | 'builtin'
-  | 'component'
-  | 'element'
-  | 'unknown'
+  'fragment' | 'text' | 'builtin' | 'component' | 'element' | 'unknown'
 
 /**
  * 统一的 VNode 分派顺序：Fragment > Text > 内置组件 > 普通组件 > 原生元素。

@@ -9,22 +9,11 @@ export interface ComboboxAnchorProps extends PrimitiveProps {
 }
 
 export function ComboboxAnchor(props: ComboboxAnchorProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    reference,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, reference, children, ...rest } = props
   const elementRef = ref<HTMLElement | null>(null)
   usePopperAnchor(elementRef, () => reference)
   return (
-    <Primitive
-      {...rest}
-      as={as}
-      asChild={asChild}
-      elementRef={elementRef}
-    >
+    <Primitive {...rest} as={as} asChild={asChild} elementRef={elementRef}>
       {children}
     </Primitive>
   )

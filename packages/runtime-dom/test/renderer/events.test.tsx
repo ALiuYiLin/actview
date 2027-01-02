@@ -5,10 +5,38 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, nextTick, computed, ref, isRef, unref, toRef, toRefs, watch, watchEffect } from '@actview/reactivity'
-import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, defineComponent } from '@actview/runtime-dom'
+import {
+  reactive,
+  readonly,
+  shallowReactive,
+  markRaw,
+  nextTick,
+  computed,
+  ref,
+  isRef,
+  unref,
+  toRef,
+  toRefs,
+  watch,
+  watchEffect,
+} from '@actview/reactivity'
+import {
+  createApp,
+  onMounted,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
-import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
+import {
+  Teleport,
+  Transition,
+  KeepAlive,
+  ErrorBoundary,
+  Suspense,
+  lazy,
+} from '@actview/components'
 import { jsx } from '@actview/jsx'
 import { patch } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
@@ -98,7 +126,7 @@ describe('P0: passive 事件修饰符', () => {
     }
     mountP0(App)
     const call = spy.mock.calls.find(
-      ([type]) => type === 'scroll'
+      ([type]) => type === 'scroll',
     ) as unknown as [string, any, any]
     expect(call).toBeTruthy()
     expect(call[2]).toEqual({ capture: false, passive: true })
@@ -112,7 +140,7 @@ describe('P0: passive 事件修饰符', () => {
     }
     mountP0(App)
     const call = spy.mock.calls.find(
-      ([type]) => type === 'click'
+      ([type]) => type === 'click',
     ) as unknown as [string, any, any]
     expect(call).toBeTruthy()
     expect(call[2]).toEqual({ capture: false, passive: false })

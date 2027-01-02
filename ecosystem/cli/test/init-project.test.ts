@@ -3,9 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  InitProject,
-} from '../src/application/index.ts'
+import { InitProject } from '../src/application/index.ts'
 import type {
   ConfirmPromptOptions,
   DependencyInstaller,
@@ -27,7 +25,10 @@ import { CliError } from '../src/shared/index.ts'
 
 const manifest = parseVersionManifest(
   JSON.parse(
-    await readFile(new URL('../src/config/versions.json', import.meta.url), 'utf8'),
+    await readFile(
+      new URL('../src/config/versions.json', import.meta.url),
+      'utf8',
+    ),
   ) as unknown,
 )
 const cwd = join(tmpdir(), 'actview-cli-init-test')
@@ -58,9 +59,9 @@ describe('InitProject', () => {
       'base',
       'router',
     ])
-    expect(harness.renderer.requests[0]?.context.dependencies).not.toHaveProperty(
-      '@actview/store',
-    )
+    expect(
+      harness.renderer.requests[0]?.context.dependencies,
+    ).not.toHaveProperty('@actview/store')
     expect(harness.writer.options).toEqual({
       targetDir: resolve(cwd, 'demo-app'),
       force: false,
@@ -278,7 +279,9 @@ class FakeVersionProvider implements VersionProvider {
 class FakeTemplateRenderer implements TemplateRenderer {
   requests: TemplateRenderRequest[] = []
 
-  async render(request: TemplateRenderRequest): Promise<readonly ProjectFile[]> {
+  async render(
+    request: TemplateRenderRequest,
+  ): Promise<readonly ProjectFile[]> {
     this.requests.push(request)
     return [
       {

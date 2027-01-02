@@ -21,9 +21,7 @@ export default function TabsBasic() {
           </p>
         </TabsContent>
         <TabsContent value="settings">
-          <p class="sd-docs-demo-muted">
-            配置通知、权限和默认的组件样式预设。
-          </p>
+          <p class="sd-docs-demo-muted">配置通知、权限和默认的组件样式预设。</p>
         </TabsContent>
       </Tabs>
     </div>

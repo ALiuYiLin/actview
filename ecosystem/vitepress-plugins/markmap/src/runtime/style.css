@@ -64,7 +64,9 @@
   background: var(--vp-c-bg);
   color: var(--vp-c-text-2);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font: 12px/1.2 system-ui, sans-serif;
+  font:
+    12px/1.2 system-ui,
+    sans-serif;
 }
 
 .markmap-diagram__appearance-label {
@@ -85,7 +87,9 @@
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .markmap-diagram__appearance button:hover:enabled {

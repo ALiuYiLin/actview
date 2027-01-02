@@ -6,10 +6,15 @@ import { rollup } from 'rollup'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import esbuild from 'rollup-plugin-esbuild'
 
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const packageRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const distDir = path.join(packageRoot, 'dist')
 const binFile = path.join(distDir, 'bin', 'actview.js')
-const pkg = JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8'))
+const pkg = JSON.parse(
+  await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8'),
+)
 
 const externalPackages = new Set(Object.keys(pkg.dependencies ?? {}))
 const external = (id) =>

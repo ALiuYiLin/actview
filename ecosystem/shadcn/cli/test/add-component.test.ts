@@ -57,7 +57,9 @@ beforeEach(() => {
 afterEach(async () => {
   vi.restoreAllMocks()
   await Promise.all(
-    tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })),
+    tempDirs
+      .splice(0)
+      .map((dir) => fs.rm(dir, { recursive: true, force: true })),
   )
 })
 
@@ -88,8 +90,9 @@ async function readJson(file: string): Promise<Record<string, unknown>> {
 }
 
 function consoleOutput(spy: typeof console.log): string {
-  return vi.mocked(spy).mock.calls
-    .map((call) => call.map((part) => String(part)).join(' '))
+  return vi
+    .mocked(spy)
+    .mock.calls.map((call) => call.map((part) => String(part)).join(' '))
     .join('\n')
 }
 
@@ -100,9 +103,7 @@ describe('shadcn-actview', () => {
 
     expect(await cli.run(['add', 'button'], { cwd })).toBe(1)
     expect(consoleOutput(console.error)).toContain('components.json')
-    await expect(
-      fs.access(uiComponentDir(cwd, 'button')),
-    ).rejects.toThrow()
+    await expect(fs.access(uiComponentDir(cwd, 'button'))).rejects.toThrow()
 
     await initProject(cli, cwd)
 
@@ -131,9 +132,11 @@ describe('shadcn-actview', () => {
     expect(await cli.run(['add', 'button'], { cwd })).toBe(0)
 
     const directory = uiComponentDir(cwd, 'button')
-    expect((await fs.readdir(directory)).sort()).toEqual(
-      ['Button.tsx', 'button.css', 'index.ts'],
-    )
+    expect((await fs.readdir(directory)).sort()).toEqual([
+      'Button.tsx',
+      'button.css',
+      'index.ts',
+    ])
     const tsx = await fs.readFile(path.join(directory, 'Button.tsx'), 'utf8')
     const index = await fs.readFile(path.join(directory, 'index.ts'), 'utf8')
     const css = await fs.readFile(path.join(directory, 'button.css'), 'utf8')
@@ -235,8 +238,12 @@ describe('shadcn-actview', () => {
     expect(tokens).toContain('baseColor: mauve')
     expect(tokens).toContain('--sd-primary: oklch(0.525 0.223 3.958);')
     expect(tokens).toContain('--sd-chart-1: oklch(0.81 0.117 11.638);')
-    expect(tokens).toContain("--sd-font-sans: 'JetBrains Mono Variable', monospace;")
-    expect(tokens).toContain("--sd-font-heading: 'Playfair Display Variable', serif;")
+    expect(tokens).toContain(
+      "--sd-font-sans: 'JetBrains Mono Variable', monospace;",
+    )
+    expect(tokens).toContain(
+      "--sd-font-heading: 'Playfair Display Variable', serif;",
+    )
     expect(tokens).toContain('--sd-radius: 0.875rem;')
   })
 
@@ -256,10 +263,7 @@ describe('shadcn-actview', () => {
     expect(await fs.readFile(themePath, 'utf8')).toBe('/* project tokens */')
 
     expect(
-      await cli.run(
-        ['add', 'button', '--force', '--overwrite-theme'],
-        { cwd },
-      ),
+      await cli.run(['add', 'button', '--force', '--overwrite-theme'], { cwd }),
     ).toBe(0)
     expect(await fs.readFile(themePath, 'utf8')).toBe(originalTokens)
 
@@ -269,7 +273,9 @@ describe('shadcn-actview', () => {
 
     await fs.writeFile(themePath, '/* project tokens */', 'utf8')
     expect(await cli.run(['init', '--style', 'lyra'], { cwd })).toBe(0)
-    expect((await readJson(path.join(cwd, 'components.json'))).style).toBe('lyra')
+    expect((await readJson(path.join(cwd, 'components.json'))).style).toBe(
+      'lyra',
+    )
     expect(await fs.readFile(themePath, 'utf8')).toBe('/* project tokens */')
 
     expect(
@@ -313,10 +319,7 @@ describe('shadcn-actview', () => {
         [sourceFile, 'index.ts', `${name}.css`].sort(),
       )
       const tsx = await fs.readFile(path.join(directory, sourceFile), 'utf8')
-      const css = await fs.readFile(
-        path.join(directory, `${name}.css`),
-        'utf8',
-      )
+      const css = await fs.readFile(path.join(directory, `${name}.css`), 'utf8')
       expect(tsx.startsWith(`import './${name}.css'`)).toBe(true)
       expect(css.startsWith("@import '../../theme.css';")).toBe(true)
       expect(css).toContain('@layer sd.components')
@@ -334,28 +337,20 @@ describe('shadcn-actview', () => {
 
     for (const name of DIRECTORY_COMPONENTS) {
       expect(await cli.run(['add', name], { cwd })).toBe(0)
-      const sourceDir = new URL(
-        `../../components/src/${name}`,
-        import.meta.url,
-      )
+      const sourceDir = new URL(`../../components/src/${name}`, import.meta.url)
       const sourceFiles = (await fs.readdir(sourceDir)).filter(
         (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
       )
       const outputDir = uiComponentDir(cwd, name)
       const outputFiles = await fs.readdir(outputDir)
-      expect(outputFiles.sort()).toEqual(
-        [...sourceFiles, `${name}.css`].sort(),
-      )
+      expect(outputFiles.sort()).toEqual([...sourceFiles, `${name}.css`].sort())
 
       for (const file of sourceFiles.filter((file) => file.endsWith('.tsx'))) {
         const contents = await fs.readFile(path.join(outputDir, file), 'utf8')
         expect(contents.startsWith(`import './${name}.css'`)).toBe(true)
       }
 
-      const css = await fs.readFile(
-        path.join(outputDir, `${name}.css`),
-        'utf8',
-      )
+      const css = await fs.readFile(path.join(outputDir, `${name}.css`), 'utf8')
       expect(css.startsWith("@import '../../theme.css';")).toBe(true)
       expect(css).toContain('@layer sd.components')
       await expect(
@@ -556,17 +551,21 @@ describe('shadcn-actview', () => {
     )
 
     await initProject(cli, cwd)
-    expect((await readJson(path.join(cwd, 'components.json'))).aliases).toEqual({
-      components: '~',
-      ui: '~/ui',
-    })
+    expect((await readJson(path.join(cwd, 'components.json'))).aliases).toEqual(
+      {
+        components: '~',
+        ui: '~/ui',
+      },
+    )
     expect(await cli.run(['add', 'alert'], { cwd })).toBe(0)
 
     await fs.access(path.join(cwd, 'app', 'theme.css'))
     const directory = uiComponentDir(cwd, 'alert', 'app')
-    expect((await fs.readdir(directory)).sort()).toEqual(
-      ['Alert.tsx', 'alert.css', 'index.ts'],
-    )
+    expect((await fs.readdir(directory)).sort()).toEqual([
+      'Alert.tsx',
+      'alert.css',
+      'index.ts',
+    ])
   })
 
   it('falls back to components/ with a warning when no path alias can be resolved', async () => {
@@ -579,9 +578,7 @@ describe('shadcn-actview', () => {
 
     expect(consoleOutput(log)).toContain('无法解析路径别名 "@/components"')
     await fs.access(path.join(cwd, 'components', 'theme.css'))
-    await fs.access(
-      path.join(uiComponentDir(cwd, 'button'), 'Button.tsx'),
-    )
+    await fs.access(path.join(uiComponentDir(cwd, 'button'), 'Button.tsx'))
   })
 
   it('rejects invalid JSON and aliases that escape the project directory', async () => {

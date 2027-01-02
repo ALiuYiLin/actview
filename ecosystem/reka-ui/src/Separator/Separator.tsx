@@ -30,9 +30,7 @@ export function Separator(props: SeparatorProps) {
       data-orientation={orientation.value}
       role={decorative ? 'none' : 'separator'}
       aria-orientation={
-        !decorative && orientation.value === 'vertical'
-          ? 'vertical'
-          : undefined
+        !decorative && orientation.value === 'vertical' ? 'vertical' : undefined
       }
     >
       {children}

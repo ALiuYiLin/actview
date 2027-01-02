@@ -2,7 +2,9 @@ import type { Ref } from 'actview'
 import type { ToastManager, ToastObject } from './createToastManager'
 import { injectToastProviderContext } from './context'
 
-export interface UseToastManagerReturn<Data extends object = any> extends ToastManager<Data> {
+export interface UseToastManagerReturn<
+  Data extends object = any,
+> extends ToastManager<Data> {
   /** The toasts of the nearest `ToastProvider`, newest first. */
   toasts: Readonly<Ref<ToastObject<Data>[]>>
 }
@@ -11,7 +13,9 @@ export interface UseToastManagerReturn<Data extends object = any> extends ToastM
  * Returns the toasts of the nearest `ToastProvider` and methods to manage them.
  * Must be called during a component's setup.
  */
-export function useToastManager<Data extends object = any>(): UseToastManagerReturn<Data> {
+export function useToastManager<
+  Data extends object = any,
+>(): UseToastManagerReturn<Data> {
   const { toastStore } = injectToastProviderContext('useToastManager')
 
   return {

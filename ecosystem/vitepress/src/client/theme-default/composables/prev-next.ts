@@ -5,8 +5,10 @@ import type { Ref } from 'vitepress-actview'
 import { useData } from './data'
 
 export function usePrevNext(): Ref<{
-  prev?: { text?: string; link?: string; target?: string; rel?: string } | undefined
-  next?: { text?: string; link?: string; target?: string; rel?: string } | undefined
+  prev?:
+    { text?: string; link?: string; target?: string; rel?: string } | undefined
+  next?:
+    { text?: string; link?: string; target?: string; rel?: string } | undefined
 }> {
   const { page, theme, frontmatter } = useData()
 
@@ -52,7 +54,7 @@ export function usePrevNext(): Ref<{
             rel:
               (typeof frontmatter.value.prev === 'object'
                 ? frontmatter.value.prev.rel
-                : undefined) ?? candidates[index - 1]?.rel
+                : undefined) ?? candidates[index - 1]?.rel,
           },
       next: hideNext
         ? undefined
@@ -76,8 +78,8 @@ export function usePrevNext(): Ref<{
             rel:
               (typeof frontmatter.value.next === 'object'
                 ? frontmatter.value.next.rel
-                : undefined) ?? candidates[index + 1]?.rel
-          }
+                : undefined) ?? candidates[index + 1]?.rel,
+          },
     } as {
       prev?: { text?: string; link?: string; target?: string; rel?: string }
       next?: { text?: string; link?: string; target?: string; rel?: string }

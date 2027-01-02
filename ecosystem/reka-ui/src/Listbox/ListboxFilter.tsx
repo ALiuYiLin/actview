@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -23,12 +18,7 @@ export interface ListboxFilterProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: ListboxFilterScope) => any)
 }
 
-const FILTER_NAVIGATION_KEYS = new Set([
-  'ArrowDown',
-  'ArrowUp',
-  'Home',
-  'End',
-])
+const FILTER_NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
 
 export function ListboxFilter(props: ListboxFilterProps) {
   const {
@@ -56,9 +46,7 @@ export function ListboxFilter(props: ListboxFilterProps) {
   const disabled = computed(
     () => props.disabled === true || root.disabled.value,
   )
-  const activedescendant = computed(
-    () => root.highlightedElement.value?.id,
-  )
+  const activedescendant = computed(() => root.highlightedElement.value?.id)
   let focusTimer: ReturnType<typeof setTimeout> | undefined
 
   onMounted(() => {

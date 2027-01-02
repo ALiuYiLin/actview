@@ -30,11 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function configError(
-  file: string,
-  message: string,
-  cause?: unknown,
-): CliError {
+function configError(file: string, message: string, cause?: unknown): CliError {
   return new CliError(`项目配置无效：${file}（${message}）`, {
     code: 'INVALID_PROJECT_CONFIG',
     hint: '请修正 components.json，或删除后重新执行 shadcn-actview init。',
@@ -76,11 +72,7 @@ export class JsonProjectConfigStore implements ProjectConfigStore {
     try {
       source = await fs.readFile(file, 'utf8')
     } catch (error) {
-      if (
-        isRecord(error)
-        && 'code' in error
-        && error.code === 'ENOENT'
-      ) {
+      if (isRecord(error) && 'code' in error && error.code === 'ENOENT') {
         return null
       }
       throw new CliError(`无法读取项目配置：${file}`, {
@@ -123,12 +115,7 @@ export class JsonProjectConfigStore implements ProjectConfigStore {
       )
       config.aliases = {
         components,
-        ui: readAlias(
-          parsed.aliases,
-          'ui',
-          file,
-          deriveUiAlias(components),
-        ),
+        ui: readAlias(parsed.aliases, 'ui', file, deriveUiAlias(components)),
       }
     }
 
@@ -152,11 +139,7 @@ export class JsonProjectConfigStore implements ProjectConfigStore {
       },
     }
     try {
-      await fs.writeFile(
-        file,
-        `${JSON.stringify(contents, null, 2)}\n`,
-        'utf8',
-      )
+      await fs.writeFile(file, `${JSON.stringify(contents, null, 2)}\n`, 'utf8')
     } catch (error) {
       throw new CliError(`无法写入项目配置：${file}`, {
         code: 'PROJECT_CONFIG_WRITE_FAILED',

@@ -87,7 +87,7 @@ const SVG_ATTR_ALIASES: Record<string, string> = {
   viewtarget: 'viewTarget',
   xchannelselector: 'xChannelSelector',
   ychannelselector: 'yChannelSelector',
-  zoomandpan: 'zoomAndPan'
+  zoomandpan: 'zoomAndPan',
 }
 
 /**
@@ -116,7 +116,7 @@ export function extractComponentNames(code: string): Set<string> {
     }
   }
   for (const m of code.matchAll(
-    /import\s+(\*?\s*as\s+)?([A-Za-z_$][\w$]*)\s*from/g
+    /import\s+(\*?\s*as\s+)?([A-Za-z_$][\w$]*)\s*from/g,
   )) {
     add(m[2])
   }
@@ -126,7 +126,7 @@ export function extractComponentNames(code: string): Set<string> {
 /** 解析开始标签:返回标签名(保留原大小写)、属性、自闭合与下一位置 */
 function parseOpenTag(
   html: string,
-  start: number
+  start: number,
 ): {
   tag: string
   attrs: [string, string | boolean][]
@@ -198,7 +198,7 @@ const RAW_COMPONENT_RE = /(?<![\w$])<([A-Z][A-Za-z0-9_$]*)(?=[\s/>])/g
 
 function unknownRawComponents(
   raw: string,
-  componentNames: ReadonlySet<string>
+  componentNames: ReadonlySet<string>,
 ): string[] {
   const unknown = new Set<string>()
   for (const m of raw.matchAll(RAW_COMPONENT_RE)) {
@@ -227,7 +227,7 @@ export function serializeHtmlToJsx(
   html: string,
   componentNames: ReadonlySet<string> = new Set(),
   expressions: Record<string, { html?: string }> = {},
-  indent = '  '
+  indent = '  ',
 ): SerializeHtmlToJsxResult {
   const root: JsxNode = { tag: '', attrs: [], children: [] }
   const stack: JsxNode[] = [root]
@@ -330,7 +330,7 @@ export function serializeHtmlToJsx(
     // JSX 区域哨兵:还原为作者显式写的原文(不进 <p>)。只认本进程 nonce
     // 发出的哨兵,作者手写的同名 raw HTML 不会被误展开。
     const sentinel = node.attrs.find(
-      ([k]) => k.toLowerCase() === DATA_VP_JSX_ATTR
+      ([k]) => k.toLowerCase() === DATA_VP_JSX_ATTR,
     )
     if (sentinel) {
       const index = parseJsxPlaceholder(sentinel[1])
@@ -343,7 +343,7 @@ export function serializeHtmlToJsx(
           warnings.push(
             `unknown component${unknown.length > 1 ? 's' : ''} ${unknown
               .map((n) => `<${n}>`)
-              .join(', ')} in raw JSX; rendered as text`
+              .join(', ')} in raw JSX; rendered as text`,
           )
           const text = stripRawLineComment(raw)
           lines.push(`${pad}{${JSON.stringify(text)}}`)
@@ -360,11 +360,11 @@ export function serializeHtmlToJsx(
     // 引用,原样输出会 ReferenceError → 降级为转义文本。
     if (COMPONENT_TAG_RE.test(rawTag) && !componentNames.has(rawTag)) {
       warnings.push(
-        `unknown component <${rawTag}> (not in <script> imports/declarations); rendered as text`
+        `unknown component <${rawTag}> (not in <script> imports/declarations); rendered as text`,
       )
       const inner = node.children
         .map((c) =>
-          typeof c === 'string' ? decodeEntities(c) : `<${c.tag}>…</${c.tag}>`
+          typeof c === 'string' ? decodeEntities(c) : `<${c.tag}>…</${c.tag}>`,
         )
         .join('')
       lines.push(`${pad}{${JSON.stringify(`<${rawTag}>${inner}</${rawTag}>`)}}`)
@@ -376,20 +376,20 @@ export function serializeHtmlToJsx(
       // 机器 HTML 的字符串事件不是可执行函数;raw JSX 的事件属性不经过这里。
       if (typeof v === 'string' && /^on[a-z]/i.test(k)) {
         warnings.push(
-          `dropped string event attribute ${k}="…" (use explicit JSX in :::actview for events)`
+          `dropped string event attribute ${k}="…" (use explicit JSX in :::actview for events)`,
         )
         continue
       }
       if (/^[:@]/.test(k)) {
         warnings.push(
-          `dropped binding attribute "${k}" (use explicit JSX props in :::actview or components)`
+          `dropped binding attribute "${k}" (use explicit JSX props in :::actview or components)`,
         )
         continue
       }
       const lower = k.toLowerCase()
       if (lower.startsWith('v-')) {
         warnings.push(
-          `dropped directive attribute "${k}" (not applicable to ActView JSX)`
+          `dropped directive attribute "${k}" (not applicable to ActView JSX)`,
         )
         continue
       }
@@ -417,7 +417,7 @@ export function serializeHtmlToJsx(
         lines.push(`${pad}<${rawTag}${attrStr} />`)
       } else {
         lines.push(
-          `${pad}<${rawTag}${attrStr}>{${JSON.stringify(decoded)}}</${rawTag}>`
+          `${pad}<${rawTag}${attrStr}>{${JSON.stringify(decoded)}}</${rawTag}>`,
         )
       }
       return

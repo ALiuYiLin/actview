@@ -34,7 +34,7 @@ export interface Router {
       initialLoad?: boolean
       // Whether to replace the current history entry.
       replace?: boolean
-    }
+    },
   ) => Promise<void>
   /**
    * Called before the route changes. Return `false` to cancel the navigation.
@@ -69,7 +69,7 @@ const getDefaultRoute = (): Route => ({
   hash: '',
   query: '',
   component: null,
-  data: notFoundPageData
+  data: notFoundPageData,
 })
 
 interface PageModule {
@@ -79,7 +79,7 @@ interface PageModule {
 
 export function createRouter(
   loadPageModule: (path: string) => Awaitable<PageModule | null>,
-  fallbackComponent?: Component
+  fallbackComponent?: Component,
 ): Router {
   const route = reactive(getDefaultRoute())
 
@@ -103,14 +103,14 @@ export function createRouter(
       }
       syncRouteQueryAndHash()
       await router.onAfterRouteChange?.(href)
-    }
+    },
   }
 
   let latestPendingPath: string | null = null
 
   async function loadPage(
     href: string,
-    { scrollPosition = 0, isRetry = false, initialLoad = false } = {}
+    { scrollPosition = 0, isRetry = false, initialLoad = false } = {},
   ) {
     if ((await router.onBeforePageLoad?.(href)) === false) return
 
@@ -195,7 +195,7 @@ export function createRouter(
   function syncRouteQueryAndHash(
     loc: { search: string; hash: string } = inBrowser
       ? location
-      : { search: '', hash: '' }
+      : { search: '', hash: '' },
   ) {
     route.query = loc.search
     route.hash = decodeURIComponent(loc.hash)
@@ -242,7 +242,7 @@ export function createRouter(
           router.go(href)
         }
       },
-      { capture: true }
+      { capture: true },
     )
 
     window.addEventListener('popstate', async (e) => {
@@ -354,7 +354,7 @@ function normalizeHref(href: string): string {
 
 async function changeRoute(
   href: string,
-  { initialLoad = false, replace = false, hasTextFragment = false } = {}
+  { initialLoad = false, replace = false, hasTextFragment = false } = {},
 ): Promise<boolean> {
   const loc = normalizeHref(location.href)
   const nextUrl = new URL(href, location.origin)
@@ -380,8 +380,8 @@ async function changeRoute(
         window.dispatchEvent(
           new HashChangeEvent('hashchange', {
             oldURL: currentUrl.href,
-            newURL: nextUrl.href
-          })
+            newURL: nextUrl.href,
+          }),
         )
         if (!hasTextFragment) scrollTo(nextUrl.hash)
       }

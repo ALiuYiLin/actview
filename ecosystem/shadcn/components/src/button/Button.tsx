@@ -1,18 +1,15 @@
 import type { ButtonHTMLAttributes } from '@actview/jsx'
 import { Primitive } from '@actview/reka-ui'
 
-function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
+function withScope<T extends Record<string, any>>(
+  props: T,
+): Record<string, any> {
   const { scopedId, ...rest } = props as T & { scopedId?: string }
   return scopedId ? { ...rest, [scopedId]: '' } : rest
 }
 
 export type ButtonVariant =
-  | 'default'
-  | 'destructive'
-  | 'outline'
-  | 'secondary'
-  | 'ghost'
-  | 'link'
+  'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'
 
 export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon'
 

@@ -12,18 +12,16 @@ describe('node/markdownToActview', () => {
         title: 'Hello',
         description: '',
         headers: [],
-        frontmatter: {}
+        frontmatter: {},
       },
       deadLinks: [],
       includes: [],
-      env: {} as MarkdownPageResult['env']
+      env: {} as MarkdownPageResult['env'],
     }
 
     const { code } = markdownToActview(page)
 
-    expect(code).toContain(
-      'export const __pageData = JSON.parse('
-    )
+    expect(code).toContain('export const __pageData = JSON.parse(')
     expect(code).toContain('export default function Page() {')
     expect(code).toContain('<div>')
     expect(code).toContain('<h1 id={"hello"}>')
@@ -38,7 +36,7 @@ describe('node/markdownToActview', () => {
     const page: MarkdownPageResult = {
       html: [
         '<p title="A &copy; B">A &copy; B &mdash; C &nbsp; D</p>',
-        '<Unknown />'
+        '<Unknown />',
       ].join(''),
       pageData: {
         relativePath: 'index.md',
@@ -46,11 +44,11 @@ describe('node/markdownToActview', () => {
         title: 'Title',
         description: '',
         headers: [],
-        frontmatter: {}
+        frontmatter: {},
       },
       deadLinks: [],
       includes: [],
-      env: {} as MarkdownPageResult['env']
+      env: {} as MarkdownPageResult['env'],
     }
 
     const { code } = markdownToActview(page)
@@ -68,7 +66,7 @@ describe('node/markdownToActview', () => {
       html: [
         '<svg viewbox="0 0 10 10" preserveaspectratio="xMidYMid meet">',
         '<path d="M0 0h10v10H0z" />',
-        '</svg>'
+        '</svg>',
       ].join(''),
       pageData: {
         relativePath: 'index.md',
@@ -76,11 +74,11 @@ describe('node/markdownToActview', () => {
         title: 'Title',
         description: '',
         headers: [],
-        frontmatter: {}
+        frontmatter: {},
       },
       deadLinks: [],
       includes: [],
-      env: {} as MarkdownPageResult['env']
+      env: {} as MarkdownPageResult['env'],
     }
 
     const { code } = markdownToActview(page)
@@ -98,24 +96,24 @@ describe('node/markdownToActview', () => {
           {
             name: 'Mermaid',
             as: 'Mermaid',
-            from: '@actview/vitepress-plugin-mermaid/runtime'
+            from: '@actview/vitepress-plugin-mermaid/runtime',
           },
           {
             name: 'Markmap',
             as: 'Markmap',
-            from: '@actview/vitepress-plugin-markmap/runtime'
-          }
-        ]
-      }
+            from: '@actview/vitepress-plugin-markmap/runtime',
+          },
+        ],
+      },
     )
 
     const { code } = markdownToActview(page)
 
     expect(code).toContain(
-      "import { Mermaid } from \"@actview/vitepress-plugin-mermaid/runtime\""
+      'import { Mermaid } from "@actview/vitepress-plugin-mermaid/runtime"',
     )
     expect(code).toContain(
-      "import { Markmap } from \"@actview/vitepress-plugin-markmap/runtime\""
+      'import { Markmap } from "@actview/vitepress-plugin-markmap/runtime"',
     )
     expect(code).toContain('<Mermaid code={"graph%20TD"} />')
     expect(code).toContain('<Markmap code={"%23%20Root"} />')
@@ -129,15 +127,15 @@ describe('node/markdownToActview', () => {
         {
           name: 'Diagram',
           as: 'Mermaid',
-          from: '@actview/vitepress-plugin-mermaid/runtime'
-        }
-      ]
+          from: '@actview/vitepress-plugin-mermaid/runtime',
+        },
+      ],
     })
 
     const { code } = markdownToActview(page)
 
     expect(code).toContain(
-      "import { Mermaid as Diagram } from \"@actview/vitepress-plugin-mermaid/runtime\""
+      'import { Mermaid as Diagram } from "@actview/vitepress-plugin-mermaid/runtime"',
     )
     expect(code).toContain('<Diagram code={"graph%20TD"} />')
     expect(code).not.toContain('unknown component')
@@ -149,13 +147,13 @@ describe('node/markdownToActview', () => {
         {
           name: 'Mermaid',
           as: 'Mermaid',
-          from: '@actview/vitepress-plugin-mermaid/runtime'
+          from: '@actview/vitepress-plugin-mermaid/runtime',
         },
         {
           name: 'Mermaid',
           as: 'Mermaid',
-          from: '@actview/vitepress-plugin-mermaid/runtime'
-        }
+          from: '@actview/vitepress-plugin-mermaid/runtime',
+        },
       ],
       sfcBlocks: {
         template: null,
@@ -164,16 +162,16 @@ describe('node/markdownToActview', () => {
         scripts: [
           {
             type: 'script',
-            content: "<script setup>\nimport { Mermaid } from './local-mermaid'\n</script>",
-            contentStripped:
-              "import { Mermaid } from './local-mermaid'",
+            content:
+              "<script setup>\nimport { Mermaid } from './local-mermaid'\n</script>",
+            contentStripped: "import { Mermaid } from './local-mermaid'",
             tagOpen: '<script setup>',
-            tagClose: '</script>'
-          }
+            tagClose: '</script>',
+          },
         ],
         styles: [],
-        customBlocks: []
-      }
+        customBlocks: [],
+      },
     })
 
     const { code } = markdownToActview(page)
@@ -187,7 +185,7 @@ describe('node/markdownToActview', () => {
 
 function createPage(
   html: string,
-  env: Partial<MarkdownPageResult['env']> = {}
+  env: Partial<MarkdownPageResult['env']> = {},
 ): MarkdownPageResult {
   return {
     html,
@@ -197,10 +195,10 @@ function createPage(
       title: 'Title',
       description: '',
       headers: [],
-      frontmatter: {}
+      frontmatter: {},
     },
     deadLinks: [],
     includes: [],
-    env: env as MarkdownPageResult['env']
+    env: env as MarkdownPageResult['env'],
   }
 }

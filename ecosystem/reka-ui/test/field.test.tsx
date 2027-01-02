@@ -87,13 +87,15 @@ describe('FieldRoot and parts', () => {
     expect(field.getAttribute('data-invalid')).toBe('')
     expect(host.querySelector('label')!.getAttribute('data-invalid')).toBe('')
     expect(host.querySelector('input')!.getAttribute('data-invalid')).toBe('')
-    expect(host.querySelector('input')!.getAttribute('aria-invalid')).toBe('true')
+    expect(host.querySelector('input')!.getAttribute('aria-invalid')).toBe(
+      'true',
+    )
     expect(host.querySelector('p')!.getAttribute('data-invalid')).toBe('')
     const error = host.querySelector('[data-state="open"]')!
     expect(error.getAttribute('data-invalid')).toBe('')
-    expect(host.querySelector('input')!.getAttribute('aria-describedby')).toContain(
-      error.id,
-    )
+    expect(
+      host.querySelector('input')!.getAttribute('aria-describedby'),
+    ).toContain(error.id)
   })
 })
 
@@ -315,7 +317,10 @@ describe('Field validation', () => {
         <FieldControl value="hello" />
         <FieldValidity>
           {({ validity, error, value }) => (
-            <span data-testid="out">{String(validity.valid)}|{String(validity.customError)}|{error}|{String(value)}</span>
+            <span data-testid="out">
+              {String(validity.valid)}|{String(validity.customError)}|{error}|
+              {String(value)}
+            </span>
           )}
         </FieldValidity>
       </FieldRoot>
@@ -413,7 +418,9 @@ describe('Field parts', () => {
       </FieldRoot>
     ))
     await flush()
-    expect(host.querySelector('label')!.getAttribute('for')).toBe('custom-control')
+    expect(host.querySelector('label')!.getAttribute('for')).toBe(
+      'custom-control',
+    )
     expect(host.querySelector('input')!.id).toBe('custom-control')
   })
 
@@ -427,7 +434,9 @@ describe('Field parts', () => {
       </FieldRoot>
     ))
     await flush()
-    const input = host.querySelector<HTMLInputElement>('[data-testid="custom"]')!
+    const input = host.querySelector<HTMLInputElement>(
+      '[data-testid="custom"]',
+    )!
     expect(input.classList.contains('child-class')).toBe(true)
     expect(input.getAttribute('name')).toBe('email')
     expect(input.getAttribute('aria-invalid')).toBe('true')

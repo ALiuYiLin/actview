@@ -1,9 +1,6 @@
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  useAccordionItemContext,
-  useAccordionRootContext,
-} from './context'
+import { useAccordionItemContext, useAccordionRootContext } from './context'
 
 export interface AccordionHeaderProps extends PrimitiveProps {}
 

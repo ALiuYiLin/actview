@@ -7,7 +7,7 @@ import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
 import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'
 import {
   createMarkdownRenderer,
-  disposeMdItInstance
+  disposeMdItInstance,
 } from 'node/markdown/markdown'
 import { markdownToActview } from 'node/markdownToActview'
 import type { MarkdownPageResult } from 'node/markdown/page'
@@ -17,18 +17,18 @@ const tempDirs: string[] = []
 afterEach(async () => {
   disposeMdItInstance()
   await Promise.all(
-    tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true }))
+    tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
   )
 })
 
 async function render(
   source: string,
-  config: (md: any) => void
+  config: (md: any) => void,
 ): Promise<{ html: string; env: MarkdownPageResult['env'] }> {
   disposeMdItInstance()
   const md = await createMarkdownRenderer(process.cwd(), {
     cache: false,
-    config
+    config,
   })
   const env = {} as MarkdownPageResult['env']
   const html = await md.renderAsync(source, env)
@@ -44,11 +44,11 @@ function compile(html: string, env: MarkdownPageResult['env']): string {
       title: 'Title',
       description: '',
       headers: [],
-      frontmatter: {}
+      frontmatter: {},
     },
     deadLinks: [],
     includes: [],
-    env
+    env,
   }).code
 }
 
@@ -64,19 +64,19 @@ describe('vitepress plugins', () => {
         'export default defineComponent(function Counter() {',
         '  const count = ref(0)',
         '  return () => <button onClick={() => count.value++}>{count.value}</button>',
-        '})'
-      ].join('\n')
+        '})',
+      ].join('\n'),
     )
 
     const { html, env } = await render(
       [':::demo 一个 **计数器**', 'demo/counter', ':::'].join('\n'),
       (md) => {
         md.use(demoPlugin, { examplesDir: root })
-      }
+      },
     )
 
     expect(html).toMatch(
-      /<div class="demo-block__desc"><p>一个 <strong>计数器<\/strong><\/p>\s*<\/div>/
+      /<div class="demo-block__desc"><p>一个 <strong>计数器<\/strong><\/p>\s*<\/div>/,
     )
     expect(html).toContain('<Demo path="demo/counter" raw-source="')
     expect(html).toContain('language-tsx')
@@ -85,13 +85,13 @@ describe('vitepress plugins', () => {
       {
         name: 'Demo',
         as: 'Demo',
-        from: '@actview/vitepress-plugin-demo/runtime'
-      }
+        from: '@actview/vitepress-plugin-demo/runtime',
+      },
     ])
 
     const code = compile(html, env)
     expect(code).toContain(
-      'import { Demo } from "@actview/vitepress-plugin-demo/runtime"'
+      'import { Demo } from "@actview/vitepress-plugin-demo/runtime"',
     )
     expect(code).toContain('<Demo path={"demo/counter"}')
     expect(code).not.toContain('unknown component')
@@ -103,7 +103,7 @@ describe('vitepress plugins', () => {
     await expect(
       render([':::demo', 'demo/missing', ':::'].join('\n'), (md) => {
         md.use(demoPlugin, { examplesDir: root })
-      })
+      }),
     ).rejects.toThrow(/:::demo 找不到示例文件：/)
   })
 
@@ -112,7 +112,7 @@ describe('vitepress plugins', () => {
       [':::mermaid', 'graph TD', '  A --> B', ':::'].join('\n'),
       (md) => {
         md.use(mermaidPlugin, { componentName: 'VpMermaid' })
-      }
+      },
     )
 
     expect(html).toContain('<VpMermaid code="graph%20TD%0AA%20--%3E%20B" />')
@@ -120,13 +120,13 @@ describe('vitepress plugins', () => {
       {
         name: 'VpMermaid',
         as: 'Mermaid',
-        from: '@actview/vitepress-plugin-mermaid/runtime'
-      }
+        from: '@actview/vitepress-plugin-mermaid/runtime',
+      },
     ])
 
     const code = compile(html, env)
     expect(code).toContain(
-      'import { Mermaid as VpMermaid } from "@actview/vitepress-plugin-mermaid/runtime"'
+      'import { Mermaid as VpMermaid } from "@actview/vitepress-plugin-mermaid/runtime"',
     )
     expect(code).toContain('<VpMermaid code={"graph%20TD%0AA%20--%3E%20B"} />')
     expect(code).not.toContain('unknown component')
@@ -138,7 +138,7 @@ describe('vitepress plugins', () => {
       [':::markmap', source, ':::'].join('\n'),
       (md) => {
         md.use(markmapPlugin)
-      }
+      },
     )
 
     const match = html.match(/<Markmap code="([^"]+)"/)
@@ -148,8 +148,8 @@ describe('vitepress plugins', () => {
       {
         name: 'Markmap',
         as: 'Markmap',
-        from: '@actview/vitepress-plugin-markmap/runtime'
-      }
+        from: '@actview/vitepress-plugin-markmap/runtime',
+      },
     ])
   })
 
@@ -157,19 +157,19 @@ describe('vitepress plugins', () => {
     await expect(
       render([':::markmap', ':::'].join('\n'), (md) => {
         md.use(markmapPlugin)
-      })
+      }),
     ).rejects.toThrow(':::markmap 内容不能为空')
 
     await expect(
       render('# Root\n\n:::markmap\n# Child', (md) => {
         md.use(markmapPlugin)
-      })
+      }),
     ).rejects.toThrow(':::markmap 缺少结束标记 :::')
 
     await expect(
       render(':::mermaid\ngraph TD', (md) => {
         md.use(mermaidPlugin)
-      })
+      }),
     ).rejects.toThrow(':::mermaid 缺少结束标记 :::')
   })
 })

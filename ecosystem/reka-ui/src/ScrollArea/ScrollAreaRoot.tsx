@@ -1,7 +1,4 @@
-import {
-  computed,
-  ref,
-} from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle, setRef } from '../internal/merge'
 import { Primitive } from '../internal/primitive'

@@ -15,7 +15,7 @@ export type {
   InjectionKey,
   PageData,
   Ref,
-  SiteData
+  SiteData,
 } from '../../types/shared'
 
 // composables
@@ -28,7 +28,7 @@ export {
   defineClientComponent,
   inBrowser,
   onContentUpdated,
-  withBase
+  withBase,
 } from './app/utils'
 
 // components

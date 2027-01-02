@@ -1,4 +1,12 @@
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'actview'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from 'actview'
 import type { Ref } from 'actview'
 import { getActiveElement, isBrowser } from '../internal/dom'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
@@ -92,9 +100,17 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     children,
     ...rest
   } = props
-  const type = computed<'foreground' | 'background'>(() => props.type ?? 'foreground')
-  if (props.type && props.type !== 'foreground' && props.type !== 'background') {
-    throw new Error('Invalid prop `type` supplied to `Toast`. Expected `foreground | background`.')
+  const type = computed<'foreground' | 'background'>(
+    () => props.type ?? 'foreground',
+  )
+  if (
+    props.type &&
+    props.type !== 'foreground' &&
+    props.type !== 'background'
+  ) {
+    throw new Error(
+      'Invalid prop `type` supplied to `Toast`. Expected `foreground | background`.',
+    )
   }
 
   const providerContext = injectToastProviderContext('Toast')
@@ -111,8 +127,8 @@ export function ToastRootImpl(props: ToastRootImplProps) {
   }
   const element = computed<HTMLElement | null>(() => getElement())
 
-  const duration = computed(
-    () => typeof props.duration === 'number'
+  const duration = computed(() =>
+    typeof props.duration === 'number'
       ? props.duration
       : providerContext.duration.value,
   )
@@ -136,8 +152,7 @@ export function ToastRootImpl(props: ToastRootImplProps) {
       if (rafPaused) return
       const elapsedTime = Date.now() - closeTimerStartTime
       remainingTime = Math.max(closeTimerRemaining - elapsedTime, 0)
-      if (isRemainingTimeRead)
-        renderedRemainingTime.value = remainingTime
+      if (isRemainingTimeRead) renderedRemainingTime.value = remainingTime
       scheduleRaf()
     })
   }
@@ -152,8 +167,7 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     rafPaused = false
     scheduleRaf()
   }
-  if (isBrowser())
-    scheduleRaf()
+  if (isBrowser()) scheduleRaf()
 
   function createSlotProps() {
     // Read here to render the slot again when the countdown changes.
@@ -165,7 +179,7 @@ export function ToastRootImpl(props: ToastRootImplProps) {
       // Does not change once read: comparing it with the slot props of the next render.
       get remaining() {
         isRemainingTimeRead = true
-        return remaining ??= remainingTime
+        return (remaining ??= remainingTime)
       },
     }
   }
@@ -178,11 +192,9 @@ export function ToastRootImpl(props: ToastRootImplProps) {
   }
 
   function startTimer(nextDuration: number) {
-    if (nextDuration <= 0 || nextDuration === Number.POSITIVE_INFINITY)
-      return
+    if (nextDuration <= 0 || nextDuration === Number.POSITIVE_INFINITY) return
     // The watch below runs immediately, so this can execute during SSR.
-    if (!isBrowser())
-      return
+    if (!isBrowser()) return
     clearCloseTimer()
     closeTimerStartTime = Date.now()
     closeTimer = window.setTimeout(() => {
@@ -216,8 +228,7 @@ export function ToastRootImpl(props: ToastRootImplProps) {
 
   function handleResume() {
     // A closed toast must not re-arm its timer, but still balances the earlier pause.
-    if (props.open === true)
-      startTimer(closeTimerRemaining)
+    if (props.open === true) startTimer(closeTimerRemaining)
     resumeRaf()
     props.onResume?.()
   }
@@ -262,8 +273,7 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     () => props.open === true,
     (open, wasOpen) => {
       stackEntry.open = open
-      if (open && !wasOpen)
-        providerContext.reopenToast(stackEntry)
+      if (open && !wasOpen) providerContext.reopenToast(stackEntry)
     },
   )
 
@@ -271,13 +281,13 @@ export function ToastRootImpl(props: ToastRootImplProps) {
   // does not also close the dialog or popover around it. An Escape inside a
   // layer open in the toast, such as a popover without a portal, is that layer's.
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.isComposing)
-      return
+    if (event.key !== 'Escape' || event.isComposing) return
     const target = event.target as Element | null
-    const layer = target?.closest?.('[data-dismissable-layer], [role="dialog"], [role="alertdialog"]')
+    const layer = target?.closest?.(
+      '[data-dismissable-layer], [role="dialog"], [role="alertdialog"]',
+    )
     const current = getElement()
-    if (layer && current?.contains(layer))
-      return
+    if (layer && current?.contains(layer)) return
     event.stopPropagation()
     props.onEscapeKeyDown?.(event)
     if (!event.defaultPrevented) {
@@ -318,7 +328,9 @@ export function ToastRootImpl(props: ToastRootImplProps) {
 
   // Start the timer when the toast opens or its duration changes. `open` is in
   // the deps because a closed toast can reopen while its exit animation runs.
-  const restartKey = computed(() => props.toast ? providerContext.toastStore.getRestartKey(props.toast.id) : 0)
+  const restartKey = computed(() =>
+    props.toast ? providerContext.toastStore.getRestartKey(props.toast.id) : 0,
+  )
   watch(
     [() => props.open === true, duration, restartKey],
     () => {
@@ -353,8 +365,8 @@ export function ToastRootImpl(props: ToastRootImplProps) {
 
   // Swipe gesture state, kept outside the reactivity system; only the DOM events
   // need it and it never reaches the render.
-  let pointerStart: { x: number, y: number } | null = null
-  let swipeDelta: { x: number, y: number } | null = null
+  let pointerStart: { x: number; y: number } | null = null
+  let swipeDelta: { x: number; y: number } | null = null
 
   function handlePointerDown(event: PointerEvent) {
     if (providerContext.disableSwipe.value) return
@@ -367,7 +379,9 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     const x = event.clientX - pointerStart.x
     const y = event.clientY - pointerStart.y
     const hasSwipeMoveStarted = Boolean(swipeDelta)
-    const isHorizontalSwipe = ['left', 'right'].includes(providerContext.swipeDirection.value)
+    const isHorizontalSwipe = ['left', 'right'].includes(
+      providerContext.swipeDirection.value,
+    )
     const clamp = ['left', 'up'].includes(providerContext.swipeDirection.value)
       ? Math.min
       : Math.max
@@ -379,27 +393,43 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     if (hasSwipeMoveStarted) {
       swipeDelta = delta
       if (current) {
-        const swipeEvent = createSwipeEvent(TOAST_SWIPE_MOVE, current, event, delta)
+        const swipeEvent = createSwipeEvent(
+          TOAST_SWIPE_MOVE,
+          current,
+          event,
+          delta,
+        )
         props.onSwipeMove?.(swipeEvent)
       }
-    }
-    else if (isDeltaInDirection(delta, providerContext.swipeDirection.value, moveStartBuffer)) {
+    } else if (
+      isDeltaInDirection(
+        delta,
+        providerContext.swipeDirection.value,
+        moveStartBuffer,
+      )
+    ) {
       swipeDelta = delta
       if (current) {
-        const swipeEvent = createSwipeEvent(TOAST_SWIPE_START, current, event, delta)
+        const swipeEvent = createSwipeEvent(
+          TOAST_SWIPE_START,
+          current,
+          event,
+          delta,
+        )
         props.onSwipeStart?.(swipeEvent)
       }
       const captureTarget = event.target as HTMLElement | null
-      if (captureTarget && typeof captureTarget.setPointerCapture === 'function') {
+      if (
+        captureTarget &&
+        typeof captureTarget.setPointerCapture === 'function'
+      ) {
         try {
           captureTarget.setPointerCapture(event.pointerId)
-        }
-        catch {
+        } catch {
           // Pointer capture is unavailable for this pointer (e.g. synthetic events).
         }
       }
-    }
-    else if (Math.abs(x) > moveStartBuffer || Math.abs(y) > moveStartBuffer) {
+    } else if (Math.abs(x) > moveStartBuffer || Math.abs(y) > moveStartBuffer) {
       // User is swiping in the wrong direction so we disable swipe for this pointer interaction.
       pointerStart = null
     }
@@ -409,11 +439,14 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     if (providerContext.disableSwipe.value) return
     const delta = swipeDelta
     const target = event.target as HTMLElement | null
-    if (target && typeof target.hasPointerCapture === 'function' && target.hasPointerCapture(event.pointerId)) {
+    if (
+      target &&
+      typeof target.hasPointerCapture === 'function' &&
+      target.hasPointerCapture(event.pointerId)
+    ) {
       try {
         target.releasePointerCapture(event.pointerId)
-      }
-      catch {
+      } catch {
         // Already released.
       }
     }
@@ -421,24 +454,34 @@ export function ToastRootImpl(props: ToastRootImplProps) {
     pointerStart = null
     const current = getElement()
     if (!current || !delta) return
-    const eventDetail = isDeltaInDirection(delta, providerContext.swipeDirection.value, providerContext.swipeThreshold.value)
+    const eventDetail = isDeltaInDirection(
+      delta,
+      providerContext.swipeDirection.value,
+      providerContext.swipeThreshold.value,
+    )
       ? TOAST_SWIPE_END
       : TOAST_SWIPE_CANCEL
     const swipeEvent = createSwipeEvent(eventDetail, current, event, delta)
-    if (eventDetail === TOAST_SWIPE_END)
-      props.onSwipeEnd?.(swipeEvent)
-    else
-      props.onSwipeCancel?.(swipeEvent)
+    if (eventDetail === TOAST_SWIPE_END) props.onSwipeEnd?.(swipeEvent)
+    else props.onSwipeCancel?.(swipeEvent)
     // Prevent the click event from triggering on items within the toast when
     // pointer up is part of a swipe gesture.
-    current.addEventListener('click', clickEvent => clickEvent.preventDefault(), { once: true })
+    current.addEventListener(
+      'click',
+      (clickEvent) => clickEvent.preventDefault(),
+      { once: true },
+    )
   }
 
   const generatedStyle = computed(() => ({
-    ...(providerContext.disableSwipe.value ? undefined : { userSelect: 'none', touchAction: 'none' }),
+    ...(providerContext.disableSwipe.value
+      ? undefined
+      : { userSelect: 'none', touchAction: 'none' }),
     '--reka-toast-index': stack.value.index,
     '--reka-toast-offset-y': `${stack.value.offsetY}px`,
-    '--reka-toast-height': stackEntry.height ? `${stackEntry.height}px` : undefined,
+    '--reka-toast-height': stackEntry.height
+      ? `${stackEntry.height}px`
+      : undefined,
   }))
 
   const announceNode = computed(() => {
@@ -462,33 +505,41 @@ export function ToastRootImpl(props: ToastRootImplProps) {
   return (
     <ToastRootContext.Provider value={rootContextValue}>
       {announceNode.value}
-      {canRender.value
-        ? (
-            <Teleport to={positionerContext ? null : (providerContext.viewport.value ?? null)}>
-              <Primitive
-                {...rest}
-                as={as}
-                asChild={asChild}
-                elementRef={rootRef}
-                tabIndex={0}
-                data-state={props.open === true ? 'open' : 'closed'}
-                data-swipe-direction={providerContext.swipeDirection.value}
-                data-status={props.toast?.status}
-                data-expanded={providerContext.expanded.value ? '' : undefined}
-                data-limited={stack.value.limited ? '' : undefined}
-                inert={stack.value.limited ? true : undefined}
-                style={mergeStyle(style, generatedStyle.value)}
-                onPointerDown={mergeEventHandlers(userOnPointerDown, handlePointerDown)}
-                onPointerMove={mergeEventHandlers(userOnPointerMove, handlePointerMove)}
-                onPointerUp={mergeEventHandlers(userOnPointerUp, handlePointerUp)}
-              >
-                {typeof children === 'function'
-                  ? children(createSlotProps())
-                  : children}
-              </Primitive>
-            </Teleport>
-          )
-        : null}
+      {canRender.value ? (
+        <Teleport
+          to={
+            positionerContext ? null : (providerContext.viewport.value ?? null)
+          }
+        >
+          <Primitive
+            {...rest}
+            as={as}
+            asChild={asChild}
+            elementRef={rootRef}
+            tabIndex={0}
+            data-state={props.open === true ? 'open' : 'closed'}
+            data-swipe-direction={providerContext.swipeDirection.value}
+            data-status={props.toast?.status}
+            data-expanded={providerContext.expanded.value ? '' : undefined}
+            data-limited={stack.value.limited ? '' : undefined}
+            inert={stack.value.limited ? true : undefined}
+            style={mergeStyle(style, generatedStyle.value)}
+            onPointerDown={mergeEventHandlers(
+              userOnPointerDown,
+              handlePointerDown,
+            )}
+            onPointerMove={mergeEventHandlers(
+              userOnPointerMove,
+              handlePointerMove,
+            )}
+            onPointerUp={mergeEventHandlers(userOnPointerUp, handlePointerUp)}
+          >
+            {typeof children === 'function'
+              ? children(createSlotProps())
+              : children}
+          </Primitive>
+        </Teleport>
+      ) : null}
     </ToastRootContext.Provider>
   )
 }

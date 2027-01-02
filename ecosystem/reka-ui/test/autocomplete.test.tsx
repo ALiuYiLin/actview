@@ -49,10 +49,7 @@ function FruitAutocomplete(props: {
         onOpenChange={props.onOpenChange}
       >
         <div data-testid="anchor">
-          <AutocompleteInput
-            data-testid="input"
-            placeholder="Search fruit"
-          />
+          <AutocompleteInput data-testid="input" placeholder="Search fruit" />
           <AutocompleteTrigger data-testid="trigger">▼</AutocompleteTrigger>
         </div>
         <AutocompletePortal>
@@ -71,7 +68,9 @@ function FruitAutocomplete(props: {
                       textValue={fruit}
                       data-testid={fruit.toLowerCase()}
                     >
-                      <AutocompleteItemIndicator data-testid={`${fruit.toLowerCase()}-indicator`}>
+                      <AutocompleteItemIndicator
+                        data-testid={`${fruit.toLowerCase()}-indicator`}
+                      >
                         ✓
                       </AutocompleteItemIndicator>
                       {fruit}
@@ -86,14 +85,18 @@ function FruitAutocomplete(props: {
                     textValue={fruit}
                     data-testid={fruit.toLowerCase()}
                   >
-                    <AutocompleteItemIndicator data-testid={`${fruit.toLowerCase()}-indicator`}>
+                    <AutocompleteItemIndicator
+                      data-testid={`${fruit.toLowerCase()}-indicator`}
+                    >
                       ✓
                     </AutocompleteItemIndicator>
                     {fruit}
                   </AutocompleteItem>
                 ))
               )}
-              <AutocompleteEmpty data-testid="empty">No results</AutocompleteEmpty>
+              <AutocompleteEmpty data-testid="empty">
+                No results
+              </AutocompleteEmpty>
               <AutocompleteSeparator data-testid="separator" />
             </AutocompleteViewport>
           </AutocompleteContent>
@@ -105,9 +108,7 @@ function FruitAutocomplete(props: {
 
 describe('Autocomplete', () => {
   it('renders the input text and exposes combobox semantics', async () => {
-    const { host } = mountView(() => (
-      <FruitAutocomplete defaultValue="Ap" />
-    ))
+    const { host } = mountView(() => <FruitAutocomplete defaultValue="Ap" />)
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     expect(input.value).toBe('Ap')
@@ -121,9 +122,7 @@ describe('Autocomplete', () => {
   it('updates modelValue while typing, filters by text and selects with Enter', async () => {
     const user = userEvent.setup()
     const updates = vi.fn()
-    const { host } = mountView(() => (
-      <FruitAutocomplete onUpdate={updates} />
-    ))
+    const { host } = mountView(() => <FruitAutocomplete onUpdate={updates} />)
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     await user.type(input, 'ap')
@@ -131,7 +130,9 @@ describe('Autocomplete', () => {
     await flush()
     expect(updates).toHaveBeenLastCalledWith('ap')
     expect(input.value).toBe('ap')
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content.getAttribute('role')).toBe('listbox')
     expect(document.querySelector('[data-testid="apple"]')).not.toBeNull()
     expect(document.querySelector('[data-testid="apricot"]')).not.toBeNull()
@@ -169,7 +170,9 @@ describe('Autocomplete', () => {
     expect(apple.getAttribute('data-highlighted')).toBe('')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="apricot"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="apricot"]')!,
+    )
     await flush()
     await flush()
     expect(updates).toHaveBeenLastCalledWith('Apricot')
@@ -201,9 +204,7 @@ describe('Autocomplete', () => {
   it('supports multiple keystrokes, arrow navigation and click selection', async () => {
     const user = userEvent.setup()
     const updates = vi.fn()
-    const { host } = mountView(() => (
-      <FruitAutocomplete onUpdate={updates} />
-    ))
+    const { host } = mountView(() => <FruitAutocomplete onUpdate={updates} />)
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     await user.type(input, 'a')
@@ -213,7 +214,9 @@ describe('Autocomplete', () => {
     expect(document.querySelectorAll('[role="option"]').length).toBe(3)
     await user.keyboard('{ArrowDown}')
     await flush()
-    const apricot = document.querySelector<HTMLElement>('[data-testid="apricot"]')!
+    const apricot = document.querySelector<HTMLElement>(
+      '[data-testid="apricot"]',
+    )!
     expect(apricot.getAttribute('data-highlighted')).toBe('')
     await user.click(apricot)
     await flush()
@@ -230,7 +233,9 @@ describe('Autocomplete', () => {
     await user.type(input, 'ap')
     await flush()
     await flush()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="outside"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="outside"]')!,
+    )
     await new Promise((resolve) => setTimeout(resolve, 10))
     await flush()
     expect(document.querySelector('[role="listbox"]')).toBeNull()
@@ -243,7 +248,9 @@ describe('Autocomplete', () => {
       <FruitAutocomplete withGroup ignoreFilter position="popper" />
     ))
     await flush()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     await flush()
     const group = document.querySelector<HTMLElement>('[data-testid="group"]')!
@@ -278,7 +285,9 @@ describe('Autocomplete', () => {
       <FruitAutocomplete disabled onOpenChange={opens2} />
     ))
     await flush()
-    const input2 = host2.querySelector<HTMLInputElement>('[data-testid="input"]')!
+    const input2 = host2.querySelector<HTMLInputElement>(
+      '[data-testid="input"]',
+    )!
     expect(input2.disabled).toBe(true)
     await user.type(input2, 'ap')
     await flush()

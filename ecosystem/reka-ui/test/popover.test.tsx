@@ -44,11 +44,17 @@ describe('Popover', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => <PopoverExample onUpdate={updates} />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     await user.click(trigger)
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
-    const first = content.querySelector<HTMLButtonElement>('[data-testid="first"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
+    const first = content.querySelector<HTMLButtonElement>(
+      '[data-testid="first"]',
+    )!
 
     expect(content.getAttribute('role')).toBe('dialog')
     expect(content.getAttribute('aria-labelledby')).toBe(trigger.id)
@@ -61,7 +67,9 @@ describe('Popover', () => {
   it('closes on Escape, outside click and PopoverClose, restoring focus only for non-outside closes', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <PopoverExample />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
 
     await user.click(trigger)
     await flush()
@@ -72,14 +80,18 @@ describe('Popover', () => {
 
     await user.click(trigger)
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="close"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="close"]')!,
+    )
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
 
     await user.click(trigger)
     await flush()
-    const outside = host.querySelector<HTMLButtonElement>('[data-testid="outside"]')!
+    const outside = host.querySelector<HTMLButtonElement>(
+      '[data-testid="outside"]',
+    )!
     await user.click(outside)
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
@@ -111,11 +123,17 @@ describe('Popover', () => {
   it('traps Tab focus in modal mode and cycles to the last action from the first', async () => {
     const user = userEvent.setup()
     const { host } = mountView(() => <PopoverExample modal />)
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     await user.click(trigger)
     await flush()
-    const first = document.querySelector<HTMLButtonElement>('[data-testid="first"]')!
-    const close = document.querySelector<HTMLButtonElement>('[data-testid="close"]')!
+    const first = document.querySelector<HTMLButtonElement>(
+      '[data-testid="first"]',
+    )!
+    const close = document.querySelector<HTMLButtonElement>(
+      '[data-testid="close"]',
+    )!
     await flush()
     expect(document.activeElement).toBe(first)
 
@@ -142,17 +160,25 @@ describe('Popover', () => {
     const keptTrigger = kept.host.querySelector<HTMLButtonElement>(
       '[data-testid="trigger"]',
     )!
-    let keptContent = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    let keptContent = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(keptContent).not.toBeNull()
     expect(keptContent.hidden).toBe(true)
     await user.click(keptTrigger)
     await flush()
-    keptContent = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    keptContent = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(keptContent.hidden).toBe(false)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="close"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="close"]')!,
+    )
     await flush()
     await flush()
-    keptContent = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    keptContent = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(keptContent).not.toBeNull()
     expect(keptContent.hidden).toBe(true)
 
@@ -161,7 +187,9 @@ describe('Popover', () => {
     const forcedTrigger = forced.host.querySelector<HTMLButtonElement>(
       '[data-testid="trigger"]',
     )!
-    const forcedContent = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const forcedContent = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(forcedContent).not.toBeNull()
     expect(forcedContent.hidden).toBe(false)
     expect(forcedContent.getAttribute('data-state')).toBe('closed')

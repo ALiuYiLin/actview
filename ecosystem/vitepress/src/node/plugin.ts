@@ -11,7 +11,7 @@ import {
   type Plugin,
   type ResolvedConfig,
   type Rollup,
-  type UserConfig
+  type UserConfig,
 } from 'vite'
 import {
   APP_PATH,
@@ -19,13 +19,13 @@ import {
   DIST_CLIENT_PATH,
   SITE_DATA_ID,
   SITE_DATA_REQUEST_PATH,
-  resolveAliases
+  resolveAliases,
 } from './alias'
 import { isAdditionalConfigFile, resolvePages, type SiteConfig } from './config'
 import {
   clearPageCache,
   createMarkdownPageRenderFn,
-  type MarkdownPageResult
+  type MarkdownPageResult,
 } from './markdown/page'
 import { createMarkdownToActviewPageCompiler } from './markdownToActview'
 import type { PageCompiler } from './pageCompiler'
@@ -59,7 +59,7 @@ function fromVirtualPageId(id: string) {
   if (!id.startsWith(RESOLVED_VIRTUAL_PAGE_PREFIX)) return undefined
   const encoded = id.slice(
     RESOLVED_VIRTUAL_PAGE_PREFIX.length,
-    -VIRTUAL_PAGE_SUFFIX.length
+    -VIRTUAL_PAGE_SUFFIX.length,
   )
   return Buffer.from(encoded, 'base64url').toString('utf8')
 }
@@ -71,7 +71,7 @@ const hashRE = /\.([-\w]+)\.js$/
 const scriptClientRE = /<script\b[^>]*client\b[^>]*>([^]*?)<\/script>/
 
 const isPageChunk = (
-  chunk: Rollup.OutputAsset | Rollup.OutputChunk
+  chunk: Rollup.OutputAsset | Rollup.OutputChunk,
 ): chunk is Rollup.OutputChunk & { facadeModuleId: string } =>
   !!(
     chunk.type === 'chunk' &&
@@ -88,7 +88,7 @@ export async function createVitePressPlugin(
   pageToHashMap?: Record<string, string>,
   clientJSMap?: Record<string, string>,
   restartServer?: () => Promise<void>,
-  pageCompiler?: PageCompiler
+  pageCompiler?: PageCompiler,
 ) {
   const {
     srcDir,
@@ -99,12 +99,10 @@ export async function createVitePressPlugin(
     actview: userActViewPluginOptions,
     vite: userViteConfig,
     lastUpdated,
-    cleanUrls
+    cleanUrls,
   } = siteConfig
 
-  let markdownToPage: Awaited<
-    ReturnType<typeof createMarkdownPageRenderFn>
-  >
+  let markdownToPage: Awaited<ReturnType<typeof createMarkdownPageRenderFn>>
   const compilePage = pageCompiler ?? createMarkdownToActviewPageCompiler()
   const pageModuleSources = new Map<string, string>()
   // Vite 的依赖预构建缓存（<cacheDir>/deps）不在 node_modules 下，会被
@@ -119,9 +117,9 @@ export async function createVitePressPlugin(
       ...userActViewPluginOptions?.babel,
       exclude: [
         ...(userActViewPluginOptions?.babel?.exclude ?? []),
-        `${cacheDir}/`
-      ]
-    }
+        `${cacheDir}/`,
+      ],
+    },
   })
 
   const processClientJS = (code: string, id: string) => {
@@ -151,14 +149,14 @@ export async function createVitePressPlugin(
         config.base,
         lastUpdated,
         cleanUrls,
-        siteConfig
+        siteConfig,
       )
     },
 
     config() {
       const baseConfig: UserConfig = {
         resolve: {
-          alias: resolveAliases(siteConfig.root, ssr)
+          alias: resolveAliases(siteConfig.root, ssr),
         },
         define: {
           __VP_LOCAL_SEARCH__: site.themeConfig?.search?.provider === 'local',
@@ -168,8 +166,8 @@ export async function createVitePressPlugin(
           __CARBON__: !!site.themeConfig?.carbonAds,
           __ASSETS_DIR__: JSON.stringify(siteConfig.assetsDir),
           __DEV__: JSON.stringify(
-            !!process.env.DEBUG || process.env.NODE_ENV !== 'production'
-          )
+            !!process.env.DEBUG || process.env.NODE_ENV !== 'production',
+          ),
         },
         optimizeDeps: {
           // force include the ActView runtime to avoid duplicated copies when
@@ -180,20 +178,20 @@ export async function createVitePressPlugin(
             '@actview/reactivity',
             '@actview/runtime-core',
             '@actview/runtime-dom',
-            '@actview/components'
+            '@actview/components',
           ].filter((d) => d != null),
-          exclude: ['@docsearch/js', '@docsearch/sidepanel-js', 'vitepress']
+          exclude: ['@docsearch/js', '@docsearch/sidepanel-js', 'vitepress'],
         },
         server: {
           fs: {
             allow: [
               DIST_CLIENT_PATH,
               srcDir,
-              searchForWorkspaceRoot(process.cwd())
-            ]
-          }
+              searchForWorkspaceRoot(process.cwd()),
+            ],
+          },
         },
-        vitepress: siteConfig
+        vitepress: siteConfig,
       }
       return userViteConfig
         ? mergeConfig(baseConfig, userViteConfig)
@@ -214,7 +212,7 @@ export async function createVitePressPlugin(
           return this.resolve(
             path.resolve(path.dirname(file), id),
             file,
-            Object.assign({ skipSelf: true }, resolveOptions)
+            Object.assign({ skipSelf: true }, resolveOptions),
           )
         }
       }
@@ -228,7 +226,7 @@ export async function createVitePressPlugin(
         return this.resolve(
           siteConfig.themeDir + id.slice(6),
           importer,
-          Object.assign({ skipSelf: true }, resolveOptions)
+          Object.assign({ skipSelf: true }, resolveOptions),
         )
       }
     },
@@ -239,7 +237,7 @@ export async function createVitePressPlugin(
         const code = file == null ? undefined : pageModuleSources.get(file)
         if (code == null) {
           throw new Error(
-            `[vitepress] Markdown page module "${id}" was loaded before its source was transformed`
+            `[vitepress] Markdown page module "${id}" was loaded before its source was transformed`,
           )
         }
         return code
@@ -283,19 +281,19 @@ export async function createVitePressPlugin(
           logDeadLinks(deadLinks, siteConfig.logger, true)
           const payload: PageDataPayload = {
             path: `/${siteConfig.rewrites.map[relativePath] || relativePath}`,
-            pageData
+            pageData,
           }
           // notify the client to update page data
           this.environment.hot.send({
             type: 'custom',
             event: 'vitepress:pageData',
-            data: payload
+            data: payload,
           })
         }
         const compiled = await compilePage(page, {
           id: file,
           siteConfig,
-          ssr
+          ssr,
         })
         const source = processClientJS(compiled.code, file)
         pageModuleSources.set(file, source)
@@ -311,7 +309,7 @@ export async function createVitePressPlugin(
         }
         return [
           `export * from ${JSON.stringify(virtualId)}`,
-          `export { default } from ${JSON.stringify(virtualId)}`
+          `export { default } from ${JSON.stringify(virtualId)}`,
         ].join('\n')
       }
     },
@@ -321,8 +319,8 @@ export async function createVitePressPlugin(
         logDeadLinks(allDeadLinks, siteConfig.logger)
         siteConfig.logger.info(
           c.cyan(
-            '\nIf this is expected, you can disable this check via config. Refer: https://vitepress.dev/reference/site-config#ignoredeadlinks\n'
-          )
+            '\nIf this is expected, you can disable this check via config. Refer: https://vitepress.dev/reference/site-config#ignoredeadlinks\n',
+          ),
         )
         throw new Error(`${allDeadLinks.length} dead link(s) found.`)
       }
@@ -373,7 +371,7 @@ export async function createVitePressPlugin(
           this.emitFile({
             type: 'asset',
             fileName: 'package.json',
-            source: '{ "private": true, "type": "module" }'
+            source: '{ "private": true, "type": "module" }',
           })
           return
         }
@@ -387,7 +385,7 @@ export async function createVitePressPlugin(
             pageToHashMap![chunk.name.toLowerCase()] = hash
           }
         }
-      }
+      },
     },
 
     async hotUpdate({ file, type }) {
@@ -410,9 +408,9 @@ export async function createVitePressPlugin(
       ) {
         siteConfig.logger.info(
           c.green(
-            `${path.relative(process.cwd(), file)} changed, restarting server...\n`
+            `${path.relative(process.cwd(), file)} changed, restarting server...\n`,
           ),
-          { clear: true, timestamp: true }
+          { clear: true, timestamp: true },
         )
 
         return restartServer?.()
@@ -423,13 +421,13 @@ export async function createVitePressPlugin(
           type === 'create' ? path.posix.dirname(file) : DEFAULT_THEME_PATH
         siteConfig.logger.info(c.green('page reload ') + c.dim(relativePath), {
           clear: true,
-          timestamp: true
+          timestamp: true,
         })
         this.environment.moduleGraph.invalidateAll()
         this.environment.hot.send({ type: 'full-reload' })
         return []
       }
-    }
+    },
   }
 
   const hmrFix: Plugin = {
@@ -446,13 +444,13 @@ export async function createVitePressPlugin(
       importerMap[slash(file)]?.forEach((relativePath) => {
         clearPageCache(relativePath)
         const mod = this.environment.moduleGraph.getModuleById(
-          path.posix.join(srcDir, relativePath)
+          path.posix.join(srcDir, relativePath),
         )
         mod && modules.push(mod)
       })
 
       return modules.length ? [...existingMods, ...modules] : undefined
-    }
+    },
   }
 
   return [
@@ -465,14 +463,14 @@ export async function createVitePressPlugin(
     ...(userViteConfig?.plugins || []),
     await localSearchPlugin(siteConfig),
     staticDataPlugin,
-    await dynamicRoutesPlugin(siteConfig)
+    await dynamicRoutesPlugin(siteConfig),
   ]
 }
 
 function logDeadLinks(
   deadLinks: MarkdownPageResult['deadLinks'],
   logger: SiteConfig['logger'],
-  devMode = false
+  devMode = false,
 ) {
   const logged = new Set<string>()
   deadLinks.forEach(({ url, file, line }, i) => {
@@ -483,8 +481,8 @@ function logDeadLinks(
     const prefix = '\n'.repeat(i === 0 ? (devMode ? 1 : 2) : 0)
     logger.warn(
       c.yellow(
-        `${prefix}(!) Found dead link ${c.cyan(url)} in file ${c.white(c.dim(location))}`
-      )
+        `${prefix}(!) Found dead link ${c.cyan(url)} in file ${c.white(c.dim(location))}`,
+      ),
     )
   })
 }

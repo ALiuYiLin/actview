@@ -75,8 +75,7 @@ export function resetIdState() {
 
 export function useId(): string {
   const instance = getCurrentInstance() as
-    | (ComponentInstance & { __idSeq?: { value: number } })
-    | null
+    (ComponentInstance & { __idSeq?: { value: number } }) | null
   const base = instance?.id != null ? instance.id : 's'
   const seq = instance?.__idSeq ? ++instance.__idSeq.value : ++useIdSeq
   return `actview-id-${base}-${seq}`
@@ -124,7 +123,8 @@ export function injectHook(
       console.warn(`[actview] ${type} 钩子必须是一个函数`)
       return
     }
-    const hooks = ((target as any)[type] || ((target as any)[type] = [])) as Hook[]
+    const hooks = ((target as any)[type] ||
+      ((target as any)[type] = [])) as Hook[]
     const wrappedHook = (...args: any[]) => {
       pauseTracking()
       const reset = setCurrentInstance(target)
@@ -168,12 +168,20 @@ export function onActivated(hook: Hook, target?: HookTarget) {
 
 /** KeepAlive 缓存组件被移入缓存（失活）时触发 */
 export function onDeactivated(hook: Hook, target?: HookTarget) {
-  injectHook('deactivated', hook, target === undefined ? currentInstance : target)
+  injectHook(
+    'deactivated',
+    hook,
+    target === undefined ? currentInstance : target,
+  )
 }
 
 /** 捕获子组件错误：返回 false 阻止向上传播（对齐 Vue 语义） */
 export function onErrorCaptured(hook: ErrorCapturedHook, target?: HookTarget) {
-  injectHook('errorCaptured', hook as Hook, target === undefined ? currentInstance : target)
+  injectHook(
+    'errorCaptured',
+    hook as Hook,
+    target === undefined ? currentInstance : target,
+  )
 }
 
 /**

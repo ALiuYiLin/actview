@@ -4,7 +4,13 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { reactive, ref, watch, watchEffect, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  ref,
+  watch,
+  watchEffect,
+  nextTick,
+} from '@actview/reactivity'
 import { createApp } from 'actview'
 
 let mountSeq = 0

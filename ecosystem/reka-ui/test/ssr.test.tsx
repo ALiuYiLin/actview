@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'actview'
-import {
-  CheckboxRoot,
-  CheckboxGroupRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxRoot, CheckboxGroupRoot } from '@actview/reka-ui/checkbox'
 import {
   CollapsibleContent,
   CollapsibleRoot,
@@ -30,14 +27,8 @@ import {
   TabsTrigger,
 } from '@actview/reka-ui/tabs'
 import { TabsIndicator } from '@actview/reka-ui/tabs'
-import {
-  RadioGroupItem,
-  RadioGroupRoot,
-} from '@actview/reka-ui/radio-group'
-import {
-  ToggleGroupItem,
-  ToggleGroupRoot,
-} from '@actview/reka-ui/toggle-group'
+import { RadioGroupItem, RadioGroupRoot } from '@actview/reka-ui/radio-group'
+import { ToggleGroupItem, ToggleGroupRoot } from '@actview/reka-ui/toggle-group'
 import {
   ToolbarButton,
   ToolbarRoot,
@@ -76,10 +67,7 @@ import {
   AvatarRoot,
 } from '@actview/reka-ui/avatar'
 import { Label } from '@actview/reka-ui/label'
-import {
-  ProgressIndicator,
-  ProgressRoot,
-} from '@actview/reka-ui/progress'
+import { ProgressIndicator, ProgressRoot } from '@actview/reka-ui/progress'
 import { Separator } from '@actview/reka-ui/separator'
 import { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'
 import { Toggle } from '@actview/reka-ui/toggle'
@@ -115,10 +103,7 @@ import {
   FieldRoot,
 } from '@actview/reka-ui/field'
 import { FormRoot } from '@actview/reka-ui/form'
-import {
-  PinInputInput,
-  PinInputRoot,
-} from '@actview/reka-ui/pin-input'
+import { PinInputInput, PinInputRoot } from '@actview/reka-ui/pin-input'
 import {
   SliderRange,
   SliderRoot,
@@ -330,9 +315,9 @@ describe('@actview/reka-ui SSR smoke', () => {
     expect(radioInput.name).toBe('choice')
     expect(radioInput.value).toBe('b')
     expect(radioInput.required).toBe(true)
-    expect(radio.querySelector('[role="radiogroup"]')?.getAttribute('aria-required')).toBe(
-      'true',
-    )
+    expect(
+      radio.querySelector('[role="radiogroup"]')?.getAttribute('aria-required'),
+    ).toBe('true')
 
     const toggle = parsed(
       renderToString(
@@ -380,9 +365,13 @@ describe('@actview/reka-ui SSR smoke', () => {
     const toolbarItems = Array.from(
       toolbar.querySelectorAll<HTMLButtonElement>('[data-roving-item-id]'),
     )
-    expect(toolbarItems.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1])
+    expect(toolbarItems.map((item) => item.tabIndex)).toEqual([
+      0, -1, -1, -1, -1,
+    ])
     expect(toolbarItems[4].getAttribute('aria-pressed')).toBe('true')
-    expect(toolbar.querySelector('[data-roving-item-id]')?.getAttribute('disabled')).toBeNull()
+    expect(
+      toolbar.querySelector('[data-roving-item-id]')?.getAttribute('disabled'),
+    ).toBeNull()
 
     const group = parsed(
       renderToString(
@@ -401,11 +390,9 @@ describe('@actview/reka-ui SSR smoke', () => {
       group.querySelectorAll<HTMLButtonElement>('[role="checkbox"]'),
     )
     expect(checkboxes.map((item) => item.tabIndex)).toEqual([0, -1, -1])
-    expect(checkboxes.map((item) => item.getAttribute('aria-checked'))).toEqual([
-      'false',
-      'true',
-      'false',
-    ])
+    expect(checkboxes.map((item) => item.getAttribute('aria-checked'))).toEqual(
+      ['false', 'true', 'false'],
+    )
     expect(
       Array.from(group.querySelectorAll<HTMLInputElement>('input')).map(
         (input) => [input.name, input.value],
@@ -432,11 +419,7 @@ describe('@actview/reka-ui SSR smoke', () => {
     const html = renderToString(
       <form>
         <ToolbarRoot>
-          <ToolbarToggleGroup
-            type="single"
-            defaultValue="center"
-            name="align"
-          >
+          <ToolbarToggleGroup type="single" defaultValue="center" name="align">
             <ToolbarToggleItem value="left">Left</ToolbarToggleItem>
             <ToolbarToggleItem value="center">Center</ToolbarToggleItem>
           </ToolbarToggleGroup>

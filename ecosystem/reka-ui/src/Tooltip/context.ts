@@ -24,9 +24,7 @@ export function useTooltipProviderContext(
 ): TooltipProviderContextValue {
   const context = useContext(TooltipProviderContext)
   if (!context) {
-    throw new Error(
-      `[reka-ui] ${name} must be used inside TooltipProvider.`,
-    )
+    throw new Error(`[reka-ui] ${name} must be used inside TooltipProvider.`)
   }
   return context
 }
@@ -53,9 +51,7 @@ export interface TooltipContextValue {
 
 export const TooltipContext = createContext<TooltipContextValue | null>(null)
 
-export function useTooltipContext(
-  name = 'Tooltip',
-): TooltipContextValue {
+export function useTooltipContext(name = 'Tooltip'): TooltipContextValue {
   const context = useContext(TooltipContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside TooltipRoot.`)

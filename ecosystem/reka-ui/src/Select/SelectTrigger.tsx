@@ -1,25 +1,13 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { ReferenceElement } from '@floating-ui/dom'
 import { getActiveElement } from '../internal/dom'
 import { mergeEventHandlers } from '../internal/merge'
 import { usePopperAnchor } from '../internal/popper'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  createTypeahead,
-  getNextTypeaheadMatch,
-} from '../internal/typeahead'
+import { createTypeahead, getNextTypeaheadMatch } from '../internal/typeahead'
 import { useSelectRootContext } from './context'
-import {
-  OPEN_KEYS,
-  shouldShowPlaceholder,
-  valueComparator,
-} from './utils'
+import { OPEN_KEYS, shouldShowPlaceholder, valueComparator } from './utils'
 
 export interface SelectTriggerProps extends PrimitiveProps {
   disabled?: boolean
@@ -60,9 +48,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   })
   usePopperAnchor(elementRef, () => reference)
 
-  const isDisabled = computed(
-    () => root.disabled.value || disabled === true,
-  )
+  const isDisabled = computed(() => root.disabled.value || disabled === true)
 
   const selectTypeaheadMatch = (event: KeyboardEvent): void => {
     if (isDisabled.value || root.multiple.value) return
@@ -71,11 +57,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
       valueComparator(root.modelValue.value, item.value, root.by),
     )
     const search = typeahead.push(event.key)
-    const match = getNextTypeaheadMatch(
-      items,
-      search,
-      selected,
-      (item) => item.textContent().trim(),
+    const match = getNextTypeaheadMatch(items, search, selected, (item) =>
+      item.textContent().trim(),
     )
     if (match) {
       if (match.typeaheadSelect) match.typeaheadSelect(event)
@@ -89,11 +72,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
     const active = getActiveElement()
     const current = items.find((item) => item.element() === active)
     const search = typeahead.push(key)
-    const match = getNextTypeaheadMatch(
-      items,
-      search,
-      current,
-      (item) => item.textContent().trim(),
+    const match = getNextTypeaheadMatch(items, search, current, (item) =>
+      item.textContent().trim(),
     )
     const element = match?.element()
     if (element) element.focus()

@@ -87,9 +87,7 @@ function FruitCombobox(props: {
             <ComboboxViewport data-testid="viewport">
               {props.withGroup ? (
                 <ComboboxGroup data-testid="group">
-                  <ComboboxLabel data-testid="label">
-                    Fruits
-                  </ComboboxLabel>
+                  <ComboboxLabel data-testid="label">Fruits</ComboboxLabel>
                   {fruits.map((fruit) => (
                     <ComboboxItem
                       key={fruit}
@@ -97,7 +95,9 @@ function FruitCombobox(props: {
                       textValue={fruit}
                       data-testid={fruit.toLowerCase()}
                     >
-                      <ComboboxItemIndicator data-testid={`${fruit.toLowerCase()}-indicator`}>
+                      <ComboboxItemIndicator
+                        data-testid={`${fruit.toLowerCase()}-indicator`}
+                      >
                         ✓
                       </ComboboxItemIndicator>
                       {fruit}
@@ -112,7 +112,9 @@ function FruitCombobox(props: {
                     textValue={fruit}
                     data-testid={fruit.toLowerCase()}
                   >
-                    <ComboboxItemIndicator data-testid={`${fruit.toLowerCase()}-indicator`}>
+                    <ComboboxItemIndicator
+                      data-testid={`${fruit.toLowerCase()}-indicator`}
+                    >
                       ✓
                     </ComboboxItemIndicator>
                     {fruit}
@@ -157,7 +159,9 @@ describe('Combobox', () => {
     await user.type(input, 'a')
     await flush()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content.getAttribute('role')).toBe('listbox')
     expect(input.getAttribute('aria-expanded')).toBe('true')
     expect(input.getAttribute('aria-controls')).toBe(content.id)
@@ -171,7 +175,9 @@ describe('Combobox', () => {
 
     await user.keyboard('{ArrowDown}')
     await flush()
-    const banana = document.querySelector<HTMLElement>('[data-testid="banana"]')!
+    const banana = document.querySelector<HTMLElement>(
+      '[data-testid="banana"]',
+    )!
     expect(banana.getAttribute('data-highlighted')).toBe('')
     expect(input.getAttribute('aria-activedescendant')).toBe(banana.id)
 
@@ -187,9 +193,7 @@ describe('Combobox', () => {
   it('opens from the trigger, focuses the input and selects an item by click', async () => {
     const user = userEvent.setup()
     const updates = vi.fn()
-    const { host } = mountView(() => (
-      <FruitCombobox onUpdate={updates} />
-    ))
+    const { host } = mountView(() => <FruitCombobox onUpdate={updates} />)
     await flush()
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
@@ -203,7 +207,9 @@ describe('Combobox', () => {
     expect(apple.getAttribute('data-highlighted')).toBe('')
     expect(input.getAttribute('aria-activedescendant')).toBe(apple.id)
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="banana"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="banana"]')!,
+    )
     await flush()
     await flush()
     expect(updates).toHaveBeenCalledWith('Banana')
@@ -214,7 +220,9 @@ describe('Combobox', () => {
     await user.click(trigger)
     await flush()
     await flush()
-    const banana = document.querySelector<HTMLElement>('[data-testid="banana"]')!
+    const banana = document.querySelector<HTMLElement>(
+      '[data-testid="banana"]',
+    )!
     expect(banana.getAttribute('aria-selected')).toBe('true')
     expect(banana.getAttribute('data-highlighted')).toBe('')
     expect(document.activeElement).toBe(input)
@@ -235,32 +243,42 @@ describe('Combobox', () => {
     await user.type(input, 'a')
     await flush()
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="apple"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="apple"]')!,
+    )
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Apple'])
     expect(document.querySelector('[role="listbox"]')).not.toBeNull()
-    expect(document.querySelector('[data-testid="apple"]')?.getAttribute('aria-selected')).toBe('true')
+    expect(
+      document
+        .querySelector('[data-testid="apple"]')
+        ?.getAttribute('aria-selected'),
+    ).toBe('true')
     expect(document.activeElement).toBe(input)
 
-    await user.click(document.querySelector<HTMLElement>('[data-testid="banana"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="banana"]')!,
+    )
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Apple', 'Banana'])
-    await user.click(document.querySelector<HTMLElement>('[data-testid="apple"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="apple"]')!,
+    )
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Banana'])
   })
 
   it('shows the empty state, hides empty content and restores options when clearing', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(() => (
-      <FruitCombobox hideWhenEmpty />
-    ))
+    const { host } = mountView(() => <FruitCombobox hideWhenEmpty />)
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     await user.type(input, 'zzz')
     await flush()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content.getAttribute('data-empty')).toBe('')
     expect(content.style.display).toBe('none')
     const empty = document.querySelector<HTMLElement>('[data-testid="empty"]')!
@@ -271,16 +289,16 @@ describe('Combobox', () => {
     await user.clear(input)
     await flush()
     await flush()
-    expect(document.querySelector('[role="listbox"]')?.getAttribute('data-empty')).toBeNull()
+    expect(
+      document.querySelector('[role="listbox"]')?.getAttribute('data-empty'),
+    ).toBeNull()
     expect(document.querySelector('[data-testid="empty"]')).toBeNull()
     expect(document.querySelectorAll('[role="option"]').length).toBe(3)
   })
 
   it('supports ignoreFilter and custom filtered text', async () => {
     const user = userEvent.setup()
-    const { host } = mountView(() => (
-      <FruitCombobox ignoreFilter />
-    ))
+    const { host } = mountView(() => <FruitCombobox ignoreFilter />)
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     await user.type(input, 'zzz')
@@ -307,7 +325,9 @@ describe('Combobox', () => {
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="banana"]')).not.toBeNull()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="outside"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="outside"]')!,
+    )
     await new Promise((resolve) => setTimeout(resolve, 10))
     await flush()
     expect(document.querySelector('[role="listbox"]')).toBeNull()
@@ -328,7 +348,9 @@ describe('Combobox', () => {
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
     expect(input.value).toBe('Apple')
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     await flush()
     await user.click(host.querySelector<HTMLElement>('[data-testid="cancel"]')!)
@@ -344,11 +366,7 @@ describe('Combobox', () => {
     const user = userEvent.setup()
     const opens = vi.fn()
     const { host } = mountView(() => (
-      <FruitCombobox
-        open={false}
-        onOpenChange={opens}
-        modelValue="Apple"
-      />
+      <FruitCombobox open={false} onOpenChange={opens} modelValue="Apple" />
     ))
     await flush()
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
@@ -363,7 +381,9 @@ describe('Combobox', () => {
       <FruitCombobox openOnFocus openOnClick onOpenChange={opens2} />
     ))
     await flush()
-    const input2 = host2.querySelector<HTMLInputElement>('[data-testid="input"]')!
+    const input2 = host2.querySelector<HTMLInputElement>(
+      '[data-testid="input"]',
+    )!
     input2.focus()
     await flush()
     await flush()
@@ -377,14 +397,18 @@ describe('Combobox', () => {
       <FruitCombobox withGroup position="popper" />
     ))
     await flush()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     await flush()
     const group = document.querySelector<HTMLElement>('[data-testid="group"]')!
     const label = document.querySelector<HTMLElement>('[data-testid="label"]')!
     expect(group.getAttribute('role')).toBe('group')
     expect(group.getAttribute('aria-labelledby')).toBe(label.id)
-    const separator = document.querySelector<HTMLElement>('[data-testid="separator"]')!
+    const separator = document.querySelector<HTMLElement>(
+      '[data-testid="separator"]',
+    )!
     expect(separator.getAttribute('aria-hidden')).toBe('true')
     expect(document.querySelector('[data-testid="arrow"]')).not.toBeNull()
   })
@@ -407,7 +431,9 @@ describe('Combobox', () => {
     await flush()
     await flush()
     expect(document.querySelector('[role="listbox"]')).not.toBeNull()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="outside"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="outside"]')!,
+    )
     await flush()
     await flush()
     expect(document.querySelector('[role="listbox"]')).toBeNull()
@@ -421,7 +447,9 @@ describe('Combobox', () => {
     ))
     await flush()
     const input = host.querySelector<HTMLInputElement>('[data-testid="input"]')!
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     expect(input.disabled).toBe(true)
     expect(trigger.disabled).toBe(true)
     await user.click(trigger)

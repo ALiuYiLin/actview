@@ -19,7 +19,9 @@ export interface ControllableStateOptions<T> {
  */
 export function useControllableState<T>(options: ControllableStateOptions<T>) {
   const initial = options.value()
-  const internal = ref<T>(initial !== undefined ? initial : options.defaultValue) as { value: T }
+  const internal = ref<T>(
+    initial !== undefined ? initial : options.defaultValue,
+  ) as { value: T }
 
   watch(
     () => options.value(),

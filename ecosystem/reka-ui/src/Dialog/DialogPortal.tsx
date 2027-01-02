@@ -9,9 +9,5 @@ export interface DialogPortalProps {
 
 export function DialogPortal(props: DialogPortalProps) {
   const { to, disabled, children } = props
-  return (
-    <Teleport to={disabled ? null : (to ?? 'body')}>
-      {children}
-    </Teleport>
-  )
+  return <Teleport to={disabled ? null : (to ?? 'body')}>{children}</Teleport>
 }

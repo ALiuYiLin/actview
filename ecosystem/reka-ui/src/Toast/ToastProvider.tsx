@@ -1,9 +1,6 @@
 import { computed, onBeforeUnmount, ref, shallowReactive, watch } from 'actview'
 import { isBrowser } from '../internal/dom'
-import {
-  ToastProviderContext,
-  useToastProviderContext,
-} from './context'
+import { ToastProviderContext, useToastProviderContext } from './context'
 import type {
   ToastProviderContextValue,
   ToastStackEntry,
@@ -72,16 +69,22 @@ export interface ToastProviderProps {
 export function ToastProvider(props: ToastProviderProps) {
   const { children } = props
   if (props.label !== undefined && !props.label.trim()) {
-    throw new Error('Invalid prop `label` supplied to `ToastProvider`. Expected non-empty `string`.')
+    throw new Error(
+      'Invalid prop `label` supplied to `ToastProvider`. Expected non-empty `string`.',
+    )
   }
 
   const label = computed(() => props.label ?? 'Notification')
   const duration = computed(() => props.duration ?? 5000)
   const disableSwipe = computed(() => props.disableSwipe === true)
-  const swipeDirection = computed<SwipeDirection>(() => props.swipeDirection ?? 'right')
+  const swipeDirection = computed<SwipeDirection>(
+    () => props.swipeDirection ?? 'right',
+  )
   const swipeThreshold = computed(() => props.swipeThreshold ?? 50)
   const disableHoverPause = computed(() => props.disableHoverPause === true)
-  const disableWindowBlurPause = computed(() => props.disableWindowBlurPause === true)
+  const disableWindowBlurPause = computed(
+    () => props.disableWindowBlurPause === true,
+  )
 
   const viewport = ref<HTMLElement | undefined>(undefined)
   const toastCount = ref(0)
@@ -118,7 +121,8 @@ export function ToastProvider(props: ToastProviderProps) {
       states.set(entry, {
         index: closing ? index : visibleIndex,
         offsetY,
-        limited: !closing && props.limit !== undefined && visibleIndex >= props.limit,
+        limited:
+          !closing && props.limit !== undefined && visibleIndex >= props.limit,
       })
       if (!closing) {
         offsetY += entry.height
@@ -156,22 +160,30 @@ export function ToastProvider(props: ToastProviderProps) {
     hovering,
     focused,
     expanded: computed(() => hovering.value || focused.value),
-    frontmostHeight: computed(() => stack.value.ordered.find(entry => entry.open)?.height || undefined),
-    closingCount: computed(() => entries.filter(entry => !entry.open).length),
+    frontmostHeight: computed(
+      () =>
+        stack.value.ordered.find((entry) => entry.open)?.height || undefined,
+    ),
+    closingCount: computed(() => entries.filter((entry) => !entry.open).length),
     registerToast(entry) {
       entry.seq = ++seq
       entries.push(entry)
       return () => {
         const index = entries.indexOf(entry)
-        if (index !== -1)
-          entries.splice(index, 1)
+        if (index !== -1) entries.splice(index, 1)
       }
     },
     reopenToast(entry) {
       entry.seq = ++seq
     },
     getToastStack(entry) {
-      return stack.value.states.get(entry) ?? { index: 0, offsetY: 0, limited: false }
+      return (
+        stack.value.states.get(entry) ?? {
+          index: 0,
+          offsetY: 0,
+          limited: false,
+        }
+      )
     },
   }
 

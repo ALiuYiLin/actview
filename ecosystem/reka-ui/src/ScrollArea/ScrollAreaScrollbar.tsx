@@ -1,14 +1,7 @@
-import {
-  computed,
-  onUnmounted,
-  watch,
-} from 'actview'
+import { computed, onUnmounted, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  ScrollAreaScrollbarContext,
-  useScrollAreaRootContext,
-} from './context'
+import { ScrollAreaScrollbarContext, useScrollAreaRootContext } from './context'
 import type { ScrollAreaScrollbarContextValue } from './context'
 import { ScrollAreaScrollbarAuto } from './ScrollAreaScrollbarAuto'
 import { ScrollAreaScrollbarGlimpse } from './ScrollAreaScrollbarGlimpse'

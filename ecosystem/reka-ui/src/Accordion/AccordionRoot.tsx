@@ -1,7 +1,4 @@
-import {
-  computed,
-  ref,
-} from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'

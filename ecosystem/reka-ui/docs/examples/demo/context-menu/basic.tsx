@@ -17,12 +17,8 @@ export default function ContextMenuBasic() {
         </ContextMenuTrigger>
         <ContextMenuPortal>
           <ContextMenuContent class="rv-context-content">
-            <ContextMenuItem class="rv-context-item">
-              复制
-            </ContextMenuItem>
-            <ContextMenuItem class="rv-context-item">
-              粘贴
-            </ContextMenuItem>
+            <ContextMenuItem class="rv-context-item">复制</ContextMenuItem>
+            <ContextMenuItem class="rv-context-item">粘贴</ContextMenuItem>
             <ContextMenuSeparator class="rv-context-separator" />
             <ContextMenuItem class="rv-context-item" disabled>
               删除

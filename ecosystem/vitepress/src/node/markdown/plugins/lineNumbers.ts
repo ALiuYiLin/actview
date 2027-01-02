@@ -26,7 +26,7 @@ export const lineNumberPlugin = (md: MarkdownItAsync, enable = false) => {
 
     const code = rawCode.slice(
       rawCode.indexOf('<code>'),
-      rawCode.indexOf('</code>')
+      rawCode.indexOf('</code>'),
     )
 
     const lines = code.split('\n')
@@ -34,7 +34,7 @@ export const lineNumberPlugin = (md: MarkdownItAsync, enable = false) => {
     const lineNumbersCode = [...Array(lines.length)]
       .map(
         (_, index) =>
-          `<span class="line-number">${index + startLineNumber}</span><br>`
+          `<span class="line-number">${index + startLineNumber}</span><br>`,
       )
       .join('')
 

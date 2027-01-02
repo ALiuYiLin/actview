@@ -130,10 +130,7 @@ export function DialogContent(props: DialogContentProps) {
       presence.mounted.value,
   )
   const visible = computed(
-    () =>
-      !!props.forceMount ||
-      context.open.value ||
-      presence.leaving.value,
+    () => !!props.forceMount || context.open.value || presence.leaving.value,
   )
   const contentStyle = computed(() => {
     const modalBlocking =

@@ -6,7 +6,10 @@
 
 import { describe, it, expect } from 'vitest'
 import { transformSync } from '@babel/core'
-import { createActviewJsxPlugin, defineComponentPlugin } from '../src/babel/index'
+import {
+  createActviewJsxPlugin,
+  defineComponentPlugin,
+} from '../src/babel/index'
 
 function transform(code: string): string {
   const result = transformSync(code, {
@@ -19,7 +22,9 @@ function transform(code: string): string {
 }
 
 function expectShapeError(code: string) {
-  expect(() => transform(code)).toThrow(/必须只包含一个末尾 return[\s\S]*return 的参数/)
+  expect(() => transform(code)).toThrow(
+    /必须只包含一个末尾 return[\s\S]*return 的参数/,
+  )
 }
 
 describe('defineComponentPlugin：严格白名单', () => {
@@ -59,7 +64,8 @@ describe('defineComponentPlugin：严格白名单', () => {
   })
 
   it('泛型函数声明保留 typeParameters', () => {
-    const out = transform(`function Toggle<Value extends string>(props: { value?: Value }) {
+    const out =
+      transform(`function Toggle<Value extends string>(props: { value?: Value }) {
   return <button>{props.value}</button>
 }`)
     expect(out).toContain('function <Value extends string>(props: {')
@@ -67,7 +73,8 @@ describe('defineComponentPlugin：严格白名单', () => {
   })
 
   it('export default 泛型函数声明保留类型参数与函数名', () => {
-    const out = transform(`export default function Toggle<Value extends string>(props: { value?: Value }) {
+    const out =
+      transform(`export default function Toggle<Value extends string>(props: { value?: Value }) {
   return <button>{props.value}</button>
 }`)
     expect(out).toContain('function Toggle<Value extends string>(props: {')
@@ -111,14 +118,16 @@ describe('defineComponentPlugin：严格白名单', () => {
 
 describe('defineComponentPlugin：return 形态严格报错', () => {
   it('setup 风格 return 渲染函数报错', () => {
-    expect(() =>
-      transform(`function App() { return () => <div/> }`),
-    ).toThrow(/组件 App 必须只包含一个末尾 return/)
+    expect(() => transform(`function App() { return () => <div/> }`)).toThrow(
+      /组件 App 必须只包含一个末尾 return/,
+    )
   })
 
   it('函数表达式 return 渲染函数报错', () => {
     expect(() =>
-      transform(`const App = function () { return function () { return <div/> } }`),
+      transform(
+        `const App = function () { return function () { return <div/> } }`,
+      ),
     ).toThrow(/组件 App 必须只包含一个末尾 return/)
   })
 
@@ -221,7 +230,9 @@ describe('defineComponentPlugin：不在白名单的形态不包装', () => {
   })
 
   it('小写函数不受严格候选校验影响', () => {
-    const out = transform(`function helper() { return 1 }\nfunction data() { return <div/> }`)
+    const out = transform(
+      `function helper() { return 1 }\nfunction data() { return <div/> }`,
+    )
     expect(out).not.toContain('defineComponent')
     expect(out).toContain('function helper()')
   })

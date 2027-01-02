@@ -34,6 +34,6 @@ export function toScriptBlock(content: string): {
     content,
     contentStripped: lines.slice(1, -1).join('\n'),
     tagOpen: (lines[0] ?? '').trim(),
-    tagClose: (lines[lines.length - 1] ?? '').trim()
+    tagClose: (lines[lines.length - 1] ?? '').trim(),
   }
 }

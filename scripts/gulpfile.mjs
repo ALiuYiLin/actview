@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process'
 import gulp from 'gulp'
 
 const { series } = gulp
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 
 // 依赖顺序：叶子包在前，门面包 actview 最后
 const packages = [

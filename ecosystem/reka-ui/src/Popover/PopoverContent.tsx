@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  watch,
-} from 'actview'
+import { computed, ref, watch } from 'actview'
 import { mergeStyle } from '../internal/merge'
 import { useFocusScope } from '../internal/focusScope'
 import { useDismissableLayer } from '../internal/dismissableLayer'
@@ -14,11 +10,10 @@ import type { PopperContentProps } from '../internal/popper'
 import { containsTarget } from '../internal/dom'
 import { usePopoverContext } from './context'
 
-export interface PopoverContentProps
-  extends Omit<
-    PopperContentProps,
-    'present' | 'onPlaced' | 'contentElementRef' | 'role'
-  > {
+export interface PopoverContentProps extends Omit<
+  PopperContentProps,
+  'present' | 'onPlaced' | 'contentElementRef' | 'role'
+> {
   forceMount?: boolean
   /** Lock outside pointer interactions. Defaults to the Root modal state. */
   disableOutsidePointerEvents?: boolean
@@ -54,15 +49,10 @@ export function PopoverContent(props: PopoverContentProps) {
   const presence = usePresence(() => root.open.value, contentElement)
   const shouldRender = computed(
     () =>
-      props.forceMount ||
-      !root.unmountOnHide.value ||
-      presence.mounted.value,
+      props.forceMount || !root.unmountOnHide.value || presence.mounted.value,
   )
   const visible = computed(
-    () =>
-      !!props.forceMount ||
-      root.open.value ||
-      presence.leaving.value,
+    () => !!props.forceMount || root.open.value || presence.leaving.value,
   )
 
   watch(
@@ -91,9 +81,7 @@ export function PopoverContent(props: PopoverContentProps) {
   }
 
   const pointerBlocked = computed(
-    () =>
-      root.modal.value ||
-      props.disableOutsidePointerEvents === true,
+    () => root.modal.value || props.disableOutsidePointerEvents === true,
   )
   const popoverStyle = computed(() =>
     mergeStyle(style, {
@@ -115,10 +103,8 @@ export function PopoverContent(props: PopoverContentProps) {
     present: () => root.open.value,
     disableOutsidePointerEvents: () => pointerBlocked.value,
     trackFocusOutside: () => true,
-    isPointerDownIgnored: (event) =>
-      isWithinTriggerOrAnchor(event.target),
-    isFocusOutsideIgnored: (event) =>
-      isWithinTriggerOrAnchor(event.target),
+    isPointerDownIgnored: (event) => isWithinTriggerOrAnchor(event.target),
+    isFocusOutsideIgnored: (event) => isWithinTriggerOrAnchor(event.target),
     onEscapeKeyDown: (event) => {
       props.onEscapeKeyDown?.(event)
     },

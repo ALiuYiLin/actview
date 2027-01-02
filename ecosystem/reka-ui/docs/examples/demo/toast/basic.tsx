@@ -16,11 +16,7 @@ const ToastList = defineComponent(function ToastList() {
   return () => (
     <ToastViewport class="rv-toast-viewport">
       {api.toasts.value.map((toast) => (
-        <ToastRoot
-          key={toast.id}
-          toast={toast}
-          class="rv-toast-card"
-        >
+        <ToastRoot key={toast.id} toast={toast} class="rv-toast-card">
           <ToastTitle class="rv-toast-title" />
           <ToastDescription class="rv-toast-description" />
           <ToastClose class="rv-toast-close" aria-label="关闭通知">

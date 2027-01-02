@@ -18,8 +18,9 @@ export interface RadioGroupItemContextValue {
   disabled: ComputedRef<boolean>
 }
 
-export const RadioGroupContext =
-  createContext<RadioGroupContextValue | null>(null)
+export const RadioGroupContext = createContext<RadioGroupContextValue | null>(
+  null,
+)
 export const RadioGroupItemContext =
   createContext<RadioGroupItemContextValue | null>(null)
 

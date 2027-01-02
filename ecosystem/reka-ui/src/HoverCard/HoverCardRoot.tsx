@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'

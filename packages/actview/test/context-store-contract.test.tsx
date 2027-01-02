@@ -38,7 +38,11 @@ describe('createContext 快照值边界（store-as-is）', () => {
     function App() {
       // ⚠️ 反例写法（每次渲染新对象 + 值快照）:故意保留以锁定边界——
       // 注入表存的是首渲快照,后续变化不传播
-      return <ThemeCtx.Provider value={{ theme: state.theme }}><Consumer /></ThemeCtx.Provider>
+      return (
+        <ThemeCtx.Provider value={{ theme: state.theme }}>
+          <Consumer />
+        </ThemeCtx.Provider>
+      )
     }
     const host = mount(App)
     expect(host.querySelector('.v')!.textContent).toBe('light')
@@ -56,7 +60,11 @@ describe('createContext 快照值边界（store-as-is）', () => {
       return <span class="v">{s.theme}</span>
     }
     function App() {
-      return <ThemeCtx.Provider value={state}><Consumer /></ThemeCtx.Provider>
+      return (
+        <ThemeCtx.Provider value={state}>
+          <Consumer />
+        </ThemeCtx.Provider>
+      )
     }
     const host = mount(App)
     state.theme = 'dark'
@@ -72,7 +80,17 @@ describe('createContext 快照值边界（store-as-is）', () => {
       return <span class="leaf">{s.theme}</span>
     }
     function App() {
-      return <>{state.show ? <ThemeCtx.Provider value={state}><Consumer /></ThemeCtx.Provider> : <i class="empty" />}</>
+      return (
+        <>
+          {state.show ? (
+            <ThemeCtx.Provider value={state}>
+              <Consumer />
+            </ThemeCtx.Provider>
+          ) : (
+            <i class="empty" />
+          )}
+        </>
+      )
     }
     const host = mount(App)
     expect(host.querySelector('.leaf')!.textContent).toBe('v1')
@@ -91,7 +109,7 @@ describe('createContext 快照值边界（store-as-is）', () => {
     const ThemeCtx = createContext<{ theme: string } | undefined>(undefined)
     const state = reactive({ theme: 'z' })
     function Middle(props: any) {
-// 自身 Provider 写入 → contextValues 复制;上下文键应仍可读取
+      // 自身 Provider 写入 → contextValues 复制;上下文键应仍可读取
       // （简写体:此赋值在 setup 期执行一次,仅作 COW 触发标记）
       ;(props as any).__marker = true
       return <div>{props.children}</div>
@@ -101,10 +119,18 @@ describe('createContext 快照值边界（store-as-is）', () => {
       return <span class="leaf">{s.theme}</span>
     }
     function MiddleComp() {
-      return <Middle><Leaf /></Middle>
+      return (
+        <Middle>
+          <Leaf />
+        </Middle>
+      )
     }
     function App() {
-      return <ThemeCtx.Provider value={state}><MiddleComp /></ThemeCtx.Provider>
+      return (
+        <ThemeCtx.Provider value={state}>
+          <MiddleComp />
+        </ThemeCtx.Provider>
+      )
     }
     const host = mount(App)
     expect(host.querySelector('.leaf')!.textContent).toBe('z')

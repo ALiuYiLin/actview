@@ -5,7 +5,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch
+  watch,
 } from 'actview'
 
 import type { Markmap as MarkmapInstance, ViewOptions } from '@markmap/view'
@@ -48,18 +48,18 @@ const THEME_OPTIONS: readonly {
   {
     value: 'classic',
     label: 'Classic',
-    title: 'Classic 主题：下划线节点与彩色曲线'
+    title: 'Classic 主题：下划线节点与彩色曲线',
   },
   {
     value: 'cards',
     label: 'Cards',
-    title: 'Cards 主题：圆角卡片节点'
+    title: 'Cards 主题：圆角卡片节点',
   },
   {
     value: 'minimal',
     label: 'Minimal',
-    title: 'Minimal 主题：纯文本与细线'
-  }
+    title: 'Minimal 主题：纯文本与细线',
+  },
 ]
 
 const LAYOUT_OPTIONS: readonly {
@@ -70,18 +70,18 @@ const LAYOUT_OPTIONS: readonly {
   {
     value: 'tree',
     label: 'Tree',
-    title: 'Tree 布局：从左到右的经典树形'
+    title: 'Tree 布局：从左到右的经典树形',
   },
   {
     value: 'two-sided',
     label: 'Two-sided',
-    title: 'Two-sided 布局：根节点居中，分支向两侧展开'
+    title: 'Two-sided 布局：根节点居中，分支向两侧展开',
   },
   {
     value: 'org-chart',
     label: 'Org chart',
-    title: 'Org chart 布局：自顶向下的组织图'
-  }
+    title: 'Org chart 布局：自顶向下的组织图',
+  },
 ]
 
 const ICON_FULLSCREEN_ENTER = 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'
@@ -106,7 +106,7 @@ function currentTheme(): ColorScheme {
 function getProp<T>(
   props: Record<string, any>,
   camel: string,
-  kebab = camel
+  kebab = camel,
 ): T | undefined {
   if (props[camel] !== undefined) return props[camel] as T
   if (props[kebab] !== undefined) return props[kebab] as T
@@ -141,7 +141,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
   })
   const showToolbar = computed(() => getProp<boolean>(props, 'toolbar') ?? true)
   const foldLevel = computed(() =>
-    getProp<number>(props, 'foldLevel', 'fold-level')
+    getProp<number>(props, 'foldLevel', 'fold-level'),
   )
   const themeName = computed(() => normalizeTheme(props.theme))
   const layoutName = computed(() => normalizeLayout(props.layout))
@@ -192,7 +192,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
       .querySelector<SVGPathElement>('path')
       ?.setAttribute(
         'd',
-        isFullscreen.value ? ICON_FULLSCREEN_EXIT : ICON_FULLSCREEN_ENTER
+        isFullscreen.value ? ICON_FULLSCREEN_EXIT : ICON_FULLSCREEN_ENTER,
       )
   }
 
@@ -230,7 +230,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
           import('@markmap/render'),
           showToolbar.value
             ? import('@markmap/toolbar')
-            : Promise.resolve(undefined)
+            : Promise.resolve(undefined),
         ])
 
       if (!alive || token !== buildToken) return
@@ -242,13 +242,13 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
         themes: {
           classic: render.classicTheme,
           cards: render.cardsTheme,
-          minimal: render.minimalTheme
+          minimal: render.minimalTheme,
         },
         layouts: {
           tree: render.treeLayout,
           'two-sided': render.twoSidedLayout,
-          'org-chart': render.orgChartLayout
-        }
+          'org-chart': render.orgChartLayout,
+        },
       }
 
       const { root } = parse(source.value)
@@ -257,16 +257,16 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
         theme: presets.themes[activeTheme.value],
         layout: presets.layouts[activeLayout.value],
         duration: 300,
-        foldLevel: foldLevel.value
+        foldLevel: foldLevel.value,
       })
 
       const toolbarRoot = toolbarRef.value
       if (toolbarModule && toolbarRoot) {
         controls = toolbarModule.createToolbar(instance, {
-          items: ['zoom-in', 'zoom-out', 'fit', 'expand-all', 'fold-level']
+          items: ['zoom-in', 'zoom-out', 'fit', 'expand-all', 'fold-level'],
         })
         controls.element.append(
-          createFullscreenButton(instance.element.ownerDocument)
+          createFullscreenButton(instance.element.ownerDocument),
         )
         toolbarRoot.replaceChildren(controls.element)
       }
@@ -287,12 +287,9 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
 
   const applyAppearance = (
     nextTheme: MarkmapThemeName = activeTheme.value,
-    nextLayout: MarkmapLayoutName = activeLayout.value
+    nextLayout: MarkmapLayoutName = activeLayout.value,
   ) => {
-    if (
-      nextTheme === activeTheme.value &&
-      nextLayout === activeLayout.value
-    ) {
+    if (nextTheme === activeTheme.value && nextLayout === activeLayout.value) {
       return
     }
 
@@ -307,7 +304,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
       ...mm.options,
       colorScheme: colorScheme.value,
       theme: current.themes[nextTheme],
-      layout: current.layouts[nextLayout]
+      layout: current.layouts[nextLayout],
     })
 
     requestAnimationFrame(() => {
@@ -357,8 +354,8 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
 
     const focusable = Array.from(
       root.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), select:not([disabled])'
-      )
+        'button:not([disabled]), select:not([disabled])',
+      ),
     ).filter((el) => el.getClientRects().length > 0)
 
     if (!focusable.length) {
@@ -416,7 +413,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
       opener && opener.isConnected
         ? opener
         : (sectionRef.value?.querySelector<HTMLElement>(
-            '.markmap-diagram__fullscreen'
+            '.markmap-diagram__fullscreen',
           ) ?? null)
     opener = null
 
@@ -442,19 +439,16 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
       })
       observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class'],
       })
     }
 
     void build()
 
-    stopWatch = watch(
-      [source, colorScheme, showToolbar, foldLevel],
-      () => {
-        if (!showToolbar.value && isFullscreen.value) exitFullscreen()
-        void build()
-      }
-    )
+    stopWatch = watch([source, colorScheme, showToolbar, foldLevel], () => {
+      if (!showToolbar.value && isFullscreen.value) exitFullscreen()
+      void build()
+    })
 
     stopPropsWatch = watch([themeName, layoutName], ([theme, layout]) => {
       activeTheme.value = theme!
@@ -495,17 +489,14 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
         title: string
       }[],
       isActive: (value: string) => boolean,
-      onSelect: (value: string) => void
+      onSelect: (value: string) => void,
     ) => (
       <div
         class="markmap-diagram__appearance-group"
         role="group"
         aria-label={ariaLabel}
       >
-        <span
-          class="markmap-diagram__appearance-label"
-          aria-hidden="true"
-        >
+        <span class="markmap-diagram__appearance-label" aria-hidden="true">
           {label}
         </span>
         {options.map((option) => {
@@ -533,14 +524,14 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
           '主题',
           THEME_OPTIONS,
           (value) => activeTheme.value === value,
-          (value) => applyAppearance(value as MarkmapThemeName)
+          (value) => applyAppearance(value as MarkmapThemeName),
         )}
         {group(
           '节点形状',
           '形状',
           LAYOUT_OPTIONS,
           (value) => activeLayout.value === value,
-          (value) => applyAppearance(undefined, value as MarkmapLayoutName)
+          (value) => applyAppearance(undefined, value as MarkmapLayoutName),
         )}
       </div>
     )
@@ -574,10 +565,7 @@ export const Markmap = defineComponent(function Markmap(props: MarkmapProps) {
           {renderAppearance()}
 
           {showToolbar.value ? (
-            <div
-              ref={toolbarRef}
-              class="markmap-diagram__toolbar"
-            />
+            <div ref={toolbarRef} class="markmap-diagram__toolbar" />
           ) : null}
 
           {!ready.value && !error.value ? (

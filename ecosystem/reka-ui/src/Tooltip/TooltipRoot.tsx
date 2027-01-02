@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useId,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -45,21 +39,14 @@ export function TooltipRoot(props: TooltipRootProps) {
   )
   const disableHoverableContent = computed(
     () =>
-      props.disableHoverableContent ??
-      provider.disableHoverableContent.value,
+      props.disableHoverableContent ?? provider.disableHoverableContent.value,
   )
   const disableClosingTrigger = computed(
-    () =>
-      props.disableClosingTrigger ??
-      provider.disableClosingTrigger.value,
+    () => props.disableClosingTrigger ?? provider.disableClosingTrigger.value,
   )
-  const disabled = computed(
-    () => props.disabled ?? provider.disabled.value,
-  )
+  const disabled = computed(() => props.disabled ?? provider.disabled.value)
   const ignoreNonKeyboardFocus = computed(
-    () =>
-      props.ignoreNonKeyboardFocus ??
-      provider.ignoreNonKeyboardFocus.value,
+    () => props.ignoreNonKeyboardFocus ?? provider.ignoreNonKeyboardFocus.value,
   )
   let openTimer: number | undefined
   let graceTimer: number | undefined
@@ -123,21 +110,18 @@ export function TooltipRoot(props: TooltipRootProps) {
     return wasOpenDelayed.value ? 'delayed-open' : 'instant-open'
   })
 
-  watch(
-    open,
-    (isOpen) => {
-      if (isOpen) {
-        provider.onOpen()
-        if (typeof document !== 'undefined') {
-          document.dispatchEvent(
-            new CustomEvent('tooltip.open', { detail: openEventId }),
-          )
-        }
-      } else {
-        provider.onClose()
+  watch(open, (isOpen) => {
+    if (isOpen) {
+      provider.onOpen()
+      if (typeof document !== 'undefined') {
+        document.dispatchEvent(
+          new CustomEvent('tooltip.open', { detail: openEventId }),
+        )
       }
-    },
-  )
+    } else {
+      provider.onClose()
+    }
+  })
   onBeforeUnmount(() => {
     clearOpenTimer()
     clearGraceTimer()

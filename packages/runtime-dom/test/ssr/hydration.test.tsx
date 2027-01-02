@@ -11,7 +11,12 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { ref, reactive, nextTick } from '@actview/reactivity'
-import { createApp, useId, onServerPrefetch, defineComponent } from '@actview/runtime-dom'
+import {
+  createApp,
+  useId,
+  onServerPrefetch,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString, renderToStringAsync } from '@actview/server-renderer'
 import { Transition, Suspense, lazy, Teleport } from '@actview/components'
 
@@ -122,9 +127,11 @@ describe('hydrate 场景', () => {
   it('场景 5：useId 服务端/客户端一致', () => {
     function App() {
       const id = useId()
-      return <div class="uid" data-id={id}>
-        x
-      </div>
+      return (
+        <div class="uid" data-id={id}>
+          x
+        </div>
+      )
     }
     const host = makeHost()
     const html = renderToString(<App />)
@@ -205,7 +212,7 @@ describe('P1：builtin / Suspense / 并发', () => {
         default: defineComponent(function () {
           return () => <div class="lazy">L</div>
         }),
-      }))
+      })),
     )
     function App() {
       return (
@@ -233,7 +240,11 @@ describe('P1：builtin / Suspense / 并发', () => {
   it('场景 9：renderToStringAsync 并发调用 useId 互不干扰（idState 隔离）', async () => {
     function App() {
       const id = useId()
-      return <div class="uid2" data-id={id}>x</div>
+      return (
+        <div class="uid2" data-id={id}>
+          x
+        </div>
+      )
     }
     const [a, b] = await Promise.all([
       renderToStringAsync(<App />),
@@ -285,7 +296,7 @@ describe('P1：builtin / Suspense / 并发', () => {
     const html = renderToString(<App />)
     // SSR 内联：modal 内容在 app 内（SSR 无 DOM，不输出到 target）
     expect(html).toContain(
-      '<div class="app"><span class="before">b</span><button class="modal">m<!-- -->0</button><span class="after">a</span></div>'
+      '<div class="app"><span class="before">b</span><button class="modal">m<!-- -->0</button><span class="after">a</span></div>',
     )
     host.innerHTML = html
 

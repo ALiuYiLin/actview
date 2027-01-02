@@ -57,9 +57,7 @@ describe('Icon', () => {
     ))
     const svg = renderIcon(App)
 
-    expect(svg.getAttribute('class')).toBe(
-      'lucide lucide-icon icon-class',
-    )
+    expect(svg.getAttribute('class')).toBe('lucide lucide-icon icon-class')
   })
 
   it('sets aria-hidden by default', () => {
@@ -85,9 +83,7 @@ describe('Icon', () => {
     const svg = renderIcon(App)
 
     expect(svg.hasAttribute('aria-hidden')).toBe(false)
-    expect(svg.querySelector('desc')?.textContent).toBe(
-      'Air conditioning',
-    )
+    expect(svg.querySelector('desc')?.textContent).toBe('Air conditioning')
   })
 
   it('passes an explicit aria-hidden through with current ARIA semantics', () => {

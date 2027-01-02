@@ -23,7 +23,7 @@ const emptySfcBlocks = (): SfcBlocks => ({
   scriptSetup: null,
   scripts: [],
   styles: [],
-  customBlocks: []
+  customBlocks: [],
 })
 
 /**
@@ -34,7 +34,7 @@ export function collectRegion(
   env: MarkdownEnv,
   token: Token,
   meta: RegionMeta,
-  rule: RegionRule
+  rule: RegionRule,
 ): void {
   if (rule.sink === 'sfc') {
     const sfc = (env.sfcBlocks ??= emptySfcBlocks())
@@ -51,7 +51,7 @@ export function collectRegion(
     html:
       meta.placement === 'block' && meta.line > 0
         ? `{/* JSX md:${meta.line} */}\n${token.content}`
-        : token.content
+        : token.content,
   })
   meta.jsxIndex = index
 }

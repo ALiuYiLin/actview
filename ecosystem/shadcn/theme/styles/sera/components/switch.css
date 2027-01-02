@@ -14,7 +14,7 @@
   transition: background-color 150ms ease;
 }
 
-.sd-switch[data-state=checked] {
+.sd-switch[data-state='checked'] {
   background: var(--sd-primary);
 }
 
@@ -39,10 +39,18 @@
   transition: transform 150ms ease;
 }
 
-.sd-switch[data-state=checked] .sd-switch-thumb {
+.sd-switch[data-state='checked'] .sd-switch-thumb {
   transform: translateX(0.8925rem);
 }
 
-.sd-switch { width: 2.0625rem; height: 1.125rem; }
-.sd-switch-thumb { width: 0.875rem; height: 0.875rem; }
-.sd-switch[data-state='checked'] .sd-switch-thumb { transform: translateX(0.9375rem); }
+.sd-switch {
+  width: 2.0625rem;
+  height: 1.125rem;
+}
+.sd-switch-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.sd-switch[data-state='checked'] .sd-switch-thumb {
+  transform: translateX(0.9375rem);
+}

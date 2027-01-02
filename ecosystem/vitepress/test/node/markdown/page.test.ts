@@ -28,7 +28,7 @@ describe('node/markdown/page', () => {
       '/',
       false,
       false,
-      siteConfig
+      siteConfig,
     )
 
     const result = await render(src, file, 'public')
@@ -36,7 +36,7 @@ describe('node/markdown/page', () => {
     expect(result.deadLinks).toContainEqual({
       url: './missing',
       file,
-      line: 5
+      line: 5,
     })
   })
 
@@ -55,7 +55,7 @@ describe('node/markdown/page', () => {
       '/',
       false,
       false,
-      siteConfig
+      siteConfig,
     )
 
     const result = await render(src, file, 'public')
@@ -63,7 +63,7 @@ describe('node/markdown/page', () => {
     expect(result.deadLinks).toContainEqual({
       url: './missing',
       file,
-      line: 8
+      line: 8,
     })
   })
 
@@ -79,7 +79,7 @@ describe('node/markdown/page', () => {
       '---',
       '# Main heading',
       '',
-      '<!-- @include: ./part.md -->'
+      '<!-- @include: ./part.md -->',
     ].join('\n')
     await writeFile(file, src)
     await writeFile(included, '## Included heading\n\nIncluded body.\n')
@@ -91,7 +91,7 @@ describe('node/markdown/page', () => {
       '/',
       false,
       false,
-      siteConfig
+      siteConfig,
     )
 
     const result = await render(src, file, 'public')
@@ -102,18 +102,18 @@ describe('node/markdown/page', () => {
     expect(result.pageData.title).toBe('Included Page')
     expect(result.pageData.description).toBe('Page description')
     expect(result.pageData.headers).toContainEqual(
-      expect.objectContaining({ title: 'Included heading', level: 2 })
+      expect.objectContaining({ title: 'Included heading', level: 2 }),
     )
     expect(result.includes).toContain(included.replace(/\\/g, '/'))
     expect(result.env.sfcBlocks).toEqual(
       expect.objectContaining({
         scripts: [],
         scriptSetup: null,
-        styles: []
-      })
+        styles: [],
+      }),
     )
     expect(result.env.sfcBlocks?.template?.contentStripped).toContain(
-      '<h1 id="main-heading"'
+      '<h1 id="main-heading"',
     )
     expect(result).not.toHaveProperty('vueSrc')
   })
@@ -126,7 +126,7 @@ describe('node/markdown/page', () => {
       '__VP_PARAMS_START{"id":"abc"}__VP_PARAMS_END__',
       '# Dynamic page',
       '',
-      'Cached body.'
+      'Cached body.',
     ].join('\n')
     await writeFile(file, src)
 
@@ -142,7 +142,7 @@ describe('node/markdown/page', () => {
       '/',
       false,
       false,
-      siteConfig
+      siteConfig,
     )
 
     const first = await render(src, file, 'public')

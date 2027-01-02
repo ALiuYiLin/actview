@@ -5,7 +5,7 @@ const virtualEntry = 'client.js'
 
 export async function buildMPAClient(
   js: Record<string, string>,
-  config: SiteConfig
+  config: SiteConfig,
 ): Promise<Rollup.RollupOutput> {
   const files = Object.keys(js)
   const themeFiles = files.filter((f) => !f.endsWith('.md'))
@@ -20,8 +20,8 @@ export async function buildMPAClient(
       emptyOutDir: false,
       outDir: config.outDir,
       rollupOptions: {
-        input: [virtualEntry, ...pages]
-      }
+        input: [virtualEntry, ...pages],
+      },
     },
     plugins: [
       {
@@ -39,8 +39,8 @@ export async function buildMPAClient(
           } else if (id in js) {
             return js[id]
           }
-        }
-      }
-    ]
+        },
+      },
+    ],
   }) as Promise<Rollup.RollupOutput>
 }

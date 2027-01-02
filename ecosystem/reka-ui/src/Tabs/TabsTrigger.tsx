@@ -1,8 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, watch } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -92,10 +88,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
       return
     }
     if (props.disabled) return
-    if (
-      !selected.value &&
-      context.activationMode.value === 'automatic'
-    ) {
+    if (!selected.value && context.activationMode.value === 'automatic') {
       context.setValue(props.value)
     }
   }
@@ -109,7 +102,11 @@ export function TabsTrigger(props: TabsTriggerProps) {
   }
   const handleKeyDown = (event: KeyboardEvent): void => {
     if (props.disabled || event.defaultPrevented) return
-    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') {
+    if (
+      event.key !== 'Enter' &&
+      event.key !== ' ' &&
+      event.key !== 'Spacebar'
+    ) {
       return
     }
     event.preventDefault()

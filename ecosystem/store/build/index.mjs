@@ -20,7 +20,10 @@ function tsJsResolve() {
   return {
     name: 'actview-ts-js-resolve',
     resolveId(source, importer) {
-      if (!importer || (!source.startsWith('./') && !source.startsWith('../'))) {
+      if (
+        !importer ||
+        (!source.startsWith('./') && !source.startsWith('../'))
+      ) {
         return null
       }
       if (!source.endsWith('.js') && !source.endsWith('.jsx')) return null

@@ -53,7 +53,7 @@
   transition: transform 150ms ease;
 }
 
-.sd-accordion-trigger[data-state=open] > svg {
+.sd-accordion-trigger[data-state='open'] > svg {
   transform: rotate(180deg);
 }
 
@@ -70,10 +70,10 @@
   line-height: 1.55;
 }
 
-.sd-accordion-content[data-state=open] {
+.sd-accordion-content[data-state='open'] {
   padding-bottom: 0.68rem;
 }
 
-.sd-accordion-content[data-state=closed] {
+.sd-accordion-content[data-state='closed'] {
   display: none;
 }

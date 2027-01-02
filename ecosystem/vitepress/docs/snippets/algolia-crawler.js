@@ -20,17 +20,17 @@ new Crawler({
             content: '.content p, .content li',
             lvl0: {
               selectors: 'section.has-active div h2',
-              defaultValue: 'Documentation'
+              defaultValue: 'Documentation',
             },
             lvl2: '.content h2',
             lvl3: '.content h3',
             lvl4: '.content h4',
-            lvl5: '.content h5'
+            lvl5: '.content h5',
           },
-          indexHeadings: true
+          indexHeadings: true,
         })
-      }
-    }
+      },
+    },
   ],
   initialIndexSettings: {
     vitepress: {
@@ -68,14 +68,14 @@ new Crawler({
         'unordered(hierarchy.lvl5)',
         'unordered(hierarchy_camel.lvl6)',
         'unordered(hierarchy.lvl6)',
-        'content'
+        'content',
       ],
       distinct: true,
       attributeForDistinct: 'url',
       customRanking: [
         'desc(weight.pageRank)',
         'desc(weight.level)',
-        'asc(weight.position)'
+        'asc(weight.position)',
       ],
       ranking: [
         'words',
@@ -84,7 +84,7 @@ new Crawler({
         'attribute',
         'proximity',
         'exact',
-        'custom'
+        'custom',
       ],
       highlightPreTag: '<span class="algolia-docsearch-suggestion--highlight">',
       highlightPostTag: '</span>',
@@ -95,7 +95,7 @@ new Crawler({
       ignorePlurals: true,
       advancedSyntax: true,
       attributeCriteriaComputedByMinProximity: true,
-      removeWordsIfNoResults: 'allOptional'
-    }
-  }
+      removeWordsIfNoResults: 'allOptional',
+    },
+  },
 })

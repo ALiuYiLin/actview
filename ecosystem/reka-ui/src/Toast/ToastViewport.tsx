@@ -30,13 +30,16 @@ export interface ToastViewportProps extends PrimitiveProps {
 
 // The focus proxies must be `position: fixed` (like the upstream VisuallyHidden
 // style) so that they sit at the edges of the viewport's tab sequence.
-const FOCUS_PROXY_STYLE = VISUALLY_HIDDEN_STYLE.replace('position:absolute', 'position:fixed')
+const FOCUS_PROXY_STYLE = VISUALLY_HIDDEN_STYLE.replace(
+  'position:absolute',
+  'position:fixed',
+)
 
 const MODIFIER_KEYS = ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'] as const
 
 function isHotkeyEntryPressed(event: KeyboardEvent, key: string) {
   if ((MODIFIER_KEYS as readonly string[]).includes(key))
-    return event[key as typeof MODIFIER_KEYS[number]]
+    return event[key as (typeof MODIFIER_KEYS)[number]]
   return event.code === key || event.key === key
 }
 
@@ -63,12 +66,16 @@ export function ToastViewport(props: ToastViewportProps) {
   // so a toast is not closed in the middle of a press or swipe.
   let isPressed = false
 
-  const hotkeyMessage = computed(() => (props.hotkey ?? ['F8']).join('+').replace(/Key/g, '').replace(/Digit/g, ''))
+  const hotkeyMessage = computed(() =>
+    (props.hotkey ?? ['F8'])
+      .join('+')
+      .replace(/Key/g, '')
+      .replace(/Digit/g, ''),
+  )
 
   const resolvedLabel = computed(() => {
     const hotkey = hotkeyMessage.value
-    if (props.label === undefined)
-      return `Notifications (${hotkey})`
+    if (props.label === undefined) return `Notifications (${hotkey})`
     return typeof props.label === 'string'
       ? props.label.replace('{hotkey}', hotkey)
       : props.label(hotkey)
@@ -90,11 +97,16 @@ export function ToastViewport(props: ToastViewportProps) {
   // Focus inside the viewport and a press on a toast always pause. Hover and
   // window blur pause unless turned off.
   function shouldPause() {
-    const { focused, hovering, disableHoverPause, disableWindowBlurPause } = providerContext
-    return focused.value
-      || isPressed
-      || (!disableHoverPause.value && hovering.value && !pendingPointerLeave.value)
-      || (!disableWindowBlurPause.value && windowBlurred.value)
+    const { focused, hovering, disableHoverPause, disableWindowBlurPause } =
+      providerContext
+    return (
+      focused.value ||
+      isPressed ||
+      (!disableHoverPause.value &&
+        hovering.value &&
+        !pendingPointerLeave.value) ||
+      (!disableWindowBlurPause.value && windowBlurred.value)
+    )
   }
 
   function pause(viewport: HTMLElement | undefined) {
@@ -116,10 +128,8 @@ export function ToastViewport(props: ToastViewportProps) {
   // A window that never had focus has not sent a `blur` either. This mirrors the
   // upstream guard: while the window is blurred the pause is kept for the next toast.
   function isPausedByWindowBlur() {
-    if (providerContext.disableWindowBlurPause.value)
-      return false
-    if (windowBlurred.value)
-      return true
+    if (providerContext.disableWindowBlurPause.value) return false
+    if (windowBlurred.value) return true
     return typeof document !== 'undefined' && !document.hasFocus()
   }
 
@@ -131,25 +141,37 @@ export function ToastViewport(props: ToastViewportProps) {
     }
   })
 
-  watch([pendingPointerLeave, providerContext.closingCount], ([pending, closingCount]) => {
-    if (pending && closingCount === 0) {
-      providerContext.hovering.value = false
-      pendingPointerLeave.value = false
-    }
-  })
+  watch(
+    [pendingPointerLeave, providerContext.closingCount],
+    ([pending, closingCount]) => {
+      if (pending && closingCount === 0) {
+        providerContext.hovering.value = false
+        pendingPointerLeave.value = false
+      }
+    },
+  )
 
-  function getSortedTabbableCandidates(tabbingDirection: 'forwards' | 'backwards') {
+  function getSortedTabbableCandidates(
+    tabbingDirection: 'forwards' | 'backwards',
+  ) {
     const element = viewportElement.value
     if (!element) return []
-    const toastItems = Array.from(element.querySelectorAll<HTMLElement>('[data-swipe-direction]'))
+    const toastItems = Array.from(
+      element.querySelectorAll<HTMLElement>('[data-swipe-direction]'),
+    )
     const tabbableCandidates = toastItems.map((toastNode) => {
-      const toastTabbableCandidates = [toastNode, ...getTabbableCandidates(toastNode)]
+      const toastTabbableCandidates = [
+        toastNode,
+        ...getTabbableCandidates(toastNode),
+      ]
       return tabbingDirection === 'forwards'
         ? toastTabbableCandidates
         : toastTabbableCandidates.reverse()
     })
     return (
-      tabbingDirection === 'forwards' ? tabbableCandidates.reverse() : tabbableCandidates
+      tabbingDirection === 'forwards'
+        ? tabbableCandidates.reverse()
+        : tabbableCandidates
     ).flat()
   }
 
@@ -190,17 +212,15 @@ export function ToastViewport(props: ToastViewportProps) {
     const tabbingDirection = isTabbingBackwards ? 'backwards' : 'forwards'
     const sortedCandidates = getSortedTabbableCandidates(tabbingDirection)
     const index = sortedCandidates.indexOf(focusedElement as HTMLElement)
-    const nextCandidates = index === -1 ? sortedCandidates : sortedCandidates.slice(index + 1)
+    const nextCandidates =
+      index === -1 ? sortedCandidates : sortedCandidates.slice(index + 1)
     if (focusFirstCandidate(nextCandidates)) {
       event.preventDefault()
-    }
-    else {
+    } else {
       // At the edges proxy to the corresponding exit point and let the browser
       // handle Tab / Shift+Tab and move focus to the next valid element.
-      if (isTabbingBackwards)
-        headFocusProxyRef.value?.focus()
-      else
-        tailFocusProxyRef.value?.focus()
+      if (isTabbingBackwards) headFocusProxyRef.value?.focus()
+      else tailFocusProxyRef.value?.focus()
     }
   }
 
@@ -272,8 +292,7 @@ export function ToastViewport(props: ToastViewportProps) {
         window.removeEventListener('pointercancel', handlePointerUp)
         window.removeEventListener('blur', handleWindowBlur)
         isPressed = false
-        if (!isPausedByWindowBlur())
-          releasePause(element)
+        if (!isPausedByWindowBlur()) releasePause(element)
       })
     },
     { immediate: true, flush: 'post' },
@@ -285,10 +304,8 @@ export function ToastViewport(props: ToastViewportProps) {
     () => {
       const element = viewportElement.value
       if (!element || !hasToasts.value) return
-      if (shouldPause())
-        pause(element)
-      else
-        releasePause(element)
+      if (shouldPause()) pause(element)
+      else releasePause(element)
     },
   )
 
@@ -300,13 +317,15 @@ export function ToastViewport(props: ToastViewportProps) {
     const element = viewportElement.value
     if (hasToasts.value && element)
       providerContext.focused.value = element.contains(getActiveElement())
-    if (element && !shouldPause())
-      releasePause(element)
+    if (element && !shouldPause()) releasePause(element)
   }
 
   function handleHotkey(event: KeyboardEvent) {
     const hotkey = props.hotkey ?? ['F8']
-    if (hotkey.length !== 0 && hotkey.every(key => isHotkeyEntryPressed(event, key)))
+    if (
+      hotkey.length !== 0 &&
+      hotkey.every((key) => isHotkeyEntryPressed(event, key))
+    )
       viewportElement.value?.focus()
   }
 
@@ -329,21 +348,19 @@ export function ToastViewport(props: ToastViewportProps) {
       tabIndex={-1}
       style={{ pointerEvents: hasToasts.value ? undefined : 'none' }}
     >
-      {hasToasts.value
-        ? (
-            <span
-              ref={headFocusProxyRef}
-              tabIndex={0}
-              style={FOCUS_PROXY_STYLE}
-              onFocus={(event: FocusEvent) => {
-                const previous = event.relatedTarget as HTMLElement | null
-                const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
-                if (isFocusFromOutsideViewport)
-                  focusFromOutsideViewport('forwards')
-              }}
-            />
-          )
-        : null}
+      {hasToasts.value ? (
+        <span
+          ref={headFocusProxyRef}
+          tabIndex={0}
+          style={FOCUS_PROXY_STYLE}
+          onFocus={(event: FocusEvent) => {
+            const previous = event.relatedTarget as HTMLElement | null
+            const isFocusFromOutsideViewport =
+              !viewportElement.value?.contains(previous)
+            if (isFocusFromOutsideViewport) focusFromOutsideViewport('forwards')
+          }}
+        />
+      ) : null}
       <Primitive
         {...rest}
         as={as}
@@ -359,21 +376,20 @@ export function ToastViewport(props: ToastViewportProps) {
       >
         {children}
       </Primitive>
-      {hasToasts.value
-        ? (
-            <span
-              ref={tailFocusProxyRef}
-              tabIndex={0}
-              style={FOCUS_PROXY_STYLE}
-              onFocus={(event: FocusEvent) => {
-                const previous = event.relatedTarget as HTMLElement | null
-                const isFocusFromOutsideViewport = !viewportElement.value?.contains(previous)
-                if (isFocusFromOutsideViewport)
-                  focusFromOutsideViewport('backwards')
-              }}
-            />
-          )
-        : null}
+      {hasToasts.value ? (
+        <span
+          ref={tailFocusProxyRef}
+          tabIndex={0}
+          style={FOCUS_PROXY_STYLE}
+          onFocus={(event: FocusEvent) => {
+            const previous = event.relatedTarget as HTMLElement | null
+            const isFocusFromOutsideViewport =
+              !viewportElement.value?.contains(previous)
+            if (isFocusFromOutsideViewport)
+              focusFromOutsideViewport('backwards')
+          }}
+        />
+      ) : null}
     </div>
   )
 }

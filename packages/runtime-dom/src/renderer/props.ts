@@ -1,4 +1,8 @@
-import { normalizeClass, normalizeStyleValue, resolveAttr } from '@actview/shared'
+import {
+  normalizeClass,
+  normalizeStyleValue,
+  resolveAttr,
+} from '@actview/shared'
 import { SVG_NS } from './dom'
 import { patchEvent } from './events'
 import { trackControlled, setSelectValue, setInputValue } from './forms'
@@ -53,7 +57,12 @@ export function patchProps(
   }
 }
 
-function setProp(el: InternalElement, key: string, value: any, skipControlled?: boolean) {
+function setProp(
+  el: InternalElement,
+  key: string,
+  value: any,
+  skipControlled?: boolean,
+) {
   // 事件：addEventListener + capture + invoker 统一解绑（参考 Vue 3 patchEvent）
   if (key.startsWith('on')) {
     patchEvent(el, key, value)
@@ -61,8 +70,7 @@ function setProp(el: InternalElement, key: string, value: any, skipControlled?: 
   }
   // dangerouslySetInnerHTML：注入 HTML 字符串
   if (key === 'dangerouslySetInnerHTML') {
-    el.innerHTML =
-      value && value.__html != null ? String(value.__html) : ''
+    el.innerHTML = value && value.__html != null ? String(value.__html) : ''
     return
   }
   // class / style / value / checked 走 property
@@ -180,10 +188,11 @@ function setProp(el: InternalElement, key: string, value: any, skipControlled?: 
   // 对齐 React/ARIA 规范——ARIA 要求 "true"/"false" 字符串；data-* 同 React 行为）
   if (/^(aria|data)-/.test(key)) {
     if (value == null) el.removeAttribute(key)
-    else el.setAttribute(
-      key,
-      value === true ? 'true' : value === false ? 'false' : String(value),
-    )
+    else
+      el.setAttribute(
+        key,
+        value === true ? 'true' : value === false ? 'false' : String(value),
+      )
     return
   }
   // 其余走 attribute：React 分组决策（resolveAttr，SSR serializeAttrs 同一套——

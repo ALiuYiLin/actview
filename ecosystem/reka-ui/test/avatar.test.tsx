@@ -27,7 +27,9 @@ describe('Avatar', () => {
     ))
     await flush()
     const image = host.querySelector<HTMLImageElement>('[data-testid="image"]')!
-    const fallback = host.querySelector<HTMLElement>('[data-testid="fallback"]')!
+    const fallback = host.querySelector<HTMLElement>(
+      '[data-testid="fallback"]',
+    )!
 
     expect(image.getAttribute('role')).toBe('img')
     expect(image.getAttribute('alt')).toBe('Ada Lovelace')
@@ -61,7 +63,9 @@ describe('Avatar', () => {
     await flush()
 
     expect(image.style.display).toBe('none')
-    expect(host.querySelector('[data-testid="fallback"]')?.textContent).toBe('Fallback')
+    expect(host.querySelector('[data-testid="fallback"]')?.textContent).toBe(
+      'Fallback',
+    )
     expect(statuses.at(-1)).toBe('error')
   })
 
@@ -78,7 +82,9 @@ describe('Avatar', () => {
     expect(host.querySelector('[data-testid="delayed"]')).toBeNull()
     await new Promise((resolve) => setTimeout(resolve, 40))
     await flush()
-    expect(host.querySelector('[data-testid="delayed"]')?.textContent).toBe('Delayed')
+    expect(host.querySelector('[data-testid="delayed"]')?.textContent).toBe(
+      'Delayed',
+    )
   })
 
   it('restores the fallback when the image unmounts and hides it again after remount loads', async () => {
@@ -108,7 +114,9 @@ describe('Avatar', () => {
       )
     }
     const { host } = mount(App)
-    const toggle = host.querySelector<HTMLElement>('[data-testid="toggle-image"]')!
+    const toggle = host.querySelector<HTMLElement>(
+      '[data-testid="toggle-image"]',
+    )!
     await flush()
     let image = host.querySelector<HTMLImageElement>('[data-testid="image"]')!
     image.dispatchEvent(new Event('load'))

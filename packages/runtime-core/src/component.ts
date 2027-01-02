@@ -21,9 +21,7 @@ export interface ComponentOptions<Props = Record<string, any>> {
 
 /** 函数形态 setup 的 props：取第一个参数；无参数 setup 允许任意 props */
 type SetupProps<Setup extends (...args: any[]) => any> =
-  Parameters<Setup> extends []
-    ? Record<string, any>
-    : Parameters<Setup>[0]
+  Parameters<Setup> extends [] ? Record<string, any> : Parameters<Setup>[0]
 
 /**
  * defineComponent(options)：对象形态（setup(props, ctx)）。
@@ -31,7 +29,7 @@ type SetupProps<Setup extends (...args: any[]) => any> =
  */
 export function defineComponent<Props = Record<string, any>>(
   options: ComponentOptions<Props>,
-  name?: string
+  name?: string,
 ): Component<Props & Record<string, any>>
 
 /**
@@ -39,7 +37,7 @@ export function defineComponent<Props = Record<string, any>>(
  */
 export function defineComponent<Setup extends (...args: any[]) => any>(
   setup: Setup,
-  name?: string
+  name?: string,
 ): Component<SetupProps<Setup>>
 
 export function defineComponent(opt: any, name?: string) {

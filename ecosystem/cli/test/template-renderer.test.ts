@@ -19,7 +19,10 @@ import { HandlebarsTemplateRenderer } from '../src/infrastructure/index.ts'
 
 const manifest = parseVersionManifest(
   JSON.parse(
-    await readFile(new URL('../src/config/versions.json', import.meta.url), 'utf8'),
+    await readFile(
+      new URL('../src/config/versions.json', import.meta.url),
+      'utf8',
+    ),
   ) as unknown,
 )
 const templatesRoot = fileURLToPath(new URL('../templates/', import.meta.url))
@@ -34,9 +37,11 @@ const featureCases: FeatureSelection[] = [
 const packageManagers: PackageManager[] = ['npm', 'pnpm', 'yarn', 'bun']
 
 describe('HandlebarsTemplateRenderer', () => {
-  it.each(featureCases.flatMap((features) =>
-    packageManagers.map((packageManager) => ({ features, packageManager })),
-  ))(
+  it.each(
+    featureCases.flatMap((features) =>
+      packageManagers.map((packageManager) => ({ features, packageManager })),
+    ),
+  )(
     'renders a valid project for router=$features.router store=$features.store pm=$packageManager',
     async ({ features, packageManager }) => {
       const plan = createScaffoldPlan({ features, packageManager, manifest })
@@ -57,7 +62,9 @@ describe('HandlebarsTemplateRenderer', () => {
         typeof file.contents === 'string' ? [file.contents] : [],
       )
 
-      expect([...fileMap.keys()].some((path) => path.endsWith('.hbs'))).toBe(false)
+      expect([...fileMap.keys()].some((path) => path.endsWith('.hbs'))).toBe(
+        false,
+      )
       expect(fileMap.has('_gitignore')).toBe(false)
       expect(fileMap.has('.gitignore')).toBe(true)
       expect(fileMap.has('src/router.ts')).toBe(features.router)
@@ -84,8 +91,8 @@ describe('HandlebarsTemplateRenderer', () => {
         expect(Object.hasOwn(pkg.dependencies, '@actview/store')).toBe(false)
       }
       expect(
-        Object.values({ ...pkg.dependencies, ...pkg.devDependencies }).some((version) =>
-          version.startsWith('workspace:'),
+        Object.values({ ...pkg.dependencies, ...pkg.devDependencies }).some(
+          (version) => version.startsWith('workspace:'),
         ),
       ).toBe(false)
 
@@ -105,7 +112,9 @@ describe('HandlebarsTemplateRenderer', () => {
       const readme = readText(fileMap, 'README.md')
       expect(readme).toContain(formatCommand(getInstallCommand(packageManager)))
       expect(readme).toContain(formatCommand(getDevCommand(packageManager)))
-      expect(readme.includes('未启用')).toBe(!features.router || !features.store)
+      expect(readme.includes('未启用')).toBe(
+        !features.router || !features.store,
+      )
     },
   )
 })

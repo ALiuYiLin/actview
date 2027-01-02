@@ -34,7 +34,7 @@ export function createChildren(deps: ChildrenDeps) {
     container: Element,
     oldVnode?: InternalVNode,
     parent?: InternalComponentInstance | null,
-    anchor?: Node | null
+    anchor?: Node | null,
   ): (InternalVNode | null)[] {
     // 旧 vnode 列表：优先用上次 diff 缓存的 vnode（带 el，文本节点可精确定位），
     // 否则对旧 children 重新包装（首次/异常兜底）
@@ -73,7 +73,7 @@ export function createChildren(deps: ChildrenDeps) {
           newV,
           container,
           parent,
-          sameIndexAnchor(oldList, i, container) ?? anchor
+          sameIndexAnchor(oldList, i, container) ?? anchor,
         )
       } else {
         // anchor：该项之后的位置（Fragment 等无自身 DOM 的平级容器，
@@ -85,7 +85,7 @@ export function createChildren(deps: ChildrenDeps) {
           container,
           i,
           parent,
-          sameIndexAnchor(oldList, i, container) ?? anchor
+          sameIndexAnchor(oldList, i, container) ?? anchor,
         )
       }
     }
@@ -128,7 +128,7 @@ export function createChildren(deps: ChildrenDeps) {
     newList: (InternalVNode | null)[],
     container: Element,
     parent?: InternalComponentInstance | null,
-    anchor?: Node | null
+    anchor?: Node | null,
   ) {
     const oldKeyToIndex = new Map<any, number>()
     oldList.forEach((vnode, i) => {
@@ -201,7 +201,7 @@ export function createChildren(deps: ChildrenDeps) {
       // 锚点：i+1 项（已处理）首个 DOM；列表尾部 fallback 传入 anchor
       // （Fragment 内部 keyed children 的结束锚点——防止尾部挂载越过后续兄弟）
       const anchorNode =
-        i + 1 < newLen ? firstDomEl(newList[i + 1]) : anchor ?? null
+        i + 1 < newLen ? firstDomEl(newList[i + 1]) : (anchor ?? null)
       if (source[i] === 0) {
         // 新节点：插入到 anchor 前
         for (const el of els) container.insertBefore(el, anchorNode)

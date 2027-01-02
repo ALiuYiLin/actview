@@ -18,7 +18,7 @@ export const FLOATING_CONTAINER_SELECTOR = `.${FLOATING_CONTAINER_CLASS}`
 export function ensureFloatingContainer(): HTMLElement | null {
   if (!inBrowser) return null
   const existing = document.querySelector<HTMLElement>(
-    FLOATING_CONTAINER_SELECTOR
+    FLOATING_CONTAINER_SELECTOR,
   )
   if (existing) {
     existing.innerHTML = ''
@@ -44,8 +44,8 @@ export function createFloatingHost(theme: Theme) {
       Teleport,
       { to: FLOATING_CONTAINER_SELECTOR },
       theme.floatingChildrens.map((C: Component, i: number) =>
-        createElement(C, { key: i })
-      )
+        createElement(C, { key: i }),
+      ),
     )
   })
 }

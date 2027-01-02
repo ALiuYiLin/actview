@@ -7,13 +7,13 @@ export type CLIShortcut = {
   description: string
   action(
     server: ViteDevServer,
-    restartServer: () => Promise<void>
+    restartServer: () => Promise<void>,
   ): Awaitable<void>
 }
 
 export function bindShortcuts(
   server: ViteDevServer,
-  restartServer: () => Promise<void>
+  restartServer: () => Promise<void>,
 ): void {
   if (!server.httpServer || !process.stdin.isTTY || process.env.CI) {
     return
@@ -23,7 +23,7 @@ export function bindShortcuts(
     c.dim(c.green('  ➜')) +
       c.dim('  press ') +
       c.bold('h') +
-      c.dim(' to show help')
+      c.dim(' to show help'),
   )
 
   let actionRunning = false
@@ -46,9 +46,9 @@ export function bindShortcuts(
             (shortcut) =>
               c.dim('  press ') +
               c.bold(shortcut.key) +
-              c.dim(` to ${shortcut.description}`)
-          )
-        ].join('\n')
+              c.dim(` to ${shortcut.description}`),
+          ),
+        ].join('\n'),
       )
     }
 
@@ -77,10 +77,10 @@ const SHORTCUTS: CLIShortcut[] = [
     async action(server, restartServer) {
       server.config.logger.info(c.green(`restarting server...\n`), {
         clear: true,
-        timestamp: true
+        timestamp: true,
       })
       await restartServer()
-    }
+    },
   },
   {
     key: 'u',
@@ -88,27 +88,27 @@ const SHORTCUTS: CLIShortcut[] = [
     action(server) {
       server.config.logger.info('')
       server.printUrls()
-    }
+    },
   },
   {
     key: 'o',
     description: 'open in browser',
     action(server) {
       server.openBrowser()
-    }
+    },
   },
   {
     key: 'c',
     description: 'clear console',
     action(server) {
       server.config.logger.clearScreen('error')
-    }
+    },
   },
   {
     key: 'q',
     description: 'quit',
     async action(server) {
       await server.close().finally(() => process.exit())
-    }
-  }
+    },
+  },
 ]

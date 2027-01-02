@@ -42,7 +42,9 @@ describe('createContext（store-as-is）', () => {
       )
     }
     const host = mount(App)
-    const vals = Array.from(host.querySelectorAll('.v')).map((n) => n.textContent)
+    const vals = Array.from(host.querySelectorAll('.v')).map(
+      (n) => n.textContent,
+    )
     expect(vals).toEqual(['dark', 'default'])
   })
 
@@ -69,7 +71,9 @@ describe('createContext（store-as-is）', () => {
   })
 
   it('响应式通道②：对象携带 ref（容器原样入表）', async () => {
-    const CountCtx = createContext<{ count: ReturnType<typeof ref<number>> } | undefined>(undefined)
+    const CountCtx = createContext<
+      { count: ReturnType<typeof ref<number>> } | undefined
+    >(undefined)
     const count = ref(0)
     function Consumer() {
       const bag = useContext(CountCtx)!
@@ -77,7 +81,11 @@ describe('createContext（store-as-is）', () => {
     }
     function App() {
       // 对象原样入表，ref 由消费端读取 .value
-      return <CountCtx.Provider value={{ count }}><Consumer /></CountCtx.Provider>
+      return (
+        <CountCtx.Provider value={{ count }}>
+          <Consumer />
+        </CountCtx.Provider>
+      )
     }
     const host = mount(App)
     expect(host.querySelector('.v')!.textContent).toBe('0')
@@ -88,7 +96,9 @@ describe('createContext（store-as-is）', () => {
   })
 
   it('响应式通道③：直接传 ref 本体 → 消费端 .value 活读', async () => {
-    const CountCtx = createContext<ReturnType<typeof ref<number>> | undefined>(undefined)
+    const CountCtx = createContext<ReturnType<typeof ref<number>> | undefined>(
+      undefined,
+    )
     const count = ref(0)
     function Consumer() {
       const r = useContext(CountCtx)!
@@ -96,7 +106,11 @@ describe('createContext（store-as-is）', () => {
     }
     function App() {
       // JSX 不再自动解包，ref 本体直达注入表
-      return <CountCtx.Provider value={count}><Consumer /></CountCtx.Provider>
+      return (
+        <CountCtx.Provider value={count}>
+          <Consumer />
+        </CountCtx.Provider>
+      )
     }
     const host = mount(App)
     expect(host.querySelector('.v')!.textContent).toBe('0')
@@ -128,7 +142,8 @@ describe('createContext（store-as-is）', () => {
       )
     }
     const host = mount(App)
-    const vals = () => Array.from(host.querySelectorAll('.v')).map((n) => n.textContent)
+    const vals = () =>
+      Array.from(host.querySelectorAll('.v')).map((n) => n.textContent)
     expect(vals()).toEqual(['zh', 'en'])
 
     state.lang = 'ja'

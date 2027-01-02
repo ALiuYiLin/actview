@@ -1,4 +1,11 @@
-const SKIPPED_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE', 'NOSCRIPT'])
+const SKIPPED_TAGS = new Set([
+  'SCRIPT',
+  'STYLE',
+  'LINK',
+  'META',
+  'TEMPLATE',
+  'NOSCRIPT',
+])
 
 /**
  * Expose only the target branch to assistive technology while a modal layer is
@@ -25,7 +32,10 @@ export function hideOthers(target: Element): () => void {
     for (const child of Array.from(parent.children)) {
       if (child === keep || SKIPPED_TAGS.has(child.tagName)) continue
       if (child.getAttribute('aria-hidden') === 'true') continue
-      changed.push({ element: child, previous: child.getAttribute('aria-hidden') })
+      changed.push({
+        element: child,
+        previous: child.getAttribute('aria-hidden'),
+      })
       child.setAttribute('aria-hidden', 'true')
     }
   }

@@ -10,7 +10,7 @@ import { createActviewPageModule } from './markdown/buildActviewPageModule'
 import type { PageCompiler, PageCompilerResult } from './pageCompiler'
 
 export function markdownToActview(
-  page: MarkdownPageResult
+  page: MarkdownPageResult,
 ): PageCompilerResult {
   return { code: createActviewPageModule(page).code }
 }

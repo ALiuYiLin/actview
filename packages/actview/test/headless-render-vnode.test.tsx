@@ -45,11 +45,13 @@ function Headless(props: any) {
   }
   return (
     <>
-      {typeof props.render === 'function'
-        ? renderAsFunction()
-        : props.render
-          ? renderAsVNode()
-          : <div {...computeMerged()} />}
+      {typeof props.render === 'function' ? (
+        renderAsFunction()
+      ) : props.render ? (
+        renderAsVNode()
+      ) : (
+        <div {...computeMerged()} />
+      )}
     </>
   )
 }

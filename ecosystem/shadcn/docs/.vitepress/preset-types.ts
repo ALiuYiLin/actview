@@ -9,9 +9,12 @@ export interface PresetConfig {
 }
 
 export interface PresetCatalog {
-  styles: Record<string, {
-    components: Record<string, string>
-  }>
+  styles: Record<
+    string,
+    {
+      components: Record<string, string>
+    }
+  >
   tokens: {
     shared: string
     baseColors: Record<string, string>

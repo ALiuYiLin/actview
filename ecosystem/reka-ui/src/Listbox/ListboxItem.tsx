@@ -1,17 +1,9 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useId,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  ListboxItemContext,
-  useListboxRootContext,
-} from './context'
+import { ListboxItemContext, useListboxRootContext } from './context'
 import type { ListboxItemContextValue } from './context'
 
 export type ListboxItemSelectEvent<T = any> = CustomEvent<{
@@ -119,9 +111,7 @@ export function ListboxItem(props: ListboxItemProps) {
         elementRef={elementRef}
         id={resolvedId.value}
         role="option"
-        tabIndex={
-          root.focusable.value ? (isHighlighted.value ? 0 : -1) : -1
-        }
+        tabIndex={root.focusable.value ? (isHighlighted.value ? 0 : -1) : -1}
         aria-selected={isSelected.value}
         aria-disabled={disabled.value || undefined}
         data-disabled={disabled.value ? '' : undefined}
@@ -130,10 +120,7 @@ export function ListboxItem(props: ListboxItemProps) {
         disabled={disabled.value ? true : undefined}
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onPointerMove={mergeEventHandlers(
-          onPointerMove,
-          handlePointerMove,
-        )}
+        onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
       >
         {rendered.value}
       </Primitive>

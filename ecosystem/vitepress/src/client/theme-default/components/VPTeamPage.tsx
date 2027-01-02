@@ -1,7 +1,7 @@
-import '../styles/components/VPTeamPage.scoped.css';
+import '../styles/components/VPTeamPage.scoped.css'
 export interface VPTeamPageProps {
-  children?: any;
+  children?: any
 }
 export function VPTeamPage(props: VPTeamPageProps) {
-  return <div class="VPTeamPage">{props.children}</div>;
+  return <div class="VPTeamPage">{props.children}</div>
 }

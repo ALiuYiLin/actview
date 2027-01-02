@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import type { PrimitiveProps } from '../internal/primitive'
 import {
@@ -28,14 +23,11 @@ export interface ScrollAreaScrollbarAutoProps extends PrimitiveProps {
  * Shows the scrollbar only while the viewport overflows on its axis.
  */
 export function ScrollAreaScrollbarAuto(props: ScrollAreaScrollbarAutoProps) {
-  const {
-    active: _active,
-    forceMount: _forceMount,
-    children,
-    ...rest
-  } = props
+  const { active: _active, forceMount: _forceMount, children, ...rest } = props
   const rootContext = useScrollAreaRootContext('ScrollAreaScrollbarAuto')
-  const scrollbarContext = useScrollAreaScrollbarContext('ScrollAreaScrollbarAuto')
+  const scrollbarContext = useScrollAreaScrollbarContext(
+    'ScrollAreaScrollbarAuto',
+  )
   const isHorizontal = scrollbarContext.isHorizontal
   const overflow = ref(false)
 
@@ -89,16 +81,11 @@ export function ScrollAreaScrollbarAuto(props: ScrollAreaScrollbarAutoProps) {
 
   return (
     <>
-      {present.value
-        ? (
-            <ScrollAreaScrollbarVisible
-              {...rest}
-              data-state={dataState.value}
-            >
-              {children}
-            </ScrollAreaScrollbarVisible>
-          )
-        : null}
+      {present.value ? (
+        <ScrollAreaScrollbarVisible {...rest} data-state={dataState.value}>
+          {children}
+        </ScrollAreaScrollbarVisible>
+      ) : null}
     </>
   )
 }

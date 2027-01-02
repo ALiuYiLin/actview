@@ -5,12 +5,7 @@ import { useSliderRootContext } from './context'
 export interface SliderTrackProps extends PrimitiveProps {}
 
 export function SliderTrack(props: SliderTrackProps) {
-  const {
-    as = 'span',
-    asChild = false,
-    children,
-    ...rest
-  } = props
+  const { as = 'span', asChild = false, children, ...rest } = props
   const context = useSliderRootContext('SliderTrack')
 
   return (

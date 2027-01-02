@@ -30,7 +30,9 @@ function mount(component: any) {
 describe('C7：style undefined/null/false 过滤', () => {
   it('SSR：不输出 undefined/null/false 键', () => {
     const html = renderToString(
-      <div style={{ writingMode: undefined, a: null as any, b: false } as any} />,
+      <div
+        style={{ writingMode: undefined, a: null as any, b: false } as any}
+      />,
     )
     expect(html).not.toContain('undefined')
     expect(html).not.toContain('null')
@@ -47,7 +49,17 @@ describe('C7：style undefined/null/false 过滤', () => {
   it('客户端：undefined/null/false 键不写入 style', () => {
     function App() {
       return (
-        <div class="box" style={{ color: 'red', undef: undefined, nope: null as any, no: false } as any} />
+        <div
+          class="box"
+          style={
+            {
+              color: 'red',
+              undef: undefined,
+              nope: null as any,
+              no: false,
+            } as any
+          }
+        />
       )
     }
     const host = mount(App)
@@ -62,16 +74,18 @@ describe('C7：style undefined/null/false 过滤', () => {
 // ------------------------------------------------------------
 describe('C2：数字样式补 px（SSR）', () => {
   it('非 0 数字补 px：1→1px、-1→-1px', () => {
-    const html = renderToString(
-      <div style={{ width: 1, margin: -1 } as any} />,
-    )
+    const html = renderToString(<div style={{ width: 1, margin: -1 } as any} />)
     expect(html).toContain('width:1px')
     expect(html).toContain('margin:-1px')
   })
 
   it('0 不补 px、unitless 不补、CSS 变量不补', () => {
     const html = renderToString(
-      <div style={{ width: 0, opacity: 0.5, lineHeight: 1, flex: 1, '--x': 1 } as any} />,
+      <div
+        style={
+          { width: 0, opacity: 0.5, lineHeight: 1, flex: 1, '--x': 1 } as any
+        }
+      />,
     )
     expect(html).toContain('width:0')
     expect(html).toContain('opacity:0.5')
@@ -103,7 +117,15 @@ describe('C2：数字样式补 px（SSR）', () => {
 describe('C11：布尔属性（checked/disabled/readonly）', () => {
   it('客户端：true → attribute 存在 + property 为 true（与 SSR 一致）', () => {
     function App() {
-      return <input type="checkbox" checked disabled tabindex="-1" aria-hidden="true" />
+      return (
+        <input
+          type="checkbox"
+          checked
+          disabled
+          tabindex="-1"
+          aria-hidden="true"
+        />
+      )
     }
     const host = mount(App)
     const input = host.querySelector('input')!
@@ -156,7 +178,9 @@ describe('C11：布尔属性（checked/disabled/readonly）', () => {
   })
 
   it('SSR：布尔 true 输出裸属性（不变）', () => {
-    const html = renderToString(<input type="checkbox" checked disabled readonly={false} />)
+    const html = renderToString(
+      <input type="checkbox" checked disabled readonly={false} />,
+    )
     expect(html).toBe('<input type="checkbox" checked disabled>')
   })
 })
@@ -166,7 +190,9 @@ describe('C11：布尔属性（checked/disabled/readonly）', () => {
 // ------------------------------------------------------------
 describe('enumerated 属性值映射', () => {
   it('SSR：true→"true"、false→"false"', () => {
-    const html = renderToString(<div contentEditable={true} draggable={false} spellCheck={true} />)
+    const html = renderToString(
+      <div contentEditable={true} draggable={false} spellCheck={true} />,
+    )
     expect(html).toContain('contenteditable="true"')
     expect(html).toContain('draggable="false"')
     expect(html).toContain('spellcheck="true"')
@@ -187,7 +213,9 @@ describe('enumerated 属性值映射', () => {
       return <div class="ed" contentEditable={null as any} />
     }
     const host = mount(App)
-    expect(host.querySelector('.ed')!.getAttribute('contenteditable')).toBeNull()
+    expect(
+      host.querySelector('.ed')!.getAttribute('contenteditable'),
+    ).toBeNull()
   })
 })
 

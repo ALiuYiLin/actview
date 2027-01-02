@@ -17,7 +17,9 @@ export class HandlebarsTemplateRenderer implements TemplateRenderer {
     registerTemplateHelpers(this.handlebars)
   }
 
-  async render(request: TemplateRenderRequest): Promise<readonly ProjectFile[]> {
+  async render(
+    request: TemplateRenderRequest,
+  ): Promise<readonly ProjectFile[]> {
     const entries = await collectTemplateFiles(
       this.templatesRoot,
       request.plan.templateLayers,

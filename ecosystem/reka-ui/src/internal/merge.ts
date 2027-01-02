@@ -8,12 +8,14 @@ export function flattenChildren(children: any): any[] {
 
 export function renderableChildren(children: any): any[] {
   return flattenChildren(children).filter(
-    (child) => child != null && child !== false && child !== true && child !== '',
+    (child) =>
+      child != null && child !== false && child !== true && child !== '',
   )
 }
 
 export function normalizeClass(value: unknown): string {
-  if (value == null || value === false || value === true || value === '') return ''
+  if (value == null || value === false || value === true || value === '')
+    return ''
   if (typeof value === 'string') return value
   if (typeof value === 'number') return String(value)
   if (Array.isArray(value)) {
@@ -57,7 +59,8 @@ function styleObjectToCss(style: Record<string, any>): string {
 }
 
 function styleToCss(style: unknown): string {
-  if (style == null || style === false || style === true || style === '') return ''
+  if (style == null || style === false || style === true || style === '')
+    return ''
   if (typeof style === 'string') return style.trim()
   if (Array.isArray(style)) {
     return style.map(styleToCss).filter(Boolean).join(';')
@@ -67,18 +70,29 @@ function styleToCss(style: unknown): string {
 }
 
 export function mergeStyle(base: unknown, override: unknown): unknown {
-  const baseEmpty = base == null || base === '' || (isPlainObject(base) && Object.keys(base).length === 0)
-  const overrideEmpty = override == null || override === '' || (isPlainObject(override) && Object.keys(override).length === 0)
+  const baseEmpty =
+    base == null ||
+    base === '' ||
+    (isPlainObject(base) && Object.keys(base).length === 0)
+  const overrideEmpty =
+    override == null ||
+    override === '' ||
+    (isPlainObject(override) && Object.keys(override).length === 0)
   if (baseEmpty) return override
   if (overrideEmpty) return base
-  if (isPlainObject(base) && isPlainObject(override)) return { ...base, ...override }
+  if (isPlainObject(base) && isPlainObject(override))
+    return { ...base, ...override }
   const baseText = styleToCss(base)
   const overrideText = styleToCss(override)
-  return baseText && overrideText ? `${baseText};${overrideText}` : baseText || overrideText
+  return baseText && overrideText
+    ? `${baseText};${overrideText}`
+    : baseText || overrideText
 }
 
 function isEventHandlerKey(key: string): boolean {
-  return key.length > 2 && key.startsWith('on') && key[2] === key[2].toUpperCase()
+  return (
+    key.length > 2 && key.startsWith('on') && key[2] === key[2].toUpperCase()
+  )
 }
 
 function callEventHandler(handler: any, event: any): void {

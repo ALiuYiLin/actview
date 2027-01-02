@@ -1,15 +1,8 @@
-import {
-  computed,
-  onBeforeUnmount,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, watch } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  useAccordionItemContext,
-  useAccordionRootContext,
-} from './context'
+import { useAccordionItemContext, useAccordionRootContext } from './context'
 
 export interface AccordionTriggerProps extends PrimitiveProps {}
 
@@ -25,9 +18,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   } = props
   const root = useAccordionRootContext('AccordionTrigger')
   const item = useAccordionItemContext('AccordionTrigger')
-  const resolvedTriggerId = computed(
-    () => props.id ?? item.generatedTriggerId,
-  )
+  const resolvedTriggerId = computed(() => props.id ?? item.generatedTriggerId)
   watch(
     resolvedTriggerId,
     (id) => {

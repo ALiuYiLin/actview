@@ -1,9 +1,5 @@
 import { createContext, useContext } from 'actview'
-import type {
-  ComputedRef,
-  Ref,
-  WritableComputedRef,
-} from 'actview'
+import type { ComputedRef, Ref, WritableComputedRef } from 'actview'
 
 export type ComboboxPosition = 'inline' | 'popper'
 export type ComboboxDirection = 'ltr' | 'rtl'

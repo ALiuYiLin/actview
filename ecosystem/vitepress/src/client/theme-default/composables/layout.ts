@@ -71,7 +71,7 @@ export function useLayout(): {
     hasAside,
     leftAside,
     headers,
-    hasLocalNav
+    hasLocalNav,
   }
 }
 
@@ -94,7 +94,7 @@ export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
         sidebar.value = newSidebar
       }
     },
-    { immediate: true }
+    { immediate: true },
   )
 
   onContentUpdated(() => {
@@ -108,7 +108,7 @@ export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
       () => {
         is960.value = window.innerWidth >= 960
       },
-      { passive: true }
+      { passive: true },
     )
   }
 

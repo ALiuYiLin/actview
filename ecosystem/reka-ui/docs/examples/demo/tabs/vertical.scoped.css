@@ -30,7 +30,10 @@
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .rv-tabs-trigger:hover {

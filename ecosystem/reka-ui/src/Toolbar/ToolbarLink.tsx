@@ -7,13 +7,7 @@ import { useRovingFocusItem } from '../internal/rovingFocus'
 export interface ToolbarLinkProps extends PrimitiveProps {}
 
 export function ToolbarLink(props: ToolbarLinkProps) {
-  const {
-    as = 'a',
-    asChild = false,
-    children,
-    onKeyDown,
-    ...rest
-  } = props
+  const { as = 'a', asChild = false, children, onKeyDown, ...rest } = props
 
   const roving = useRovingFocusItem()
   const handleKeyDown = (event: KeyboardEvent): void => {

@@ -101,7 +101,11 @@ function unsupportedPatternError(path: any, componentName: string): Error {
   )
 }
 
-function readonlyError(path: any, componentName: string, localName: string): Error {
+function readonlyError(
+  path: any,
+  componentName: string,
+  localName: string,
+): Error {
   return path.buildCodeFrameError(
     `[actview] 组件 ${componentName} 的 props 解构绑定 "${localName}" 不能被重新赋值。\n` +
       `props 解构得到的是只读响应式绑定；需要可变状态时请使用独立的 ref/reactive。`,
@@ -392,10 +396,7 @@ function replaceBindingReferences(descriptor: DestructureDescriptor): void {
     }
 
     referencePath.replaceWith(
-      t.memberExpression(
-        t.cloneNode(descriptor.cellId),
-        t.identifier('value'),
-      ),
+      t.memberExpression(t.cloneNode(descriptor.cellId), t.identifier('value')),
     )
   }
 }
@@ -428,7 +429,9 @@ function buildPlanStatements(
 
   for (const descriptor of plan.named) {
     if (!usePropId) {
-      throw new Error('[actview] internal compiler error: useProp import missing')
+      throw new Error(
+        '[actview] internal compiler error: useProp import missing',
+      )
     }
 
     const args: any[] = [
@@ -455,7 +458,9 @@ function buildPlanStatements(
       )
     }
 
-    const excludedKeys = [...new Set(plan.named.map((descriptor) => descriptor.key))]
+    const excludedKeys = [
+      ...new Set(plan.named.map((descriptor) => descriptor.key)),
+    ]
     const restMap = t.objectExpression(
       excludedKeys.map((key) =>
         t.objectProperty(
@@ -511,7 +516,11 @@ export function transformReactivePropsDestructure(
     return order
   }
 
-  for (let statementIndex = 0; statementIndex < statementPaths.length; statementIndex += 1) {
+  for (
+    let statementIndex = 0;
+    statementIndex < statementPaths.length;
+    statementIndex += 1
+  ) {
     const statementPath = statementPaths[statementIndex]
 
     if (
@@ -592,9 +601,7 @@ export function transformReactivePropsDestructure(
       if (entry.plan) {
         statements.push(...(planStatements.get(entry.plan) ?? []))
       } else if (entry.keepNode) {
-        statements.push(
-          t.variableDeclaration('const', [entry.keepNode]),
-        )
+        statements.push(t.variableDeclaration('const', [entry.keepNode]))
       }
     }
 

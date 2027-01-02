@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -25,9 +20,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
   } = props
   const root = useComboboxRootContext('ComboboxTrigger')
   const elementRef = ref<HTMLElement | null>(null)
-  const disabled = computed(
-    () => disabledProp === true || root.disabled.value,
-  )
+  const disabled = computed(() => disabledProp === true || root.disabled.value)
   watch(
     elementRef,
     (element) => {
@@ -68,9 +61,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
       aria-label="Toggle options"
       aria-haspopup="listbox"
       aria-expanded={root.open.value}
-      aria-controls={
-        root.open.value ? root.contentId.value : undefined
-      }
+      aria-controls={root.open.value ? root.contentId.value : undefined}
       data-state={root.open.value ? 'open' : 'closed'}
       disabled={disabled.value ? true : undefined}
       data-disabled={disabled.value ? '' : undefined}

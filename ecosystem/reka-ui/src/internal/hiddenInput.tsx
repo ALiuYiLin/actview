@@ -14,14 +14,7 @@ export interface HiddenInputProps {
  * visually and from assistive technology, matching the control's own name.
  */
 export function HiddenInput(props: HiddenInputProps) {
-  const {
-    name,
-    type = 'checkbox',
-    value,
-    checked,
-    disabled,
-    required,
-  } = props
+  const { name, type = 'checkbox', value, checked, disabled, required } = props
   return (
     <input
       type={type}

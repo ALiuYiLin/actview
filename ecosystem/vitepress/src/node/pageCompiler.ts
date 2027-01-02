@@ -24,5 +24,5 @@ export interface PageCompilerResult {
 
 export type PageCompiler = (
   page: MarkdownPageResult,
-  context: PageCompilerContext
+  context: PageCompilerContext,
 ) => PageCompilerResult | Promise<PageCompilerResult>

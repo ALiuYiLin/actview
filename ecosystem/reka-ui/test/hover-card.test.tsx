@@ -12,7 +12,8 @@ afterEach(() => {
   cleanupMounted()
 })
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 function HoverCardExample(props: {
   openDelay?: number
@@ -57,14 +58,18 @@ describe('HoverCard', () => {
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
     await wait(60)
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
     expect(trigger.getAttribute('data-state')).toBe('open')
     expect(updates).toHaveBeenCalledWith(true)
     expect(document.activeElement).not.toBe(content)
-    expect(content.querySelector('[data-testid="details"]')?.getAttribute('tabindex')).toBe(
-      '-1',
-    )
+    expect(
+      content
+        .querySelector('[data-testid="details"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('-1')
   })
 
   it('keeps the card open when the pointer moves from trigger to content, then closes after leaving', async () => {
@@ -76,7 +81,9 @@ describe('HoverCard', () => {
     await user.hover(trigger)
     await flush()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     expect(content).not.toBeNull()
 
     await user.unhover(trigger)
@@ -112,7 +119,9 @@ describe('HoverCard', () => {
     await flush()
     await flush()
     expect(document.querySelector('[data-testid="content"]')).not.toBeNull()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="outside"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="outside"]')!,
+    )
     await flush()
     expect(document.querySelector('[data-testid="content"]')).toBeNull()
   })
@@ -123,13 +132,11 @@ describe('HoverCard', () => {
     function Controlled() {
       return (
         <div>
-          <HoverCardRoot
-            open={false}
-            openDelay={0}
-            onOpenChange={updates}
-          >
+          <HoverCardRoot open={false} openDelay={0} onOpenChange={updates}>
             <HoverCardTrigger href="#profile">Profile</HoverCardTrigger>
-            <HoverCardContent data-testid="content">Controlled</HoverCardContent>
+            <HoverCardContent data-testid="content">
+              Controlled
+            </HoverCardContent>
           </HoverCardRoot>
         </div>
       )
@@ -147,7 +154,9 @@ describe('HoverCard', () => {
     const { host } = mountView(() => (
       <HoverCardExample openDelay={20} closeDelay={20} />
     ))
-    const trigger = host.querySelector<HTMLAnchorElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="trigger"]',
+    )!
     trigger.focus()
     await wait(40)
     await flush()

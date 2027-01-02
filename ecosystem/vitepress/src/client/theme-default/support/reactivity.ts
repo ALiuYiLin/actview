@@ -18,7 +18,7 @@ export function shallowRef<T>(value: T): Ref<T> {
 export function smartComputed<T>(
   getter: () => T,
   comparator = (oldValue: T, newValue: T) =>
-    JSON.stringify(oldValue) === JSON.stringify(newValue)
+    JSON.stringify(oldValue) === JSON.stringify(newValue),
 ): Ref<T> {
   let cached: T | undefined
   const c = computed(() => {

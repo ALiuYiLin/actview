@@ -1,7 +1,4 @@
-import {
-  defineComponent,
-  getCurrentInstance,
-} from '@actview/runtime-core'
+import { defineComponent, getCurrentInstance } from '@actview/runtime-core'
 import { getSuspenseContext } from '@actview/runtime-core'
 import type {
   InternalComponentInstance,
@@ -39,7 +36,7 @@ export const Suspense = defineComponent(function (props: any) {
     },
     resolve() {
       pending.value = false
-    }
+    },
   }
 
   // children 始终挂载（pending 时 display:none 隐藏，不卸载），
@@ -61,12 +58,12 @@ export const Suspense = defineComponent(function (props: any) {
             ref: null,
             props: {
               style: pending.value ? { display: 'none' } : null,
-              children: Array.isArray(children) ? children : [children]
-            }
+              children: Array.isArray(children) ? children : [children],
+            },
           },
-          pending.value ? (props.fallback ?? null) : null
-        ]
-      }
+          pending.value ? (props.fallback ?? null) : null,
+        ],
+      },
     }
   }
 })
@@ -77,7 +74,7 @@ function createVNode(type: any): InternalVNode {
     type,
     key: null,
     ref: null,
-    props: null
+    props: null,
   }
 }
 
@@ -128,7 +125,7 @@ export function lazy(loader: () => Promise<any>) {
         type: Text,
         key: null,
         ref: null,
-        props: { text: '\u200B' }
+        props: { text: '\u200B' },
       }
     }
   })

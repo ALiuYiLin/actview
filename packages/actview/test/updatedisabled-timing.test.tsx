@@ -6,14 +6,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import {
-  createApp,
-  reactive,
-  ref,
-  watch,
-  onMounted,
-  onUpdated
-} from 'actview'
+import { createApp, reactive, ref, watch, onMounted, onUpdated } from 'actview'
 
 function isButtonElement(el: any): el is HTMLButtonElement {
   return !!el && el.tagName === 'BUTTON'
@@ -23,7 +16,7 @@ function isButtonElement(el: any): el is HTMLButtonElement {
 // onMounted + onUpdated + watch(parameters, flush:'post') 兜底（幂等双保险）
 function useButton(
   elementRef: { value: HTMLElement | null },
-  parameters: () => any
+  parameters: () => any,
 ) {
   const updateDisabled = () => {
     const el = elementRef.value
@@ -60,7 +53,12 @@ describe('updateDisabled 触发时机', () => {
         composite: true,
       }))
       return (
-        <button ref={elementRef} class="a-btn" disabled onClick={updateDisabled}>
+        <button
+          ref={elementRef}
+          class="a-btn"
+          disabled
+          onClick={updateDisabled}
+        >
           {state.n}
         </button>
       )
@@ -88,7 +86,12 @@ describe('updateDisabled 触发时机', () => {
       // render 不读 disabledRef（只读一个无关 label）
       const label = ref('x')
       return (
-        <button ref={elementRef} class="b-btn" disabled onClick={updateDisabled}>
+        <button
+          ref={elementRef}
+          class="b-btn"
+          disabled
+          onClick={updateDisabled}
+        >
           {label.value}
         </button>
       )

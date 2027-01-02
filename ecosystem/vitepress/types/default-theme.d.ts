@@ -160,7 +160,7 @@ export namespace DefaultTheme {
   export type I18nRouting = (
     data: VitePressData<Config>,
     hash: string,
-    targetLocale: string
+    targetLocale: string,
   ) => string
 
   // nav -----------------------------------------------------------------------

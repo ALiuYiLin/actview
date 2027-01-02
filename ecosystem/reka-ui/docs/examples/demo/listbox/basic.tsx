@@ -24,11 +24,7 @@ export default function ListboxBasic() {
       >
         <ListboxContent class="rv-listbox-content" aria-label="Fruits">
           {fruits.map((fruit) => (
-            <ListboxItem
-              key={fruit}
-              value={fruit}
-              class="rv-listbox-item"
-            >
+            <ListboxItem key={fruit} value={fruit} class="rv-listbox-item">
               <ListboxItemIndicator class="rv-listbox-indicator">
                 ✓
               </ListboxItemIndicator>
@@ -39,9 +35,7 @@ export default function ListboxBasic() {
       </ListboxRoot>
       <p class="rv-muted">
         当前选择：
-        <code class="rv-code">
-          {selected.value.join(', ') || '（无）'}
-        </code>
+        <code class="rv-code">{selected.value.join(', ') || '（无）'}</code>
       </p>
     </div>
   )

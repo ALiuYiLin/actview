@@ -16,7 +16,7 @@ import {
   slash,
   type HeadConfig,
   type PageData,
-  type SSGContext
+  type SSGContext,
 } from '../shared'
 
 const BOOLEAN_ATTRS = new Set([
@@ -58,7 +58,7 @@ const BOOLEAN_ATTRS = new Set([
   'seamless',
   'selected',
   'srcset',
-  'typemustmatch'
+  'typemustmatch',
 ])
 
 function isBooleanAttr(key: string): boolean {
@@ -76,15 +76,18 @@ export async function renderPage(
   pageToHashMap: Record<string, string>,
   metadataScript: { html: string; inHead: boolean },
   additionalHeadTags: HeadConfig[],
-  usedIcons: Set<string>
+  usedIcons: Set<string>,
 ) {
   const routePath = `/${page.replace(/\.md$/, '')}`
   const siteData = resolveSiteDataByRoute(config.site, page)
 
   // render page
   const context = await render(routePath)
-  const { content, teleports, vpSocialIcons = new Set<string>() } =
-    (await config.postRender?.(context)) ?? context
+  const {
+    content,
+    teleports,
+    vpSocialIcons = new Set<string>(),
+  } = (await config.postRender?.(context)) ?? context
 
   // add used social icons to the set
   vpSocialIcons.forEach((icon) => usedIcons.add(icon))
@@ -132,8 +135,8 @@ export async function renderPage(
               // for them as well so we fetch everything as early as possible
               // without having to wait for entry chunks to parse
               ...resolvePageImports(config, page, result, appChunk),
-              pageClientJsFileName
-            ])
+              pageClientJsFileName,
+            ]),
           ]
         : []
 
@@ -151,8 +154,8 @@ export async function renderPage(
       {
         rel,
         // don't add base to external urls
-        href: (EXTERNAL_URL_RE.test(file) ? '' : siteData.base) + file
-      }
+        href: (EXTERNAL_URL_RE.test(file) ? '' : siteData.base) + file,
+      },
     ])
 
   const preloadHeadTags = toHeadTags(preloadLinks, 'modulepreload')
@@ -164,8 +167,8 @@ export async function renderPage(
     ...prefetchHeadTags,
     ...mergeHead(
       siteData.head,
-      filterOutHeadDescription(pageData.frontmatter.head)
-    )
+      filterOutHeadDescription(pageData.frontmatter.head),
+    ),
   ]
 
   const head = mergeHead(
@@ -179,8 +182,8 @@ export async function renderPage(
       description,
       head: headBeforeTransform,
       content,
-      assets
-    })) || []
+      assets,
+    })) || [],
   )
 
   let inlinedScript = ''
@@ -188,7 +191,7 @@ export async function renderPage(
     const matchingChunk = result.output.find(
       (chunk) =>
         chunk.type === 'chunk' &&
-        chunk.facadeModuleId === slash(path.join(config.srcDir, page))
+        chunk.facadeModuleId === slash(path.join(config.srcDir, page)),
     ) as Rollup.OutputChunk
     if (matchingChunk) {
       if (!matchingChunk.code.includes('import')) {
@@ -246,7 +249,7 @@ export async function renderPage(
     description,
     head,
     content,
-    assets
+    assets,
   })
   await fs.writeFile(htmlFileName, transformedHtml || html)
 }
@@ -255,7 +258,7 @@ function resolvePageImports(
   config: SiteConfig,
   page: string,
   result: Rollup.RollupOutput,
-  appChunk: Rollup.OutputChunk
+  appChunk: Rollup.OutputChunk,
 ) {
   page = config.rewrites.inv[page] || page
   // find the page's js chunk and inject script tags for its imports so that
@@ -271,12 +274,12 @@ function resolvePageImports(
   }
   srcPath = normalizePath(srcPath)
   const pageChunk = result.output.find(
-    (chunk) => chunk.type === 'chunk' && chunk.facadeModuleId === srcPath
+    (chunk) => chunk.type === 'chunk' && chunk.facadeModuleId === srcPath,
   ) as Rollup.OutputChunk
   return [
     ...appChunk.imports,
     // ...appChunk.dynamicImports,
-    ...pageChunk.imports
+    ...pageChunk.imports,
     // ...pageChunk.dynamicImports
   ]
 }
@@ -296,7 +299,7 @@ async function renderHead(head: HeadConfig[]): Promise<string> {
       } else {
         return openTag
       }
-    })
+    }),
   )
   return tags.join('\n    ')
 }

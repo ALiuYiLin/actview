@@ -16,9 +16,13 @@
   letter-spacing: normal;
 }
 
-.sd-alert[data-variant=destructive] {
+.sd-alert[data-variant='destructive'] {
   border-color: color-mix(in srgb, var(--sd-destructive) 45%, var(--sd-border));
-  background: color-mix(in srgb, var(--sd-destructive) 7%, var(--sd-background));
+  background: color-mix(
+    in srgb,
+    var(--sd-destructive) 7%,
+    var(--sd-background)
+  );
   color: var(--sd-destructive);
 }
 
@@ -36,6 +40,6 @@
   line-height: 1.5;
 }
 
-.sd-alert[data-variant=destructive] .sd-alert-description {
+.sd-alert[data-variant='destructive'] .sd-alert-description {
   color: color-mix(in srgb, var(--sd-destructive) 80%, var(--sd-foreground));
 }

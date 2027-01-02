@@ -5,7 +5,29 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, shallowReactive, readonly, shallowReadonly, markRaw, toRaw, isReactive, isReadonly, isProxy, isShallow, ref, shallowRef, triggerRef, watch, watchEffect, onWatcherCleanup, effectScope, onScopeDispose, toValue, computed, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  shallowReactive,
+  readonly,
+  shallowReadonly,
+  markRaw,
+  toRaw,
+  isReactive,
+  isReadonly,
+  isProxy,
+  isShallow,
+  ref,
+  shallowRef,
+  triggerRef,
+  watch,
+  watchEffect,
+  onWatcherCleanup,
+  effectScope,
+  onScopeDispose,
+  toValue,
+  computed,
+  nextTick,
+} from '@actview/reactivity'
 import { createApp } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
 
@@ -47,7 +69,7 @@ describe('P0: SVG 命名空间渲染', () => {
     // happy-dom 未实现该行为，这里临时在 SVGElement 原型上模拟只读 className，
     // 回归验证 renderer 的 setProp 对 SVG class 走 setAttribute 而不是属性赋值。
     const svgProto: any = Object.getPrototypeOf(
-      document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
     )
     const original = Object.getOwnPropertyDescriptor(svgProto, 'className')
     Object.defineProperty(svgProto, 'className', {

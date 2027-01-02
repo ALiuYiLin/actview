@@ -11,7 +11,7 @@ const repoRoot = path.resolve(pkgRoot, '../..')
 const dist = path.join(pkgRoot, 'dist')
 
 const entries = {
-  "index": "src/index.ts"
+  index: 'src/index.ts',
 }
 
 const external = (id) =>
@@ -22,7 +22,10 @@ function tsJsResolve() {
   return {
     name: 'actview-ts-js-resolve',
     resolveId(source, importer) {
-      if (!importer || (!source.startsWith('./') && !source.startsWith('../'))) {
+      if (
+        !importer ||
+        (!source.startsWith('./') && !source.startsWith('../'))
+      ) {
         return null
       }
       if (!source.endsWith('.js') && !source.endsWith('.jsx')) return null

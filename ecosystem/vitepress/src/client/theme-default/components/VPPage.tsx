@@ -1,12 +1,14 @@
-import { Content } from '../../app/components/Content';
+import { Content } from '../../app/components/Content'
 export interface VPPageProps {
-  pageTop?: any;
-  pageBottom?: any;
+  pageTop?: any
+  pageBottom?: any
 }
 export function VPPage(props: VPPageProps = {}) {
-  return <div class="VPPage">
+  return (
+    <div class="VPPage">
       {props.pageTop}
       <Content />
       {props.pageBottom}
-    </div>;
+    </div>
+  )
 }

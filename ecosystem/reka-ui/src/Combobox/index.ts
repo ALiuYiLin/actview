@@ -11,10 +11,7 @@ export type { ComboboxEmptyProps } from './ComboboxEmpty'
 export { ComboboxGroup } from './ComboboxGroup'
 export type { ComboboxGroupProps } from './ComboboxGroup'
 export { ComboboxInput } from './ComboboxInput'
-export type {
-  ComboboxInputProps,
-  ComboboxInputScope,
-} from './ComboboxInput'
+export type { ComboboxInputProps, ComboboxInputScope } from './ComboboxInput'
 export { ComboboxItem } from './ComboboxItem'
 export type { ComboboxItemProps } from './ComboboxItem'
 export { ComboboxItemIndicator } from './ComboboxItemIndicator'
@@ -24,10 +21,7 @@ export type { ComboboxLabelProps } from './ComboboxLabel'
 export { ComboboxPortal } from './ComboboxPortal'
 export type { ComboboxPortalProps } from './ComboboxPortal'
 export { ComboboxRoot } from './ComboboxRoot'
-export type {
-  ComboboxRootProps,
-  ComboboxRootScope,
-} from './ComboboxRoot'
+export type { ComboboxRootProps, ComboboxRootScope } from './ComboboxRoot'
 export { ComboboxSeparator } from './ComboboxSeparator'
 export type { ComboboxSeparatorProps } from './ComboboxSeparator'
 export { ComboboxTrigger } from './ComboboxTrigger'

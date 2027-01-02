@@ -9,5 +9,8 @@ export { CheckboxRoot } from './CheckboxRoot'
 export type { CheckboxRootProps, CheckboxRootScope } from './CheckboxRoot'
 export { useCheckboxContext } from './context'
 export { useCheckboxGroupContext } from './groupContext'
-export type { CheckboxGroupContextValue, CheckboxGroupItemRecord } from './groupContext'
+export type {
+  CheckboxGroupContextValue,
+  CheckboxGroupItemRecord,
+} from './groupContext'
 export type { CheckedState } from './utils'

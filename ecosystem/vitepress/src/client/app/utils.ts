@@ -3,7 +3,7 @@ import {
   EXTERNAL_URL_RE,
   inBrowser,
   sanitizeFileName,
-  type Awaitable
+  type Awaitable,
 } from '../shared'
 import { siteDataRef } from './data'
 
@@ -43,7 +43,7 @@ export function pathToFile(path: string) {
       const base = import.meta.env.BASE_URL
       pagePath =
         sanitizeFileName(
-          pagePath.slice(base.length).replace(/\//g, '_') || 'index'
+          pagePath.slice(base.length).replace(/\//g, '_') || 'index',
         ) + '.md'
       // client production build needs to account for page hash, which is
       // injected directly in the page's html
@@ -59,7 +59,7 @@ export function pathToFile(path: string) {
     } else {
       // ssr build uses much simpler name mapping
       pagePath = `./${sanitizeFileName(
-        pagePath.slice(1).replace(/\//g, '_')
+        pagePath.slice(1).replace(/\//g, '_'),
       )}.md.js`
     }
   }
@@ -92,7 +92,7 @@ export function onContentUpdated(fn: () => any) {
 export function defineClientComponent(
   loader: () => Promise<any>,
   _args?: any[],
-  cb?: () => Awaitable<void>
+  cb?: () => Awaitable<void>,
 ) {
   return lazy(async () => {
     let res = await loader()

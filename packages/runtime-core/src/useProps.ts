@@ -33,7 +33,9 @@ type Normalizer<T = any> = (val: any) => T
 
 /** useProps 的返回值：map 内每个键 → 对应 ComputedRef；undefined（裸透传）→ ComputedRef<any> */
 type UsePropsResult<M extends Record<string, Normalizer | undefined>> = {
-  [K in keyof M]: M[K] extends Normalizer<infer T> ? ComputedRef<T> : ComputedRef<any>
+  [K in keyof M]: M[K] extends Normalizer<infer T>
+    ? ComputedRef<T>
+    : ComputedRef<any>
 } & { rest: ComputedRef<Record<string, any>> }
 
 /** 单参形式取当前组件实例的 props（setup 执行期间 currentInstance 已设置） */
@@ -55,11 +57,14 @@ function currentInstanceProps(): Record<string, any> {
  *   useProp('variant', fn?)          // 组件内：props 取自当前实例
  *   useProp(props, 'variant', fn?)   // 显式传入 props
  */
-export function useProp<T = any>(key: string, normalize?: Normalizer<T>): ComputedRef<T>
+export function useProp<T = any>(
+  key: string,
+  normalize?: Normalizer<T>,
+): ComputedRef<T>
 export function useProp<T = any>(
   props: Record<string, any>,
   key: string,
-  normalize?: Normalizer<T>
+  normalize?: Normalizer<T>,
 ): ComputedRef<T>
 export function useProp(...args: any[]): ComputedRef<any> {
   const [a, b, c] = args
@@ -67,7 +72,9 @@ export function useProp(...args: any[]): ComputedRef<any> {
   const props = auto ? currentInstanceProps() : a
   const key = auto ? a : b
   const normalize = auto ? b : c
-  return computed(() => (typeof normalize === 'function' ? normalize(props[key]) : props[key]))
+  return computed(() =>
+    typeof normalize === 'function' ? normalize(props[key]) : props[key],
+  )
 }
 
 /**
@@ -80,10 +87,12 @@ export function useProp(...args: any[]): ComputedRef<any> {
  *   useProps({ key: fn })        // 组件内：props 取自当前实例
  *   useProps(props, { key: fn }) // 显式传入 props
  */
-export function useProps<M extends Record<string, Normalizer | undefined>>(map: M): UsePropsResult<M>
+export function useProps<M extends Record<string, Normalizer | undefined>>(
+  map: M,
+): UsePropsResult<M>
 export function useProps<M extends Record<string, Normalizer | undefined>>(
   props: Record<string, any>,
-  map: M
+  map: M,
 ): UsePropsResult<M>
 export function useProps(...args: any[]): any {
   const props = args.length === 1 ? currentInstanceProps() : args[0]
@@ -91,7 +100,9 @@ export function useProps(...args: any[]): any {
   const named: any = {}
   for (const key in map) {
     const fn = map[key]
-    named[key] = computed(() => (typeof fn === 'function' ? fn(props[key]) : props[key]))
+    named[key] = computed(() =>
+      typeof fn === 'function' ? fn(props[key]) : props[key],
+    )
   }
   const rest = computed(() => {
     const out: Record<string, any> = {}

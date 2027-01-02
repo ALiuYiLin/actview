@@ -10,7 +10,4 @@ export { TooltipRoot } from './TooltipRoot'
 export type { TooltipRootProps, TooltipRootScope } from './TooltipRoot'
 export { TooltipTrigger } from './TooltipTrigger'
 export type { TooltipTriggerProps } from './TooltipTrigger'
-export {
-  useTooltipContext,
-  useTooltipProviderContext,
-} from './context'
+export { useTooltipContext, useTooltipProviderContext } from './context'

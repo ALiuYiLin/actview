@@ -45,7 +45,9 @@ describe('P1：xlink/xml 命名空间属性', () => {
     }
     const host = mount(App)
     expect(host.querySelector('use')!.getAttribute('xlink:href')).toBe('#icon')
-    expect(host.querySelector('text')!.getAttribute('xml:space')).toBe('preserve')
+    expect(host.querySelector('text')!.getAttribute('xml:space')).toBe(
+      'preserve',
+    )
   })
 
   it('xlinkHref 的 javascript: 同样清洗', () => {
@@ -67,16 +69,26 @@ describe('P1：URL 清洗', () => {
     function App() {
       return (
         <div>
-          <a class="bad" href="javascript:alert(1)">x</a>
-          <a class="ok" href="/path?q=1">y</a>
-          <a class="mail" href="mailto:a@b.c">z</a>
+          <a class="bad" href="javascript:alert(1)">
+            x
+          </a>
+          <a class="ok" href="/path?q=1">
+            y
+          </a>
+          <a class="mail" href="mailto:a@b.c">
+            z
+          </a>
         </div>
       )
     }
     const host = mount(App)
-    expect(host.querySelector('.bad')!.getAttribute('href')).toContain('ActView has blocked')
+    expect(host.querySelector('.bad')!.getAttribute('href')).toContain(
+      'ActView has blocked',
+    )
     expect(host.querySelector('.ok')!.getAttribute('href')).toBe('/path?q=1')
-    expect(host.querySelector('.mail')!.getAttribute('href')).toBe('mailto:a@b.c')
+    expect(host.querySelector('.mail')!.getAttribute('href')).toBe(
+      'mailto:a@b.c',
+    )
   })
 
   it('空串语义：src="" 移除、a href="" 保留', () => {
@@ -84,7 +96,9 @@ describe('P1：URL 清洗', () => {
       return (
         <div>
           <img class="img" src="" />
-          <a class="a" href="">rel</a>
+          <a class="a" href="">
+            rel
+          </a>
         </div>
       )
     }
@@ -108,9 +122,7 @@ describe('P1：数值属性校验', () => {
         </div>
       )
     }
-    const html = renderToString(
-      <textarea cols={2} rows={0} />,
-    )
+    const html = renderToString(<textarea cols={2} rows={0} />)
     expect(html).toContain('cols="2"')
     expect(html).not.toContain('rows')
     const host = mount(App)
@@ -131,9 +143,15 @@ describe('P1：overloaded 布尔（capture/download）', () => {
     function App() {
       return (
         <div>
-          <a class="d1" download>f1</a>
-          <a class="d2" download={false}>f2</a>
-          <a class="d3" download="r.pdf">f3</a>
+          <a class="d1" download>
+            f1
+          </a>
+          <a class="d2" download={false}>
+            f2
+          </a>
+          <a class="d3" download="r.pdf">
+            f3
+          </a>
           <input type="file" capture />
         </div>
       )
@@ -206,7 +224,9 @@ describe('P1：SSR/客户端双端一致', () => {
       return (
         <div>
           <use xlinkHref="#i" />
-          <a href="javascript:x" contentEditable={true}>x</a>
+          <a href="javascript:x" contentEditable={true}>
+            x
+          </a>
           <input checked disabled />
         </div>
       )
@@ -220,8 +240,12 @@ describe('P1：SSR/客户端双端一致', () => {
 
     const host = mount(App)
     expect(host.querySelector('use')!.getAttribute('xlink:href')).toBe('#i')
-    expect(host.querySelector('a')!.getAttribute('href')).toContain('ActView has blocked')
-    expect(host.querySelector('a')!.getAttribute('contenteditable')).toBe('true')
+    expect(host.querySelector('a')!.getAttribute('href')).toContain(
+      'ActView has blocked',
+    )
+    expect(host.querySelector('a')!.getAttribute('contenteditable')).toBe(
+      'true',
+    )
     expect(host.querySelector('input')!.getAttribute('checked')).toBe('')
     expect(host.querySelector('input')!.getAttribute('disabled')).toBe('')
   })

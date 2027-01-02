@@ -32,7 +32,9 @@ export default function DialogBasic() {
             </div>
             <div class="rv-dialog-actions">
               <DialogClose class="rv-button rv-button-ghost">取消</DialogClose>
-              <DialogClose class="rv-button rv-button-primary">保存</DialogClose>
+              <DialogClose class="rv-button rv-button-primary">
+                保存
+              </DialogClose>
             </div>
           </DialogContent>
         </DialogPortal>

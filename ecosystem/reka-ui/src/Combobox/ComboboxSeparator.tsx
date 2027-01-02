@@ -4,12 +4,7 @@ import type { PrimitiveProps } from '../internal/primitive'
 export interface ComboboxSeparatorProps extends PrimitiveProps {}
 
 export function ComboboxSeparator(props: ComboboxSeparatorProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, children, ...rest } = props
   return (
     <Primitive {...rest} as={as} asChild={asChild} aria-hidden="true">
       {children}

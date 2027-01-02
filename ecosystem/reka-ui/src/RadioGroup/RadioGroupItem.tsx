@@ -1,16 +1,11 @@
-import {
-  computed,
-} from 'actview'
+import { computed } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { isEqualValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useRovingFocusItem } from '../internal/rovingFocus'
-import {
-  RadioGroupItemContext,
-  useRadioGroupContext,
-} from './context'
+import { RadioGroupItemContext, useRadioGroupContext } from './context'
 import type { RadioGroupItemContextValue } from './context'
 
 export interface RadioGroupItemScope {
@@ -62,11 +57,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     select()
   }
   const handleFocus = (): void => {
-    if (
-      !disabled.value &&
-      !checked.value &&
-      roving.isArrowNavigating()
-    ) {
+    if (!disabled.value && !checked.value && roving.isArrowNavigating()) {
       select()
     }
   }

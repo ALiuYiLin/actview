@@ -246,10 +246,7 @@ describe('PinInput numeric mode', () => {
     const user = userEvent.setup()
     const changes = vi.fn()
     const { host } = mountView(() => (
-      <PinInputRoot
-        type="number"
-        onUpdateModelValue={changes}
-      >
+      <PinInputRoot type="number" onUpdateModelValue={changes}>
         {[0, 1, 2, 3, 4].map((index) => (
           <PinInputInput key={index} index={index} />
         ))}
@@ -292,7 +289,9 @@ describe('PinInput numeric mode', () => {
     expect(values(inputs)).toEqual(['1', '2', '3', '4', '5'])
     expect(completes).toHaveBeenLastCalledWith([1, 2, 3, 4, 5])
 
-    await user.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}')
+    await user.keyboard(
+      '{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}',
+    )
     await flush()
     expect(values(inputs)).toEqual(['', '', '', '', ''])
     await user.keyboard('00000')
@@ -520,10 +519,16 @@ describe('PinInput form integration and controlled state', () => {
     const inputs = visibleInputs(host)
     inputs[0].focus()
 
-    inputs[0].dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    inputs[0].dispatchEvent(
+      new CompositionEvent('compositionstart', { bubbles: true }),
+    )
     await flush()
     inputs[0].dispatchEvent(
-      new InputEvent('input', { bubbles: true, data: 'a', isComposing: true } as any),
+      new InputEvent('input', {
+        bubbles: true,
+        data: 'a',
+        isComposing: true,
+      } as any),
     )
     await flush()
     expect(inputs[0].value).toBe('')

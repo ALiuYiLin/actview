@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import { usePresence } from '../internal/presence'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -41,9 +36,7 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
 
   const shouldRender = computed(
     () =>
-      !!forceMount ||
-      !context.unmountOnHide.value ||
-      presence.mounted.value,
+      !!forceMount || !context.unmountOnHide.value || presence.mounted.value,
   )
   const visible = computed(
     () => !!forceMount || context.open.value || presence.leaving.value,

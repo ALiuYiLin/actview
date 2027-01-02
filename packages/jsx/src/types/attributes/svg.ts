@@ -240,7 +240,7 @@ export interface SVGAttributes extends AriaAttributes, DOMAttributes {
   prefix?: string
   property?: string
   resource?: string
-  'typeof'?: string
+  typeof?: string
   vocab?: string
   results?: number
   security?: string
@@ -261,4 +261,3 @@ export interface SVGAttributes extends AriaAttributes, DOMAttributes {
   xmlnsXlink?: string
   [key: `data-${string}`]: unknown
 }
-

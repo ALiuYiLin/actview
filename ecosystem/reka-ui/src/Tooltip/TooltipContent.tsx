@@ -1,26 +1,16 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'actview'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import { useDismissableLayer } from '../internal/dismissableLayer'
 import { containsTarget } from '../internal/dom'
 import { usePresence } from '../internal/presence'
 import { PopperContent } from '../internal/popper'
 import type { PopperContentProps } from '../internal/popper'
-import {
-  useTooltipContext,
-  useTooltipProviderContext,
-} from './context'
+import { useTooltipContext, useTooltipProviderContext } from './context'
 
-export interface TooltipContentProps
-  extends Omit<
-    PopperContentProps,
-    'present' | 'onPlaced' | 'contentElementRef' | 'role'
-  > {
+export interface TooltipContentProps extends Omit<
+  PopperContentProps,
+  'present' | 'onPlaced' | 'contentElementRef' | 'role'
+> {
   forceMount?: boolean
   /** Accessible description used instead of the visible content text. */
   ariaLabel?: string
@@ -126,9 +116,7 @@ export function TooltipContent(props: TooltipContentProps) {
     root.onContentLeave()
   }
 
-  const shouldRender = computed(
-    () => forceMount || presence.mounted.value,
-  )
+  const shouldRender = computed(() => forceMount || presence.mounted.value)
   const visible = computed(
     () => forceMount || root.open.value || presence.leaving.value,
   )

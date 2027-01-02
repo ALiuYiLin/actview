@@ -28,7 +28,7 @@ export function useCodeGroups() {
         if (!blocks) return
 
         const current = Array.from(blocks.children).find((child) =>
-          child.classList.contains('active')
+          child.classList.contains('active'),
         )
         if (!current) return
 
@@ -48,6 +48,6 @@ export function useCodeGroups() {
 function activate(el: Element): void {
   el.classList.add('active')
   window.dispatchEvent(
-    new CustomEvent('vitepress:codeGroupTabActivate', { detail: el })
+    new CustomEvent('vitepress:codeGroupTabActivate', { detail: el }),
   )
 }

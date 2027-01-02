@@ -73,5 +73,4 @@ describe('JSX 编译集成（官方 Babel JSX transform）', () => {
     const shadow = compile(`const _jsx = 1\nconst el = <div/>`)
     expect(shadow).toMatch(/_jsx[\w$]*\("div"/)
   })
-
 })

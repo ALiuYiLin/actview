@@ -4,7 +4,7 @@ import {
   createApp as createActViewApp,
   defineComponent,
   onMounted,
-  watchEffect
+  watchEffect,
 } from 'actview'
 import { Content } from './components/Content'
 import { useCodeGroups } from './composables/codeGroups'
@@ -26,7 +26,7 @@ function resolveThemeExtends(theme: typeof RawTheme): typeof RawTheme {
       async enhanceApp(ctx) {
         if (base.enhanceApp) await base.enhanceApp(ctx)
         if (theme.enhanceApp) await theme.enhanceApp(ctx)
-      }
+      },
     }
   }
   return theme
@@ -67,7 +67,7 @@ export const VitePressApp = defineComponent(function (props: any) {
     // （provide/inject、路由、响应式），浮层不随路由卸载
     return [
       createElement(Theme.Layout ?? Content, null),
-      createElement(FloatingHost, null)
+      createElement(FloatingHost, null),
     ]
   }
 })
@@ -88,7 +88,7 @@ export async function createApp() {
     await Theme.enhanceApp({
       app,
       router,
-      siteData: siteDataRef
+      siteData: siteDataRef,
     })
   }
 

@@ -9,7 +9,7 @@ describe('node/init', () => {
 
   afterEach(async () => {
     await Promise.all(
-      roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))
+      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
     )
   })
 
@@ -27,17 +27,19 @@ describe('node/init', () => {
       root: dir,
       theme: ScaffoldThemeType.Default,
       useTs: true,
-      injectNpmScripts: false
+      injectNpmScripts: false,
     })
 
-    expect((await stat(path.join(dir, '.vitepress', 'config.ts'))).isFile()).toBe(true)
+    expect(
+      (await stat(path.join(dir, '.vitepress', 'config.ts'))).isFile(),
+    ).toBe(true)
     await expect(
-      stat(path.join(dir, '.vitepress', 'theme', 'Layout.tsx'))
+      stat(path.join(dir, '.vitepress', 'theme', 'Layout.tsx')),
     ).rejects.toThrow()
 
     const config = await readFile(
       path.join(dir, '.vitepress', 'config.ts'),
-      'utf8'
+      'utf8',
     )
     expect(config).toContain("from 'vitepress-actview'")
     expect(config).not.toContain("from 'vitepress'")
@@ -50,12 +52,12 @@ describe('node/init', () => {
       root: dir,
       theme: ScaffoldThemeType.Custom,
       useTs: true,
-      injectNpmScripts: false
+      injectNpmScripts: false,
     })
 
     const layout = await readFile(
       path.join(dir, '.vitepress', 'theme', 'Layout.tsx'),
-      'utf8'
+      'utf8',
     )
     expect(layout).toContain("from 'actview'")
     expect(layout).toContain("from 'vitepress-actview'")
@@ -65,7 +67,7 @@ describe('node/init', () => {
 
     const theme = await readFile(
       path.join(dir, '.vitepress', 'theme', 'index.ts'),
-      'utf8'
+      'utf8',
     )
     expect(theme).toContain("import Layout from './Layout'")
     expect(theme).toContain("from 'vitepress-actview'")
@@ -79,15 +81,17 @@ describe('node/init', () => {
       root: dir,
       theme: ScaffoldThemeType.Custom,
       useTs: false,
-      injectNpmScripts: false
+      injectNpmScripts: false,
     })
 
     expect(
-      (await stat(path.join(dir, '.vitepress', 'theme', 'Layout.jsx'))).isFile()
+      (
+        await stat(path.join(dir, '.vitepress', 'theme', 'Layout.jsx'))
+      ).isFile(),
     ).toBe(true)
     const theme = await readFile(
       path.join(dir, '.vitepress', 'theme', 'index.js'),
-      'utf8'
+      'utf8',
     )
     expect(theme).not.toContain('satisfies Theme')
     expect(theme).not.toContain('.vue')

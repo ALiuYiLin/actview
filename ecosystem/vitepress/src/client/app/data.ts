@@ -8,7 +8,7 @@ import {
   resolveSiteDataByRoute,
   type Ref,
   type SiteData,
-  type VitePressData
+  type VitePressData,
 } from '../shared'
 import type { Route } from './router'
 
@@ -28,7 +28,7 @@ function shallowRef<T>(value: T): Ref<T> {
 
 // site data is a singleton
 export const siteDataRef: Ref<SiteData> = shallowRef(
-  readonly(siteData) as SiteData
+  readonly(siteData) as SiteData,
 )
 
 // ------------------------------------------------------------
@@ -64,7 +64,7 @@ function useDark(options: Record<string, any> = {}): {
   const isDark = computed(
     () =>
       preference.value === 'dark' ||
-      (preference.value === 'auto' && preferredDark.value)
+      (preference.value === 'auto' && preferredDark.value),
   )
   // 同步 documentElement.dark class（主题暗色样式依赖）
   let themeTransitionRaf: number | undefined
@@ -123,7 +123,7 @@ let currentData: VitePressData | null = null
 
 export function initData(route: Route): VitePressData {
   const site = computed(() =>
-    resolveSiteDataByRoute(siteDataRef.value, route.data.relativePath)
+    resolveSiteDataByRoute(siteDataRef.value, route.data.relativePath),
   )
 
   const appearance = site.value.appearance // fine with reactivity being lost here, config change triggers a restart
@@ -140,7 +140,7 @@ export function initData(route: Route): VitePressData {
     const dark = useDark({
       storageKey: APPEARANCE_KEY,
       initialValue: () => (appearance === 'dark' ? 'dark' : 'auto'),
-      ...(typeof appearance === 'object' ? appearance : {})
+      ...(typeof appearance === 'object' ? appearance : {}),
     })
     isDark = dark.isDark
     setAppearance = dark.setAppearance
@@ -160,7 +160,7 @@ export function initData(route: Route): VitePressData {
     () => route.data,
     () => {
       hashRef.value = inBrowser ? location.hash : ''
-    }
+    },
   )
 
   const data: VitePressData = {
@@ -174,11 +174,11 @@ export function initData(route: Route): VitePressData {
     localeIndex: computed(() => site.value.localeIndex || 'root'),
     title: computed(() => createTitle(site.value, route.data)),
     description: computed(
-      () => route.data.description || site.value.description
+      () => route.data.description || site.value.description,
     ),
     isDark,
     setAppearance,
-    hash: computed(() => hashRef.value)
+    hash: computed(() => hashRef.value),
   }
 
   currentData = data

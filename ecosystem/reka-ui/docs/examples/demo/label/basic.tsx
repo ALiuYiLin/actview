@@ -5,7 +5,9 @@ export default function LabelDemo() {
   return (
     <div class="rv-demo">
       <div class="rv-form-field">
-        <Label for="rv-label-email" class="rv-label">工作邮箱</Label>
+        <Label for="rv-label-email" class="rv-label">
+          工作邮箱
+        </Label>
         <input
           id="rv-label-email"
           class="rv-input"

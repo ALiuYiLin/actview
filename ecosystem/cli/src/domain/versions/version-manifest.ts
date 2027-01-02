@@ -5,7 +5,9 @@ export type VersionedPackages = Readonly<Record<string, string>>
 
 export interface VersionManifest {
   readonly dependencies: VersionedPackages
-  readonly featureDependencies: Readonly<Record<keyof FeatureSelection, VersionedPackages>>
+  readonly featureDependencies: Readonly<
+    Record<keyof FeatureSelection, VersionedPackages>
+  >
   readonly devDependencies: VersionedPackages
 }
 
@@ -40,7 +42,11 @@ export function parseVersionManifest(input: unknown): VersionManifest {
   }
 
   const features = input.featureDependencies
-  if (!isRecord(features) || !isRecord(features.router) || !isRecord(features.store)) {
+  if (
+    !isRecord(features) ||
+    !isRecord(features.router) ||
+    !isRecord(features.store)
+  ) {
     throw new CliError('内置版本清单缺少 featureDependencies.router/store', {
       code: 'INVALID_VERSION_MANIFEST',
     })

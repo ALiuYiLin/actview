@@ -99,7 +99,9 @@ describe('P2-3：textarea children → value', () => {
       return <textarea value="v-prop">children-text</textarea>
     }
     const host = mount(App)
-    expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe('v-prop')
+    expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe(
+      'v-prop',
+    )
   })
 
   it('SSR：children 输出为 value（文本直出）', () => {
@@ -204,13 +206,25 @@ describe('P2-3：radio 受控组', () => {
     function App() {
       return (
         <div>
-          <input type="radio" name="g" checked={sel.v === 'a'} onChange={(e: any) => (sel.v = 'a')} />
-          <input type="radio" name="g" checked={sel.v === 'b'} onChange={(e: any) => (sel.v = 'b')} />
+          <input
+            type="radio"
+            name="g"
+            checked={sel.v === 'a'}
+            onChange={(e: any) => (sel.v = 'a')}
+          />
+          <input
+            type="radio"
+            name="g"
+            checked={sel.v === 'b'}
+            onChange={(e: any) => (sel.v = 'b')}
+          />
         </div>
       )
     }
     const host = mount(App)
-    const radios = Array.from(host.querySelectorAll('input[type="radio"]')) as HTMLInputElement[]
+    const radios = Array.from(
+      host.querySelectorAll('input[type="radio"]'),
+    ) as HTMLInputElement[]
     expect(radios[0].checked).toBe(true)
     expect(radios[1].checked).toBe(false)
 

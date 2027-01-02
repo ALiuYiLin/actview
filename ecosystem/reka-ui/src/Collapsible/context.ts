@@ -10,8 +10,9 @@ export interface CollapsibleContextValue {
   toggle: () => void
 }
 
-export const CollapsibleContext =
-  createContext<CollapsibleContextValue | null>(null)
+export const CollapsibleContext = createContext<CollapsibleContextValue | null>(
+  null,
+)
 
 export function useCollapsibleContext(
   name = 'Collapsible',

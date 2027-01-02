@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  useId,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, useId } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { injectFieldRootContext } from './context'
@@ -14,13 +9,7 @@ export interface FieldDescriptionProps extends PrimitiveProps {
 }
 
 export function FieldDescription(props: FieldDescriptionProps) {
-  const {
-    as = 'p',
-    asChild = false,
-    id: _id,
-    children,
-    ...rest
-  } = props
+  const { as = 'p', asChild = false, id: _id, children, ...rest } = props
 
   const fieldContext = injectFieldRootContext()
   const generatedId = `reka-field-description-${useId()}`

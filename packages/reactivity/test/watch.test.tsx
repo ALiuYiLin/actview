@@ -4,7 +4,15 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { reactive, ref, computed, watch, watchEffect, onWatcherCleanup, nextTick } from '@actview/reactivity'
+import {
+  reactive,
+  ref,
+  computed,
+  watch,
+  watchEffect,
+  onWatcherCleanup,
+  nextTick,
+} from '@actview/reactivity'
 
 /** 等所有微任务（含定时器）执行完，用于异步 watch — 拆分自 p0.test.tsx L38 */
 const flush = () => new Promise((r) => setTimeout(r, 0))
@@ -117,7 +125,11 @@ describe('P0: watch 选项', () => {
   it('flush: sync 同步执行', () => {
     const state = reactive({ n: 0 })
     let calls = 0
-    watch(() => state.n, () => calls++, { flush: 'sync' })
+    watch(
+      () => state.n,
+      () => calls++,
+      { flush: 'sync' },
+    )
     state.n = 1
     expect(calls).toBe(1)
   })
@@ -125,7 +137,11 @@ describe('P0: watch 选项', () => {
   it('flush: post 延迟到 nextTick 后', async () => {
     const state = reactive({ n: 0 })
     const order: string[] = []
-    watch(() => state.n, () => order.push('watch'), { flush: 'post' })
+    watch(
+      () => state.n,
+      () => order.push('watch'),
+      { flush: 'post' },
+    )
     state.n = 1
     order.push('sync')
     expect(order).toEqual(['sync'])
@@ -137,7 +153,11 @@ describe('P0: watch 选项', () => {
   it('deep: true 对 getter 源深度遍历', async () => {
     const state = reactive({ a: { b: 1 } })
     let calls = 0
-    watch(() => state.a, () => calls++, { deep: true })
+    watch(
+      () => state.a,
+      () => calls++,
+      { deep: true },
+    )
     await flush()
     state.a.b = 2
     await flush()
@@ -157,7 +177,11 @@ describe('P0: watch 选项', () => {
   it('once: true 回调只执行一次', async () => {
     const state = reactive({ n: 0 })
     let calls = 0
-    watch(() => state.n, () => calls++, { once: true })
+    watch(
+      () => state.n,
+      () => calls++,
+      { once: true },
+    )
     state.n = 1
     await flush()
     state.n = 2
@@ -168,10 +192,13 @@ describe('P0: watch 选项', () => {
   it('onWatcherCleanup 注册清理函数', async () => {
     const state = reactive({ n: 0 })
     const log: string[] = []
-    watch(() => state.n, () => {
-      onWatcherCleanup(() => log.push('cleanup'))
-      log.push('run')
-    })
+    watch(
+      () => state.n,
+      () => {
+        onWatcherCleanup(() => log.push('cleanup'))
+        log.push('run')
+      },
+    )
     state.n = 1
     await flush()
     state.n = 2

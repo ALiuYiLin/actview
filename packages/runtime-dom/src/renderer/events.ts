@@ -11,7 +11,7 @@ import type { EventInvoker, InternalElement } from '../types'
 
 /** 事件 props 名 → 事件名 + 修饰符：onClick → click；onClickCapture → click + capture；onScrollPassive → scroll + passive */
 function parseEventKey(
-  key: string
+  key: string,
 ): { eventName: string; capture: boolean; passive: boolean } | null {
   let name = key.slice(2) // 去掉 'on'
   if (!name) return null

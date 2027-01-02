@@ -10,7 +10,11 @@ import { createApp, defineComponent, reactive } from 'actview'
 
 export const Separator = defineComponent(function (componentProps: any) {
   return () => {
-    const { render, orientation = 'horizontal', ...elementProps } = componentProps
+    const {
+      render,
+      orientation = 'horizontal',
+      ...elementProps
+    } = componentProps
 
     const state = { orientation }
 
@@ -29,7 +33,9 @@ export const Separator = defineComponent(function (componentProps: any) {
       // key/ref 都在 VNode 顶层：key 透传，render 自己的 ref 也透传
       // （merged 覆盖 render.props；模板引用不再进入组件 props）
       const Tag = render.type as any
-      return <Tag key={render.key} ref={render.ref} {...render.props} {...merged} />
+      return (
+        <Tag key={render.key} ref={render.ref} {...render.props} {...merged} />
+      )
     }
     return <div {...merged} />
   }
@@ -95,9 +101,13 @@ describe('Separator 转换验证', () => {
       )
     }
     const host = mount(App)
-    expect(host.querySelector('.sep-d')!.getAttribute('aria-orientation')).toBe('horizontal')
+    expect(host.querySelector('.sep-d')!.getAttribute('aria-orientation')).toBe(
+      'horizontal',
+    )
     ;(host.querySelector('.toggle') as HTMLElement).click()
     await new Promise((r) => setTimeout(r, 0))
-    expect(host.querySelector('.sep-d')!.getAttribute('aria-orientation')).toBe('vertical')
+    expect(host.querySelector('.sep-d')!.getAttribute('aria-orientation')).toBe(
+      'vertical',
+    )
   })
 })

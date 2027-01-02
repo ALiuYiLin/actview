@@ -9,7 +9,9 @@ import { describe, it, expect } from 'vitest'
 import { createApp } from 'actview'
 
 function Child(props: any) {
-  return <>{!props.render ? <div class="default"></div> : <>{props.render({})}</>}</>
+  return (
+    <>{!props.render ? <div class="default"></div> : <>{props.render({})}</>}</>
+  )
 }
 
 describe('render prop runtime', () => {

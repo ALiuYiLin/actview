@@ -133,7 +133,11 @@ describe('模板引用（VNode ref）', () => {
       // 组件层跨层：ref 在子组件内，祖先链含父组件宿主元素
       return (
         <div class="inner">
-          <button ref={(n: any) => logs.push({ tag: 'button', connected: n.isConnected })}>
+          <button
+            ref={(n: any) =>
+              logs.push({ tag: 'button', connected: n.isConnected })
+            }
+          >
             x
           </button>
         </div>
@@ -143,7 +147,11 @@ describe('模板引用（VNode ref）', () => {
       return (
         <div class="outer">
           <Deep />
-          <span ref={(n: any) => logs.push({ tag: 'span', connected: n.isConnected })} />
+          <span
+            ref={(n: any) =>
+              logs.push({ tag: 'span', connected: n.isConnected })
+            }
+          />
         </div>
       )
     }
@@ -270,7 +278,15 @@ describe('场景 15：错误边界 / Suspense / lazy / ref', () => {
   it('ref 模板引用指向 DOM', () => {
     let elRef: any = null
     function App() {
-      return <div><input ref={(el: any) => { elRef = el }} /></div>
+      return (
+        <div>
+          <input
+            ref={(el: any) => {
+              elRef = el
+            }}
+          />
+        </div>
+      )
     }
     const host = mountId('#s15b', App)
     expect(elRef).toBe(host.children[0].children[0])

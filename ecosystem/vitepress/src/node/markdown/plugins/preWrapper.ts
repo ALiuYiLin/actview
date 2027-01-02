@@ -8,7 +8,7 @@ export interface Options {
 export function preWrapperPlugin(md: MarkdownItAsync, options: Options) {
   const langLabel = Object.fromEntries(
     Object.entries(options.languageLabel || {}) //
-      .map(([k, v]) => [k.toLowerCase(), v])
+      .map(([k, v]) => [k.toLowerCase(), v]),
   )
 
   const fence = md.renderer.rules.fence!

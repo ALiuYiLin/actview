@@ -20,13 +20,9 @@ export function ToastTitle(props: ToastTitleProps) {
 
   return (
     <>
-      {hasContent.value
-        ? (
-            <Primitive {...rest}>
-              {children ?? toast.value?.title}
-            </Primitive>
-          )
-        : null}
+      {hasContent.value ? (
+        <Primitive {...rest}>{children ?? toast.value?.title}</Primitive>
+      ) : null}
     </>
   )
 }

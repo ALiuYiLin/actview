@@ -20,13 +20,7 @@ export interface VNode<Type = VNodeTypes> {
 
 /** children 原子节点（不含数组） */
 export type VNodeChildLeaf =
-  | VNode
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | void
+  VNode | string | number | boolean | null | undefined | void
 
 /** 单个子节点 */
 export type VNodeChild = VNodeChildLeaf

@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'actview'
-import {
-  ProgressIndicator,
-  ProgressRoot,
-} from '@actview/reka-ui/progress'
+import { ProgressIndicator, ProgressRoot } from '@actview/reka-ui/progress'
 import { cleanupMounted, flush, mountView } from './render'
 
 afterEach(() => {
@@ -21,7 +18,8 @@ describe('Progress', () => {
             <button
               data-testid="set"
               onClick={() => {
-                value.value = value.value === 40 ? 100 : value.value === 100 ? null : 40
+                value.value =
+                  value.value === 40 ? 100 : value.value === 100 ? null : 40
               }}
             >
               set
@@ -35,7 +33,9 @@ describe('Progress', () => {
       return <App />
     })
     const root = host.querySelector<HTMLElement>('[data-testid="root"]')!
-    const indicator = host.querySelector<HTMLElement>('[data-testid="indicator"]')!
+    const indicator = host.querySelector<HTMLElement>(
+      '[data-testid="indicator"]',
+    )!
     const set = host.querySelector<HTMLElement>('[data-testid="set"]')!
 
     expect(root.getAttribute('role')).toBe('progressbar')
@@ -65,14 +65,14 @@ describe('Progress', () => {
   })
 
   it('supports custom max, value label and value text', () => {
-    const { host } = mountView(() =>
+    const { host } = mountView(() => (
       <ProgressRoot
         modelValue={50}
         max={200}
         getValueLabel={(value, max) => `${value} of ${max}`}
         getValueText={(value) => `step ${value}`}
-      />,
-    )
+      />
+    ))
     const root = host.querySelector<HTMLElement>('[role="progressbar"]')!
     expect(root.getAttribute('aria-valuemax')).toBe('200')
     expect(root.getAttribute('aria-valuenow')).toBe('50')
@@ -84,7 +84,9 @@ describe('Progress', () => {
   it('passes the validated value to function children', () => {
     const { host } = mountView(() => (
       <ProgressRoot modelValue={25}>
-        {({ modelValue }) => <span data-testid="value">{String(modelValue)}</span>}
+        {({ modelValue }) => (
+          <span data-testid="value">{String(modelValue)}</span>
+        )}
       </ProgressRoot>
     ))
     expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('25')

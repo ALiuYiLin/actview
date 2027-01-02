@@ -8,9 +8,5 @@ export interface SelectPortalProps {
 
 export function SelectPortal(props: SelectPortalProps) {
   const { to, disabled, children } = props
-  return (
-    <Teleport to={disabled ? null : (to ?? 'body')}>
-      {children}
-    </Teleport>
-  )
+  return <Teleport to={disabled ? null : (to ?? 'body')}>{children}</Teleport>
 }

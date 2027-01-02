@@ -13,10 +13,7 @@ export type {
   TemplateRenderer,
   TemplateRenderRequest,
 } from './template-renderer.ts'
-export type {
-  ProjectWriteOptions,
-  ProjectWriter,
-} from './project-writer.ts'
+export type { ProjectWriteOptions, ProjectWriter } from './project-writer.ts'
 export type {
   DependencyInstaller,
   InstallRequest,

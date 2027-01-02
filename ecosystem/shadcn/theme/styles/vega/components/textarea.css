@@ -14,7 +14,9 @@
   line-height: 1.5;
   letter-spacing: normal;
   resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-textarea::-moz-placeholder {
@@ -40,6 +42,6 @@
   opacity: 0.5;
 }
 
-.sd-textarea[aria-invalid=true] {
+.sd-textarea[aria-invalid='true'] {
   border-color: var(--sd-destructive);
 }

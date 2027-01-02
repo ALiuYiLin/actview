@@ -16,11 +16,7 @@ export default function PinInputBasic() {
         }}
       >
         {[0, 1, 2, 3].map((index) => (
-          <PinInputInput
-            key={index}
-            index={index}
-            class="rv-pin-input"
-          />
+          <PinInputInput key={index} index={index} class="rv-pin-input" />
         ))}
       </PinInputRoot>
       <p class="rv-muted">

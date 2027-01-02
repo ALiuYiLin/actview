@@ -6,9 +6,7 @@ import { types as t } from '@babel/core'
 import { transformReactivePropsDestructure } from './props-destructure.ts'
 
 /** 只接受源码中的 JSX 元素 / JSX Fragment，不接受调用表达式或类型断言包装 */
-function isDirectJSX(
-  node: any,
-): node is t.JSXElement | t.JSXFragment {
+function isDirectJSX(node: any): node is t.JSXElement | t.JSXFragment {
   return t.isJSXElement(node) || t.isJSXFragment(node)
 }
 
@@ -51,7 +49,11 @@ export function wrapComponentFn(fn: any, name: string, fnPath: any): any {
   const stmts = body.body
   const last = stmts[stmts.length - 1]
   if (!t.isReturnStatement(last)) {
-    throw buildShapeError(fnPath, name, '函数体最后一条语句必须是 return <JSX />。')
+    throw buildShapeError(
+      fnPath,
+      name,
+      '函数体最后一条语句必须是 return <JSX />。',
+    )
   }
 
   const ownReturns = collectOwnReturns(fnPath)

@@ -6,9 +6,7 @@ export default function AlertBasic() {
     <div class="sd-docs-demo">
       <Alert>
         <AlertTitle>更新完成</AlertTitle>
-        <AlertDescription>
-          新的主题配置已经应用到当前工作区。
-        </AlertDescription>
+        <AlertDescription>新的主题配置已经应用到当前工作区。</AlertDescription>
       </Alert>
       <Alert variant="destructive">
         <AlertTitle>部署失败</AlertTitle>

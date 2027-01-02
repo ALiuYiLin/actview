@@ -40,9 +40,7 @@ export const SliderRootContext = createContext<SliderRootContextValue | null>(
   null,
 )
 
-export function useSliderRootContext(
-  name = 'Slider',
-): SliderRootContextValue {
+export function useSliderRootContext(name = 'Slider'): SliderRootContextValue {
   const context = useContext(SliderRootContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside SliderRoot.`)

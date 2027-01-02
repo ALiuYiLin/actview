@@ -11,10 +11,7 @@ export {
   injectSliderRootContext,
   useSliderRootContext,
 } from './context'
-export type {
-  SliderRootContextValue,
-  SliderThumbRecord,
-} from './context'
+export type { SliderRootContextValue, SliderThumbRecord } from './context'
 export type {
   SliderDirection,
   SliderOrientation,

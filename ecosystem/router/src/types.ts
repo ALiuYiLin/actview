@@ -3,12 +3,7 @@
 // ============================================================
 
 import type { Component, ComponentFunction } from '@actview/jsx'
-import type {
-  App,
-  ComputedRef,
-  Ref,
-  ShallowRef,
-} from 'actview'
+import type { App, ComputedRef, Ref, ShallowRef } from 'actview'
 
 export type RouteRecordName = string | symbol
 
@@ -29,10 +24,7 @@ export type LocationQuery = Record<
 >
 
 export type LocationQueryValueRaw =
-  | LocationQueryValue
-  | number
-  | boolean
-  | undefined
+  LocationQueryValue | number | boolean | undefined
 
 export type LocationQueryRaw = Record<
   string,
@@ -44,9 +36,7 @@ export type RouteMeta = Record<string, any>
 
 /** 路由组件，或返回 Promise 的懒加载函数 */
 export type RouteComponent =
-  | Component<any>
-  | ComponentFunction<any>
-  | (() => Promise<any>)
+  Component<any> | ComponentFunction<any> | (() => Promise<any>)
 
 /** 路由重定向：路径、命名位置或返回它们的函数 */
 export type RouteRecordRedirectOption =
@@ -138,9 +128,7 @@ export interface RouteLocationNamedRaw {
 
 /** 编程式导航 / RouterLink 的 to 参数 */
 export type RouteLocationRaw =
-  | string
-  | RouteLocationPathRaw
-  | RouteLocationNamedRaw
+  string | RouteLocationPathRaw | RouteLocationNamedRaw
 
 /** 浏览器 / 内存 history 携带的状态对象 */
 export type HistoryState = Record<string, any>
@@ -178,11 +166,7 @@ export type NavigationGuardNext = (
   to?: RouteLocationRaw | boolean | Error | void,
 ) => void
 
-export type NavigationGuardReturn =
-  | void
-  | Error
-  | boolean
-  | RouteLocationRaw
+export type NavigationGuardReturn = void | Error | boolean | RouteLocationRaw
 
 /** 导航守卫：支持返回值形式，也支持第三个参数 next() 的形式 */
 export type NavigationGuard = (
@@ -279,10 +263,7 @@ export interface Router {
   getRoutes(): RouteRecordNormalized[]
   hasRoute(name: RouteRecordName): boolean
   addRoute(route: RouteRecordRaw): () => void
-  addRoute(
-    parentName: RouteRecordName,
-    route: RouteRecordRaw,
-  ): () => void
+  addRoute(parentName: RouteRecordName, route: RouteRecordRaw): () => void
   removeRoute(name: RouteRecordName): void
   clearRoutes(): void
 
@@ -313,9 +294,7 @@ export interface RouterLinkProps {
 export interface RouterViewProps {
   name?: string
   /** 用指定路由渲染（可传 ref），而不是当前路由 */
-  route?:
-    | RouteLocationNormalizedLoaded
-    | Ref<RouteLocationNormalizedLoaded>
+  route?: RouteLocationNormalizedLoaded | Ref<RouteLocationNormalizedLoaded>
   children?: any
   class?: any
   style?: any

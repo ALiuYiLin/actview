@@ -32,7 +32,7 @@
   transition: transform 150ms ease;
 }
 
-.sd-collapsible-trigger[data-state=open] > svg {
+.sd-collapsible-trigger[data-state='open'] > svg {
   transform: rotate(180deg);
 }
 
@@ -48,10 +48,10 @@
   line-height: 1.55;
 }
 
-.sd-collapsible-content[data-state=open] {
+.sd-collapsible-content[data-state='open'] {
   padding-top: 0.4rem;
 }
 
-.sd-collapsible-content[data-state=closed] {
+.sd-collapsible-content[data-state='closed'] {
   display: none;
 }

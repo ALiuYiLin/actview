@@ -1,9 +1,6 @@
 import './basic.scoped.css'
 import { ref } from 'actview'
-import {
-  ProgressIndicator,
-  ProgressRoot,
-} from '@actview/reka-ui/progress'
+import { ProgressIndicator, ProgressRoot } from '@actview/reka-ui/progress'
 
 export default function ProgressDemo() {
   const value = ref(40)

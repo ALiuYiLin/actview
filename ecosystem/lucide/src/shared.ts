@@ -6,15 +6,11 @@
 
 export const toCamelCase = (string: string): string =>
   string.replace(/^([A-Z])|[\s-_]+(\w)/g, (_match, upper, separator) =>
-    separator
-      ? separator.toUpperCase()
-      : String(upper).toLowerCase(),
+    separator ? separator.toUpperCase() : String(upper).toLowerCase(),
   )
 
 export const toKebabCase = (string: string): string =>
-  string
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .toLowerCase()
+  string.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
 export const toPascalCase = (string: string): string => {
   const camelCase = toCamelCase(string)
@@ -35,15 +31,9 @@ export const mergeClasses = (
     .join(' ')
     .trim()
 
-export const hasA11yProp = (
-  props: Record<string, any>,
-): boolean => {
+export const hasA11yProp = (props: Record<string, any>): boolean => {
   for (const prop in props) {
-    if (
-      prop.startsWith('aria-') ||
-      prop === 'role' ||
-      prop === 'title'
-    ) {
+    if (prop.startsWith('aria-') || prop === 'role' || prop === 'title') {
       return true
     }
   }

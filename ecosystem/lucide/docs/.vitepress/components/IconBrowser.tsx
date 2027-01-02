@@ -16,18 +16,13 @@ function buildSearchText(icon: {
   categories: string[]
   tags: string[]
 }): string {
-  const kebab = icon.name
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .toLowerCase()
+  const kebab = icon.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
   const spaced = icon.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
   const categoryText = icon.categories.flatMap((id) => {
     const category = categoryById.get(id)
     return category ? [category.id, category.title, category.label] : [id]
   })
-  const tagText = icon.tags.flatMap((tag) => [
-    tag,
-    tag.replace(/[-_]+/g, ' '),
-  ])
+  const tagText = icon.tags.flatMap((tag) => [tag, tag.replace(/[-_]+/g, ' ')])
 
   return [icon.name, kebab, spaced, ...categoryText, ...tagText]
     .join(' ')
@@ -65,18 +60,13 @@ export default function IconBrowser() {
 
   const filteredIcons = computed(() => {
     const rawQuery = query.value.trim().toLowerCase()
-    const terms = rawQuery
-      .replace(/[-_]+/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean)
+    const terms = rawQuery.replace(/[-_]+/g, ' ').split(/\s+/).filter(Boolean)
     const activeCategory = category.value
 
     let result = iconEntries
 
     if (activeCategory !== 'all') {
-      result = result.filter((icon) =>
-        icon.categories.includes(activeCategory),
-      )
+      result = result.filter((icon) => icon.categories.includes(activeCategory))
     }
 
     if (terms.length > 0) {
@@ -217,7 +207,8 @@ export default function IconBrowser() {
 
       <div class="lucide-browser__meta">
         <span>
-          已显示 {visibleIcons.value.length} / {filteredIcons.value.length} 个图标
+          已显示 {visibleIcons.value.length} / {filteredIcons.value.length}{' '}
+          个图标
           {category.value === 'all' ? '' : ` · ${activeCategoryLabel.value}`}
         </span>
         {query.value || category.value !== 'all' ? (
@@ -280,7 +271,8 @@ export default function IconBrowser() {
           >
             加载更多
             <span>
-              （还剩 {filteredIcons.value.length - visibleIcons.value.length} 个）
+              （还剩 {filteredIcons.value.length - visibleIcons.value.length}{' '}
+              个）
             </span>
           </button>
         </div>

@@ -35,10 +35,7 @@ export {
   unmount,
   unmountChildren,
 } from './renderer'
-export {
-  hydrateRoot,
-  hydrateChildren,
-} from './hydrate'
+export { hydrateRoot, hydrateChildren } from './hydrate'
 export type {
   EventInvoker,
   ControlledState,
@@ -46,7 +43,4 @@ export type {
   HydrateCursor,
   HydrateContext,
 } from './types'
-export {
-  registerTransitionLeave,
-  playTransitionLeave,
-} from './transition'
+export { registerTransitionLeave, playTransitionLeave } from './transition'

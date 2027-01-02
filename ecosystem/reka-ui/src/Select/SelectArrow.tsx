@@ -7,8 +7,6 @@ export interface SelectArrowProps extends PopperArrowProps {}
 export function SelectArrow(props: SelectArrowProps) {
   const content = useSelectContentContext()
   return (
-    <>
-      {content.position === 'popper' ? <PopperArrow {...props} /> : null}
-    </>
+    <>{content.position === 'popper' ? <PopperArrow {...props} /> : null}</>
   )
 }

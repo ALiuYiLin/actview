@@ -1,20 +1,11 @@
-import {
-  isComponentName,
-  listComponentNames,
-} from '../../domain/index.ts'
+import { isComponentName, listComponentNames } from '../../domain/index.ts'
 import type { ComponentName } from '../../domain/index.ts'
 import { CliError } from '../../shared/index.ts'
 
 export type HelpTopic = 'add' | 'init' | 'list'
 
 export type ThemeOptionKey =
-  | 'style'
-  | 'theme'
-  | 'baseColor'
-  | 'chartColor'
-  | 'font'
-  | 'heading'
-  | 'radius'
+  'style' | 'theme' | 'baseColor' | 'chartColor' | 'font' | 'heading' | 'radius'
 
 export type ThemeOptions = Partial<Record<ThemeOptionKey, string>>
 
@@ -59,9 +50,10 @@ export function parseArgv(argv: readonly string[]): ParsedCommand {
     const topic = rest[0]
     return {
       kind: 'help',
-      topic: topic && HELP_TOPICS.has(topic as HelpTopic)
-        ? topic as HelpTopic
-        : undefined,
+      topic:
+        topic && HELP_TOPICS.has(topic as HelpTopic)
+          ? (topic as HelpTopic)
+          : undefined,
     }
   }
   if (command && VERSION_FLAGS.has(command)) return { kind: 'version' }

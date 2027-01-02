@@ -48,15 +48,11 @@ export function ToastAnnounce(props: ToastAnnounceProps) {
 
   return (
     <>
-      {!isAnnounced.value && !renderAnnounceText.value
-        ? null
-        : (
-            <VisuallyHidden role={role} aria-live={ariaLive}>
-              {providerContext.label.value}
-              {' '}
-              {children}
-            </VisuallyHidden>
-          )}
+      {!isAnnounced.value && !renderAnnounceText.value ? null : (
+        <VisuallyHidden role={role} aria-live={ariaLive}>
+          {providerContext.label.value} {children}
+        </VisuallyHidden>
+      )}
     </>
   )
 }

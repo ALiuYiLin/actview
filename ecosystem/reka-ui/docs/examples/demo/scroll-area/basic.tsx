@@ -21,16 +21,11 @@ export default function ScrollAreaBasic() {
             ))}
           </ul>
         </ScrollAreaViewport>
-        <ScrollAreaScrollbar
-          class="rv-scroll-bar"
-          orientation="vertical"
-        >
+        <ScrollAreaScrollbar class="rv-scroll-bar" orientation="vertical">
           <ScrollAreaThumb class="rv-scroll-thumb" />
         </ScrollAreaScrollbar>
       </ScrollAreaRoot>
-      <p class="rv-muted">
-        在列表上滚动滚轮、拖动右侧滚动条或使用键盘滚动。
-      </p>
+      <p class="rv-muted">在列表上滚动滚轮、拖动右侧滚动条或使用键盘滚动。</p>
     </div>
   )
 }

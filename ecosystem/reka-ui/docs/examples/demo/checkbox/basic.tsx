@@ -1,9 +1,6 @@
 import './basic.scoped.css'
 import { ref } from 'actview'
-import {
-  CheckboxIndicator,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxIndicator, CheckboxRoot } from '@actview/reka-ui/checkbox'
 
 export default function CheckboxBasic() {
   const accepted = ref(false)

@@ -1,6 +1,9 @@
 import { defineComponent } from 'actview'
 import { createElement } from '@actview/jsx'
-import { ToggleGroupItem as RekaToggleGroupItem, ToggleGroupRoot } from '@actview/reka-ui/toggle-group'
+import {
+  ToggleGroupItem as RekaToggleGroupItem,
+  ToggleGroupRoot,
+} from '@actview/reka-ui/toggle-group'
 import type {
   ToggleGroupItemProps as RekaToggleGroupItemProps,
   ToggleGroupRootProps,
@@ -44,12 +47,7 @@ export const ToggleGroupItem = defineComponent(function ToggleGroupItem(
   props: ToggleGroupItemProps,
 ) {
   return () => {
-    const {
-      class: className,
-      variant,
-      size,
-      ...rest
-    } = props
+    const { class: className, variant, size, ...rest } = props
     return createElement(RekaToggleGroupItem, {
       ...rest,
       'data-slot': 'toggle-group-item',

@@ -24,11 +24,7 @@ export default function PopoverBasic() {
           分享链接
         </PopoverTrigger>
         <PopoverPortal>
-          <PopoverContent
-            class="rv-popover-card"
-            side="bottom"
-            sideOffset={8}
-          >
+          <PopoverContent class="rv-popover-card" side="bottom" sideOffset={8}>
             <PopoverArrow class="rv-popover-arrow" />
             <h3 class="rv-popover-title">分享这个项目</h3>
             <label class="rv-popover-label" for="rv-share-url">

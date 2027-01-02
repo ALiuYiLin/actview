@@ -17,7 +17,10 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .sd-toggle:hover {
@@ -25,20 +28,20 @@
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle[data-state=on],
-.sd-toggle[aria-pressed=true] {
+.sd-toggle[data-state='on'],
+.sd-toggle[aria-pressed='true'] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
 
-.sd-toggle[data-variant=outline] {
+.sd-toggle[data-variant='outline'] {
   border-color: var(--sd-border);
   background: var(--sd-background);
   box-shadow: var(--sd-shadow-sm);
 }
 
-.sd-toggle[data-variant=outline]:hover,
-.sd-toggle[data-variant=outline][data-state=on] {
+.sd-toggle[data-variant='outline']:hover,
+.sd-toggle[data-variant='outline'][data-state='on'] {
   background: var(--sd-accent);
   color: var(--sd-accent-foreground);
 }
@@ -60,13 +63,13 @@
   flex-shrink: 0;
 }
 
-.sd-toggle[data-size=sm] {
+.sd-toggle[data-size='sm'] {
   height: 1.8rem;
   padding: 0 0.5525rem;
   font-size: 0.675rem;
 }
 
-.sd-toggle[data-size=lg] {
+.sd-toggle[data-size='lg'] {
   height: 2.34rem;
   padding: 0 0.9775rem;
   font-size: 0.8438rem;

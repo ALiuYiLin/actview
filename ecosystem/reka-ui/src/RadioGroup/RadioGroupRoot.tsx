@@ -1,16 +1,11 @@
-import {
-  computed,
-} from 'actview'
+import { computed } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { getFormInputDescriptors } from '../internal/form'
 import { RovingFocusGroup } from '../internal/rovingFocus'
 import { useControllableState } from '../internal/state'
 import { RadioGroupContext } from './context'
-import type {
-  RadioGroupContextValue,
-  RadioOrientation,
-} from './context'
+import type { RadioGroupContextValue, RadioOrientation } from './context'
 
 export interface RadioGroupRootScope {
   modelValue: any

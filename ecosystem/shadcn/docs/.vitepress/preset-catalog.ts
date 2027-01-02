@@ -111,10 +111,7 @@ function read(file: string): string {
   return fs.readFileSync(file, 'utf8')
 }
 
-function readCssGroup(
-  dir: string,
-  order?: string[],
-): Record<string, string> {
+function readCssGroup(dir: string, order?: string[]): Record<string, string> {
   const names = fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
@@ -134,13 +131,12 @@ function readStyles(root: string): PresetCatalog['styles'] {
       .map((entry) => entry.name),
   )
   return Object.fromEntries(
-    styleNames
-      .map((style) => [
-        style,
-        {
-          components: readCssGroup(path.join(stylesRoot, style)),
-        },
-      ]),
+    styleNames.map((style) => [
+      style,
+      {
+        components: readCssGroup(path.join(stylesRoot, style)),
+      },
+    ]),
   )
 }
 
@@ -153,11 +149,10 @@ function readPresets(root: string): Record<string, PresetConfig> {
       .map((entry) => entry.name.replace(/\.json$/, '')),
   )
   return Object.fromEntries(
-    presetNames
-      .map((name) => [
-        name,
-        JSON.parse(read(path.join(presetsRoot, `${name}.json`))) as PresetConfig,
-      ]),
+    presetNames.map((name) => [
+      name,
+      JSON.parse(read(path.join(presetsRoot, `${name}.json`))) as PresetConfig,
+    ]),
   )
 }
 

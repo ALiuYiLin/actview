@@ -5,7 +5,7 @@ import {
   normalizePath,
   type EnvironmentModuleNode,
   type Plugin,
-  type ViteDevServer
+  type ViteDevServer,
 } from 'vite'
 import type { Awaitable } from '../shared'
 import { glob, normalizeGlob, type GlobOptions } from '../utils/glob'
@@ -99,7 +99,7 @@ export const staticDataPlugin: Plugin = {
       // load the data
       const watchedFiles = await glob(watch, {
         absolute: true,
-        ...options.globOptions
+        ...options.globOptions,
       })
       const data = await load(watchedFiles)
 
@@ -122,7 +122,7 @@ export const staticDataPlugin: Plugin = {
     // Trigger update if a dependency (including transitive ones) changed.
     if (normalizedFile in depToLoaderModuleIdsMap) {
       for (const id of Array.from(
-        depToLoaderModuleIdsMap[normalizedFile] || []
+        depToLoaderModuleIdsMap[normalizedFile] || [],
       )) {
         delete idToLoaderModulesMap[id]
         const mod = this.environment.moduleGraph.getModuleById(id)
@@ -143,5 +143,5 @@ export const staticDataPlugin: Plugin = {
     }
 
     return modules.length ? [...existingMods, ...modules] : undefined
-  }
+  },
 }

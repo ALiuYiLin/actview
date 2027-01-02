@@ -72,7 +72,6 @@ export function isSelectAllShortcut(event: KeyboardEvent): boolean {
   const isMetaKey = event.altKey || event.ctrlKey || event.metaKey
   if (!isMetaKey) return false
   if (event.key === 'a') return true
-  const isNonLatin =
-    event.key.length === 1 && event.key.charCodeAt(0) > 127
+  const isNonLatin = event.key.length === 1 && event.key.charCodeAt(0) > 127
   return isNonLatin && !event.altKey && event.code === 'KeyA'
 }

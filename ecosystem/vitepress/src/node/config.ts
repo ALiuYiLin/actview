@@ -8,7 +8,7 @@ import {
   mergeConfig as mergeViteConfig,
   normalizePath,
   type ConfigEnv,
-  type UserConfig as ViteUserConfig
+  type UserConfig as ViteUserConfig,
 } from 'vite'
 import { DEFAULT_THEME_PATH } from './alias'
 import type { DefaultTheme } from './defaultTheme'
@@ -21,7 +21,7 @@ import {
   type AdditionalConfig,
   type Awaitable,
   type HeadConfig,
-  type SiteData
+  type SiteData,
 } from './shared'
 import type { MarkdownOptions } from './markdown/markdown'
 import type { RawConfigExports, SiteConfig, UserConfig } from './siteConfig'
@@ -38,7 +38,7 @@ const resolve = (root: string, file: string) =>
 
 export type { ConfigEnv }
 export type UserConfigFn<ThemeConfig> = (
-  env: ConfigEnv
+  env: ConfigEnv,
 ) => Awaitable<UserConfig<ThemeConfig>>
 export type UserConfigExport<ThemeConfig> =
   Awaitable<UserConfig<ThemeConfig>> | UserConfigFn<ThemeConfig>
@@ -47,13 +47,13 @@ export type UserConfigExport<ThemeConfig> =
  * Type config helper
  */
 export function defineConfig<ThemeConfig = DefaultTheme.Config>(
-  config: UserConfig<NoInfer<ThemeConfig>>
+  config: UserConfig<NoInfer<ThemeConfig>>,
 ) {
   return config
 }
 
 export type AdditionalConfigFn<ThemeConfig> = (
-  env: ConfigEnv
+  env: ConfigEnv,
 ) => Awaitable<AdditionalConfig<ThemeConfig>>
 export type AdditionalConfigExport<ThemeConfig> =
   Awaitable<AdditionalConfig<ThemeConfig>> | AdditionalConfigFn<ThemeConfig>
@@ -62,7 +62,7 @@ export type AdditionalConfigExport<ThemeConfig> =
  *  Type config helper for additional/locale-specific config
  */
 export function defineAdditionalConfig<ThemeConfig = DefaultTheme.Config>(
-  config: AdditionalConfig<NoInfer<ThemeConfig>>
+  config: AdditionalConfig<NoInfer<ThemeConfig>>,
 ) {
   return config
 }
@@ -73,7 +73,7 @@ export function defineAdditionalConfig<ThemeConfig = DefaultTheme.Config>(
  * @deprecated use `defineConfig` instead
  */
 export function defineConfigWithTheme<ThemeConfig>(
-  config: UserConfig<ThemeConfig>
+  config: UserConfig<ThemeConfig>,
 ) {
   return config
 }
@@ -81,7 +81,7 @@ export function defineConfigWithTheme<ThemeConfig>(
 export async function resolveConfig(
   root: string = process.cwd(),
   command: 'serve' | 'build' = 'serve',
-  mode = 'development'
+  mode = 'development',
 ): Promise<SiteConfig> {
   // normalize root into absolute path
   root = normalizePath(path.resolve(root))
@@ -89,11 +89,11 @@ export async function resolveConfig(
   const [userConfig, configPath, configDeps] = await resolveUserConfig(
     root,
     command,
-    mode
+    mode,
   )
   if ('vue' in userConfig) {
     throw new Error(
-      '[vitepress] the `vue` option is no longer supported. Use `actview` for ActView compiler options.'
+      '[vitepress] the `vue` option is no longer supported. Use `actview` for ActView compiler options.',
     )
   }
 
@@ -101,7 +101,7 @@ export async function resolveConfig(
     userConfig.vite?.customLogger ??
     createLogger(userConfig.vite?.logLevel, {
       prefix: '[vitepress]',
-      allowClearScreen: userConfig.vite?.clearScreen
+      allowClearScreen: userConfig.vite?.clearScreen,
     })
   const site = await resolveSiteData(root, userConfig)
   const srcDir = normalizePath(path.resolve(root, userConfig.srcDir || '.'))
@@ -122,8 +122,8 @@ export async function resolveConfig(
         `assetsDir cannot be set to a location outside of the outDir.`,
         `outDir: ${outDir}`,
         `assetsDir: ${assetsDir}`,
-        `resolved: ${resolvedAssetsDir}`
-      ].join('\n  ')
+        `resolved: ${resolvedAssetsDir}`,
+      ].join('\n  '),
     )
   }
 
@@ -165,7 +165,7 @@ export async function resolveConfig(
     transformPageData: userConfig.transformPageData,
     userConfig,
     sitemap: userConfig.sitemap,
-    buildConcurrency: userConfig.buildConcurrency ?? 64
+    buildConcurrency: userConfig.buildConcurrency ?? 64,
   }
 
   // to be shared with content loaders
@@ -191,13 +191,13 @@ async function gatherAdditionalConfig(
   command: 'serve' | 'build',
   mode: string,
   srcDir: string = '.',
-  srcExclude: string[] = []
+  srcExclude: string[] = [],
 ) {
   //
 
   const candidates = await glob([additionalConfigGlob], {
     cwd: path.resolve(root, srcDir),
-    ignore: srcExclude
+    ignore: srcExclude,
   })
 
   const deps: string[][] = []
@@ -209,7 +209,7 @@ async function gatherAdditionalConfig(
       const configExports = await loadConfigFromFile(
         { command, mode },
         normalizePath(path.resolve(root, srcDir, file)),
-        root
+        root,
       ).catch(console.error) // Skip additionalConfig file if it fails to load
 
       if (!configExports) {
@@ -219,8 +219,8 @@ async function gatherAdditionalConfig(
 
       deps.push(
         configExports.dependencies.map((file) =>
-          normalizePath(path.resolve(file))
-        )
+          normalizePath(path.resolve(file)),
+        ),
       )
 
       if (mode === 'development') {
@@ -228,7 +228,7 @@ async function gatherAdditionalConfig(
       }
 
       return [id, configExports.config as AdditionalConfig] as const
-    })
+    }),
   )
 
   return [Object.fromEntries(exports.filter((e) => e != null)), deps] as const
@@ -237,13 +237,13 @@ async function gatherAdditionalConfig(
 export async function resolveUserConfig(
   root: string,
   command: 'serve' | 'build',
-  mode: string
+  mode: string,
 ): Promise<[UserConfig, configPath: string | undefined, configDeps: string[]]> {
   // load user config
   const configPath = supportedConfigExtensions
     .flatMap((ext) => [
       resolve(root, `config/index.${ext}`),
-      resolve(root, `config.${ext}`)
+      resolve(root, `config.${ext}`),
     ])
     .find(fs.pathExistsSync)
 
@@ -255,12 +255,12 @@ export async function resolveUserConfig(
     const configExports = await loadConfigFromFile(
       { command, mode },
       configPath,
-      root
+      root,
     )
     if (configExports) {
       userConfig = configExports.config
       configDeps = configExports.dependencies.map((file) =>
-        normalizePath(path.resolve(file))
+        normalizePath(path.resolve(file)),
       )
     }
     debug(`loaded config at ${c.yellow(configPath)}`)
@@ -273,7 +273,7 @@ export async function resolveUserConfig(
       command,
       mode,
       userConfig.srcDir,
-      userConfig.srcExclude
+      userConfig.srcExclude,
     )
     userConfig.additionalConfig = additionalConfig
     configDeps = configDeps.concat(...additionalDeps)
@@ -283,7 +283,7 @@ export async function resolveUserConfig(
 }
 
 async function resolveConfigExtends(
-  config: RawConfigExports
+  config: RawConfigExports,
 ): Promise<UserConfig> {
   const resolved = await (typeof config === 'function' ? config() : config)
   if (resolved.extends) {
@@ -296,7 +296,7 @@ async function resolveConfigExtends(
 export function mergeConfig<A extends object, B extends object>(
   a: A,
   b: B,
-  isRoot = true
+  isRoot = true,
 ): A & B {
   const merged: Record<string, any> = { ...a }
   for (const key in b) {
@@ -313,7 +313,7 @@ export function mergeConfig<A extends object, B extends object>(
       if (isRoot && key === 'vite') {
         merged[key] = mergeViteConfig(
           existing as ViteUserConfig,
-          value as ViteUserConfig
+          value as ViteUserConfig,
         )
       } else if (isRoot && key === 'markdown') {
         merged[key] = mergeMarkdownConfig(existing, value as MarkdownOptions)
@@ -344,7 +344,7 @@ export async function resolveSiteData(
   root: string,
   userConfig?: UserConfig,
   command: 'serve' | 'build' = 'serve',
-  mode = 'development'
+  mode = 'development',
 ): Promise<SiteData> {
   userConfig = userConfig || (await resolveUserConfig(root, command, mode))[0]
 
@@ -357,14 +357,14 @@ export async function resolveSiteData(
     base: userConfig.base ? userConfig.base.replace(/([^/])$/, '$1/') : '/',
     head: resolveSiteDataHead(userConfig),
     router: {
-      prefetchLinks: userConfig.router?.prefetchLinks ?? true
+      prefetchLinks: userConfig.router?.prefetchLinks ?? true,
     },
     appearance: userConfig.appearance ?? true,
     themeConfig: userConfig.themeConfig || {},
     locales: userConfig.locales || {},
     cleanUrls: !!userConfig.cleanUrls,
     contentProps: userConfig.contentProps,
-    additionalConfig: userConfig.additionalConfig
+    additionalConfig: userConfig.additionalConfig,
   }
 }
 
@@ -399,14 +399,14 @@ function resolveSiteDataHead(userConfig?: UserConfig): HeadConfig[] {
                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
                if (!preference || preference === 'auto' ? prefersDark : preference === 'dark')
                  document.documentElement.classList.add('dark')
-             })()`
+             })()`,
     ])
   }
 
   head.push([
     'script',
     { id: 'check-mac-os' },
-    `document.documentElement.classList.toggle('mac', /Mac|iPhone|iPod|iPad/i.test(navigator.platform))`
+    `document.documentElement.classList.toggle('mac', /Mac|iPhone|iPod|iPad/i.test(navigator.platform))`,
   ])
 
   return head

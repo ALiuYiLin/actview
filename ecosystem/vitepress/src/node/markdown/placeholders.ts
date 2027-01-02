@@ -44,7 +44,7 @@ export const jsxBlockPlaceholder = (n: number) =>
 
 /** 读取哨兵属性值:不是本进程 nonce 发出的哨兵返回 null */
 export function parseJsxPlaceholder(
-  value: string | boolean | undefined
+  value: string | boolean | undefined,
 ): number | null {
   if (typeof value !== 'string') return null
   const prefix = `${VP_JSX_NONCE}:`

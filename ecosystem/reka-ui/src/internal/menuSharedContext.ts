@@ -1,4 +1,11 @@
-import { computed, createContext, onBeforeUnmount, onMounted, ref, useContext } from 'actview'
+import {
+  computed,
+  createContext,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useContext,
+} from 'actview'
 import type { ComputedRef, Ref, WritableComputedRef } from 'actview'
 import { isBrowser } from './dom'
 
@@ -56,10 +63,16 @@ export interface MenuGroupContextValue {
 
 export const MenuContext = createContext<MenuContextValue | null>(null)
 export const MenuRootContext = createContext<MenuRootContextValue | null>(null)
-export const MenuContentContext = createContext<MenuContentContextValue | null>(null)
-export const MenuRadioGroupContext = createContext<MenuRadioGroupContextValue | null>(null)
-export const MenuItemIndicatorContext = createContext<MenuItemIndicatorContextValue | null>(null)
-export const MenuGroupContext = createContext<MenuGroupContextValue | null>(null)
+export const MenuContentContext = createContext<MenuContentContextValue | null>(
+  null,
+)
+export const MenuRadioGroupContext =
+  createContext<MenuRadioGroupContextValue | null>(null)
+export const MenuItemIndicatorContext =
+  createContext<MenuItemIndicatorContextValue | null>(null)
+export const MenuGroupContext = createContext<MenuGroupContextValue | null>(
+  null,
+)
 
 export function useMenuContext(name = 'Menu'): MenuContextValue {
   const context = useContext(MenuContext)
@@ -77,7 +90,9 @@ export function useMenuRootContext(name = 'Menu'): MenuRootContextValue {
   return context
 }
 
-export function useMenuContentContext(name = 'MenuItem'): MenuContentContextValue {
+export function useMenuContentContext(
+  name = 'MenuItem',
+): MenuContentContextValue {
   const context = useContext(MenuContentContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside a menu content.`)
@@ -89,7 +104,9 @@ export function useOptionalMenuContentContext(): MenuContentContextValue | null 
   return useContext(MenuContentContext)
 }
 
-export function useMenuRadioGroupContext(name = 'MenuRadioItem'): MenuRadioGroupContextValue {
+export function useMenuRadioGroupContext(
+  name = 'MenuRadioItem',
+): MenuRadioGroupContextValue {
   const context = useContext(MenuRadioGroupContext)
   if (!context) {
     throw new Error(`[reka-ui] ${name} must be used inside a menu radio group.`)
@@ -112,7 +129,9 @@ export function isIndeterminate(
   return checked === 'indeterminate'
 }
 
-export function getCheckedState(checked: MenuCheckedState): 'checked' | 'unchecked' | 'indeterminate' {
+export function getCheckedState(
+  checked: MenuCheckedState,
+): 'checked' | 'unchecked' | 'indeterminate' {
   if (isIndeterminate(checked)) return 'indeterminate'
   return checked ? 'checked' : 'unchecked'
 }
@@ -162,7 +181,11 @@ export function getEnabledMenuItems(content: HTMLElement): HTMLElement[] {
 }
 
 export function getMenuItemText(item: HTMLElement): string {
-  return (item.getAttribute('data-menu-text-value') ?? item.textContent ?? '').trim()
+  return (
+    item.getAttribute('data-menu-text-value') ??
+    item.textContent ??
+    ''
+  ).trim()
 }
 
 export function focusMenuItem(item: HTMLElement | null | undefined): void {
@@ -226,7 +249,11 @@ export function useMenuKeyboardModality(): Ref<boolean> {
     keyboardListenerUsers--
     if (keyboardListenerUsers === 0) {
       document.removeEventListener('keydown', handleDocumentKeyDown, true)
-      document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
+      document.removeEventListener(
+        'pointerdown',
+        handleDocumentPointerDown,
+        true,
+      )
     }
   })
   return isUsingKeyboard

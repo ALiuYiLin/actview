@@ -7,10 +7,10 @@ describe('node/markdown/plugins/highlight', () => {
       {
         colorReplacements: {
           'github-light': {
-            '#005cc5': '#000000'
-          }
-        }
-      }
+            '#005cc5': '#000000',
+          },
+        },
+      },
     )
 
     try {

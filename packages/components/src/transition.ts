@@ -10,9 +10,7 @@
 // 本模块建立在 @actview/runtime-core 的协议与 @actview/runtime-dom 的 DOM 能力之上。
 // ============================================================
 
-import {
-  defineComponent,
-} from '@actview/runtime-core'
+import { defineComponent } from '@actview/runtime-core'
 import {
   getChildren,
   joinSsrSerializedNodes,
@@ -38,13 +36,13 @@ import {
 
 export const Teleport = /* @__PURE__ */ {
   __builtin: 'teleport',
-  __setup: () => () => null // 仅满足组件形状；实际渲染走内置分支
+  __setup: () => () => null, // 仅满足组件形状；实际渲染走内置分支
 } as any
 
 /** 解析 to：选择器 =》 元素；Element =》 原样；null/未定义 =》 当前容器（内联） */
 export function resolveTeleportTarget(
   to: any,
-  fallback: Element | null
+  fallback: Element | null,
 ): Element | null {
   if (to == null) return fallback
   if (typeof to === 'string') return document.querySelector(to)
@@ -64,7 +62,13 @@ export function mountTeleport(
     console.warn('[actview] Teleport: 目标容器不存在，跳过渲染')
     return null
   }
-  vnode.__avChildren = patchChildrenSafe(null, getChildren(vnode), target, undefined, parent)
+  vnode.__avChildren = patchChildrenSafe(
+    null,
+    getChildren(vnode),
+    target,
+    undefined,
+    parent,
+  )
   return null
 }
 
@@ -73,7 +77,7 @@ export function patchTeleport(
   oldVnode: InternalVNode,
   newVnode: InternalVNode,
   container: Element | null,
-  parent?: InternalComponentInstance | null
+  parent?: InternalComponentInstance | null,
 ) {
   const oldTarget = resolveTeleportTarget(oldVnode.props?.to, container)
   const newTarget = resolveTeleportTarget(newVnode.props?.to, container)
@@ -90,7 +94,7 @@ export function patchTeleport(
       getChildren(newVnode),
       base,
       oldVnode,
-      parent
+      parent,
     )
   }
 }
@@ -114,7 +118,7 @@ export function unmountTeleport(vnode: InternalVNode) {
 
 export const Transition = /* @__PURE__ */ {
   __builtin: 'transition',
-  __setup: () => () => null // 仅满足组件形状；实际渲染走内置分支
+  __setup: () => () => null, // 仅满足组件形状；实际渲染走内置分支
 } as any
 
 /** 获取元素生效的过渡时长（秒）；0 = 无过渡 =》 立即完成 */
@@ -198,11 +202,7 @@ export function playLeave(el: Element, props: any, onDone: () => void) {
 }
 
 /** 让全部旧子节点播放离开动画，全部结束后回调（out-in 模式用） */
-function leaveAll(
-  oldChildren: any[],
-  props: any,
-  onAllDone: () => void
-) {
+function leaveAll(oldChildren: any[], props: any, onAllDone: () => void) {
   const pending: Element[] = []
   for (const oc of oldChildren) {
     const el = oc?.el
@@ -246,7 +246,7 @@ export function patchTransition(
   oldVnode: InternalVNode,
   newVnode: InternalVNode,
   container: Element | null,
-  parent?: InternalComponentInstance | null
+  parent?: InternalComponentInstance | null,
 ) {
   const props = newVnode.props
   const oldChildren = oldVnode.__avChildren ?? []
@@ -313,7 +313,7 @@ function toVNodeSafe(child: any): any {
       type: Symbol.for('actview.text'),
       key: null,
       ref: null,
-      props: { text: String(child) }
+      props: { text: String(child) },
     }
   }
   return child
@@ -325,7 +325,7 @@ function patchChildrenSafe(
   newChildren: any,
   container: Element | null,
   oldVnode?: InternalVNode,
-  parent?: InternalComponentInstance | null
+  parent?: InternalComponentInstance | null,
 ): (InternalVNode | null)[] {
   if (!container) return []
   return patchChildren(oldChildren, newChildren, container, oldVnode, parent)
@@ -357,7 +357,7 @@ export const TransitionGroup = defineComponent(function (props: any) {
       type: Fragment,
       key: null,
       ref: null,
-      props: { children: list }
+      props: { children: list },
     }
   }
 })
@@ -371,7 +371,7 @@ function hydrateTransition(
   vnode: InternalVNode,
   container: Element,
   cursor: any,
-  parent: InternalComponentInstance | null
+  parent: InternalComponentInstance | null,
 ): any {
   const children = getChildren(vnode)
   const child = Array.isArray(children) ? children[0] : children
@@ -396,7 +396,7 @@ function hydrateTeleport(
   vnode: InternalVNode,
   container: Element,
   cursor: any,
-  parent: InternalComponentInstance | null
+  parent: InternalComponentInstance | null,
 ): any {
   vnode.el = null
   const out = hydrateChildren(getChildren(vnode), container, cursor, parent)
@@ -412,7 +412,7 @@ function hydrateTeleport(
       }
     } else {
       console.warn(
-        `[actview] hydrate 不匹配（客户端优先重建）: Teleport 目标容器不存在（${String(to)}），内容留在原位`
+        `[actview] hydrate 不匹配（客户端优先重建）: Teleport 目标容器不存在（${String(to)}），内容留在原位`,
       )
     }
   }
@@ -426,36 +426,36 @@ function toChildrenArray(children: any): any[] {
 
 function serializeBuiltinChildren(
   vnode: InternalVNode,
-  serialize: (node: InternalVNode) => string
+  serialize: (node: InternalVNode) => string,
 ): string {
   return toChildrenArray(getChildren(vnode)).map(serialize).join('')
 }
 
 function serializeBuiltinChildrenAsync(
   vnode: InternalVNode,
-  serialize: (node: InternalVNode) => Promise<string>
+  serialize: (node: InternalVNode) => Promise<string>,
 ): Promise<string> {
-  return Promise.all(
-    toChildrenArray(getChildren(vnode)).map(serialize)
-  ).then((parts) => parts.join(''))
+  return Promise.all(toChildrenArray(getChildren(vnode)).map(serialize)).then(
+    (parts) => parts.join(''),
+  )
 }
 
 function serializeBuiltinResult(
   vnode: InternalVNode,
-  serialize: (node: InternalVNode) => SsrSerializedNode
+  serialize: (node: InternalVNode) => SsrSerializedNode,
 ): SsrSerializedNode {
   return joinSsrSerializedNodes(
-    toChildrenArray(getChildren(vnode)).map(serialize)
+    toChildrenArray(getChildren(vnode)).map(serialize),
   )
 }
 
 function serializeBuiltinResultAsync(
   vnode: InternalVNode,
-  serialize: (node: InternalVNode) => Promise<SsrSerializedNode>
+  serialize: (node: InternalVNode) => Promise<SsrSerializedNode>,
 ): Promise<SsrSerializedNode> {
-  return Promise.all(
-    toChildrenArray(getChildren(vnode)).map(serialize)
-  ).then(joinSsrSerializedNodes)
+  return Promise.all(toChildrenArray(getChildren(vnode)).map(serialize)).then(
+    joinSsrSerializedNodes,
+  )
 }
 
 registerBuiltin('teleport', {

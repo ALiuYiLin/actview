@@ -7,12 +7,7 @@ import type { ListboxGroupContextValue } from './context'
 export interface ListboxGroupProps extends PrimitiveProps {}
 
 export function ListboxGroup(props: ListboxGroupProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, children, ...rest } = props
   const generatedId = useId()
   const context: ListboxGroupContextValue = {
     id: ref(generatedId),

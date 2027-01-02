@@ -2,10 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { ref } from 'actview'
 import { Toggle } from '@actview/reka-ui/toggle'
-import {
-  SwitchRoot,
-  SwitchThumb,
-} from '@actview/reka-ui/switch'
+import { SwitchRoot, SwitchThumb } from '@actview/reka-ui/switch'
 import { cleanupMounted, flush, mountView } from './render'
 
 afterEach(() => {
@@ -110,7 +107,9 @@ describe('Toggle', () => {
     ))
     const form = host.querySelector<HTMLFormElement>('[data-testid="form"]')!
     const root = host.querySelector<HTMLButtonElement>('button')!
-    const hidden = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    const hidden = host.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )!
     expect(hidden.getAttribute('name')).toBe('bold')
     expect(hidden.checked).toBe(false)
     expect(new FormData(form).get('bold')).toBeNull()
@@ -236,7 +235,9 @@ describe('Switch', () => {
     ))
     const form = host.querySelector<HTMLFormElement>('[data-testid="form"]')!
     const root = host.querySelector<HTMLElement>('[role="switch"]')!
-    const hidden = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    const hidden = host.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )!
     expect(root.getAttribute('aria-required')).toBe('true')
     expect(hidden.getAttribute('name')).toBe('airplane')
     expect(hidden.getAttribute('value')).toBe('enabled')

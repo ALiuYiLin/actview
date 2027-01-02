@@ -4,12 +4,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import {
-  createApp,
-  reactive,
-  useId,
-  renderToString
-} from 'actview'
+import { createApp, reactive, useId, renderToString } from 'actview'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
@@ -26,7 +21,9 @@ describe('PD-01/19：aria-*/data-* 布尔规范化', () => {
   it('true→"true"、false→"false" 不移除（React/ARIA 语义）', async () => {
     const state = reactive({ disabled: true })
     function App() {
-      return <button aria-disabled={state.disabled} data-active={state.disabled} />
+      return (
+        <button aria-disabled={state.disabled} data-active={state.disabled} />
+      )
     }
     const host = mount(App)
     const btn = () => host.querySelector('button')!
@@ -44,7 +41,9 @@ describe('PD-01/19：aria-*/data-* 布尔规范化', () => {
       return <button aria-disabled={undefined} data-x={null as any} />
     }
     const host = mount(App)
-    expect(host.querySelector('button')!.getAttribute('aria-disabled')).toBeNull()
+    expect(
+      host.querySelector('button')!.getAttribute('aria-disabled'),
+    ).toBeNull()
     expect(host.querySelector('button')!.getAttribute('data-x')).toBeNull()
   })
 

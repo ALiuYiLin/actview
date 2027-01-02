@@ -15,14 +15,23 @@ function isButtonElement(el: any): el is HTMLButtonElement {
 // 用户态 useButton：elementRef 由组件显式传给根元素
 function useButton(
   elementRef: Ref<HTMLButtonElement | null>,
-  parameters: () => any
+  parameters: () => any,
 ) {
   // disabled 穿透修复：composite 禁用按钮渲染另一个 button 时删 DOM disabled
   const updateDisabled = () => {
     const el = elementRef.value
     if (!isButtonElement(el)) return
-    const { disabled = false, focusableWhenDisabled, composite = false } = parameters()
-    if (composite && disabled && focusableWhenDisabled?.disabled === undefined && el.disabled) {
+    const {
+      disabled = false,
+      focusableWhenDisabled,
+      composite = false,
+    } = parameters()
+    if (
+      composite &&
+      disabled &&
+      focusableWhenDisabled?.disabled === undefined &&
+      el.disabled
+    ) {
       el.disabled = false
     }
   }

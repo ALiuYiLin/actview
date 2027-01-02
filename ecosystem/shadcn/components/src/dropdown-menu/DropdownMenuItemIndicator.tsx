@@ -1,7 +1,9 @@
 import { DropdownMenuItemIndicator as RekaDropdownMenuItemIndicator } from '@actview/reka-ui/dropdown-menu'
 import type { DropdownMenuItemIndicatorProps } from '@actview/reka-ui/dropdown-menu'
 
-export function DropdownMenuItemIndicator(props: DropdownMenuItemIndicatorProps) {
+export function DropdownMenuItemIndicator(
+  props: DropdownMenuItemIndicatorProps,
+) {
   const { class: className, ...rest } = props
   return (
     <RekaDropdownMenuItemIndicator

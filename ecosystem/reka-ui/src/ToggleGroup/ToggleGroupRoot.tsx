@@ -125,10 +125,7 @@ export function ToggleGroupRoot(props: ToggleGroupRootProps) {
           loop={loop.value}
           noActiveItem={() => {
             const value = state.modelValue.value
-            return (
-              value == null ||
-              (Array.isArray(value) && value.length === 0)
-            )
+            return value == null || (Array.isArray(value) && value.length === 0)
           }}
         >
           {groupChildren.value}

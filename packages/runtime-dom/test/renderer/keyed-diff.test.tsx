@@ -5,10 +5,38 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest'
-import { reactive, readonly, shallowReactive, markRaw, nextTick, computed, ref, isRef, unref, toRef, toRefs, watch, watchEffect } from '@actview/reactivity'
-import { createApp, onMounted, onUpdated, onBeforeUnmount, onUnmounted, defineComponent } from '@actview/runtime-dom'
+import {
+  reactive,
+  readonly,
+  shallowReactive,
+  markRaw,
+  nextTick,
+  computed,
+  ref,
+  isRef,
+  unref,
+  toRef,
+  toRefs,
+  watch,
+  watchEffect,
+} from '@actview/reactivity'
+import {
+  createApp,
+  onMounted,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted,
+  defineComponent,
+} from '@actview/runtime-dom'
 import { renderToString } from '@actview/server-renderer'
-import { Teleport, Transition, KeepAlive, ErrorBoundary, Suspense, lazy } from '@actview/components'
+import {
+  Teleport,
+  Transition,
+  KeepAlive,
+  ErrorBoundary,
+  Suspense,
+  lazy,
+} from '@actview/components'
 import { jsx } from '@actview/jsx'
 import { patch } from '@actview/runtime-dom'
 import { runEffect } from '@actview/reactivity'
@@ -38,7 +66,9 @@ describe('场景 2：keyed diff', () => {
     function ListApp() {
       return (
         <ul>
-          {state.items.map((item) => <li key={item}>{item}</li>)}
+          {state.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       )
     }
@@ -71,7 +101,9 @@ describe('场景 2：keyed diff', () => {
     function ListApp() {
       return (
         <ul>
-          {state.items.map((item) => <li key={item}>{item}</li>)}
+          {state.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       )
     }
@@ -105,7 +137,13 @@ describe('场景 18：同索引 diff 文本定位', () => {
   it('Fragment 混排更新不再错位（Bug 3）', async () => {
     const state = reactive({ n: 1 })
     function App() {
-      return <div><span>A</span><>{[state.n, 'B']}</><span>C</span></div>
+      return (
+        <div>
+          <span>A</span>
+          <>{[state.n, 'B']}</>
+          <span>C</span>
+        </div>
+      )
     }
     const host = mount('#s18a', App)
     expect(collectText(host)).toBe('A1BC')
@@ -137,7 +175,13 @@ describe('场景 18：同索引 diff 文本定位', () => {
   it('无 key 元素列表保持标准行为（文本正确、节点按索引复用）', async () => {
     const state = reactive({ list: ['a', 'b', 'c'] })
     function App() {
-      return <ul>{state.list.map((i) => <li>{i}</li>)}</ul>
+      return (
+        <ul>
+          {state.list.map((i) => (
+            <li>{i}</li>
+          ))}
+        </ul>
+      )
     }
     const host = mount('#s18c', App)
     const ul = host.children[0]
@@ -145,7 +189,11 @@ describe('场景 18：同索引 diff 文本定位', () => {
 
     state.list = ['a', 'x', 'b', 'c']
     await nextTick()
-    expect(Array.from(ul.children).map((li) => li.textContent).join(',')).toBe('a,x,b,c')
+    expect(
+      Array.from(ul.children)
+        .map((li) => li.textContent)
+        .join(','),
+    ).toBe('a,x,b,c')
     expect(ul.children.length).toBe(4)
     expect(ul.children[0]).toBe(liA) // 首项复用（无 key 的标准索引语义）
   })
@@ -205,7 +253,8 @@ describe('场景 26：keyed diff Fragment 根组件', () => {
       )
     }
     const host = mount('#s26c', App)
-    const texts = () => Array.from(host.querySelectorAll('.group-item')).map((n) => n.textContent)
+    const texts = () =>
+      Array.from(host.querySelectorAll('.group-item')).map((n) => n.textContent)
 
     expect(texts()).toEqual(['G0', 'G1', 'G2'])
 
@@ -284,7 +333,9 @@ describe('场景 26：keyed diff Fragment 根组件', () => {
       )
     }
     const host = mount('#s26e', App)
-    const inners = Array.from(host.querySelectorAll('.inner')).map((n) => n.textContent)
+    const inners = Array.from(host.querySelectorAll('.inner')).map(
+      (n) => n.textContent,
+    )
     expect(inners).toEqual(['GA-0', 'GA-1', 'GB-0', 'GB-1'])
     expect(host.querySelectorAll('.inner').length).toBe(4)
   })

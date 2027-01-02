@@ -6,7 +6,7 @@ export async function createServer(
   root: string = process.cwd(), // for backwards compatibility
   serverOptions: ServerOptions & { base?: string } = {},
   restartServer?: () => Promise<void>,
-  config?: SiteConfig // new code should pass config directly
+  config?: SiteConfig, // new code should pass config directly
 ) {
   config ??= await resolveConfig(root)
 
@@ -20,6 +20,6 @@ export async function createServer(
     plugins: await createVitePressPlugin(config, false, {}, {}, restartServer),
     server,
     customLogger: config.logger,
-    configFile: config.vite?.configFile
+    configFile: config.vite?.configFile,
   })
 }

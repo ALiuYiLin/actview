@@ -137,7 +137,8 @@ export function FieldRoot(props: FieldRootProps) {
   const formContext = injectFormRootContext(null)
 
   const validationMode = computed<FieldValidationMode>(
-    () => props.validationMode ?? formContext?.validationMode.value ?? 'onSubmit',
+    () =>
+      props.validationMode ?? formContext?.validationMode.value ?? 'onSubmit',
   )
 
   function shouldValidateOnChange() {
@@ -192,23 +193,21 @@ export function FieldRoot(props: FieldRootProps) {
 
   // A new/changed server error (e.g. after a fresh submit) should show again
   // even if a previous instance of it was dismissed by editing the field.
-  watch(
-    [serverError, () => formContext?.serverErrors.value],
-    () => {
-      clearedServerError.value = false
-    },
-  )
+  watch([serverError, () => formContext?.serverErrors.value], () => {
+    clearedServerError.value = false
+  })
 
   const serverErrors = computed<string[]>(() => {
     if (clearedServerError.value || !serverError.value) return []
     return (
-      Array.isArray(serverError.value)
-        ? serverError.value
-        : [serverError.value]
+      Array.isArray(serverError.value) ? serverError.value : [serverError.value]
     ).filter(Boolean)
   })
 
-  const errors = computed(() => [...validationErrors.value, ...serverErrors.value])
+  const errors = computed(() => [
+    ...validationErrors.value,
+    ...serverErrors.value,
+  ])
 
   // App-controlled invalidity (the `invalid` prop and server errors) applies
   // even while disabled. Computed validity (native constraints and `validate`)
@@ -256,9 +255,7 @@ export function FieldRoot(props: FieldRootProps) {
     undefined,
   )
   const labelId: ComputedRef<string | undefined> = computed(() =>
-    labelMounted.value
-      ? labelIdSource.value?.() || labelIdBase
-      : undefined,
+    labelMounted.value ? labelIdSource.value?.() || labelIdBase : undefined,
   )
 
   function registerLabel(getId?: () => string | undefined) {
@@ -472,12 +469,7 @@ export function FieldRoot(props: FieldRootProps) {
 
   return (
     <FieldContext.Provider value={context}>
-      <Primitive
-        {...rest}
-        {...dataAttributes.value}
-        as={as}
-        asChild={asChild}
-      >
+      <Primitive {...rest} {...dataAttributes.value} as={as} asChild={asChild}>
         {typeof children === 'function'
           ? children({ invalid: invalid.value, errors: errors.value })
           : children}

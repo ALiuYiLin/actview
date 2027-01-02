@@ -51,7 +51,11 @@ describe('Context.Provider 透传多根 children', () => {
     function App() {
       return (
         <Ctx.Provider value="x">
-          {multi.value ? [<ChildA key="a" />, <ChildB key="b" />] : <ChildA key="a" />}
+          {multi.value ? (
+            [<ChildA key="a" />, <ChildB key="b" />]
+          ) : (
+            <ChildA key="a" />
+          )}
         </Ctx.Provider>
       )
     }

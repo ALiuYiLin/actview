@@ -6,5 +6,8 @@ export interface ProjectWriteOptions {
 }
 
 export interface ProjectWriter {
-  write(files: readonly ProjectFile[], options: ProjectWriteOptions): Promise<void>
+  write(
+    files: readonly ProjectFile[],
+    options: ProjectWriteOptions,
+  ): Promise<void>
 }

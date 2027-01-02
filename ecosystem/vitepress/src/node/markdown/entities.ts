@@ -203,7 +203,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   spades: '\u2660',
   clubs: '\u2663',
   hearts: '\u2665',
-  diams: '\u2666'
+  diams: '\u2666',
 }
 
 export function decodeEntities(str: string): string {
@@ -225,7 +225,6 @@ export function decodeEntities(str: string): string {
         return match
       }
       return NAMED_ENTITIES[ent] ?? match
-    }
+    },
   )
 }
-

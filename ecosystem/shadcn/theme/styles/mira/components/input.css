@@ -13,7 +13,9 @@
   font-size: 0.7875rem;
   line-height: 1.125rem;
   letter-spacing: normal;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .sd-input::-moz-placeholder {
@@ -39,11 +41,11 @@
   opacity: 0.5;
 }
 
-.sd-input[aria-invalid=true] {
+.sd-input[aria-invalid='true'] {
   border-color: var(--sd-destructive);
 }
 
-.sd-input[type=file] {
+.sd-input[type='file'] {
   padding-top: 0.2rem;
   padding-bottom: 0.2rem;
 }

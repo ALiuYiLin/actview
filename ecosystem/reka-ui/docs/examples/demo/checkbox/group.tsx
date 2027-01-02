@@ -48,7 +48,9 @@ export default function CheckboxGroupBasic() {
               aria-label="邮件"
               class="rv-checkbox"
             >
-              <CheckboxIndicator class="rv-checkbox-indicator">✓</CheckboxIndicator>
+              <CheckboxIndicator class="rv-checkbox-indicator">
+                ✓
+              </CheckboxIndicator>
             </CheckboxRoot>
             <label for="notify-email" class="rv-checkbox-label">
               邮件摘要
@@ -61,7 +63,9 @@ export default function CheckboxGroupBasic() {
               aria-label="短信"
               class="rv-checkbox"
             >
-              <CheckboxIndicator class="rv-checkbox-indicator">✓</CheckboxIndicator>
+              <CheckboxIndicator class="rv-checkbox-indicator">
+                ✓
+              </CheckboxIndicator>
             </CheckboxRoot>
             <label for="notify-sms" class="rv-checkbox-label">
               短信提醒
@@ -74,7 +78,9 @@ export default function CheckboxGroupBasic() {
               aria-label="推送"
               class="rv-checkbox"
             >
-              <CheckboxIndicator class="rv-checkbox-indicator">✓</CheckboxIndicator>
+              <CheckboxIndicator class="rv-checkbox-indicator">
+                ✓
+              </CheckboxIndicator>
             </CheckboxRoot>
             <label for="notify-push" class="rv-checkbox-label">
               应用内推送

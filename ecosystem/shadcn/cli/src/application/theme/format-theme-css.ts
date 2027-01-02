@@ -1,9 +1,6 @@
 import type { ThemeConfig } from '../../domain/index.ts'
 
-export function formatThemeCss(
-  config: ThemeConfig,
-  tokensCss: string,
-): string {
+export function formatThemeCss(config: ThemeConfig, tokensCss: string): string {
   const header = [
     '/* shadcn-actview theme',
     `style: ${config.style}`,

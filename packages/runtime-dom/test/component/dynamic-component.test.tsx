@@ -36,7 +36,11 @@ describe('场景 14：插槽与动态组件', () => {
       return <span>CompB</span>
     }
     function App() {
-      return <div><component is={state.view === 'a' ? A : B} /></div>
+      return (
+        <div>
+          <component is={state.view === 'a' ? A : B} />
+        </div>
+      )
     }
     const host = mount('#s14b', App)
     expect(collectText(host)).toContain('CompA')
@@ -50,7 +54,9 @@ describe('场景 14：插槽与动态组件', () => {
 
   it('is 支持裸函数组件（setup 返回 render）', async () => {
     const state = reactive({ msg: 'hi' })
-    const Bare = (props: any) => () => <span class="bare">{props['data-msg']}</span>
+    const Bare = (props: any) => () => (
+      <span class="bare">{props['data-msg']}</span>
+    )
 
     function App() {
       return (

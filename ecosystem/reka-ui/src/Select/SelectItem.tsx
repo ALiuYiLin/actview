@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useId,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { focusElement, getActiveElement } from '../internal/dom'
 import { mergeEventHandlers } from '../internal/merge'
@@ -14,10 +9,7 @@ import {
   useSelectContentContext,
   useSelectRootContext,
 } from './context'
-import type {
-  SelectItemContextValue,
-  SelectOptionRecord,
-} from './context'
+import type { SelectItemContextValue, SelectOptionRecord } from './context'
 import { SELECTION_KEYS } from './utils'
 
 export type SelectItemSelectEvent<T = any> = CustomEvent<{
@@ -69,12 +61,8 @@ export function SelectItem(props: SelectItemProps) {
   const elementRef = ref<HTMLElement | null>(null)
   const textId = ref(`${useId()}-select-item-text`)
   const textRef = ref<HTMLElement | null>(null)
-  const isSelected = computed(() =>
-    root.isSelectedValue(value),
-  )
-  const disabled = computed(
-    () => root.disabled.value || disabledProp === true,
-  )
+  const isSelected = computed(() => root.isSelectedValue(value))
+  const disabled = computed(() => root.disabled.value || disabledProp === true)
   const isFocused = ref(false)
 
   const record: SelectOptionRecord = {
@@ -104,9 +92,7 @@ export function SelectItem(props: SelectItemProps) {
     disabled,
   }
 
-  const selectEvent = (
-    originalEvent: Event,
-  ): SelectItemSelectEvent => {
+  const selectEvent = (originalEvent: Event): SelectItemSelectEvent => {
     const event = new CustomEvent('select.select', {
       cancelable: true,
       detail: { originalEvent, value },
@@ -121,9 +107,7 @@ export function SelectItem(props: SelectItemProps) {
     root.onValueChange(value)
     if (!root.multiple.value) root.onOpenChange(false)
   }
-  const handleSelectCustomEvent = (
-    originalEvent: Event,
-  ): void => {
+  const handleSelectCustomEvent = (originalEvent: Event): void => {
     if (disabled.value) return
     handleSelect(originalEvent)
   }
@@ -139,9 +123,7 @@ export function SelectItem(props: SelectItemProps) {
   let tapPointerUp: PointerEvent | undefined
   let isSelectionKeyDown = false
 
-  const handlePointerDown = (
-    event: PointerEvent,
-  ): void => {
+  const handlePointerDown = (event: PointerEvent): void => {
     touchPressStarted = event.pointerType === 'touch'
     tapPointerUp = undefined
     if (!touchPressStarted) {
@@ -162,9 +144,7 @@ export function SelectItem(props: SelectItemProps) {
     if (event.defaultPrevented) return
     const isVirtualClick = event.detail === 0 && !isSelectionKeyDown
     if (startedOnItem || isVirtualClick) {
-      handleSelectCustomEvent(
-        pointerUp ?? (event as unknown as PointerEvent),
-      )
+      handleSelectCustomEvent(pointerUp ?? (event as unknown as PointerEvent))
     }
   }
   const handleKeyUp = (): void => {
@@ -215,34 +195,19 @@ export function SelectItem(props: SelectItemProps) {
         elementRef={elementRef}
         role={content.hidden ? undefined : 'option'}
         aria-labelledby={content.hidden ? undefined : textId.value}
-        aria-selected={
-          content.hidden ? undefined : isSelected.value
-        }
-        aria-disabled={
-          content.hidden ? undefined : disabled.value || undefined
-        }
+        aria-selected={content.hidden ? undefined : isSelected.value}
+        aria-disabled={content.hidden ? undefined : disabled.value || undefined}
         data-highlighted={isFocused.value ? '' : undefined}
         data-state={isSelected.value ? 'checked' : 'unchecked'}
         data-disabled={disabled.value ? '' : undefined}
-        tabIndex={
-          content.hidden || disabled.value ? undefined : -1
-        }
+        tabIndex={content.hidden || disabled.value ? undefined : -1}
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
         onKeyUp={mergeEventHandlers(onKeyUp, handleKeyUp)}
-        onPointerDown={mergeEventHandlers(
-          onPointerDown,
-          handlePointerDown,
-        )}
+        onPointerDown={mergeEventHandlers(onPointerDown, handlePointerDown)}
         onPointerUp={mergeEventHandlers(onPointerUp, handlePointerUp)}
-        onPointerMove={mergeEventHandlers(
-          onPointerMove,
-          handlePointerMove,
-        )}
-        onPointerLeave={mergeEventHandlers(
-          onPointerLeave,
-          handlePointerLeave,
-        )}
+        onPointerMove={mergeEventHandlers(onPointerMove, handlePointerMove)}
+        onPointerLeave={mergeEventHandlers(onPointerLeave, handlePointerLeave)}
         onFocus={mergeEventHandlers(onFocus, () => {
           isFocused.value = true
         })}

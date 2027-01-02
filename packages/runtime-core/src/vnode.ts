@@ -4,17 +4,9 @@
 // ============================================================
 
 import type { VNode } from '@actview/jsx'
-import type {
-  AppContext,
-  InternalComponentInstance,
-} from './instance-types'
+import type { AppContext, InternalComponentInstance } from './instance-types'
 
-export type {
-  VNode,
-  VNodeTypes,
-  VNodeKey,
-  PropsOf,
-} from '@actview/jsx'
+export type { VNode, VNodeTypes, VNodeKey, PropsOf } from '@actview/jsx'
 
 export type VNodeChild = VNode | string | number | boolean | null | undefined
 export type VNodeChildren = VNodeChild | VNodeChild[]

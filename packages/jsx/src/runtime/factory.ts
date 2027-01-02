@@ -6,11 +6,7 @@
 export const ACTVIEW_ELEMENT_TYPE = Symbol.for('actview.element')
 export const ACTVIEW_FRAGMENT_TYPE = Symbol.for('actview.fragment')
 
-import type {
-  VNode,
-  VNodeChildren,
-  ComponentFunction
-} from '../types/index.js'
+import type { VNode, VNodeChildren, ComponentFunction } from '../types/index.js'
 
 /**
  * 创建 VNode（返回 any：运行时附加字段可由扩展写入）。
@@ -22,7 +18,7 @@ function createVNode(type: any, key: any, props: any, ref: any = null): any {
     type,
     key,
     ref,
-    props
+    props,
   }
 }
 
@@ -35,17 +31,17 @@ function createVNode(type: any, key: any, props: any, ref: any = null): any {
 function jsxImpl<K extends keyof JSX.IntrinsicElements>(
   type: K,
   config: JSX.IntrinsicElements[K] & { children?: VNodeChildren },
-  maybeKey?: any
+  maybeKey?: any,
 ): VNode
 function jsxImpl<P>(
   type: ComponentFunction<P>,
   config: P & { children?: VNodeChildren },
-  maybeKey?: any
+  maybeKey?: any,
 ): VNode
 function jsxImpl(
   type: symbol,
   config: { children?: VNodeChildren },
-  maybeKey?: any
+  maybeKey?: any,
 ): VNode
 
 /** jsx / jsxs / jsxDEV 统一逻辑：分离 key，生成 VNode */
@@ -88,7 +84,7 @@ function jsxDEVImpl(
   maybeKey?: any,
   _isStaticChildren?: boolean,
   _source?: any,
-  _self?: any
+  _self?: any,
 ): VNode {
   return jsxImpl(type, config, maybeKey)
 }

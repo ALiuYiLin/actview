@@ -315,7 +315,11 @@ describe('props 解构的响应式转换', () => {
   it('服务端渲染同样使用响应式解构结果', async () => {
     function Greeting(props: any) {
       const { name = 'world', greeting = 'Hello' } = props
-      return <p>{greeting}, {name}!</p>
+      return (
+        <p>
+          {greeting}, {name}!
+        </p>
+      )
     }
 
     function App() {

@@ -1,10 +1,5 @@
 export type TokenCategory =
-  | 'base-colors'
-  | 'accents'
-  | 'charts'
-  | 'fonts'
-  | 'headings'
-  | 'radius'
+  'base-colors' | 'accents' | 'charts' | 'fonts' | 'headings' | 'radius'
 
 export interface ThemeConfig {
   style: string

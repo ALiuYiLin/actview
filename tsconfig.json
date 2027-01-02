@@ -18,5 +18,10 @@
     "ecosystem/shadcn/components/src",
     "ecosystem/store/src"
   ],
-  "exclude": ["packages/*/test", "packages/*/dist", "ecosystem/*/test", "ecosystem/*/dist"]
+  "exclude": [
+    "packages/*/test",
+    "packages/*/dist",
+    "ecosystem/*/test",
+    "ecosystem/*/dist"
+  ]
 }

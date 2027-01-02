@@ -11,7 +11,7 @@ export const VIEWPORT_RESUME = 'toast.viewportResume'
 export type SwipeDirection = 'up' | 'down' | 'left' | 'right'
 
 export type SwipeEvent = { currentTarget: EventTarget & HTMLElement } & Omit<
-  CustomEvent<{ originalEvent: PointerEvent, delta: { x: number, y: number } }>,
+  CustomEvent<{ originalEvent: PointerEvent; delta: { x: number; y: number } }>,
   'currentTarget'
 >
 
@@ -29,7 +29,7 @@ export function createSwipeEvent(
   name: string,
   target: HTMLElement,
   originalEvent: PointerEvent,
-  delta: { x: number, y: number },
+  delta: { x: number; y: number },
 ): SwipeEvent {
   const event = new CustomEvent(name, {
     bubbles: false,
@@ -43,14 +43,17 @@ export function createSwipeEvent(
   return event as SwipeEvent
 }
 
-export function isDeltaInDirection(delta: { x: number, y: number }, direction: SwipeDirection, threshold = 0) {
+export function isDeltaInDirection(
+  delta: { x: number; y: number },
+  direction: SwipeDirection,
+  threshold = 0,
+) {
   const deltaX = Math.abs(delta.x)
   const deltaY = Math.abs(delta.y)
   const isDeltaX = deltaX > deltaY
   if (direction === 'left' || direction === 'right')
     return isDeltaX && deltaX > threshold
-  else
-    return !isDeltaX && deltaY > threshold
+  else return !isDeltaX && deltaY > threshold
 }
 
 /**
@@ -63,19 +66,24 @@ export function getAnnounceTextContent(container: HTMLElement) {
   const childNodes = Array.from(container.childNodes)
 
   childNodes.forEach((node) => {
-    if (node.nodeType === node.TEXT_NODE && node.textContent && node.textContent.trim())
+    if (
+      node.nodeType === node.TEXT_NODE &&
+      node.textContent &&
+      node.textContent.trim()
+    )
       textContent.push(node.textContent.trim())
     if (isElement(node)) {
-      const isHidden = node.ariaHidden === 'true' || node.hidden || node.style.display === 'none'
+      const isHidden =
+        node.ariaHidden === 'true' ||
+        node.hidden ||
+        node.style.display === 'none'
       const isExcluded = node.dataset.rekaToastAnnounceExclude === ''
 
       if (!isHidden) {
         if (isExcluded) {
           const altText = node.dataset.rekaToastAnnounceAlt
-          if (altText)
-            textContent.push(altText)
-        }
-        else {
+          if (altText) textContent.push(altText)
+        } else {
           textContent.push(...getAnnounceTextContent(node))
         }
       }

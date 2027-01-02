@@ -31,12 +31,7 @@ export interface ComboboxInputProps extends PrimitiveProps {
   children?: VNodeChildren | ((scope: ComboboxInputScope) => any)
 }
 
-const FILTER_NAVIGATION_KEYS = new Set([
-  'ArrowDown',
-  'ArrowUp',
-  'Home',
-  'End',
-])
+const FILTER_NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
 
 export function ComboboxInput(props: ComboboxInputProps) {
   const {
@@ -69,9 +64,7 @@ export function ComboboxInput(props: ComboboxInputProps) {
     defaultValue: defaultValue ?? '',
     onChange: (value) => onUpdateModelValue?.(value),
   })
-  const disabled = computed(
-    () => disabledProp === true || root.disabled.value,
-  )
+  const disabled = computed(() => disabledProp === true || root.disabled.value)
   let focusTimer: ReturnType<typeof setTimeout> | undefined
   let blurTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -116,20 +109,13 @@ export function ComboboxInput(props: ComboboxInputProps) {
   const getSelectedLabel = (): string => {
     const value = root.modelValue.value
     if (displayValue) return displayValue(value)
-    if (
-      !root.multiple.value &&
-      value != null &&
-      typeof value !== 'object'
-    ) {
+    if (!root.multiple.value && value != null && typeof value !== 'object') {
       return value.toString()
     }
     return ''
   }
   const selectedLabel = computed<string | undefined>(() => {
-    if (
-      root.resetSearchTermOnSelect.value &&
-      !root.isUserInputted.value
-    ) {
+    if (root.resetSearchTermOnSelect.value && !root.isUserInputted.value) {
       return getSelectedLabel()
     }
     return undefined
@@ -163,16 +149,16 @@ export function ComboboxInput(props: ComboboxInputProps) {
     },
     { immediate: true, deep: true },
   )
-  watch(
-    [selectedLabel, isComposing],
-    ([label, composing]) => {
-      if (composing || label === undefined) return
-      if (displayedLabel.value === undefined) return
-      if (label !== displayedLabel.value && inputModel.value === displayedLabel.value) {
-        resetSearchTerm(label)
-      }
-    },
-  )
+  watch([selectedLabel, isComposing], ([label, composing]) => {
+    if (composing || label === undefined) return
+    if (displayedLabel.value === undefined) return
+    if (
+      label !== displayedLabel.value &&
+      inputModel.value === displayedLabel.value
+    ) {
+      resetSearchTerm(label)
+    }
+  })
 
   function processInputValue(value: string): void {
     displayedLabel.value = undefined
@@ -217,7 +203,10 @@ export function ComboboxInput(props: ComboboxInputProps) {
     if (FILTER_NAVIGATION_KEYS.has(event.key)) {
       if (isComposing.value) return
       event.preventDefault()
-      if (!root.open.value && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      if (
+        !root.open.value &&
+        (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+      ) {
         root.onOpenChange(true)
       }
       if (root.open.value) listbox.onKeydownNavigation(event)
@@ -267,13 +256,9 @@ export function ComboboxInput(props: ComboboxInputProps) {
       type="text"
       role="combobox"
       aria-expanded={root.open.value}
-      aria-controls={
-        root.open.value ? root.contentId.value : undefined
-      }
+      aria-controls={root.open.value ? root.contentId.value : undefined}
       aria-activedescendant={
-        root.open.value
-          ? listbox.highlightedElement.value?.id
-          : undefined
+        root.open.value ? listbox.highlightedElement.value?.id : undefined
       }
       aria-autocomplete="list"
       autocomplete="off"

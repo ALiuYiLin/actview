@@ -1,9 +1,6 @@
 import './indeterminate.scoped.css'
 import { ref } from 'actview'
-import {
-  CheckboxIndicator,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxIndicator, CheckboxRoot } from '@actview/reka-ui/checkbox'
 
 export default function CheckboxIndeterminate() {
   const value = ref<'indeterminate' | boolean>('indeterminate')

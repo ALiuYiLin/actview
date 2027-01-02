@@ -1,7 +1,4 @@
-import {
-  computed,
-  ref,
-} from 'actview'
+import { computed, ref } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { HiddenInput } from '../internal/hiddenInput'
 import { getFormInputDescriptors } from '../internal/form'
@@ -104,10 +101,7 @@ export function CheckboxGroupRoot(props: CheckboxGroupRootProps) {
     const emptyRequired = required.value && modelValue.value.length === 0
     if (name || emptyRequired) {
       if (name) {
-        for (const input of getFormInputDescriptors(
-          name,
-          modelValue.value,
-        )) {
+        for (const input of getFormInputDescriptors(name, modelValue.value)) {
           result.push({ name: input.name, value: input.value })
         }
       }

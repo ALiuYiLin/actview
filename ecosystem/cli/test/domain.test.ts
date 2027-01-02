@@ -15,7 +15,10 @@ import { CliError } from '../src/shared/index.ts'
 
 const manifest = parseVersionManifest(
   JSON.parse(
-    await readFile(new URL('../src/config/versions.json', import.meta.url), 'utf8'),
+    await readFile(
+      new URL('../src/config/versions.json', import.meta.url),
+      'utf8',
+    ),
   ) as unknown,
 )
 
@@ -37,7 +40,11 @@ describe('scaffold plan', () => {
     [{ router: false, store: false }, 'npm', ['base']],
     [{ router: true, store: false }, 'npm', ['base', 'router']],
     [{ router: false, store: true }, 'yarn', ['base', 'store']],
-    [{ router: true, store: true }, 'pnpm', ['base', 'router', 'store', 'pnpm']],
+    [
+      { router: true, store: true },
+      'pnpm',
+      ['base', 'router', 'store', 'pnpm'],
+    ],
   ] satisfies Array<[FeatureSelection, 'npm' | 'yarn' | 'pnpm', string[]]>)(
     'selects layers for %j with %s',
     (features, packageManager, layers) => {

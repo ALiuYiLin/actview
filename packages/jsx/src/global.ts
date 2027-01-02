@@ -46,7 +46,7 @@ import type {
   OutputHTMLAttributes,
   ParamHTMLAttributes,
   MapHTMLAttributes,
-  MenuHTMLAttributes
+  MenuHTMLAttributes,
 } from './types/index.js'
 
 declare global {

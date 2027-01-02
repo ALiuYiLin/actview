@@ -39,7 +39,9 @@ export interface BabelTransformOptions {
 const NODE_MODULES_RE = /(^|[\\/])node_modules[\\/]/
 
 function matchesRule(rule: string | RegExp, filename: string): boolean {
-  return typeof rule === 'string' ? filename.includes(rule) : rule.test(filename)
+  return typeof rule === 'string'
+    ? filename.includes(rule)
+    : rule.test(filename)
 }
 
 /** 是否应跳过转换：node_modules 硬排除 / 未命中 include / 命中 exclude */
@@ -51,7 +53,10 @@ export function isExcludedTransform(
   // 硬门：node_modules 永不转换。需要编译 node_modules 下的源码库包？
   // 在 vite/rollup config 里 alias 到包源码（路径脱离 node_modules 段）。
   if (NODE_MODULES_RE.test(norm)) return true
-  if (options?.include?.length && !options.include.some((r) => matchesRule(r, norm))) {
+  if (
+    options?.include?.length &&
+    !options.include.some((r) => matchesRule(r, norm))
+  ) {
     return true
   }
   if (options?.exclude?.some((r) => matchesRule(r, norm))) return true
@@ -84,7 +89,9 @@ export function createBabelTransform(
   plugin: BabelPlugin | BabelPlugin[],
   options?: BabelTransformOptions,
 ) {
-  const items = (Array.isArray(plugin) ? plugin : [plugin]).map((p) => createBabelItem(p))
+  const items = (Array.isArray(plugin) ? plugin : [plugin]).map((p) =>
+    createBabelItem(p),
+  )
   return (code: string, filename: string): BabelHostResult | null => {
     if (isExcludedTransform(filename, options)) return null
     const result = transformSyncWithTsFirstFallback(code, filename, items)

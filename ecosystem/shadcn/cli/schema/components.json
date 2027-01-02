@@ -13,16 +13,7 @@
     "style": {
       "type": "string",
       "description": "组件结构样式。",
-      "enum": [
-        "vega",
-        "nova",
-        "maia",
-        "lyra",
-        "mira",
-        "luma",
-        "sera",
-        "rhea"
-      ]
+      "enum": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"]
     },
     "baseColor": {
       "type": "string",
@@ -167,13 +158,7 @@
     "radius": {
       "type": "string",
       "description": "圆角尺寸。",
-      "enum": [
-        "none",
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ]
+      "enum": ["none", "sm", "md", "lg", "xl"]
     },
     "aliases": {
       "type": "object",

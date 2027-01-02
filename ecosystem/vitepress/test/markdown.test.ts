@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   createMarkdownRenderer,
   disposeMdItInstance,
-  type MarkdownRenderer
+  type MarkdownRenderer,
 } from '../src/node/markdown/markdown'
 import { renderMarkdownToHtml } from '../src/node/markdown'
 
@@ -26,9 +26,9 @@ describe('Markdown → HTML', () => {
         '',
         '| 列 | 值 |',
         '| --- | --- |',
-        '| A | B |'
+        '| A | B |',
       ].join('\n'),
-      {}
+      {},
     )
 
     expect(html).toMatch(/<h1[^>]*>基础渲染/)
@@ -36,7 +36,9 @@ describe('Markdown → HTML', () => {
     expect(html).toMatch(/<(?:del|s)>删除线<\/(?:del|s)>/)
     expect(html).toContain('<code>行内代码</code>')
     expect(html).toContain('<table tabindex="0">')
-    expect(html).toContain('<a href="https://actview.dev" target="_blank" rel="noreferrer">ActView</a>')
+    expect(html).toContain(
+      '<a href="https://actview.dev" target="_blank" rel="noreferrer">ActView</a>',
+    )
   })
 
   it('renders :::tip and other custom containers as VitePress HTML', async () => {
@@ -48,46 +50,43 @@ describe('Markdown → HTML', () => {
         '',
         '::: warning',
         '默认警告标题。',
-        ':::'
+        ':::',
       ].join('\n'),
-      {}
+      {},
     )
 
     expect(html).toMatch(
-      /<div\s+class="tip custom-block"><p class="custom-block-title">提示标题<\/p>/
+      /<div\s+class="tip custom-block"><p class="custom-block-title">提示标题<\/p>/,
     )
     expect(html).toContain('这里是提示内容，支持 <strong>Markdown</strong>。')
     expect(html).toMatch(
-      /<div\s+class="warning custom-block"><p class="custom-block-title custom-block-title-default">WARNING<\/p>/
+      /<div\s+class="warning custom-block"><p class="custom-block-title custom-block-title-default">WARNING<\/p>/,
     )
   })
 
   it('renders GitHub alerts with the shared custom-block markup', async () => {
     const html = await md.renderAsync(
       ['> [!WARNING]', '> 注意风险。'].join('\n'),
-      {}
+      {},
     )
 
     expect(html).toContain(
-      '<div class="warning custom-block github-alert"><p class="custom-block-title">WARNING</p>'
+      '<div class="warning custom-block github-alert"><p class="custom-block-title">WARNING</p>',
     )
     expect(html).toContain('<p>注意风险。</p>')
   })
 
   it('highlights fenced code by language and keeps the pre wrapper', async () => {
     const html = await md.renderAsync(
-      [
-        '```ts',
-        'const answer: number = 42',
-        'console.log(answer)',
-        '```'
-      ].join('\n'),
-      {}
+      ['```ts', 'const answer: number = 42', 'console.log(answer)', '```'].join(
+        '\n',
+      ),
+      {},
     )
 
     expect(html).toContain('<div class="language-ts">')
     expect(html).toContain(
-      '<button title="Copy Code" class="copy"></button><span class="lang">ts</span>'
+      '<button title="Copy Code" class="copy"></button><span class="lang">ts</span>',
     )
     expect(html).toMatch(/<pre class="shiki [^"]+"/)
     expect(html).toContain('const')
@@ -110,7 +109,7 @@ describe('Markdown → HTML', () => {
 
   it('exposes a direct Markdown → HTML entry', async () => {
     const html = await renderMarkdownToHtml(
-      ['::: tip', '来自公开入口。', ':::'].join('\n')
+      ['::: tip', '来自公开入口。', ':::'].join('\n'),
     )
 
     expect(html).toContain('tip custom-block')

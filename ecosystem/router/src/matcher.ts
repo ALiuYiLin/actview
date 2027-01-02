@@ -40,17 +40,10 @@ export interface MatcherLocationRaw {
 }
 
 export interface RouterMatcher {
-  addRoute(
-    record: RouteRecordRaw,
-    parent?: RouteRecordMatcher,
-  ): () => void
-  removeRoute(
-    nameOrMatcher: RouteRecordName | RouteRecordMatcher,
-  ): void
+  addRoute(record: RouteRecordRaw, parent?: RouteRecordMatcher): () => void
+  removeRoute(nameOrMatcher: RouteRecordName | RouteRecordMatcher): void
   getRoutes(): RouteRecordNormalized[]
-  getRecordMatcher(
-    name: RouteRecordName,
-  ): RouteRecordMatcher | undefined
+  getRecordMatcher(name: RouteRecordName): RouteRecordMatcher | undefined
   resolve(
     location: MatcherLocationRaw,
     currentLocation?: Pick<
@@ -199,8 +192,7 @@ export function createRouterMatcher(
     nameOrMatcher: RouteRecordName | RouteRecordMatcher,
   ): void {
     const matcher =
-      typeof nameOrMatcher === 'string' ||
-      typeof nameOrMatcher === 'symbol'
+      typeof nameOrMatcher === 'string' || typeof nameOrMatcher === 'symbol'
         ? matcherMap.get(nameOrMatcher)
         : nameOrMatcher
     if (matcher) removeMatcher(matcher)
@@ -245,10 +237,7 @@ export function createRouterMatcher(
 
       if (location.params) {
         const targetKeys = matcher.parser.keys.map((key) => key.name)
-        Object.assign(
-          params,
-          pickParams(location.params, targetKeys),
-        )
+        Object.assign(params, pickParams(location.params, targetKeys))
       }
 
       path = matcher.parser.stringify(params)
@@ -273,20 +262,17 @@ export function createRouterMatcher(
         break
       }
     } else {
-      matcher = currentLocation?.name != null
-        ? matcherMap.get(currentLocation.name)
-        : [...matchers]
-            .sort((a, b) =>
-              comparePathParserScore(a.parser, b.parser),
-            )
-            .find((candidate) =>
-              candidate.parser.parse(currentLocation?.path || ''),
-            )
+      matcher =
+        currentLocation?.name != null
+          ? matcherMap.get(currentLocation.name)
+          : [...matchers]
+              .sort((a, b) => comparePathParserScore(a.parser, b.parser))
+              .find((candidate) =>
+                candidate.parser.parse(currentLocation?.path || ''),
+              )
 
       if (!matcher) {
-        throw new Error(
-          '[actview/router] 无法解析当前路由位置',
-        )
+        throw new Error('[actview/router] 无法解析当前路由位置')
       }
 
       name = matcher.name

@@ -20,7 +20,7 @@ export class ModuleGraph {
     if (!this.nodes.has(module)) {
       this.nodes.set(module, {
         dependencies: new Set(),
-        dependents: new Set()
+        dependents: new Set(),
       })
     }
     const moduleNode = this.nodes.get(module)!
@@ -33,7 +33,7 @@ export class ModuleGraph {
         if (!this.nodes.has(dep)) {
           this.nodes.set(dep, {
             dependencies: new Set(),
-            dependents: new Set()
+            dependents: new Set(),
           })
         }
         // Add the module as a dependent of the dependency.
@@ -109,7 +109,7 @@ export class ModuleGraph {
     for (const [module, { dependencies, dependents }] of this.nodes) {
       clone.nodes.set(module, {
         dependencies: new Set(dependencies),
-        dependents: new Set(dependents)
+        dependents: new Set(dependents),
       })
     }
     return clone

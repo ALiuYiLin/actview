@@ -37,7 +37,9 @@
   background: var(--vp-c-bg);
   color: #fff;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .rv-checkbox:hover {

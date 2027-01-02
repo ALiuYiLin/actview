@@ -1,18 +1,9 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeEventHandlers } from '../internal/merge'
 import { ListboxItem } from '../Listbox/ListboxItem'
 import type { ListboxItemProps } from '../Listbox/ListboxItem'
-import {
-  useComboboxGroupContext,
-  useComboboxRootContext,
-} from './context'
+import { useComboboxGroupContext, useComboboxRootContext } from './context'
 
 export interface ComboboxItemProps extends ListboxItemProps {
   /** Plain-text representation used for filtering when children are complex. */
@@ -44,9 +35,7 @@ export function ComboboxItem(props: ComboboxItemProps) {
   const generatedId = useId()
   const id = `${generatedId}-combobox-item`
   const elementRef = ref<HTMLElement | null>(null)
-  const disabled = computed(
-    () => root.disabled.value || disabledProp === true,
-  )
+  const disabled = computed(() => root.disabled.value || disabledProp === true)
 
   const isRender = computed(() => {
     if (
@@ -105,15 +94,12 @@ export function ComboboxItem(props: ComboboxItemProps) {
           value={value}
           disabled={disabled.value}
           elementRef={elementRef}
-          onMouseDown={mergeEventHandlers(
-            onMouseDown,
-            (event: MouseEvent) => event.preventDefault(),
+          onMouseDown={mergeEventHandlers(onMouseDown, (event: MouseEvent) =>
+            event.preventDefault(),
           )}
           onSelect={handleSelect}
         >
-          {typeof children === 'function'
-            ? children
-            : (children ?? value)}
+          {typeof children === 'function' ? children : (children ?? value)}
         </ListboxItem>
       ) : null}
     </>

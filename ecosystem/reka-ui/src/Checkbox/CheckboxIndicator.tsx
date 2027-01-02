@@ -22,10 +22,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps) {
   } = props
   const context = useCheckboxContext('CheckboxIndicator')
   const elementRef = ref<Element | null>(null)
-  const presence = usePresence(
-    () => context.state.value !== false,
-    elementRef,
-  )
+  const presence = usePresence(() => context.state.value !== false, elementRef)
 
   return (
     <>

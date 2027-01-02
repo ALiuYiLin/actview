@@ -4,7 +4,7 @@ import type { SiteConfig, UserConfig } from '../siteConfig'
 
 export function resolveRewrites(
   pages: string[],
-  userRewrites: UserConfig['rewrites']
+  userRewrites: UserConfig['rewrites'],
 ) {
   const pageToRewrite: Record<string, string> = {}
   const rewriteToPage: Record<string, string> = {}
@@ -21,8 +21,8 @@ export function resolveRewrites(
     const rewriteRules = Object.entries(userRewrites || {}).map(
       ([from, to]) => ({
         toPath: compile(`/${to}`, { validate: false }),
-        matchUrl: match(from.startsWith('^') ? new RegExp(from) : from)
-      })
+        matchUrl: match(from.startsWith('^') ? new RegExp(from) : from),
+      }),
     )
 
     if (rewriteRules.length) {
@@ -42,7 +42,7 @@ export function resolveRewrites(
 
   return {
     map: pageToRewrite,
-    inv: rewriteToPage
+    inv: rewriteToPage,
   }
 }
 
@@ -60,12 +60,12 @@ export const rewritesPlugin = (config: SiteConfig): Plugin => {
           if (config.rewrites.inv[page]) {
             req.url = req.url.replace(
               encodeURI(page),
-              encodeURI(config.rewrites.inv[page]!)
+              encodeURI(config.rewrites.inv[page]!),
             )
           }
         }
         next()
       })
-    }
+    },
   }
 }

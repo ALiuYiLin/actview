@@ -8,13 +8,20 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { createApp, onBeforeUnmount, reactive, ref, watch, type Ref } from 'actview'
+import {
+  createApp,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  watch,
+  type Ref,
+} from 'actview'
 
 // useCompositeItem 注册模式：组件把显式 ref 挂在根元素上，watch 驱动注册/注销
 function useCompositeItem(
   elementRef: Ref<HTMLElement | null>,
   register: (el: HTMLElement) => void,
-  unregister: (el: HTMLElement) => void
+  unregister: (el: HTMLElement) => void,
 ) {
   watch(
     elementRef,
@@ -22,7 +29,7 @@ function useCompositeItem(
       if (prevEl && prevEl !== el) unregister(prevEl)
       if (el) register(el)
     },
-    { flush: 'sync' }
+    { flush: 'sync' },
   )
   // 卸载清理必须主动做：组件 scope 停止之后，模板 ref 才会被置 null
   onBeforeUnmount(() => {
@@ -54,9 +61,13 @@ describe('composite 注册（显式 ref + 用户态 watch）', () => {
       return (
         <>
           {props.swap ? (
-            <span ref={elementRef} class="b">B</span>
+            <span ref={elementRef} class="b">
+              B
+            </span>
           ) : (
-            <div ref={elementRef} class="a">A</div>
+            <div ref={elementRef} class="a">
+              A
+            </div>
           )}
         </>
       )
@@ -64,7 +75,9 @@ describe('composite 注册（显式 ref + 用户态 watch）', () => {
 
     function App() {
       // show=false → Item 从树中移除 → 真实卸载（composite 项被移除的场景）
-      return <>{state.show ? <Item swap={state.swap} /> : <div class="empty" />}</>
+      return (
+        <>{state.show ? <Item swap={state.swap} /> : <div class="empty" />}</>
+      )
     }
     mount(App)
     await new Promise((r) => setTimeout(r, 0))

@@ -44,9 +44,7 @@ import type {
   MenuSubProps,
   MenuSubTriggerProps,
 } from '../internal/menuSharedParts'
-import {
-  useMenuContext,
-} from '../internal/menuSharedContext'
+import { useMenuContext } from '../internal/menuSharedContext'
 import type { MenuDirection } from '../internal/menuSharedContext'
 import { usePopperAnchor } from '../internal/popper'
 import { Primitive } from '../internal/primitive'
@@ -69,8 +67,9 @@ export interface MenubarRootContextValue {
   onMenuToggle: (value: string) => void
 }
 
-export const MenubarRootContext =
-  createContext<MenubarRootContextValue | null>(null)
+export const MenubarRootContext = createContext<MenubarRootContextValue | null>(
+  null,
+)
 
 export function useMenubarRootContext(
   name = 'Menubar',
@@ -119,7 +118,9 @@ export function MenubarRoot(props: MenubarRootProps) {
     defaultValue: props.defaultValue ?? '',
     onChange: (value) => props.onUpdateModelValue?.(value),
   })
-  const dir = computed<MenuDirection>(() => (props.dir === 'rtl' ? 'rtl' : 'ltr'))
+  const dir = computed<MenuDirection>(() =>
+    props.dir === 'rtl' ? 'rtl' : 'ltr',
+  )
   const loop = computed(() => props.loop === true)
   const unmountOnHide = computed(() => props.unmountOnHide !== false)
   const orientation = computed<'horizontal' | 'vertical'>(() =>
@@ -183,8 +184,9 @@ export interface MenubarMenuContextValue {
   wasKeyboardTriggerOpen: Ref<boolean>
 }
 
-export const MenubarMenuContext =
-  createContext<MenubarMenuContextValue | null>(null)
+export const MenubarMenuContext = createContext<MenubarMenuContextValue | null>(
+  null,
+)
 
 export function useMenubarMenuContext(
   name = 'Menubar',
@@ -268,9 +270,7 @@ export function MenubarTrigger(props: MenubarTriggerProps) {
   // Menubar triggers use their menu value as the id, matching the value that
   // roving focus and content labels reference.
   const resolvedId = computed(() => props.id ?? menubarMenu.value.value)
-  const open = computed(
-    () => root.modelValue.value === menubarMenu.value.value,
-  )
+  const open = computed(() => root.modelValue.value === menubarMenu.value.value)
   const isFocused = ref(false)
 
   const roving = useRovingFocusItem({

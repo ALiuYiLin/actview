@@ -7,7 +7,10 @@ import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
 
 const presetCatalog = loadPresetCatalog()
 const defaultPresetCss = loadThemeBundle('luma')
-const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const docsRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const isDev = process.env.NODE_ENV !== 'production'
 const devOnlyPages = findDevOnlyPages(docsRoot)
 
@@ -39,7 +42,13 @@ export default defineConfig({
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
       ...(isDev
-        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        ? [
+            {
+              text: '开发',
+              link: '/development/',
+              activeMatch: '/development/',
+            },
+          ]
         : []),
     ],
     sidebar: {
@@ -53,17 +62,13 @@ export default defineConfig({
         },
         {
           text: '主题',
-          items: [
-            { text: '主题与样式', link: '/guide/themes' },
-          ],
+          items: [{ text: '主题与样式', link: '/guide/themes' }],
         },
       ],
       '/components/': [
         {
           text: '入门',
-          items: [
-            { text: 'Button 按钮', link: '/components/button' },
-          ],
+          items: [{ text: 'Button 按钮', link: '/components/button' }],
         },
         {
           text: '展示',
@@ -108,13 +113,22 @@ export default defineConfig({
           text: '浮层与菜单',
           items: [
             { text: 'Dialog 对话框', link: '/components/dialog' },
-            { text: 'AlertDialog 确认对话框', link: '/components/alert-dialog' },
+            {
+              text: 'AlertDialog 确认对话框',
+              link: '/components/alert-dialog',
+            },
             { text: 'Sheet 抽屉面板', link: '/components/sheet' },
             { text: 'Popover 浮层', link: '/components/popover' },
             { text: 'Tooltip 提示', link: '/components/tooltip' },
             { text: 'HoverCard 悬停卡片', link: '/components/hover-card' },
-            { text: 'DropdownMenu 下拉菜单', link: '/components/dropdown-menu' },
-            { text: 'ContextMenu 上下文菜单', link: '/components/context-menu' },
+            {
+              text: 'DropdownMenu 下拉菜单',
+              link: '/components/dropdown-menu',
+            },
+            {
+              text: 'ContextMenu 上下文菜单',
+              link: '/components/context-menu',
+            },
             { text: 'Menubar 菜单栏', link: '/components/menubar' },
           ],
         },
@@ -134,7 +148,10 @@ export default defineConfig({
                 text: '开发文档',
                 items: [
                   { text: '文档首页', link: '/development/' },
-                  { text: '能力限制与后续事项', link: '/development/limitations' },
+                  {
+                    text: '能力限制与后续事项',
+                    link: '/development/limitations',
+                  },
                 ],
               },
             ],

@@ -16,11 +16,7 @@ export default function TooltipBasic() {
           <TooltipRoot>
             <TooltipTrigger class="rv-button">保存草稿</TooltipTrigger>
             <TooltipPortal>
-              <TooltipContent
-                class="rv-tooltip-card"
-                side="top"
-                sideOffset={8}
-              >
+              <TooltipContent class="rv-tooltip-card" side="top" sideOffset={8}>
                 <TooltipArrow class="rv-tooltip-arrow" />
                 保存当前修改，但不会发布。
               </TooltipContent>
@@ -31,11 +27,7 @@ export default function TooltipBasic() {
               发布版本
             </TooltipTrigger>
             <TooltipPortal>
-              <TooltipContent
-                class="rv-tooltip-card"
-                side="top"
-                sideOffset={8}
-              >
+              <TooltipContent class="rv-tooltip-card" side="top" sideOffset={8}>
                 <TooltipArrow class="rv-tooltip-arrow" />
                 发布后所有成员都会收到通知。
               </TooltipContent>

@@ -26,14 +26,20 @@ export default function DialogBasic() {
         或点击遮罩可以退出，关闭后焦点会回到触发按钮。
       </p>
       <div>
-        <Button onClick={() => { open.value = true }}>
+        <Button
+          onClick={() => {
+            open.value = true
+          }}
+        >
           打开对话框
         </Button>
       </div>
 
       <Dialog
         open={open.value}
-        onOpenChange={(next: boolean) => { open.value = next }}
+        onOpenChange={(next: boolean) => {
+          open.value = next
+        }}
       >
         <DialogPortal>
           <DialogOverlay />
@@ -66,7 +72,9 @@ export default function DialogBasic() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={close}>取消</Button>
+              <Button variant="outline" onClick={close}>
+                取消
+              </Button>
               <Button onClick={close}>确认发布</Button>
             </DialogFooter>
           </DialogContent>

@@ -4,7 +4,7 @@ import {
   mergeHead,
   type HeadConfig,
   type Ref,
-  type SiteData
+  type SiteData,
 } from '../../shared'
 import type { Route } from '../router'
 
@@ -34,7 +34,7 @@ export function useUpdateHead(route: Route, siteDataByRouteRef: Ref<SiteData>) {
 
     managedHeadElements.forEach((oldEl, oldIndex) => {
       const matchedIndex = newElements.findIndex((newEl) =>
-        newEl?.isEqualNode(oldEl ?? null)
+        newEl?.isEqualNode(oldEl ?? null),
       )
       if (matchedIndex !== -1) {
         delete newElements[matchedIndex]
@@ -46,7 +46,7 @@ export function useUpdateHead(route: Route, siteDataByRouteRef: Ref<SiteData>) {
 
     newElements.forEach((el) => el && document.head.appendChild(el))
     managedHeadElements = [...managedHeadElements, ...newElements].filter(
-      Boolean
+      Boolean,
     )
   }
 
@@ -64,7 +64,7 @@ export function useUpdateHead(route: Route, siteDataByRouteRef: Ref<SiteData>) {
 
     const description = pageDescription || siteData.description
     let metaDescriptionElement = document.querySelector(
-      `meta[name=description]`
+      `meta[name=description]`,
     )
     if (metaDescriptionElement) {
       if (metaDescriptionElement.getAttribute('content') !== description) {
@@ -75,7 +75,7 @@ export function useUpdateHead(route: Route, siteDataByRouteRef: Ref<SiteData>) {
     }
 
     updateHeadTags(
-      mergeHead(siteData.head, filterOutHeadDescription(frontmatterHead))
+      mergeHead(siteData.head, filterOutHeadDescription(frontmatterHead)),
     )
   })
 }

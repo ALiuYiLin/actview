@@ -1,8 +1,4 @@
-import {
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { onBeforeUnmount, ref, watch } from 'actview'
 import type { ReferenceElement } from '@floating-ui/dom'
 import { mergeEventHandlers } from '../internal/merge'
 import { usePopperAnchor } from '../internal/popper'

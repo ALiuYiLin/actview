@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'actview'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -24,10 +18,7 @@ export interface FieldControlProps extends PrimitiveProps, FieldControlEmits {
   defaultValue?: string | number
 }
 
-type NativeControl =
-  | HTMLInputElement
-  | HTMLTextAreaElement
-  | HTMLSelectElement
+type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
 function isAttrSet(value: unknown) {
   return value !== undefined && value !== false && value !== 'false'
@@ -54,9 +45,9 @@ export function FieldControl(props: FieldControlProps) {
     'aria-describedby': describedBy,
     'aria-labelledby': labelledBy,
     'aria-invalid': ariaInvalid,
-    'name': name,
-    'disabled': disabled,
-    'required': required,
+    name: name,
+    disabled: disabled,
+    required: required,
     onFocus,
     onBlur,
     onInput,
@@ -148,10 +139,9 @@ export function FieldControl(props: FieldControlProps) {
     ...fieldContext.dataAttributes.value,
     ...rest,
     ...valueBinding.value,
-    'name': fieldContext.name.value ?? (name as string | undefined),
-    'disabled': isDisabled.value || undefined,
-    'required':
-      (fieldContext.required.value || isAttrSet(required)) || undefined,
+    name: fieldContext.name.value ?? (name as string | undefined),
+    disabled: isDisabled.value || undefined,
+    required: fieldContext.required.value || isAttrSet(required) || undefined,
     'aria-labelledby': mergeIds(labelledBy, fieldContext.labelId.value),
     'aria-describedby': mergeIds(describedBy, fieldContext.describedBy.value),
     'aria-invalid':

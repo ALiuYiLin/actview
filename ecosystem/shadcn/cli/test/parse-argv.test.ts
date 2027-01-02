@@ -24,12 +24,7 @@ describe('parseArgv', () => {
       },
     })
     expect(
-      parseArgv([
-        'add',
-        'dialog',
-        '--force',
-        '--overwrite-theme',
-      ]),
+      parseArgv(['add', 'dialog', '--force', '--overwrite-theme']),
     ).toEqual({
       kind: 'add',
       options: {

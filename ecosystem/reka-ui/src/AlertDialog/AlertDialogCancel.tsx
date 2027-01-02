@@ -1,8 +1,4 @@
-import {
-  onUnmounted,
-  ref,
-  watch,
-} from 'actview'
+import { onUnmounted, ref, watch } from 'actview'
 import { DialogClose } from '../Dialog'
 import type { DialogCloseProps } from '../Dialog'
 import { useAlertDialogContentContext } from './AlertDialogContent'

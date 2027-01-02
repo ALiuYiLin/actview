@@ -5,7 +5,7 @@ import {
   onMounted,
   ref,
   Teleport,
-  watch
+  watch,
 } from 'actview'
 
 type MermaidTheme = 'default' | 'dark'
@@ -33,7 +33,9 @@ function safeDecode(value: string | undefined): string {
 
 function currentTheme(): MermaidTheme {
   if (typeof document === 'undefined') return 'default'
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'default'
+  return document.documentElement.classList.contains('dark')
+    ? 'dark'
+    : 'default'
 }
 
 /**
@@ -55,9 +57,12 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
   let observer: MutationObserver | undefined
   let stopWatch: (() => void) | undefined
   let unlockedOverflow: string | undefined
-  let dragStart:
-    | { startX: number; startY: number; originX: number; originY: number }
-    | null = null
+  let dragStart: {
+    startX: number
+    startY: number
+    originX: number
+    originY: number
+  } | null = null
 
   const runRender = async () => {
     const text = source.value
@@ -74,12 +79,12 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
         startOnLoad: false,
         securityLevel: 'loose',
         theme: theme.value,
-        fontFamily: 'inherit'
+        fontFamily: 'inherit',
       })
 
       const { svg: rendered } = await mermaid.render(
         `vitepress-mermaid-${id}`,
-        text
+        text,
       )
 
       if (alive && token === renderToken) svg.value = rendered
@@ -110,14 +115,14 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
     const nextScale = clamp(
       previousScale * (event.deltaY < 0 ? 1.1 : 0.9),
       0.4,
-      5
+      5,
     )
     const ratio = nextScale / previousScale
 
     scale.value = nextScale
     offset.value = {
       x: pointerX - (pointerX - previousOffset.x) * ratio,
-      y: pointerY - (pointerY - previousOffset.y) * ratio
+      y: pointerY - (pointerY - previousOffset.y) * ratio,
     }
   }
 
@@ -128,7 +133,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
       startX: event.clientX,
       startY: event.clientY,
       originX: offset.value.x,
-      originY: offset.value.y
+      originY: offset.value.y,
     }
     dragging.value = true
 
@@ -144,7 +149,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
 
     offset.value = {
       x: dragStart.originX + event.clientX - dragStart.startX,
-      y: dragStart.originY + event.clientY - dragStart.startY
+      y: dragStart.originY + event.clientY - dragStart.startY,
     }
   }
 
@@ -167,14 +172,16 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
   }
 
   const lockBody = () => {
-    if (typeof document === 'undefined' || unlockedOverflow !== undefined) return
+    if (typeof document === 'undefined' || unlockedOverflow !== undefined)
+      return
     unlockedOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.body.classList.add('mermaid-fullscreen-open')
   }
 
   const unlockBody = () => {
-    if (typeof document === 'undefined' || unlockedOverflow === undefined) return
+    if (typeof document === 'undefined' || unlockedOverflow === undefined)
+      return
     document.body.style.overflow = unlockedOverflow
     unlockedOverflow = undefined
     document.body.classList.remove('mermaid-fullscreen-open')
@@ -195,7 +202,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
       })
       observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class'],
       })
       document.addEventListener('keydown', onKeydown)
     }
@@ -232,7 +239,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
         <div
           class="mermaid-diagram__zoom"
           style={{
-            transform: `translate(${offset.value.x}px, ${offset.value.y}px) scale(${scale.value})`
+            transform: `translate(${offset.value.x}px, ${offset.value.y}px) scale(${scale.value})`,
           }}
           dangerouslySetInnerHTML={{ __html: svg.value }}
         />
@@ -255,9 +262,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
     <>
       <section class="mermaid-diagram">
         <div class="mermaid-diagram__toolbar">
-          <span class="mermaid-diagram__hint">
-            Ctrl+滚轮缩放 · 拖动平移
-          </span>
+          <span class="mermaid-diagram__hint">Ctrl+滚轮缩放 · 拖动平移</span>
           <div class="mermaid-diagram__actions">
             <button
               type="button"
@@ -284,7 +289,7 @@ export const Mermaid = defineComponent(function Mermaid(props: MermaidProps) {
                 {...({
                   'stroke-width': '1.8',
                   'stroke-linecap': 'round',
-                  'stroke-linejoin': 'round'
+                  'stroke-linejoin': 'round',
                 } as any)}
                 aria-hidden="true"
               >

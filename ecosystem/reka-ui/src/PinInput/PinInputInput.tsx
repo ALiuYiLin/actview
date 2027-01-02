@@ -1,9 +1,4 @@
-import {
-  computed,
-  nextTick,
-  ref,
-  watch,
-} from 'actview'
+import { computed, nextTick, ref, watch } from 'actview'
 import { getActiveElement } from '../internal/dom'
 import { mergeEventHandlers } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -125,9 +120,7 @@ export function PinInputInput(props: PinInputInputProps) {
   function handleMultipleCharacter(values: string) {
     const tempModelValue = [...context.currentModelValue.value]
     const initialIndex =
-      values.length >= inputElements.value.length
-        ? 0
-        : mountedPosition.value
+      values.length >= inputElements.value.length ? 0 : mountedPosition.value
     if (initialIndex < 0) return
     const lastIndex = Math.min(
       initialIndex + values.length,
@@ -192,9 +185,7 @@ export function PinInputInput(props: PinInputInputProps) {
     if (!context.otp.value) return -1
     return inputElements.value.findIndex((input, position) => {
       const value =
-        context.currentModelValue.value[
-          context.getModelIndex(input, position)
-        ]
+        context.currentModelValue.value[context.getModelIndex(input, position)]
       return value === '' || value === undefined
     })
   }
@@ -257,16 +248,9 @@ export function PinInputInput(props: PinInputInputProps) {
     } else {
       const previousPosition = mountedPosition.value - 1
       const prevEl = inputElements.value[previousPosition]
-      if (
-        prevEl &&
-        !prevEl.disabled &&
-        !prevEl.hasAttribute('data-disabled')
-      ) {
+      if (prevEl && !prevEl.disabled && !prevEl.hasAttribute('data-disabled')) {
         prevEl.focus()
-        updateModelValueAt(
-          context.getModelIndex(prevEl, previousPosition),
-          '',
-        )
+        updateModelValueAt(context.getModelIndex(prevEl, previousPosition), '')
       }
     }
   }

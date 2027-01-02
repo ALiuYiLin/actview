@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
@@ -51,9 +46,7 @@ export function SelectValue(props: SelectValueProps) {
     root.textVersion.value
     const options = root.options.value
     const getOption = (value: any) =>
-      options.find((option) =>
-        valueComparator(value, option.value, root.by),
-      )
+      options.find((option) => valueComparator(value, option.value, root.by))
     const model = root.modelValue.value
     if (Array.isArray(model)) {
       return model
@@ -77,9 +70,7 @@ export function SelectValue(props: SelectValueProps) {
       elementRef={elementRef}
       style={mergeStyle(style, { pointerEvents: 'none' })}
       data-placeholder={
-        selectedLabel.value.length > 0
-          ? undefined
-          : placeholder
+        selectedLabel.value.length > 0 ? undefined : placeholder
       }
     >
       {typeof children === 'function'

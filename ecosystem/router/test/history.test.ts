@@ -75,22 +75,12 @@ describe('@actview/router history', () => {
       expect(window.location.pathname).toBe('/base/about')
       expect(history.location).toBe('/about')
       expect(history.state.foo).toBe(1)
-      expect(events.at(-1)).toEqual([
-        '/about',
-        '/home',
-        'push',
-        1,
-      ])
+      expect(events.at(-1)).toEqual(['/about', '/home', 'push', 1])
 
       history.replace('/contact')
       expect(window.location.pathname).toBe('/base/contact')
       expect(history.location).toBe('/contact')
-      expect(events.at(-1)).toEqual([
-        '/contact',
-        '/about',
-        'replace',
-        0,
-      ])
+      expect(events.at(-1)).toEqual(['/contact', '/about', 'replace', 0])
 
       const aboutPosition = history.state.__avPosition
       window.history.replaceState(
@@ -100,12 +90,7 @@ describe('@actview/router history', () => {
       )
       window.dispatchEvent(new Event('popstate'))
       expect(history.location).toBe('/home')
-      expect(events.at(-1)).toEqual([
-        '/home',
-        '/contact',
-        'pop',
-        -1,
-      ])
+      expect(events.at(-1)).toEqual(['/home', '/contact', 'pop', -1])
     } finally {
       history.destroy()
       window.history.replaceState(null, '', '/')

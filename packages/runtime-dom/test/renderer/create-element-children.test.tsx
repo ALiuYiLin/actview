@@ -82,7 +82,8 @@ describe('createElement 组件 children', () => {
 
   it('E2: 写法规避——defineComponent 手动包 render，createElement 树正常渲染', () => {
     const CEApp = defineComponent(function () {
-      return () => createElement(SliderRoot, null, createElement(SliderControl, null))
+      return () =>
+        createElement(SliderRoot, null, createElement(SliderControl, null))
     })
     const host = mount(CEApp)
     expect(host.querySelector('.control')!.textContent).toBe('ctrl')

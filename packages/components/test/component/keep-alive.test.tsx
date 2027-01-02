@@ -7,7 +7,13 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { reactive, nextTick } from '@actview/reactivity'
-import { createApp, onMounted, onBeforeUnmount, onActivated, onDeactivated } from '@actview/runtime-dom'
+import {
+  createApp,
+  onMounted,
+  onBeforeUnmount,
+  onActivated,
+  onDeactivated,
+} from '@actview/runtime-dom'
 import { KeepAlive } from '@actview/components'
 
 // ---------- helpers（来自 test/runtime-enhance.test.tsx）----------
@@ -155,7 +161,11 @@ describe('场景 14：插槽与动态组件', () => {
     }
     function App() {
       return (
-        <div><KeepAlive><component is={state.view === 'a' ? A : B} /></KeepAlive></div>
+        <div>
+          <KeepAlive>
+            <component is={state.view === 'a' ? A : B} />
+          </KeepAlive>
+        </div>
       )
     }
     const host = mountId('#s14c', App)

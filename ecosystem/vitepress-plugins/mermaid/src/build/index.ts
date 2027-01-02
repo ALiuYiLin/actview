@@ -12,7 +12,7 @@ export interface MarkdownItLike {
         beforeName: string,
         ruleName: string,
         fn: (...args: any[]) => any,
-        options?: any
+        options?: any,
       ) => void
     }
   }
@@ -55,13 +55,13 @@ interface StateLike {
  */
 export function mermaidPlugin(
   md: MarkdownItLike,
-  options: MermaidPluginOptions = {}
+  options: MermaidPluginOptions = {},
 ) {
   const componentName = options.componentName ?? 'Mermaid'
 
   if (!/^[A-Z]\w*$/.test(componentName)) {
     throw new TypeError(
-      `mermaidPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`
+      `mermaidPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`,
     )
   }
 
@@ -106,14 +106,14 @@ export function mermaidPlugin(
 
       return true
     },
-    { alt: ['paragraph', 'reference', 'blockquote', 'list'] }
+    { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
   )
 
   md.renderer.rules.mermaid = (
     tokens: any[],
     idx: number,
     _options: unknown,
-    env: any
+    env: any,
   ) => {
     const code = tokens[idx].content.trim()
 
@@ -121,7 +121,7 @@ export function mermaidPlugin(
       ;(env.imports ??= []).push({
         name: componentName,
         as: 'Mermaid',
-        from: '@actview/vitepress-plugin-mermaid/runtime'
+        from: '@actview/vitepress-plugin-mermaid/runtime',
       })
     }
 

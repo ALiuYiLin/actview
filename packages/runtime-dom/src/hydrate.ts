@@ -22,10 +22,7 @@ import type {
   InternalVNode,
   InternalComponentInstance,
 } from '@actview/runtime-core'
-import type {
-  HydrateContext,
-  HydrateCursor,
-} from './types'
+import type { HydrateContext, HydrateCursor } from './types'
 import { cleanupRemaining } from './renderer/hydrate-strategy'
 
 export type { HydrateCursor } from './types'
@@ -33,7 +30,9 @@ export type { HydrateCursor } from './types'
 /** 客户端水合入口：容器已有 SSR 输出的 DOM */
 export function hydrate(vnode: InternalVNode, container: Element) {
   resetComponentUid()
-  const cursor: HydrateCursor = { node: container.firstChild as ChildNode | null }
+  const cursor: HydrateCursor = {
+    node: container.firstChild as ChildNode | null,
+  }
   hydrateRoot(vnode, container, cursor, null)
   cleanupRemaining(container, cursor)
 }

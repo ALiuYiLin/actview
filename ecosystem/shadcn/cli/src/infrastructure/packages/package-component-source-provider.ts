@@ -139,7 +139,8 @@ function findPackageRoot(entryFile: string, name: string): string | undefined {
 
 export function resolvePackageRoot(
   name: string,
-  resolveSpecifier: ResolveSpecifier = (specifier) => require.resolve(specifier),
+  resolveSpecifier: ResolveSpecifier = (specifier) =>
+    require.resolve(specifier),
 ): string {
   let packageJsonError: unknown
   try {
@@ -184,7 +185,11 @@ async function readRequired(file: string, hint: string): Promise<string> {
   }
 }
 
-async function listCssNames(dir: string, code: string, hint: string): Promise<string[]> {
+async function listCssNames(
+  dir: string,
+  code: string,
+  hint: string,
+): Promise<string[]> {
   try {
     const entries = await fs.readdir(dir)
     return entries
@@ -200,9 +205,7 @@ async function listCssNames(dir: string, code: string, hint: string): Promise<st
   }
 }
 
-export class PackageComponentSourceProvider
-  implements ComponentSourceProvider
-{
+export class PackageComponentSourceProvider implements ComponentSourceProvider {
   async listStyles(): Promise<readonly string[]> {
     const root = resolvePackageRoot('@actview/shadcn-theme')
     try {
@@ -213,8 +216,10 @@ export class PackageComponentSourceProvider
         .sort((left, right) => {
           const leftIndex = STYLE_ORDER.indexOf(left)
           const rightIndex = STYLE_ORDER.indexOf(right)
-          const leftRank = leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
-          const rightRank = rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
+          const leftRank =
+            leftIndex === -1 ? Number.POSITIVE_INFINITY : leftIndex
+          const rightRank =
+            rightIndex === -1 ? Number.POSITIVE_INFINITY : rightIndex
           return leftRank - rightRank || left.localeCompare(right)
         })
     } catch (error) {

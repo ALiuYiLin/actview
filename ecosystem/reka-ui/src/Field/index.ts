@@ -1,8 +1,5 @@
 export { FieldControl } from './FieldControl'
-export type {
-  FieldControlEmits,
-  FieldControlProps,
-} from './FieldControl'
+export type { FieldControlEmits, FieldControlProps } from './FieldControl'
 export { FieldDescription } from './FieldDescription'
 export type { FieldDescriptionProps } from './FieldDescription'
 export { FieldError } from './FieldError'
@@ -16,10 +13,7 @@ export type {
   FieldRootScope,
 } from './FieldRoot'
 export { FieldValidity } from './FieldValidity'
-export type {
-  FieldValidityProps,
-  FieldValidityScope,
-} from './FieldValidity'
+export type { FieldValidityProps, FieldValidityScope } from './FieldValidity'
 export { injectFieldRootContext } from './context'
 export type {
   FieldControlDetail,

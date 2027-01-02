@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import path from 'node:path'
 import { promisify } from 'node:util'
@@ -15,7 +22,7 @@ describe('node/build default theme', () => {
   afterEach(async () => {
     process.env.NODE_ENV = originalNodeEnv
     await Promise.all(
-      roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))
+      roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
     )
   })
 
@@ -37,17 +44,17 @@ describe('node/build default theme', () => {
         '::: tip',
         'Theme tip.',
         ':::',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
     await mkdir(path.join(root, 'guide'), { recursive: true })
     await writeFile(
       path.join(root, 'guide', 'one.md'),
-      ['# Guide One', '', 'First guide page.'].join('\n')
+      ['# Guide One', '', 'First guide page.'].join('\n'),
     )
     await writeFile(
       path.join(root, 'guide', 'two.md'),
-      ['# Guide Two', '', 'Second guide page.'].join('\n')
+      ['# Guide Two', '', 'Second guide page.'].join('\n'),
     )
     const themeDir = path.join(root, '.vitepress', 'theme')
     await mkdir(themeDir, { recursive: true })
@@ -64,8 +71,8 @@ describe('node/build default theme', () => {
         '}',
         '',
         'export default theme',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
     await writeFile(
       path.join(themeDir, 'MyLayout.tsx'),
@@ -79,8 +86,8 @@ describe('node/build default theme', () => {
         '    docTop={<div class="custom-doc-top">doc top slot</div>}',
         '  />',
         '})',
-        ''
-      ].join('\n')
+        '',
+      ].join('\n'),
     )
 
     await execFileAsync(
@@ -89,17 +96,17 @@ describe('node/build default theme', () => {
         '--import',
         'tsx',
         path.join(import.meta.dirname, '../../helpers/build-site.ts'),
-        root
+        root,
       ],
       {
         cwd: packageRoot,
-        env: { ...process.env, NODE_ENV: 'production' }
-      }
+        env: { ...process.env, NODE_ENV: 'production' },
+      },
     )
 
     const html = await readFile(
       path.join(root, '.vitepress', 'dist', 'index.html'),
-      'utf8'
+      'utf8',
     )
     expect(html).toContain('class="VPContent')
     expect(html).toContain('VPDoc')
@@ -116,11 +123,11 @@ describe('node/build default theme', () => {
     // must be serialized to keep each page's route state isolated.
     for (const [page, title, body] of [
       ['one', 'Guide One', 'First guide page.'],
-      ['two', 'Guide Two', 'Second guide page.']
+      ['two', 'Guide Two', 'Second guide page.'],
     ]) {
       const guideHtml = await readFile(
         path.join(root, '.vitepress', 'dist', 'guide', `${page}.html`),
-        'utf8'
+        'utf8',
       )
       expect(guideHtml).toContain(title)
       expect(guideHtml).toContain(body)
@@ -131,7 +138,9 @@ describe('node/build default theme', () => {
     const files = await collectFiles(path.join(root, '.vitepress', 'dist'))
     const css = (
       await Promise.all(
-        files.filter((file) => file.endsWith('.css')).map((file) => readFile(file, 'utf8'))
+        files
+          .filter((file) => file.endsWith('.css'))
+          .map((file) => readFile(file, 'utf8')),
       )
     ).join('\n')
     expect(css).toContain('[data-v-')

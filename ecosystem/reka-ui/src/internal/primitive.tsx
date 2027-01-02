@@ -1,10 +1,5 @@
 import { jsx } from '@actview/jsx'
-import {
-  mergeProps,
-  mergeRefs,
-  renderableChildren,
-  setRef,
-} from './merge'
+import { mergeProps, mergeRefs, renderableChildren, setRef } from './merge'
 
 const NATIVE_DISABLED_TAGS = new Set([
   'button',
@@ -109,11 +104,14 @@ export function renderPrimitive(input: PrimitiveProps): any {
   }
   if (nextAttrs.disabled === false) nextAttrs.disabled = undefined
   normalizeDisabled(as, nextAttrs)
-  return jsx(as as any, {
-    ...nextAttrs,
-    ref: elementRef,
-    children,
-  } as any)
+  return jsx(
+    as as any,
+    {
+      ...nextAttrs,
+      ref: elementRef,
+      children,
+    } as any,
+  )
 }
 
 /** Public primitive: prefer `<Primitive as="button">` over a bare tag. */
@@ -129,11 +127,7 @@ function getAsChildTarget(child: any): AsChildTarget | null {
   }
   if (typeof child.type === 'string') return 'element'
   if (typeof child.type === 'function') return 'component'
-  if (
-    child.type &&
-    typeof child.type === 'object' &&
-    '__setup' in child.type
-  ) {
+  if (child.type && typeof child.type === 'object' && '__setup' in child.type) {
     return 'component'
   }
   return null

@@ -6,7 +6,10 @@ import { rollup } from 'rollup'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import esbuild from 'rollup-plugin-esbuild'
 
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const packageRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const distDir = path.join(packageRoot, 'dist')
 const binFile = path.join(distDir, 'bin', 'shadcn-actview.js')
 const pkg = JSON.parse(
@@ -15,10 +18,10 @@ const pkg = JSON.parse(
 
 const externalPackages = new Set(Object.keys(pkg.dependencies ?? {}))
 const external = (id) =>
-  id.startsWith('node:')
-  || builtinModules.includes(id)
-  || externalPackages.has(id)
-  || [...externalPackages].some((name) => id.startsWith(`${name}/`))
+  id.startsWith('node:') ||
+  builtinModules.includes(id) ||
+  externalPackages.has(id) ||
+  [...externalPackages].some((name) => id.startsWith(`${name}/`))
 
 await fs.rm(distDir, { recursive: true, force: true })
 

@@ -65,11 +65,11 @@ describe('useProps（批量 + rest）', () => {
       variant: 'primary',
       size: 'lg',
       disabled: true,
-      id: 'btn-1'
+      id: 'btn-1',
     })
     const { variant, size, rest } = useProps(props, {
       variant: (v: any) => v ?? 'default',
-      size: (v: any) => v ?? 'md'
+      size: (v: any) => v ?? 'md',
     })
     expect(variant.value).toBe('primary')
     expect(size.value).toBe('lg')
@@ -90,7 +90,7 @@ describe('useProps（批量 + rest）', () => {
   it('别名键：map 用真实键 class，解构重命名取 className，且不落入 rest', () => {
     const props = shallowReactive<any>({ class: 'btn big' })
     const { class: className, rest } = useProps(props, {
-      class: (v: any) => v ?? ''
+      class: (v: any) => v ?? '',
     })
     expect(className.value).toBe('btn big')
     expect(rest.value).toEqual({})
@@ -103,12 +103,17 @@ describe('useProps（批量 + rest）', () => {
     const props = shallowReactive<any>({
       class: 'btn',
       className: 'legacy',
-      variant: undefined
+      variant: undefined,
     })
-    const { class: className, className: legacyClassName, variant, rest } = useProps(props, {
+    const {
+      class: className,
+      className: legacyClassName,
+      variant,
+      rest,
+    } = useProps(props, {
       class: undefined, // 裸透传：props.class 原值
       className: undefined,
-      variant: (v: any) => v ?? 'default'
+      variant: (v: any) => v ?? 'default',
     })
     expect(className.value).toBe('btn')
     expect(legacyClassName.value).toBe('legacy')
@@ -125,7 +130,7 @@ describe('useProps（批量 + rest）', () => {
   it('normalize 内读其他 props：建立派生依赖（默认值联动）', () => {
     const props = shallowReactive<any>({ variant: 'primary' })
     const { size } = useProps(props, {
-      size: (v: any) => v ?? (props.variant === 'primary' ? 'lg' : 'md')
+      size: (v: any) => v ?? (props.variant === 'primary' ? 'lg' : 'md'),
     })
     expect(size.value).toBe('lg')
 
@@ -143,10 +148,13 @@ describe('useProps 组件集成', () => {
     function Button(props: any) {
       const { variant, size, rest } = useProps(props, {
         variant: (v: any) => v ?? 'default',
-        size: (v: any) => v ?? 'md'
+        size: (v: any) => v ?? 'md',
       })
       return (
-        <button {...rest.value} class={`btn btn-${variant.value} btn-${size.value}`}>
+        <button
+          {...rest.value}
+          class={`btn btn-${variant.value} btn-${size.value}`}
+        >
           {props.children}
         </button>
       )
@@ -182,19 +190,26 @@ describe('useProps 组件集成', () => {
       // 无 props 参数：getCurrentInstance().props
       const { variant, size, rest } = useProps({
         variant: (v: any) => v ?? 'default',
-        size: (v: any) => v ?? 'md'
+        size: (v: any) => v ?? 'md',
       })
       const label = useProp('label', (v: any) => v ?? '')
       return (
-        <button {...rest.value} class={`btn btn-${variant.value} btn-${size.value}`}>
+        <button
+          {...rest.value}
+          class={`btn btn-${variant.value} btn-${size.value}`}
+        >
           {label.value}
         </button>
       )
     }
     function App() {
       return (
-        // @ts-expect-error Button 无 props 参数：useProps 特性 = 运行时 props 全量进 setup
-        <Button variant={state.variant} data-state={state.variant} label={state.label}>
+        <Button
+          // @ts-expect-error Button 无 props 参数：useProps 特性 = 运行时 props 全量进 setup
+          variant={state.variant}
+          data-state={state.variant}
+          label={state.label}
+        >
           ignore
         </Button>
       )
@@ -214,7 +229,9 @@ describe('useProps 组件集成', () => {
   })
 
   it('单参形式在 setup 外调用报错', () => {
-    expect(() => useProps({ variant: (v: any) => v })).toThrow(/只能在组件 setup 中调用/)
+    expect(() => useProps({ variant: (v: any) => v })).toThrow(
+      /只能在组件 setup 中调用/,
+    )
     expect(() => useProp('variant')).toThrow(/只能在组件 setup 中调用/)
   })
 })

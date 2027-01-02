@@ -13,7 +13,7 @@ export type {
   RegionMeta,
   RegionOptions as JsxRegionOptions,
   RegionPlacement,
-  RegionRule
+  RegionRule,
 } from './regions'
 export { REGION_RULES } from './regions'
 
@@ -26,13 +26,13 @@ export { REGION_RULES } from './regions'
  */
 export function applyJsxRegions(
   md: MarkdownItAsync,
-  options: RegionOptions = {}
+  options: RegionOptions = {},
 ): void {
   registerRegionRules(md, {
     script: options.script !== false,
     authorTags: options.authorTags !== false,
     fragment: options.fragment !== false,
-    container: options.container !== false
+    container: options.container !== false,
   })
   registerRegionRenderer(md)
 }

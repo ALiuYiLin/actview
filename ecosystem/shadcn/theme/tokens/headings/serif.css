@@ -1,3 +1,4 @@
 :root {
-  --sd-font-heading: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sd-font-heading:
+    'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }

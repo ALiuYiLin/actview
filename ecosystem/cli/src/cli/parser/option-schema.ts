@@ -4,7 +4,9 @@ export type InitOptionDefinition =
   | { key: BooleanInitOption; kind: 'boolean'; value: boolean }
   | { key: 'pm'; kind: 'string' }
 
-export const INIT_OPTION_SCHEMA: Readonly<Record<string, InitOptionDefinition>> = {
+export const INIT_OPTION_SCHEMA: Readonly<
+  Record<string, InitOptionDefinition>
+> = {
   '--router': { key: 'router', kind: 'boolean', value: true },
   '--no-router': { key: 'router', kind: 'boolean', value: false },
   '--store': { key: 'store', kind: 'boolean', value: true },

@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useContext,
-  useId,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useContext, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { containsValue } from '../internal/equality'
 import { mergeEventHandlers } from '../internal/merge'
@@ -33,8 +27,10 @@ export interface CheckboxRootScope<
   state: CheckedState
 }
 
-export interface CheckboxRootProps<TrueValue = boolean, FalseValue = TrueValue>
-  extends PrimitiveProps {
+export interface CheckboxRootProps<
+  TrueValue = boolean,
+  FalseValue = TrueValue,
+> extends PrimitiveProps {
   /** Controlled value; `undefined` means uncontrolled. */
   modelValue?: TrueValue | FalseValue | 'indeterminate' | null
   /** Initial value for an uncontrolled checkbox. */
@@ -52,8 +48,7 @@ export interface CheckboxRootProps<TrueValue = boolean, FalseValue = TrueValue>
   /** Called with the requested next checked value. */
   onUpdateModelValue?: (value: TrueValue | FalseValue | 'indeterminate') => void
   children?:
-    | VNodeChildren
-    | ((scope: CheckboxRootScope<TrueValue, FalseValue>) => any)
+    VNodeChildren | ((scope: CheckboxRootScope<TrueValue, FalseValue>) => any)
 }
 
 export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
@@ -117,9 +112,7 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
           group.modelValue.value,
         )
       }
-      return containsValue(group.modelValue.value, props.value)
-        ? true
-        : false
+      return containsValue(group.modelValue.value, props.value) ? true : false
     }
     const value = modelValue.value
     if (isIndeterminate(value)) return 'indeterminate'
@@ -194,22 +187,14 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
         const all = group.allValues.value ?? []
         const isDisabledValue = (value: any): boolean =>
           group.items.value.some(
-            (item) =>
-              isEqualValue(item.value(), value) && item.disabled(),
+            (item) => isEqualValue(item.value(), value) && item.disabled(),
           )
         group.changeArray(
-          getParentToggleValue(
-            all,
-            current,
-            isDisabledValue,
-            group.max.value,
-          ),
+          getParentToggleValue(all, current, isDisabledValue, group.max.value),
         )
         return
       }
-      const index = current.findIndex((item) =>
-        isEqualValue(item, props.value),
-      )
+      const index = current.findIndex((item) => isEqualValue(item, props.value))
       if (index >= 0) {
         current.splice(index, 1)
       } else {
@@ -219,8 +204,7 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
       group.changeArray(current)
       return
     }
-    const next =
-      state.value === true ? falseValue.value : trueValue.value
+    const next = state.value === true ? falseValue.value : trueValue.value
     modelValue.value = next
   }
   const handleClick = (event: MouseEvent): void => {
@@ -237,7 +221,8 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
     }
     if (event.key !== ' ' && event.key !== 'Spacebar') return
     const target = event.target as HTMLElement | null
-    const nativeButton = target?.tagName === 'BUTTON' || target?.tagName === 'INPUT'
+    const nativeButton =
+      target?.tagName === 'BUTTON' || target?.tagName === 'INPUT'
     if (nativeButton) return
     event.preventDefault()
     if (interactionDisabled.value) return
@@ -254,9 +239,7 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
         elementRef={elementRef}
         id={resolvedId.value}
         role="checkbox"
-        aria-checked={
-          isIndeterminate(state.value) ? 'mixed' : state.value
-        }
+        aria-checked={isIndeterminate(state.value) ? 'mixed' : state.value}
         aria-required={required ? true : undefined}
         aria-disabled={interactionDisabled.value ? 'true' : undefined}
         aria-controls={parentAriaControls.value}
@@ -267,10 +250,7 @@ export function CheckboxRoot(props: CheckboxRootProps<any, any>) {
         style={style}
         onClick={mergeEventHandlers(onClick, handleClick)}
         onKeyDown={mergeEventHandlers(
-          mergeEventHandlers(
-            onKeyDown,
-            rovingState.value.onKeyDown,
-          ),
+          mergeEventHandlers(onKeyDown, rovingState.value.onKeyDown),
           handleKeyDown,
         )}
         onFocus={mergeEventHandlers(onFocus, rovingState.value.onFocus)}

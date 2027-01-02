@@ -17,7 +17,10 @@
   line-height: 1;
   letter-spacing: normal;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 :where(.sd-alert-dialog-trigger):hover {
@@ -51,7 +54,7 @@
   transition: opacity 150ms ease;
 }
 
-.sd-alert-dialog-overlay[data-state=open] {
+.sd-alert-dialog-overlay[data-state='open'] {
   opacity: 1;
 }
 
@@ -73,16 +76,18 @@
   box-shadow: var(--sd-shadow-xl);
   opacity: 0;
   transform: translate(-50%, -48%) scale(0.97);
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
   outline: none;
 }
 
-.sd-alert-dialog-content[data-state=open] {
+.sd-alert-dialog-content[data-state='open'] {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
 
-.sd-alert-dialog-content[data-state=closed] {
+.sd-alert-dialog-content[data-state='closed'] {
   opacity: 0;
   transform: translate(-50%, -48%) scale(0.97);
 }
@@ -134,7 +139,10 @@
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .sd-alert-dialog-action {

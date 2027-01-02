@@ -100,11 +100,11 @@ export const REGION_RULES: RegionRule[] = [
       kind: 'regex',
       re: SCRIPT_CLOSE_RE,
       unclosed: 'fail',
-      includeDelimiters: true
+      includeDelimiters: true,
     },
     anchor: 'html_block',
     option: 'script',
-    sink: 'sfc'
+    sink: 'sfc',
   },
   {
     id: 'vp_element_block',
@@ -117,7 +117,7 @@ export const REGION_RULES: RegionRule[] = [
     anchor: 'html_block',
     excludeTag: isNonJsxTag,
     option: 'authorTags',
-    sink: 'jsx'
+    sink: 'jsx',
   },
   {
     id: 'vp_element_inline',
@@ -128,7 +128,7 @@ export const REGION_RULES: RegionRule[] = [
     anchor: 'text',
     excludeTag: isNonJsxTag,
     option: 'authorTags',
-    sink: 'jsx'
+    sink: 'jsx',
   },
   {
     id: 'vp_fragment_block',
@@ -139,7 +139,7 @@ export const REGION_RULES: RegionRule[] = [
     anchor: 'paragraph',
     gate: hasDynamicInterior,
     option: 'fragment',
-    sink: 'jsx'
+    sink: 'jsx',
   },
   {
     id: 'vp_fragment_inline',
@@ -150,7 +150,7 @@ export const REGION_RULES: RegionRule[] = [
     anchor: 'text',
     gate: hasDynamicInterior,
     option: 'fragment',
-    sink: 'jsx'
+    sink: 'jsx',
   },
   {
     id: 'vp_raw_block',
@@ -161,12 +161,12 @@ export const REGION_RULES: RegionRule[] = [
       kind: 'regex',
       re: /^ {0,3}:::[ \t]*$/,
       unclosed: 'consume',
-      includeDelimiters: false
+      includeDelimiters: false,
     },
     anchor: 'paragraph',
     option: 'container',
-    sink: 'jsx'
-  }
+    sink: 'jsx',
+  },
 ]
 
 // ------------------------------------------------------------
@@ -175,7 +175,7 @@ export const REGION_RULES: RegionRule[] = [
 
 export function registerRegionRules(
   md: MarkdownItAsync,
-  options: Required<RegionOptions>
+  options: Required<RegionOptions>,
 ): void {
   for (const rule of REGION_RULES) {
     if (!options[rule.option]) continue
@@ -228,7 +228,7 @@ function createBlockHandler(rule: RegionRule): RuleBlock {
     const token = s.push(
       rule.region === 'script' ? 'vp_script' : 'vp_jsx_block',
       '',
-      0
+      0,
     )
     token.content = raw
     token.map = [startLine, lastLine + 1]
@@ -237,7 +237,7 @@ function createBlockHandler(rule: RegionRule): RuleBlock {
       placement: 'block',
       line: startLine + 1,
       start: s.bMarks[startLine] + s.tShift[startLine],
-      end: s.eMarks[lastLine]
+      end: s.eMarks[lastLine],
     } satisfies RegionMeta
     collectRegion(s.env, token, token.meta as RegionMeta, rule)
     s.line = lastLine + 1
@@ -249,7 +249,7 @@ function resolveBlockEnd(
   rule: RegionRule,
   state: BlockState,
   startLine: number,
-  first: string
+  first: string,
 ): BlockResolution | null {
   switch (rule.end.kind) {
     case 'regex': {
@@ -269,7 +269,7 @@ function resolveBlockEnd(
         // consume:未闭合时吃到块尾(与现状一致)
         return {
           raw: lines.join('\n'),
-          lastLine: state.lineMax - 1
+          lastLine: state.lineMax - 1,
         }
       }
       if (includeDelimiters) lines.push(lineAt(state, closeLine))
@@ -319,14 +319,9 @@ function resolveBlockEnd(
 /** 整行只允许元素序列(元素之后只允许空白),否则该行交给行内规则 */
 function wholeLineElement(
   rule: RegionRule,
-  joined: string
+  joined: string,
 ): { raw: string; end: number } | null {
-  const seq = scanElementSequence(
-    joined,
-    0,
-    joined.length,
-    rule.excludeTag
-  )
+  const seq = scanElementSequence(joined, 0, joined.length, rule.excludeTag)
   if (!seq) return null
   return joined.slice(seq.end).trim() === '' ? seq : null
 }
@@ -380,7 +375,7 @@ function createInlineHandler(rule: RegionRule): RuleInline {
       placement: 'inline',
       line: 0,
       start: pos,
-      end
+      end,
     } satisfies RegionMeta
     collectRegion(s.env, token, token.meta as RegionMeta, rule)
     return true

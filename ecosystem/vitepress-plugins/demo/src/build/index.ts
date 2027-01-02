@@ -19,7 +19,7 @@ export interface MarkdownItLike {
         beforeName: string,
         ruleName: string,
         fn: (...args: any[]) => any,
-        options?: any
+        options?: any,
       ) => void
     }
   }
@@ -28,7 +28,7 @@ export interface MarkdownItLike {
       after: (
         afterName: string,
         ruleName: string,
-        fn: (...args: any[]) => any
+        fn: (...args: any[]) => any,
       ) => void
     }
   }
@@ -82,10 +82,13 @@ interface StateLike {
  * markdown: { config: (md) => md.use(demoPlugin, { examplesDir: 'examples' }) }
  * ```
  */
-export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) {
+export function demoPlugin(
+  md: MarkdownItLike,
+  options: DemoPluginOptions = {},
+) {
   const examplesDir = path.resolve(
     process.cwd(),
-    options.examplesDir ?? 'examples'
+    options.examplesDir ?? 'examples',
   )
   const extension = options.extension ?? '.tsx'
   const componentName = options.componentName ?? 'Demo'
@@ -93,14 +96,17 @@ export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) 
 
   if (!/^[A-Z]\w*$/.test(componentName)) {
     throw new TypeError(
-      `demoPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`
+      `demoPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`,
     )
   }
 
-  function resolveExample(file: string): { sourcePath: string; source: string } {
+  function resolveExample(file: string): {
+    sourcePath: string
+    source: string
+  } {
     if (!file) {
       throw new Error(
-        `:::demo 缺少示例文件路径，例如：\n\n:::demo 描述\ndemo/basic\n:::`
+        `:::demo 缺少示例文件路径，例如：\n\n:::demo 描述\ndemo/basic\n:::`,
       )
     }
 
@@ -119,7 +125,7 @@ export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) 
     if (!fs.existsSync(sourcePath)) {
       throw new Error(
         `:::demo 找不到示例文件：${sourcePath}\n` +
-          `请确认文件存在，或检查 examplesDir 配置。`
+          `请确认文件存在，或检查 examplesDir 配置。`,
       )
     }
 
@@ -138,15 +144,13 @@ export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) 
         const description = matched?.[1] ?? ''
         const sourceFile = String(token.meta?.sourceFile ?? '')
         const rawSource = String(token.meta?.rawSource ?? '')
-        const descriptionHtml = description.trim()
-          ? md.render(description)
-          : ''
+        const descriptionHtml = description.trim() ? md.render(description) : ''
 
         if (env) {
           ;(env.imports ??= []).push({
             name: componentName,
             as: 'Demo',
-            from: '@actview/vitepress-plugin-demo/runtime'
+            from: '@actview/vitepress-plugin-demo/runtime',
           })
         }
 
@@ -158,7 +162,7 @@ export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) 
       }
 
       return `</${componentName}>\n`
-    }
+    },
   })
 
   // inline 解析完成后、渲染之前，把容器里的路径段落替换成源码 fence
@@ -187,7 +191,7 @@ export function demoPlugin(md: MarkdownItLike, options: DemoPluginOptions = {}) 
 
       if (pathIndex === -1) {
         throw new Error(
-          `:::demo 缺少示例文件路径，例如：\n\n:::demo 描述\ndemo/basic\n:::`
+          `:::demo 缺少示例文件路径，例如：\n\n:::demo 描述\ndemo/basic\n:::`,
         )
       }
 

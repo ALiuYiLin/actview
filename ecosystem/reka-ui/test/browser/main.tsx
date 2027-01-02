@@ -39,10 +39,7 @@ import {
   CollapsibleRoot,
   CollapsibleTrigger,
 } from '@actview/reka-ui/collapsible'
-import {
-  RadioGroupItem,
-  RadioGroupRoot,
-} from '@actview/reka-ui/radio-group'
+import { RadioGroupItem, RadioGroupRoot } from '@actview/reka-ui/radio-group'
 import {
   ToolbarButton,
   ToolbarRoot,
@@ -149,10 +146,7 @@ import {
   MenubarRoot,
   MenubarTrigger,
 } from '@actview/reka-ui/menubar'
-import {
-  PinInputInput,
-  PinInputRoot,
-} from '@actview/reka-ui/pin-input'
+import { PinInputInput, PinInputRoot } from '@actview/reka-ui/pin-input'
 import {
   FieldControl,
   FieldError,
@@ -223,9 +217,7 @@ function CheckboxFixture() {
 function ToggleSwitchFixture() {
   return (
     <div class="rv-demo rv-demo-stack">
-      <Toggle aria-label="Bold">
-        {({ state }) => <span>{state}</span>}
-      </Toggle>
+      <Toggle aria-label="Bold">{({ state }) => <span>{state}</span>}</Toggle>
       <SwitchRoot aria-label="Airplane mode">
         {({ checked }) => (
           <SwitchThumb data-testid="switch-thumb">
@@ -287,11 +279,15 @@ function CollapsibleAccordionFixture() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="color" disabled>
-          <AccordionTrigger data-testid="accordion-color">Color</AccordionTrigger>
+          <AccordionTrigger data-testid="accordion-color">
+            Color
+          </AccordionTrigger>
           <AccordionContent>Color panel</AccordionContent>
         </AccordionItem>
         <AccordionItem value="ship">
-          <AccordionTrigger data-testid="accordion-ship">Shipping</AccordionTrigger>
+          <AccordionTrigger data-testid="accordion-ship">
+            Shipping
+          </AccordionTrigger>
           <AccordionContent data-testid="accordion-ship-content">
             Shipping panel
           </AccordionContent>
@@ -346,7 +342,12 @@ function CheckboxGroupFixture() {
       defaultValue={['c']}
       orientation="vertical"
     >
-      <CheckboxRoot id="group-parent" parent data-testid="group-parent" aria-label="All">
+      <CheckboxRoot
+        id="group-parent"
+        parent
+        data-testid="group-parent"
+        aria-label="All"
+      >
         All
       </CheckboxRoot>
       <CheckboxRoot id="group-a" value="a" data-testid="group-a" aria-label="A">
@@ -375,10 +376,7 @@ function TabsIndicatorFixture() {
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics and reports</TabsTrigger>
         <TabsTrigger value="settings">Settings</TabsTrigger>
-        <TabsIndicator
-          data-testid="tabs-indicator"
-          class="tabs-indicator"
-        />
+        <TabsIndicator data-testid="tabs-indicator" class="tabs-indicator" />
       </TabsList>
       <TabsContent value="overview">Overview content</TabsContent>
       <TabsContent value="analytics">Analytics content</TabsContent>
@@ -396,7 +394,10 @@ function AlertDialogFixture() {
           Delete project
         </AlertDialogTrigger>
         <AlertDialogPortal>
-          <AlertDialogOverlay class="overlay-backdrop" data-testid="alert-overlay" />
+          <AlertDialogOverlay
+            class="overlay-backdrop"
+            data-testid="alert-overlay"
+          />
           <AlertDialogContent
             data-testid="alert-content"
             class="overlay-card alert-card"
@@ -405,8 +406,12 @@ function AlertDialogFixture() {
             <AlertDialogDescription>
               This action cannot be undone.
             </AlertDialogDescription>
-            <AlertDialogAction data-testid="alert-action">Delete</AlertDialogAction>
-            <AlertDialogCancel data-testid="alert-cancel">Cancel</AlertDialogCancel>
+            <AlertDialogAction data-testid="alert-action">
+              Delete
+            </AlertDialogAction>
+            <AlertDialogCancel data-testid="alert-cancel">
+              Cancel
+            </AlertDialogCancel>
           </AlertDialogContent>
         </AlertDialogPortal>
       </AlertDialogRoot>
@@ -767,9 +772,7 @@ function ContextMenuFixture() {
         </ContextMenuTrigger>
         <ContextMenuPortal>
           <ContextMenuContent data-testid="context-content">
-            <ContextMenuItem data-testid="context-first">
-              Copy
-            </ContextMenuItem>
+            <ContextMenuItem data-testid="context-first">Copy</ContextMenuItem>
             <ContextMenuItem data-testid="context-second">
               Paste
             </ContextMenuItem>
@@ -878,6 +881,7 @@ const fixtures = {
   'form-field': FormFieldFixture,
 }
 
-const requested = new URLSearchParams(location.search).get('fixture') ?? 'dialog'
+const requested =
+  new URLSearchParams(location.search).get('fixture') ?? 'dialog'
 const component = fixtures[requested as keyof typeof fixtures] ?? DialogFixture
 createApp(component).mount('#app')

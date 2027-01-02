@@ -58,10 +58,12 @@ export interface ListboxRootContextValue {
   clearHighlight: () => void
 }
 
-export const ListboxRootContext =
-  createContext<ListboxRootContextValue | null>(null)
-export const ListboxItemContext =
-  createContext<ListboxItemContextValue | null>(null)
+export const ListboxRootContext = createContext<ListboxRootContextValue | null>(
+  null,
+)
+export const ListboxItemContext = createContext<ListboxItemContextValue | null>(
+  null,
+)
 export const ListboxGroupContext =
   createContext<ListboxGroupContextValue | null>(null)
 

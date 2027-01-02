@@ -26,7 +26,7 @@ export function rawPathToToken(rawPath: string) {
     lines = '',
     lang = '',
     attrs = '',
-    rawTitle = ''
+    rawTitle = '',
   ] = (rawPathRegexp.exec(rawPath) || []).slice(1)
 
   const title = rawTitle || filepath.split('/').pop() || ''
@@ -54,36 +54,36 @@ export function dedent(text: string): string {
 const markers = [
   {
     start: /^\s*\/\/\s*#?region\b\s*(.*?)\s*$/,
-    end: /^\s*\/\/\s*#?endregion\b\s*(.*?)\s*$/
+    end: /^\s*\/\/\s*#?endregion\b\s*(.*?)\s*$/,
   },
   {
     start: /^\s*<!--\s*#?region\b\s*(.*?)\s*-->/,
-    end: /^\s*<!--\s*#?endregion\b\s*(.*?)\s*-->/
+    end: /^\s*<!--\s*#?endregion\b\s*(.*?)\s*-->/,
   },
   {
     start: /^\s*\/\*\s*#region\b\s*(.*?)\s*\*\//,
-    end: /^\s*\/\*\s*#endregion\b\s*(.*?)\s*\*\//
+    end: /^\s*\/\*\s*#endregion\b\s*(.*?)\s*\*\//,
   },
   {
     start: /^\s*#[rR]egion\b\s*(.*?)\s*$/,
-    end: /^\s*#[eE]nd ?[rR]egion\b\s*(.*?)\s*$/
+    end: /^\s*#[eE]nd ?[rR]egion\b\s*(.*?)\s*$/,
   },
   {
     start: /^\s*#\s*#?region\b\s*(.*?)\s*$/,
-    end: /^\s*#\s*#?endregion\b\s*(.*?)\s*$/
+    end: /^\s*#\s*#?endregion\b\s*(.*?)\s*$/,
   },
   {
     start: /^\s*(?:--|::|@?REM)\s*#region\b\s*(.*?)\s*$/,
-    end: /^\s*(?:--|::|@?REM)\s*#endregion\b\s*(.*?)\s*$/
+    end: /^\s*(?:--|::|@?REM)\s*#endregion\b\s*(.*?)\s*$/,
   },
   {
     start: /^\s*#pragma\s+region\b\s*(.*?)\s*$/,
-    end: /^\s*#pragma\s+endregion\b\s*(.*?)\s*$/
+    end: /^\s*#pragma\s+endregion\b\s*(.*?)\s*$/,
   },
   {
     start: /^\s*\(\*\s*#region\b\s*(.*?)\s*\*\)/,
-    end: /^\s*\(\*\s*#endregion\b\s*(.*?)\s*\*\)/
-  }
+    end: /^\s*\(\*\s*#endregion\b\s*(.*?)\s*\*\)/,
+  },
 ]
 
 export function findRegion(lines: Array<string>, regionName: string) {
@@ -203,7 +203,7 @@ export const snippetPlugin = (md: MarkdownItAsync, srcDir: string) => {
           lines
             .slice(region.start, region.end)
             .filter((l) => !(region.re.start.test(l) || region.re.end.test(l)))
-            .join('\n')
+            .join('\n'),
         )
       }
     }

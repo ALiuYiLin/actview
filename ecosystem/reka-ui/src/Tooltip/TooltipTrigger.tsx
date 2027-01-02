@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import type { ReferenceElement } from '@floating-ui/dom'
 import { mergeEventHandlers } from '../internal/merge'
 import { usePopperAnchor } from '../internal/popper'
@@ -102,16 +97,12 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
       data-state={root.stateAttribute.value}
       data-grace-area-trigger=""
       onClick={
-        disabled.value
-          ? onClick
-          : mergeEventHandlers(onClick, handleClick)
+        disabled.value ? onClick : mergeEventHandlers(onClick, handleClick)
       }
       onFocus={
         disabled.value ? onFocus : mergeEventHandlers(onFocus, handleFocus)
       }
-      onBlur={
-        disabled.value ? onBlur : mergeEventHandlers(onBlur, handleBlur)
-      }
+      onBlur={disabled.value ? onBlur : mergeEventHandlers(onBlur, handleBlur)}
       onPointerMove={
         disabled.value
           ? onPointerMove

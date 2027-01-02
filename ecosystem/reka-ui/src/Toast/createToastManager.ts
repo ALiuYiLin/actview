@@ -22,7 +22,10 @@ export interface ToastActionOptions {
   onClick?: (event: MouseEvent) => void
 }
 
-export interface ToastPositionerOptions extends Omit<ToastPositionerProps, 'toast' | 'anchor' | 'as' | 'asChild'> {
+export interface ToastPositionerOptions extends Omit<
+  ToastPositionerProps,
+  'toast' | 'anchor' | 'as' | 'asChild'
+> {
   /** The element to position the toast against. */
   anchor?: ReferenceElement | null
 }
@@ -62,7 +65,10 @@ export interface ToastObject<Data extends object = any> {
   updateKey: number
 }
 
-export interface ToastAddOptions<Data extends object = any> extends Omit<ToastObject<Data>, 'id' | 'open' | 'updateKey'> {
+export interface ToastAddOptions<Data extends object = any> extends Omit<
+  ToastObject<Data>,
+  'id' | 'open' | 'updateKey'
+> {
   /**
    * The unique identifier for the toast. Adding a toast with an existing `id`
    * updates it in place and restarts its dismiss timer.
@@ -70,12 +76,14 @@ export interface ToastAddOptions<Data extends object = any> extends Omit<ToastOb
   id?: string
 }
 
-export interface ToastUpdateOptions<Data extends object = any> extends Partial<Omit<ToastObject<Data>, 'id' | 'open' | 'updateKey'>> {}
+export interface ToastUpdateOptions<Data extends object = any> extends Partial<
+  Omit<ToastObject<Data>, 'id' | 'open' | 'updateKey'>
+> {}
 
-type ToastPromiseState<Value, Data extends object>
-  = | string
-    | ToastUpdateOptions<Data>
-    | ((value: Value) => string | ToastUpdateOptions<Data>)
+type ToastPromiseState<Value, Data extends object> =
+  | string
+  | ToastUpdateOptions<Data>
+  | ((value: Value) => string | ToastUpdateOptions<Data>)
 
 export interface ToastPromiseOptions<Value, Data extends object = any> {
   loading: string | ToastAddOptions<Data>
@@ -91,7 +99,9 @@ export interface ToastManager<Data extends object = any> {
   /** Updates an open toast. */
   update: <T extends Data = Data>(
     id: string,
-    updates: ToastUpdateOptions<T> | ((prevToast: ToastObject<T>) => ToastUpdateOptions<T>),
+    updates:
+      | ToastUpdateOptions<T>
+      | ((prevToast: ToastObject<T>) => ToastUpdateOptions<T>),
   ) => void
   /** Shows a `loading` toast that turns into a `success` or `error` toast when the promise settles. */
   promise: <Value, T extends Data = Data>(
@@ -100,21 +110,30 @@ export interface ToastManager<Data extends object = any> {
   ) => Promise<Value>
 }
 
-type ToastUpdater = ToastUpdateOptions | ((prevToast: ToastObject) => ToastUpdateOptions)
+type ToastUpdater =
+  ToastUpdateOptions | ((prevToast: ToastObject) => ToastUpdateOptions)
 
-export type ToastManagerEvent
-  = | { action: 'add', options: ToastAddOptions & { id: string }, promiseKey?: symbol }
-    | { action: 'close', id?: string }
-    | { action: 'update', id: string, updates: ToastUpdater, promiseKey?: symbol }
+export type ToastManagerEvent =
+  | {
+      action: 'add'
+      options: ToastAddOptions & { id: string }
+      promiseKey?: symbol
+    }
+  | { action: 'close'; id?: string }
+  | { action: 'update'; id: string; updates: ToastUpdater; promiseKey?: symbol }
 
 export const TOAST_MANAGER_SUBSCRIBE = Symbol('ToastManagerSubscribe')
 
-export interface GlobalToastManager<Data extends object = any> extends ToastManager<Data> {
+export interface GlobalToastManager<
+  Data extends object = any,
+> extends ToastManager<Data> {
   /**
    * Used by `ToastProvider` to receive the manager's events.
    * @internal
    */
-  [TOAST_MANAGER_SUBSCRIBE]: (listener: (event: ToastManagerEvent) => void) => () => void
+  [TOAST_MANAGER_SUBSCRIBE]: (
+    listener: (event: ToastManagerEvent) => void,
+  ) => () => void
 }
 
 let count = 0
@@ -136,19 +155,34 @@ export function runToastPromise<Value, Data extends object>(
   promise: Promise<Value>,
   options: ToastPromiseOptions<Value, Data>,
   add: (options: ToastAddOptions<Data>, promiseKey: symbol) => string,
-  update: (id: string, updates: ToastUpdateOptions<Data>, promiseKey: symbol) => void,
+  update: (
+    id: string,
+    updates: ToastUpdateOptions<Data>,
+    promiseKey: symbol,
+  ) => void,
 ): Promise<Value> {
-  const loading = typeof options.loading === 'string' ? { description: options.loading } : options.loading
+  const loading =
+    typeof options.loading === 'string'
+      ? { description: options.loading }
+      : options.loading
   const promiseKey = Symbol()
   const id = add({ ...loading, status: 'loading' }, promiseKey)
 
   return promise.then(
     (value) => {
-      update(id, { ...resolvePromiseState(options.success, value), status: 'success' }, promiseKey)
+      update(
+        id,
+        { ...resolvePromiseState(options.success, value), status: 'success' },
+        promiseKey,
+      )
       return value
     },
     (error) => {
-      update(id, { ...resolvePromiseState(options.error, error), status: 'error' }, promiseKey)
+      update(
+        id,
+        { ...resolvePromiseState(options.error, error), status: 'error' },
+        promiseKey,
+      )
       throw error
     },
   )
@@ -158,7 +192,9 @@ export function runToastPromise<Value, Data extends object>(
  * Creates a toast manager that can add toasts from anywhere, including outside components.
  * Pass it to the `toastManager` prop of `ToastProvider`.
  */
-export function createToastManager<Data extends object = any>(): GlobalToastManager<Data> {
+export function createToastManager<
+  Data extends object = any,
+>(): GlobalToastManager<Data> {
   const listeners = new Set<(event: ToastManagerEvent) => void>()
   // Toasts added before any `ToastProvider` has mounted are kept until one subscribes.
   // Only on the client: a module-level manager is shared between SSR requests.
@@ -166,11 +202,10 @@ export function createToastManager<Data extends object = any>(): GlobalToastMana
 
   function emit(event: ToastManagerEvent) {
     if (listeners.size === 0) {
-      if (isBrowser())
-        pending.push(event)
+      if (isBrowser()) pending.push(event)
       return
     }
-    listeners.forEach(listener => listener(event))
+    listeners.forEach((listener) => listener(event))
   }
 
   const manager: ToastManager<Data> = {
@@ -183,7 +218,12 @@ export function createToastManager<Data extends object = any>(): GlobalToastMana
       emit({ action: 'close', id })
     },
     update(id, updates, promiseKey?: symbol) {
-      emit({ action: 'update', id, updates: updates as ToastUpdater, promiseKey })
+      emit({
+        action: 'update',
+        id,
+        updates: updates as ToastUpdater,
+        promiseKey,
+      })
     },
     promise(promise, options) {
       return runToastPromise(promise, options, manager.add, manager.update)

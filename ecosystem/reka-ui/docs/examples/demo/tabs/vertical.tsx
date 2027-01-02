@@ -15,7 +15,10 @@ export default function TabsVertical() {
         activationMode="manual"
         class="rv-tabs rv-tabs-vertical"
       >
-        <TabsList class="rv-tabs-list rv-tabs-list-vertical" aria-label="手动激活的纵向标签页">
+        <TabsList
+          class="rv-tabs-list rv-tabs-list-vertical"
+          aria-label="手动激活的纵向标签页"
+        >
           <TabsTrigger class="rv-tabs-trigger" value="first">
             第一步
           </TabsTrigger>

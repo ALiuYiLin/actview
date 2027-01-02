@@ -8,9 +8,5 @@ export interface PopoverPortalProps {
 
 export function PopoverPortal(props: PopoverPortalProps) {
   const { to, disabled, children } = props
-  return (
-    <Teleport to={disabled ? null : (to ?? 'body')}>
-      {children}
-    </Teleport>
-  )
+  return <Teleport to={disabled ? null : (to ?? 'body')}>{children}</Teleport>
 }

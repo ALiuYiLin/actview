@@ -1,35 +1,18 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useId,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
-import {
-  useSelectItemContext,
-  useSelectRootContext,
-} from './context'
+import { useSelectItemContext, useSelectRootContext } from './context'
 
 export interface SelectItemTextProps extends PrimitiveProps {}
 
 export function SelectItemText(props: SelectItemTextProps) {
-  const {
-    as = 'span',
-    asChild = false,
-    id,
-    children,
-    ...rest
-  } = props
+  const { as = 'span', asChild = false, id, children, ...rest } = props
   const root = useSelectRootContext('SelectItemText')
   const item = useSelectItemContext('SelectItemText')
   const elementRef = ref<HTMLElement | null>(null)
   const generatedId = useId()
   const originalId = item.textId.value
-  const resolvedId = computed(
-    () => id ?? originalId ?? generatedId,
-  )
+  const resolvedId = computed(() => id ?? originalId ?? generatedId)
   watch(
     resolvedId,
     (value) => {

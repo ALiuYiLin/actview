@@ -44,8 +44,7 @@ export function useFocusScope(options: UseFocusScopeOptions) {
   let generation = 0
 
   const isActive = (): boolean =>
-    options.present() &&
-    (options.isTop ? options.isTop() : true)
+    options.present() && (options.isTop ? options.isTop() : true)
 
   const finishSession = (): void => {
     const current = session
@@ -58,8 +57,7 @@ export function useFocusScope(options: UseFocusScopeOptions) {
     if (event.defaultPrevented) return
     if (options.restoreFocus?.() === false) return
 
-    const target =
-      options.restoreFocusTarget?.() ?? current.previous
+    const target = options.restoreFocusTarget?.() ?? current.previous
     if (!target || !target.isConnected) return
     // Let the close update settle before returning focus, matching the
     // deferred restoration used by DialogContent for outside dismissals.
@@ -85,13 +83,13 @@ export function useFocusScope(options: UseFocusScopeOptions) {
       if (!autoFocus && !restoreFocus) return
 
       if (!session) {
-        const active = getActiveElement(element.ownerDocument) as HTMLElement | null
+        const active = getActiveElement(
+          element.ownerDocument,
+        ) as HTMLElement | null
         session = {
           element,
           previous:
-            active && active !== element.ownerDocument.body
-              ? active
-              : null,
+            active && active !== element.ownerDocument.body ? active : null,
           generation: ++generation,
         }
       }
@@ -176,10 +174,7 @@ export function useFocusScope(options: UseFocusScopeOptions) {
             event.preventDefault()
             focusElement(last)
           }
-        } else if (
-          active === last ||
-          !(active && element.contains(active))
-        ) {
+        } else if (active === last || !(active && element.contains(active))) {
           event.preventDefault()
           focusElement(first)
         }

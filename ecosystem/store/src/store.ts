@@ -22,12 +22,7 @@ import {
   useContext,
   watch,
 } from 'actview'
-import type {
-  App,
-  EffectScope,
-  Ref,
-  WatchOptions,
-} from 'actview'
+import type { App, EffectScope, Ref, WatchOptions } from 'actview'
 import { MutationType } from './types'
 import type {
   DefineSetupStoreOptions,
@@ -71,12 +66,8 @@ export function getActivePinia(): Pinia | undefined {
 /** 设置全局活动的 pinia；组件内 store 创建仍优先使用应用 Context */
 export function setActivePinia(pinia: Pinia): Pinia
 export function setActivePinia(pinia: undefined): undefined
-export function setActivePinia(
-  pinia: Pinia | undefined,
-): Pinia | undefined
-export function setActivePinia(
-  pinia: Pinia | undefined,
-): Pinia | undefined {
+export function setActivePinia(pinia: Pinia | undefined): Pinia | undefined
+export function setActivePinia(pinia: Pinia | undefined): Pinia | undefined {
   activePinia = pinia
   return pinia
 }
@@ -176,9 +167,7 @@ export function skipHydrate<T>(obj: T): T {
 /** 判断对象是否应该参与状态恢复 */
 export function shouldHydrate(obj: any): boolean {
   return (
-    !obj ||
-    typeof obj !== 'object' ||
-    !Object.hasOwn(obj, skipHydrateSymbol)
+    !obj || typeof obj !== 'object' || !Object.hasOwn(obj, skipHydrateSymbol)
   )
 }
 
@@ -218,10 +207,7 @@ function mergeReactiveObjects<T extends Record<string, any>>(
       !isRef(subPatch) &&
       !isReactive(subPatch)
     ) {
-      ;(target as any)[key] = mergeReactiveObjects(
-        targetValue,
-        subPatch,
-      )
+      ;(target as any)[key] = mergeReactiveObjects(targetValue, subPatch)
     } else {
       ;(target as any)[key] = subPatch
     }
@@ -248,10 +234,7 @@ function addSubscription<T>(
   return removeSubscription
 }
 
-function triggerSubscriptions<T>(
-  subscriptions: Set<T>,
-  ...args: any[]
-): void {
+function triggerSubscriptions<T>(subscriptions: Set<T>, ...args: any[]): void {
   subscriptions.forEach((callback) => {
     ;(callback as (...callbackArgs: any[]) => void)(...args)
   })
@@ -391,8 +374,7 @@ function createSetupStore(
 
   function $patch(
     partialStateOrMutator:
-      | _DeepPartial<StateTree>
-      | ((state: StateTree) => any),
+      _DeepPartial<StateTree> | ((state: StateTree) => any),
   ): void {
     let subscriptionMutation: any
     isListening = isSyncListening = false
@@ -465,10 +447,7 @@ function createSetupStore(
       return fn
     }
 
-    const wrappedAction = function (
-      this: any,
-      ...args: any[]
-    ): any {
+    const wrappedAction = function (this: any, ...args: any[]): any {
       setActivePinia(pinia)
       const afterCallbackSet = new Set<(result: any) => void>()
       const onErrorCallbackSet = new Set<(error: unknown) => void>()
@@ -491,10 +470,7 @@ function createSetupStore(
 
       let ret: any
       try {
-        ret = fn.apply(
-          this && this.$id === id ? this : store,
-          args,
-        )
+        ret = fn.apply(this && this.$id === id ? this : store, args)
       } catch (error) {
         triggerSubscriptions(onErrorCallbackSet, error)
         throw error
@@ -524,15 +500,8 @@ function createSetupStore(
   const partialStore: Record<string, any> = {
     _p: pinia,
     $id: id,
-    $onAction(
-      callback: ActionListener,
-      detached?: boolean,
-    ): () => void {
-      return addSubscription(
-        actionSubscriptions,
-        callback,
-        detached,
-      )
+    $onAction(callback: ActionListener, detached?: boolean): () => void {
+      return addSubscription(actionSubscriptions, callback, detached)
     },
     $patch,
     $reset,
@@ -558,9 +527,7 @@ function createSetupStore(
           () => pinia.state.value[id],
           (state: any) => {
             const shouldNotify =
-              watchOptions.flush === 'sync'
-                ? isSyncListening
-                : isListening
+              watchOptions.flush === 'sync' ? isSyncListening : isListening
             if (!shouldNotify) return
             callback(
               {
@@ -609,9 +576,7 @@ function createSetupStore(
     }) as Record<string, any>
 
     if (!setupStore || typeof setupStore !== 'object') {
-      throw new Error(
-        `[actview/store] Store "${id}" 的 setup 必须返回一个对象`,
-      )
+      throw new Error(`[actview/store] Store "${id}" 的 setup 必须返回一个对象`)
     }
 
     for (const key in setupStore) {
@@ -651,9 +616,7 @@ function createSetupStore(
 
   // Pinia 插件（未安装到 app 前注册的插件也允许提前生效，
   // 以便 setActivePinia + useStore 的测试场景）。
-  const plugins = pinia._a
-    ? pinia._p
-    : [...pinia._p, ...pinia._pendingPlugins]
+  const plugins = pinia._a ? pinia._p : [...pinia._p, ...pinia._pendingPlugins]
   for (const extender of plugins) {
     const extensions = scope?.run(() =>
       extender({
@@ -754,11 +717,7 @@ export function defineStore<Id extends string, SS>(
   >,
 ): SetupStoreDefinition<Id, SS>
 
-export function defineStore(
-  id: string,
-  setup: any,
-  setupOptions?: any,
-): any {
+export function defineStore(id: string, setup: any, setupOptions?: any): any {
   if (typeof id !== 'string' || !id) {
     throw new Error('[actview/store] defineStore 需要一个非空字符串 id')
   }
@@ -775,9 +734,7 @@ export function defineStore(
     const resolved = resolvePinia(pinia)
 
     if (!resolved._e.active) {
-      throw new Error(
-        `[actview/store] pinia 已销毁，无法创建 store "${id}"`,
-      )
+      throw new Error(`[actview/store] pinia 已销毁，无法创建 store "${id}"`)
     }
 
     if (!resolved._s.has(id)) {

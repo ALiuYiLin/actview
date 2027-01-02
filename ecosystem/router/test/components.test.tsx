@@ -172,15 +172,11 @@ describe('@actview/router 组件', () => {
     }
 
     const host = mount(App)
-    const home = host.querySelector(
-      '[data-testid="home"]',
-    ) as HTMLAnchorElement
+    const home = host.querySelector('[data-testid="home"]') as HTMLAnchorElement
     const about = host.querySelector(
       '[data-testid="about"]',
     ) as HTMLAnchorElement
-    const team = host.querySelector(
-      '[data-testid="team"]',
-    ) as HTMLAnchorElement
+    const team = host.querySelector('[data-testid="team"]') as HTMLAnchorElement
     const queryTeam = host.querySelector(
       '[data-testid="query-team"]',
     ) as HTMLAnchorElement
@@ -208,9 +204,7 @@ describe('@actview/router 组件', () => {
     expect(team.getAttribute('aria-current')).toBe('page')
 
     // query 不同不影响基于 record / params 的 exact-active
-    expect(queryTeam.className).toContain(
-      'router-link-exact-active',
-    )
+    expect(queryTeam.className).toContain('router-link-exact-active')
     expect(queryTeam.getAttribute('aria-current')).toBe('location')
 
     // 自定义 onClick 被调用；不阻止默认行为时仍导航
@@ -298,9 +292,7 @@ describe('@actview/router 组件', () => {
     function LazyComp() {
       return <div class="lazy">Lazy loaded</div>
     }
-    const loader = vi.fn(() =>
-      Promise.resolve({ default: LazyComp }),
-    )
+    const loader = vi.fn(() => Promise.resolve({ default: LazyComp }))
 
     const router = createRouter({
       history: createMemoryHistory('/'),

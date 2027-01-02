@@ -55,7 +55,7 @@ const VOID_ELEMENTS = new Set([
   'param',
   'source',
   'track',
-  'wbr'
+  'wbr',
 ])
 
 /**
@@ -72,7 +72,7 @@ const RAW_TEXT_ELEMENTS = new Set([
   'noembed',
   'noframes',
   'plaintext',
-  'noscript'
+  'noscript',
 ])
 
 const EMPTY_SSR_NODE: SsrSerializedNode = {
@@ -138,7 +138,7 @@ function escapeHtml(value: string): string {
 /** style 对象 → "k:v;k2:v2" 字符串（camelCase 键原样输出；
  *  undefined/null/false 跳过、数字非 unitless 补 px——与客户端 CSSOM 一致） */
 function stringifyStyle(
-  style: string | Record<string, string | number | undefined | null | boolean>
+  style: string | Record<string, string | number | undefined | null | boolean>,
 ): string {
   if (typeof style === 'string') return style
   if (!style) return ''
@@ -184,7 +184,7 @@ function serializeChildren(
 ): SsrSerializedNode {
   return joinSsrSerializedNodes(
     toChildrenArray(children).map((n) =>
-      serializeNode(n, parentContextValues, idState)
+      serializeNode(n, parentContextValues, idState),
     ),
   )
 }
@@ -223,13 +223,14 @@ function serializeNode(
     const builtin = getBuiltin(type)
     if (builtin?.serializeResult) {
       return builtin.serializeResult(node, (n) =>
-        serializeNode(n, parentContextValues, idState)
+        serializeNode(n, parentContextValues, idState),
       )
     }
     if (builtin?.serialize) {
       return {
-        html: builtin.serialize(node, (n) =>
-          serializeNode(n, parentContextValues, idState).html
+        html: builtin.serialize(
+          node,
+          (n) => serializeNode(n, parentContextValues, idState).html,
         ),
         // 旧协议只返回字符串，无法可靠判断首尾节点类型；官方内置组件使用
         // serializeResult 保留边界信息。
@@ -359,7 +360,7 @@ async function serializeChildrenAsync(
 ): Promise<SsrSerializedNode> {
   const parts = await Promise.all(
     toChildrenArray(children).map((n) =>
-      serializeNodeAsync(n, parentContextValues, idState)
+      serializeNodeAsync(n, parentContextValues, idState),
     ),
   )
   return joinSsrSerializedNodes(parts)
@@ -398,13 +399,15 @@ async function serializeNodeAsync(
     const builtin = getBuiltin(type)
     if (builtin?.serializeResultAsync) {
       return builtin.serializeResultAsync(node, (n) =>
-        serializeNodeAsync(n, parentContextValues, idState)
+        serializeNodeAsync(n, parentContextValues, idState),
       )
     }
     if (builtin?.serializeAsync) {
       return {
-        html: await builtin.serializeAsync(node, async (n) =>
-          (await serializeNodeAsync(n, parentContextValues, idState)).html
+        html: await builtin.serializeAsync(
+          node,
+          async (n) =>
+            (await serializeNodeAsync(n, parentContextValues, idState)).html,
         ),
         // 旧协议只返回字符串，无法可靠判断首尾节点类型。
         startsWithText: false,
@@ -466,7 +469,8 @@ async function serializeNodeAsync(
 
 /** VNode 树 → HTML 字符串（异步：await onServerPrefetch 数据预取） */
 export async function renderToStringAsync(
-  vnode: VNode | VNodeChild
+  vnode: VNode | VNodeChild,
 ): Promise<string> {
-  return (await serializeNodeAsync(vnode, undefined, createSsrState(vnode))).html
+  return (await serializeNodeAsync(vnode, undefined, createSsrState(vnode)))
+    .html
 }

@@ -59,7 +59,12 @@ import type {
   MenuRootContextValue,
 } from './menuSharedContext'
 import { mergeEventHandlers, mergeStyle } from './merge'
-import { PopperArrow, PopperContent, PopperRoot, usePopperAnchor } from './popper'
+import {
+  PopperArrow,
+  PopperContent,
+  PopperRoot,
+  usePopperAnchor,
+} from './popper'
 import type { PopperArrowProps, PopperContentProps } from './popper'
 import { usePresence } from './presence'
 import { Primitive } from './primitive'
@@ -92,7 +97,9 @@ export function MenuRoot(props: MenuRootProps) {
     onChange: (value) => props.onOpenChange?.(value),
   })
   const modal = computed(() => props.modal !== false)
-  const dir = computed<MenuDirection>(() => (props.dir === 'rtl' ? 'rtl' : 'ltr'))
+  const dir = computed<MenuDirection>(() =>
+    props.dir === 'rtl' ? 'rtl' : 'ltr',
+  )
   const unmountOnHide = computed(() => props.unmountOnHide !== false)
   const isUsingKeyboard = useMenuKeyboardModality()
 
@@ -198,8 +205,10 @@ export function MenuSub(props: MenuSubProps) {
 // Content
 // ---------------------------------------------------------------------------
 
-export interface MenuContentProps
-  extends Omit<PopperContentProps, 'role' | 'present' | 'contentElementRef' | 'onPlaced'> {
+export interface MenuContentProps extends Omit<
+  PopperContentProps,
+  'role' | 'present' | 'contentElementRef' | 'onPlaced'
+> {
   forceMount?: boolean
   loop?: boolean
   spaceExtendsTypeahead?: boolean
@@ -223,15 +232,17 @@ function findTypeaheadMatch(
   current: HTMLElement | null,
 ): HTMLElement | undefined {
   if (!search) return undefined
-  const repeated = search.length > 1 && Array.from(search).every((char) => char === search[0])
+  const repeated =
+    search.length > 1 && Array.from(search).every((char) => char === search[0])
   const normalized = repeated ? search[0] : search
   const currentIndex = current ? items.indexOf(current) : -1
   const rotated = items.map(
     (_, index) => items[(Math.max(currentIndex, 0) + index) % items.length],
   )
-  const candidates = normalized.length === 1
-    ? rotated.filter((item) => item !== current)
-    : rotated
+  const candidates =
+    normalized.length === 1
+      ? rotated.filter((item) => item !== current)
+      : rotated
   return candidates.find((item) =>
     getMenuItemText(item).toLowerCase().startsWith(normalized.toLowerCase()),
   )
@@ -283,13 +294,17 @@ export function MenuContent(props: MenuContentProps) {
     () => props.disableOutsidePointerEvents ?? root.modal.value,
   )
 
-  function navigate(event: KeyboardEvent, focus: boolean): HTMLElement | undefined {
+  function navigate(
+    event: KeyboardEvent,
+    focus: boolean,
+  ): HTMLElement | undefined {
     const content = contentElement.value
     if (!content) return undefined
     const items = getEnabledMenuItems(content)
     if (items.length === 0) return undefined
     const current =
-      (highlightedElement.value || (getActiveElement(content.ownerDocument) as HTMLElement | null))
+      highlightedElement.value ||
+      (getActiveElement(content.ownerDocument) as HTMLElement | null)
     let target: HTMLElement | undefined
     if (event.key === 'Home') target = items[0]
     else if (event.key === 'End') target = items[items.length - 1]
@@ -351,7 +366,8 @@ export function MenuContent(props: MenuContentProps) {
     const target = event.target as HTMLElement | null
     if (!target || target.closest('[data-menu-content]') !== content) return
     const tag = target.tagName.toLowerCase()
-    const isTextField = tag === 'input' || tag === 'textarea' || target.isContentEditable
+    const isTextField =
+      tag === 'input' || tag === 'textarea' || target.isContentEditable
     if (event.key === 'Tab' && root.modal.value) {
       // A modal menu owns the Tab key, including in submenus and filter fields.
       event.preventDefault()
@@ -456,7 +472,8 @@ export function MenuContent(props: MenuContentProps) {
     present: () => menu.open.value,
     disableOutsidePointerEvents: () => pointerBlocked.value,
     trackFocusOutside: () => true,
-    isPointerDownIgnored: (event) => containsTarget(menu.trigger.value, event.target),
+    isPointerDownIgnored: (event) =>
+      containsTarget(menu.trigger.value, event.target),
     isFocusOutsideIgnored: (event) => {
       if (containsTarget(menu.trigger.value, event.target)) return true
       // Menubar triggers are all part of the same focus scope: moving focus
@@ -513,7 +530,12 @@ export function MenuContent(props: MenuContentProps) {
   // Modal menus keep the page from scrolling and hide siblings from assistive
   // technology. Submenu contents inherit their parent's modal state instead.
   watch(
-    [() => menu.open.value, contentElement, () => pointerBlocked.value, () => props.hideOthers !== false],
+    [
+      () => menu.open.value,
+      contentElement,
+      () => pointerBlocked.value,
+      () => props.hideOthers !== false,
+    ],
     ([open, element, blocked, hide], _old, onCleanup) => {
       if (!open || !element || !blocked || !hide) return
       onCleanup(hideOthers(element))
@@ -542,34 +564,34 @@ export function MenuContent(props: MenuContentProps) {
   return (
     <MenuContentContext.Provider value={contentContext}>
       {shouldRender.value ? (
-      <PopperContent
-        {...rest}
-        contentElementRef={contentElement}
-        present={forceMount === true || menu.open.value}
-        id={resolvedId.value}
-        role="menu"
-        aria-orientation="vertical"
-        aria-labelledby={
-          (rest['aria-labelledby'] as string | undefined) ??
-          menu.triggerId.value
-        }
-        data-menu-content=""
-        data-reka-menu-content=""
-        data-state={getOpenState(menu.open.value)}
-        tabIndex={props.tabIndex ?? -1}
-        hidden={!visible.value}
-        dir={dir}
-        style={mergeStyle(style, {
-          pointerEvents:
-            menu.open.value && (pointerBlocked.value || root.modal.value)
-              ? 'auto'
-              : undefined,
-        })}
-        onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
-        onBlur={mergeEventHandlers(props.onBlur, handleBlur)}
-      >
-        {children}
-      </PopperContent>
+        <PopperContent
+          {...rest}
+          contentElementRef={contentElement}
+          present={forceMount === true || menu.open.value}
+          id={resolvedId.value}
+          role="menu"
+          aria-orientation="vertical"
+          aria-labelledby={
+            (rest['aria-labelledby'] as string | undefined) ??
+            menu.triggerId.value
+          }
+          data-menu-content=""
+          data-reka-menu-content=""
+          data-state={getOpenState(menu.open.value)}
+          tabIndex={props.tabIndex ?? -1}
+          hidden={!visible.value}
+          dir={dir}
+          style={mergeStyle(style, {
+            pointerEvents:
+              menu.open.value && (pointerBlocked.value || root.modal.value)
+                ? 'auto'
+                : undefined,
+          })}
+          onKeyDown={mergeEventHandlers(onKeyDown, handleKeyDown)}
+          onBlur={mergeEventHandlers(props.onBlur, handleBlur)}
+        >
+          {children}
+        </PopperContent>
       ) : null}
     </MenuContentContext.Provider>
   )
@@ -637,7 +659,11 @@ export function MenuItem(props: MenuItemProps) {
     if (!element) return
     const active = getActiveElement(element.ownerDocument)
     const activeTag = active?.tagName.toLowerCase()
-    if (active && active !== element && (activeTag === 'input' || activeTag === 'textarea')) {
+    if (
+      active &&
+      active !== element &&
+      (activeTag === 'input' || activeTag === 'textarea')
+    ) {
       // A filter field keeps focus while the pointer highlights an item.
       contentContext.highlightedElement.value = element
       return
@@ -849,7 +875,8 @@ export function MenuRadioItem(props: MenuRadioItemProps) {
   const radioGroup = useMenuRadioGroupContext('MenuRadioItem')
   const checked = computed(() => radioGroup.modelValue.value === props.value)
   const indicatorContext: MenuItemIndicatorContextValue = {
-    modelValue: checked as unknown as MenuItemIndicatorContextValue['modelValue'],
+    modelValue:
+      checked as unknown as MenuItemIndicatorContextValue['modelValue'],
   }
   function handleSelect(event: Event): void {
     props.onSelect?.(event)
@@ -885,13 +912,7 @@ export interface MenuItemIndicatorProps extends PrimitiveProps {
 }
 
 export function MenuItemIndicator(props: MenuItemIndicatorProps) {
-  const {
-    as = 'span',
-    asChild = false,
-    forceMount,
-    children,
-    ...rest
-  } = props
+  const { as = 'span', asChild = false, forceMount, children, ...rest } = props
   const indicator = useMenuItemIndicatorContext()
   const elementRef = ref<HTMLElement | null>(null)
   const shown = computed(
@@ -905,15 +926,15 @@ export function MenuItemIndicator(props: MenuItemIndicatorProps) {
   return (
     <>
       {forceMount === true || presence.mounted.value ? (
-      <Primitive
-        {...rest}
-        as={as}
-        asChild={asChild}
-        elementRef={elementRef}
-        data-state={getCheckedState(indicator.modelValue.value)}
-      >
-        {children}
-      </Primitive>
+        <Primitive
+          {...rest}
+          as={as}
+          asChild={asChild}
+          elementRef={elementRef}
+          data-state={getCheckedState(indicator.modelValue.value)}
+        >
+          {children}
+        </Primitive>
       ) : null}
     </>
   )
@@ -961,14 +982,7 @@ export interface MenuLabelProps extends PrimitiveProps {
 }
 
 export function MenuLabel(props: MenuLabelProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    id,
-    style,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, id, style, children, ...rest } = props
   const group = useOptionalMenuGroupContext()
   const resolvedId = computed(() => id ?? group?.id.value)
   watch(
@@ -997,12 +1011,7 @@ export interface MenuSeparatorProps extends PrimitiveProps {
 }
 
 export function MenuSeparator(props: MenuSeparatorProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, children, ...rest } = props
   return (
     <Primitive
       {...rest}
@@ -1032,11 +1041,7 @@ export interface MenuPortalProps {
 
 export function MenuPortal(props: MenuPortalProps) {
   const { to, disabled, children } = props
-  return (
-    <Teleport to={disabled ? null : (to ?? 'body')}>
-      {children}
-    </Teleport>
-  )
+  return <Teleport to={disabled ? null : (to ?? 'body')}>{children}</Teleport>
 }
 
 // ---------------------------------------------------------------------------
@@ -1163,7 +1168,8 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
   function handleFocus(event: FocusEvent): void {
     if (props.disabled === true || event.defaultPrevented) return
     isFocused.value = true
-    if (elementRef.value) parentContent.highlightedElement.value = elementRef.value
+    if (elementRef.value)
+      parentContent.highlightedElement.value = elementRef.value
   }
 
   function handleBlur(event: FocusEvent): void {
@@ -1218,11 +1224,10 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
   )
 }
 
-export interface MenuSubContentProps
-  extends Omit<
-    MenuContentProps,
-    'trapFocus' | 'disableOutsidePointerEvents' | 'hideOthers' | 'side' | 'align'
-  > {
+export interface MenuSubContentProps extends Omit<
+  MenuContentProps,
+  'trapFocus' | 'disableOutsidePointerEvents' | 'hideOthers' | 'side' | 'align'
+> {
   forceMount?: boolean
 }
 

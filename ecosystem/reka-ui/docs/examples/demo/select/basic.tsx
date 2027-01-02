@@ -36,11 +36,7 @@ export default function SelectBasic() {
           >
             <SelectViewport class="rv-select-viewport">
               {fruits.map((fruit) => (
-                <SelectItem
-                  key={fruit}
-                  value={fruit}
-                  class="rv-select-item"
-                >
+                <SelectItem key={fruit} value={fruit} class="rv-select-item">
                   <SelectItemText>{fruit}</SelectItemText>
                   <SelectItemIndicator class="rv-select-indicator">
                     ✓

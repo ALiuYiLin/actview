@@ -14,17 +14,19 @@
   display: flex;
   touch-action: none;
   -webkit-user-select: none;
-     -moz-user-select: none;
-          user-select: none;
+  -moz-user-select: none;
+  user-select: none;
   padding: 1px;
-  transition: background-color 150ms ease, opacity 150ms ease;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
 }
 
-.sd-scroll-area-scrollbar[data-orientation=vertical] {
+.sd-scroll-area-scrollbar[data-orientation='vertical'] {
   width: 0.625rem;
 }
 
-.sd-scroll-area-scrollbar[data-orientation=horizontal] {
+.sd-scroll-area-scrollbar[data-orientation='horizontal'] {
   height: 0.625rem;
   flex-direction: column;
 }

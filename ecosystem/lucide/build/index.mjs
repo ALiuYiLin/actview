@@ -9,7 +9,9 @@ import { nodeResolve } from '@rollup/plugin-node-resolve'
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
-const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
+const pkg = JSON.parse(
+  fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'),
+)
 const dist = path.join(pkgRoot, 'dist')
 const srcRoot = path.join(pkgRoot, 'src')
 const esmOut = path.join(dist, 'esm')
@@ -17,9 +19,7 @@ const typesOut = path.join(dist, 'types')
 const typesTmp = path.join(dist, 'types-tmp')
 
 const external = (id) =>
-  id === 'actview' ||
-  id === '@actview/jsx' ||
-  id.startsWith('@actview/jsx/')
+  id === 'actview' || id === '@actview/jsx' || id.startsWith('@actview/jsx/')
 
 function collectSourceFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -37,9 +37,7 @@ fs.rmSync(dist, { recursive: true, force: true })
 const sourceFiles = collectSourceFiles(srcRoot)
 const input = Object.fromEntries(
   sourceFiles.map((file) => {
-    const relative = path
-      .relative(srcRoot, file)
-      .replaceAll(path.sep, '/')
+    const relative = path.relative(srcRoot, file).replaceAll(path.sep, '/')
     return [relative.replace(/\.tsx?$/, ''), file]
   }),
 )
@@ -79,9 +77,7 @@ try {
 
 const missingOutputs = sourceFiles
   .map((file) => {
-    const relative = path
-      .relative(srcRoot, file)
-      .replaceAll(path.sep, '/')
+    const relative = path.relative(srcRoot, file).replaceAll(path.sep, '/')
     return path.join(esmOut, relative.replace(/\.tsx?$/, '.mjs'))
   })
   .filter((file) => !fs.existsSync(file))
@@ -101,12 +97,7 @@ execFileSync(
 )
 
 // tsc 需要把根仓库的路径别名源码纳入程序；仅保留本包源码的声明产物。
-const emittedTypes = path.join(
-  typesTmp,
-  'ecosystem',
-  'lucide',
-  'src',
-)
+const emittedTypes = path.join(typesTmp, 'ecosystem', 'lucide', 'src')
 if (!fs.existsSync(emittedTypes)) {
   throw new Error('[build] lucide: emitted declarations missing')
 }

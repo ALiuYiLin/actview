@@ -78,10 +78,7 @@ function FruitSelect(props: {
         onOpenChange={props.onOpenChange}
       >
         <SelectTrigger data-testid="trigger">
-          <SelectValue
-            data-testid="value"
-            placeholder={props.placeholder}
-          />
+          <SelectValue data-testid="value" placeholder={props.placeholder} />
           <SelectIcon data-testid="icon" />
         </SelectTrigger>
         <SelectPortal>
@@ -94,9 +91,7 @@ function FruitSelect(props: {
             <SelectViewport data-testid="viewport">
               {props.withGroup ? (
                 <SelectGroup data-testid="group">
-                  <SelectLabel data-testid="label">
-                    Fruits
-                  </SelectLabel>
+                  <SelectLabel data-testid="label">Fruits</SelectLabel>
                   {items}
                 </SelectGroup>
               ) : (
@@ -113,9 +108,7 @@ function FruitSelect(props: {
 
 describe('Select', () => {
   it('renders the closed trigger, value placeholder and icon', async () => {
-    const { host } = mountView(() => (
-      <FruitSelect placeholder="Pick a fruit" />
-    ))
+    const { host } = mountView(() => <FruitSelect placeholder="Pick a fruit" />)
     await flush()
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
     const value = host.querySelector<HTMLElement>('[data-testid="value"]')!
@@ -139,17 +132,16 @@ describe('Select', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => (
-      <FruitSelect
-        placeholder="Pick a fruit"
-        onUpdate={updates}
-      />
+      <FruitSelect placeholder="Pick a fruit" onUpdate={updates} />
     ))
     await flush()
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
     await user.click(trigger)
     await flush()
     await flush()
-    const content = document.querySelector<HTMLElement>('[data-testid="content"]')!
+    const content = document.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     const apple = document.querySelector<HTMLElement>('[data-testid="apple"]')!
     expect(content.getAttribute('role')).toBe('listbox')
     expect(content.getAttribute('data-state')).toBe('open')
@@ -164,7 +156,9 @@ describe('Select', () => {
     await flush()
     await flush()
     expect(updates).toHaveBeenCalledWith('Apple')
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apple')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple',
+    )
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.getAttribute('data-placeholder')).toBeNull()
     expect(document.activeElement).toBe(trigger)
@@ -178,9 +172,13 @@ describe('Select', () => {
     expect(apple2.getAttribute('data-state')).toBe('checked')
     expect(document.activeElement).toBe(apple2)
     expect(
-      document.querySelector('[data-testid="apple-indicator"]')?.getAttribute('data-state'),
+      document
+        .querySelector('[data-testid="apple-indicator"]')
+        ?.getAttribute('data-state'),
     ).toBe('checked')
-    expect(document.querySelector('[data-testid="banana-indicator"]')).toBeNull()
+    expect(
+      document.querySelector('[data-testid="banana-indicator"]'),
+    ).toBeNull()
   })
 
   it('navigates with the keyboard, selects with Enter and restores focus on Escape', async () => {
@@ -195,8 +193,12 @@ describe('Select', () => {
     await user.keyboard('{ArrowDown}')
     await flush()
     await flush()
-    const banana = document.querySelector<HTMLElement>('[data-testid="banana"]')!
-    const cherry = document.querySelector<HTMLElement>('[data-testid="cherry"]')!
+    const banana = document.querySelector<HTMLElement>(
+      '[data-testid="banana"]',
+    )!
+    const cherry = document.querySelector<HTMLElement>(
+      '[data-testid="cherry"]',
+    )!
     expect(document.activeElement).toBe(banana)
     expect(banana.getAttribute('data-highlighted')).toBe('')
 
@@ -229,14 +231,18 @@ describe('Select', () => {
     await flush()
     // Re-selecting the current value closes the listbox without a change event.
     expect(updates).not.toHaveBeenCalled()
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Banana')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Banana',
+    )
     expect(document.querySelector('[role="listbox"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
 
     await user.keyboard('{ArrowUp}')
     await flush()
     await flush()
-    const reopened = document.querySelector<HTMLElement>('[data-testid="banana"]')!
+    const reopened = document.querySelector<HTMLElement>(
+      '[data-testid="banana"]',
+    )!
     expect(document.activeElement).toBe(reopened)
     await user.keyboard('{ArrowUp}')
     await flush()
@@ -244,7 +250,9 @@ describe('Select', () => {
     await flush()
     await flush()
     expect(updates).toHaveBeenCalledWith('Apple')
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apple')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple',
+    )
     expect(document.activeElement).toBe(trigger)
 
     await user.keyboard('{ArrowUp}')
@@ -271,25 +279,33 @@ describe('Select', () => {
     await user.click(trigger)
     await flush()
     await flush()
-    const apple = () => document.querySelector<HTMLElement>('[data-testid="apple"]')!
-    const cherry = () => document.querySelector<HTMLElement>('[data-testid="cherry"]')!
+    const apple = () =>
+      document.querySelector<HTMLElement>('[data-testid="apple"]')!
+    const cherry = () =>
+      document.querySelector<HTMLElement>('[data-testid="cherry"]')!
     await user.click(apple())
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Apple'])
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apple')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple',
+    )
     expect(document.querySelector('[role="listbox"]')).not.toBeNull()
     expect(apple().getAttribute('aria-selected')).toBe('true')
 
     await user.click(cherry())
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Apple', 'Cherry'])
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apple, Cherry')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple, Cherry',
+    )
     expect(cherry().getAttribute('aria-selected')).toBe('true')
 
     await user.click(apple())
     await flush()
     expect(updates).toHaveBeenLastCalledWith(['Cherry'])
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Cherry')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Cherry',
+    )
 
     await user.keyboard('{Escape}')
     await flush()
@@ -329,12 +345,16 @@ describe('Select', () => {
     await user.keyboard('a')
     await flush()
     expect(updates).toHaveBeenLastCalledWith('Apple')
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apple')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple',
+    )
     expect(document.querySelector('[role="listbox"]')).toBeNull()
     await user.keyboard('a')
     await flush()
     expect(updates).toHaveBeenLastCalledWith('Apricot')
-    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe('Apricot')
+    expect(host.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apricot',
+    )
     await user.keyboard('b')
     await flush()
     // Banana is disabled and must be skipped.
@@ -374,20 +394,26 @@ describe('Select', () => {
       />
     ))
     await flush()
-    const select = host.querySelector<HTMLSelectElement>('select[name="fruit"]')!
+    const select = host.querySelector<HTMLSelectElement>(
+      'select[name="fruit"]',
+    )!
     expect(select).not.toBeNull()
     expect(select.required).toBe(true)
     expect(select.multiple).toBe(false)
-    expect(
-      Array.from(select.options).map((option) => option.value),
-    ).toEqual(['Apple', 'Banana', 'Cherry'])
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      'Apple',
+      'Banana',
+      'Cherry',
+    ])
     expect(select.value).toBe('Banana')
 
     const trigger = host.querySelector<HTMLElement>('[data-testid="trigger"]')!
     await user.click(trigger)
     await flush()
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="cherry"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="cherry"]')!,
+    )
     await flush()
     await flush()
     expect(select.value).toBe('Cherry')
@@ -397,7 +423,9 @@ describe('Select', () => {
       <FruitSelect name="fruit" defaultValue={undefined} nullableValue="none" />
     ))
     await flush()
-    const select2 = host2.querySelector<HTMLSelectElement>('select[name="fruit"]')!
+    const select2 = host2.querySelector<HTMLSelectElement>(
+      'select[name="fruit"]',
+    )!
     expect(select2.value).toBe('none')
     expect(Array.from(select2.options).map((option) => option.value)).toEqual([
       'none',
@@ -432,14 +460,22 @@ describe('Select', () => {
       </SelectRoot>
     ))
     await flush()
-    const select = host.querySelector<HTMLSelectElement>('select[name="fruits"]')!
+    const select = host.querySelector<HTMLSelectElement>(
+      'select[name="fruits"]',
+    )!
     expect(select.multiple).toBe(true)
-    expect(Array.from(select.selectedOptions).map((o) => o.value)).toEqual(['Apple'])
+    expect(Array.from(select.selectedOptions).map((o) => o.value)).toEqual([
+      'Apple',
+    ])
     expect(select.options[1].disabled).toBe(true)
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="cherry"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="cherry"]')!,
+    )
     await flush()
     expect(Array.from(select.selectedOptions).map((o) => o.value)).toEqual([
       'Apple',
@@ -453,12 +489,16 @@ describe('Select', () => {
       <FruitSelect withGroup position="popper" defaultValue="Apple" />
     ))
     await flush()
-    await user.click(host.querySelector<HTMLElement>('[data-testid="trigger"]')!)
+    await user.click(
+      host.querySelector<HTMLElement>('[data-testid="trigger"]')!,
+    )
     await flush()
     await flush()
     const group = document.querySelector<HTMLElement>('[data-testid="group"]')!
     const label = document.querySelector<HTMLElement>('[data-testid="label"]')!
-    const separator = document.querySelector<HTMLElement>('[data-testid="separator"]')!
+    const separator = document.querySelector<HTMLElement>(
+      '[data-testid="separator"]',
+    )!
     expect(group.getAttribute('role')).toBe('group')
     expect(group.getAttribute('aria-labelledby')).toBe(label.id)
     expect(separator.getAttribute('aria-hidden')).toBe('true')
@@ -467,7 +507,9 @@ describe('Select', () => {
     expect(document.getElementById(textId)?.textContent).toBe('Apple')
     expect(document.querySelector('[data-testid="arrow"]')).not.toBeNull()
     expect(
-      document.querySelector('[data-testid="apple-indicator"]')?.getAttribute('data-state'),
+      document
+        .querySelector('[data-testid="apple-indicator"]')
+        ?.getAttribute('data-state'),
     ).toBe('checked')
   })
 
@@ -483,7 +525,9 @@ describe('Select', () => {
     await user.click(trigger)
     await flush()
     expect(opens).toHaveBeenCalledWith(true)
-    await user.click(document.querySelector<HTMLElement>('[data-testid="outside"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="outside"]')!,
+    )
     await flush()
     await flush()
     expect(opens).toHaveBeenLastCalledWith(false)
@@ -521,13 +565,17 @@ describe('Select', () => {
       </SelectRoot>
     ))
     await flush()
-    const trigger2 = host2.querySelector<HTMLElement>('[data-testid="trigger"]')!
+    const trigger2 = host2.querySelector<HTMLElement>(
+      '[data-testid="trigger"]',
+    )!
     await user.click(trigger2)
     await flush()
     // The controlled open state is still closed.
     expect(document.querySelector('[role="listbox"]')).toBeNull()
     expect(opens).toHaveBeenLastCalledWith(true)
-    expect(host2.querySelector('[data-testid="value"]')?.textContent).toBe('Apple')
+    expect(host2.querySelector('[data-testid="value"]')?.textContent).toBe(
+      'Apple',
+    )
   })
 
   it('cancels item selection with preventDefault and keeps the popup open', async () => {
@@ -556,11 +604,15 @@ describe('Select', () => {
     ))
     await flush()
     await flush()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="apple"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="apple"]')!,
+    )
     await flush()
     expect(updates).not.toHaveBeenCalled()
     expect(document.querySelector('[role="listbox"]')).not.toBeNull()
-    await user.click(document.querySelector<HTMLElement>('[data-testid="banana"]')!)
+    await user.click(
+      document.querySelector<HTMLElement>('[data-testid="banana"]')!,
+    )
     await flush()
     await flush()
     expect(updates).toHaveBeenCalledWith('Banana')
@@ -573,7 +625,9 @@ describe('Select', () => {
       <FruitSelect disabled onOpenChange={opens} />
     ))
     await flush()
-    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="trigger"]',
+    )!
     expect(trigger.disabled).toBe(true)
     expect(trigger.getAttribute('data-disabled')).toBe('')
     await user.click(trigger)

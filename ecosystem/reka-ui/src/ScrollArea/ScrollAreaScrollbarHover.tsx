@@ -1,8 +1,4 @@
-import {
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useScrollAreaRootContext } from './context'

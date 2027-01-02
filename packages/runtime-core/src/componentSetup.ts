@@ -1,4 +1,8 @@
-import { pauseTracking, resetTracking, type EffectScope } from '@actview/reactivity'
+import {
+  pauseTracking,
+  resetTracking,
+  type EffectScope,
+} from '@actview/reactivity'
 import {
   setCurrentInstance,
   setCurrentRenderingInstance,

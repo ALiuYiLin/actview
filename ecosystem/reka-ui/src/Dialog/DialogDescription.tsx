@@ -23,12 +23,7 @@ export function DialogDescription(props: DialogDescriptionProps) {
   })
 
   return (
-    <Primitive
-      {...rest}
-      as={as}
-      asChild={asChild}
-      id={resolvedId()}
-    >
+    <Primitive {...rest} as={as} asChild={asChild} id={resolvedId()}>
       {children}
     </Primitive>
   )

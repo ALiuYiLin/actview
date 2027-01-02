@@ -34,7 +34,10 @@ describe('场景 13：computed / ref / watch', () => {
     const watchLog: string[] = []
     let cleanupRan = false
 
-    watch(() => state.count, (n, o) => watchLog.push(`count:${o}->${n}`))
+    watch(
+      () => state.count,
+      (n, o) => watchLog.push(`count:${o}->${n}`),
+    )
     watch(
       countRef,
       (n, o, onCleanup) => {
@@ -65,11 +68,7 @@ describe('场景 13：computed / ref / watch', () => {
     expect(collectText(host)).toContain('double:6')
     expect(collectText(host)).toContain('ref:5')
     await nextTick() // watch 独立微任务，等其跑完
-    expect(watchLog).toEqual([
-      'ref:undefined->0',
-      'count:1->3',
-      'ref:0->5',
-    ])
+    expect(watchLog).toEqual(['ref:undefined->0', 'count:1->3', 'ref:0->5'])
 
     // cleanup：下一次触发前执行上一次注册的清理
     cleanupRan = false

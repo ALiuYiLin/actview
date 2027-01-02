@@ -81,16 +81,10 @@ export function createContext<T>(defaultValue: T): Context<T>
 export function createContext(defaultValue: any): Context<any> {
   let ctx!: Context<any>
 
-  const provider = defineComponent(
-    function (props: ContextProviderProps<any>) {
-      setContextValue(
-        ctx,
-        props.value === undefined ? defaultValue : props.value,
-      )
-      return () => createFragmentVNode(props.children ?? null)
-    },
-    'ActViewContext.Provider',
-  )
+  const provider = defineComponent(function (props: ContextProviderProps<any>) {
+    setContextValue(ctx, props.value === undefined ? defaultValue : props.value)
+    return () => createFragmentVNode(props.children ?? null)
+  }, 'ActViewContext.Provider')
 
   ctx = {
     __setup: (provider as any).__setup,

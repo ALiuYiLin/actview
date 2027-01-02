@@ -11,7 +11,11 @@ function collectMarkdownFiles(
   files: Array<{ file: string; relativePath: string }>,
 ): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) {
+    if (
+      entry.name === 'node_modules' ||
+      entry.name === 'dist' ||
+      entry.name.startsWith('.')
+    ) {
       continue
     }
     const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name

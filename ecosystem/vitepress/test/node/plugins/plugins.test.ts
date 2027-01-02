@@ -8,7 +8,7 @@ describe('node/plugins', () => {
     '/* webfont-marker-begin */',
     '.marker { color: red; }',
     '/* webfont-marker-end */',
-    'body { color: black; }'
+    'body { color: black; }',
   ].join('\n')
 
   test('keeps local font CSS when webfonts are disabled', () => {
@@ -35,7 +35,7 @@ describe('node/plugins', () => {
       watch: '*.md',
       async load(watchedFiles) {
         return watchedFiles.length
-      }
+      },
     })
 
     expect(loader.watch).toBe('*.md')

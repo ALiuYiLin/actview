@@ -1,9 +1,4 @@
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  watch,
-} from 'actview'
+import { computed, nextTick, onBeforeUnmount, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useControllableState } from '../internal/state'
@@ -25,12 +20,7 @@ export interface AutocompleteInputProps extends PrimitiveProps {
 }
 
 export function AutocompleteInput(props: AutocompleteInputProps) {
-  const {
-    modelValue,
-    onUpdateModelValue,
-    children,
-    ...rest
-  } = props
+  const { modelValue, onUpdateModelValue, children, ...rest } = props
   const root = useComboboxRootContext('AutocompleteInput')
   const auto = useAutocompleteRootContext('AutocompleteInput')
   const listbox = useListboxRootContext('AutocompleteInput')

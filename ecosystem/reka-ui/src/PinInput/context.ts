@@ -41,9 +41,7 @@ export function injectPinInputRootContext(
 ): PinInputRootContext {
   const context = useContext(PinInputContext)
   if (!context) {
-    throw new Error(
-      `[reka-ui] ${name} must be used inside PinInputRoot.`,
-    )
+    throw new Error(`[reka-ui] ${name} must be used inside PinInputRoot.`)
   }
   return context
 }

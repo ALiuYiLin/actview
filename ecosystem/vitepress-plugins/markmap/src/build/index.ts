@@ -12,7 +12,7 @@ export interface MarkdownItLike {
         beforeName: string,
         ruleName: string,
         fn: (...args: any[]) => any,
-        options?: any
+        options?: any,
       ) => void
     }
   }
@@ -58,13 +58,13 @@ interface StateLike {
  */
 export function markmapPlugin(
   md: MarkdownItLike,
-  options: MarkmapPluginOptions = {}
+  options: MarkmapPluginOptions = {},
 ) {
   const componentName = options.componentName ?? 'Markmap'
 
   if (!/^[A-Z]\w*$/.test(componentName)) {
     throw new TypeError(
-      `markmapPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`
+      `markmapPlugin: componentName 必须是合法的组件名（PascalCase），收到 ${JSON.stringify(componentName)}`,
     )
   }
 
@@ -119,14 +119,14 @@ export function markmapPlugin(
 
       return true
     },
-    { alt: ['paragraph', 'reference', 'blockquote', 'list'] }
+    { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
   )
 
   md.renderer.rules.markmap = (
     tokens: any[],
     idx: number,
     _options: unknown,
-    env: any
+    env: any,
   ) => {
     const source = tokens[idx].content.trim()
 
@@ -134,7 +134,7 @@ export function markmapPlugin(
       ;(env.imports ??= []).push({
         name: componentName,
         as: 'Markmap',
-        from: '@actview/vitepress-plugin-markmap/runtime'
+        from: '@actview/vitepress-plugin-markmap/runtime',
       })
     }
 

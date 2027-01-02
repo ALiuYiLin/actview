@@ -1,16 +1,7 @@
-import {
-  computed,
-  nextTick,
-  ref,
-  useId,
-  watch,
-} from 'actview'
+import { computed, nextTick, ref, useId, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { ListboxRoot } from '../Listbox/ListboxRoot'
-import type {
-  ListboxRootProps,
-  ListboxRootScope,
-} from '../Listbox/ListboxRoot'
+import type { ListboxRootProps, ListboxRootScope } from '../Listbox/ListboxRoot'
 import { mergeStyle } from '../internal/merge'
 import { PopperRoot } from '../internal/popper'
 import { useControllableState } from '../internal/state'
@@ -26,15 +17,14 @@ export interface ComboboxRootScope {
   modelValue: any
 }
 
-export interface ComboboxRootProps
-  extends Omit<
-    ListboxRootProps,
-    | 'orientation'
-    | 'selectionBehavior'
-    | 'keepFocusOnValueChange'
-    | 'children'
-    | 'onUpdateModelValue'
-  > {
+export interface ComboboxRootProps extends Omit<
+  ListboxRootProps,
+  | 'orientation'
+  | 'selectionBehavior'
+  | 'keepFocusOnValueChange'
+  | 'children'
+  | 'onUpdateModelValue'
+> {
   open?: boolean
   defaultOpen?: boolean
   resetSearchTermOnBlur?: boolean
@@ -142,9 +132,7 @@ export function ComboboxRoot(props: ComboboxRootProps) {
   const requestResetSearchTerm = (): void => {
     for (const listener of [...resetListeners]) listener()
   }
-  const onSetInputText = (
-    listener: (value: string) => void,
-  ): (() => void) => {
+  const onSetInputText = (listener: (value: string) => void): (() => void) => {
     setTextListeners.add(listener)
     return () => {
       setTextListeners.delete(listener)
@@ -190,11 +178,7 @@ export function ComboboxRoot(props: ComboboxRootProps) {
       : filterState.value.count === 0,
   )
 
-  const registerItem = (
-    id: string,
-    text: string,
-    groupId?: string,
-  ): void => {
+  const registerItem = (id: string, text: string, groupId?: string): void => {
     allItems.value.set(id, text)
     if (groupId) {
       if (!allGroups.value.has(groupId)) {

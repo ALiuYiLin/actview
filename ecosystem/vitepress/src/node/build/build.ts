@@ -29,7 +29,7 @@ export async function build(
     pageCompiler?: PageCompiler
     /** @internal injectable for Node integration tests */
     appEntries?: { client?: string; ssr?: string }
-  } = {}
+  } = {},
 ) {
   const start = Date.now()
 
@@ -41,7 +41,7 @@ export async function build(
       throw new Error(
         '`oxc-minify` is not installed.' +
           ' vitepress requires `oxc-minify` to be installed when rolldown-vite is used.' +
-          ' Please run `npm install oxc-minify`.'
+          ' Please run `npm install oxc-minify`.',
       )
     }
   }
@@ -77,7 +77,7 @@ export async function build(
       siteConfig,
       buildOptions,
       pageCompiler,
-      appEntries
+      appEntries,
     )
 
     if (process.env.BUNDLE_ONLY) {
@@ -97,18 +97,18 @@ export async function build(
             (chunk.name === 'app' ||
               chunk.facadeModuleId?.endsWith('.js') ||
               chunk.facadeModuleId?.endsWith('.ts') ||
-              chunk.facadeModuleId?.endsWith('.tsx'))
+              chunk.facadeModuleId?.endsWith('.tsx')),
         ) as Rollup.OutputChunk)
 
       const cssChunk = (
         siteConfig.mpa ? serverResult : clientResult!
       ).output.find(
-        (chunk) => chunk.type === 'asset' && chunk.fileName.endsWith('.css')
+        (chunk) => chunk.type === 'asset' && chunk.fileName.endsWith('.css'),
       ) as Rollup.OutputAsset
 
       const assets = (siteConfig.mpa ? serverResult : clientResult!).output
         .filter(
-          (chunk) => chunk.type === 'asset' && !chunk.fileName.endsWith('.css')
+          (chunk) => chunk.type === 'asset' && !chunk.fileName.endsWith('.css'),
         )
         .map((asset) => siteConfig.site.base + asset.fileName)
 
@@ -122,14 +122,14 @@ export async function build(
             chunk.type === 'chunk' &&
             // @ts-ignore only exists for rolldown-vite
             (vite.rolldownVersion || chunk.name === 'theme') && // FIXME: remove when rolldown-vite supports manualChunks
-            chunk.moduleIds.some((id) => id.includes('client/theme-default'))
+            chunk.moduleIds.some((id) => id.includes('client/theme-default')),
         )
 
       const metadataScript = generateMetadataScript(pageToHashMap, siteConfig)
 
       if (isDefaultTheme) {
         const fontURL = assets.find((file) =>
-          /inter-roman-latin\.[\w-]+\.woff2/.test(file)
+          /inter-roman-latin\.[\w-]+\.woff2/.test(file),
         )
         if (fontURL) {
           additionalHeadTags.push([
@@ -139,8 +139,8 @@ export async function build(
               href: fontURL,
               as: 'font',
               type: 'font/woff2',
-              crossorigin: ''
-            }
+              crossorigin: '',
+            },
           ])
         }
       }
@@ -161,10 +161,10 @@ export async function build(
             pageToHashMap,
             metadataScript,
             additionalHeadTags,
-            usedIcons
+            usedIcons,
           )
         },
-        { concurrency: siteConfig.buildConcurrency }
+        { concurrency: siteConfig.buildConcurrency },
       )
 
       const icons = require('@iconify-json/simple-icons/icons.json')
@@ -173,7 +173,7 @@ export async function build(
         commonSelector: '.vpi-social',
         varName: 'icon',
         format: process.env.DEBUG ? 'expanded' : 'compressed',
-        mode: 'mask'
+        mode: 'mask',
       }).replace(/[^]*?}\n*/, '')
 
       fs.writeFileSync(path.join(siteConfig.outDir, 'vp-icons.css'), iconsCss)
@@ -183,14 +183,14 @@ export async function build(
     // when the site got redeployed (which invalidates current hash map)
     fs.writeJSONSync(
       path.join(siteConfig.outDir, 'hashmap.json'),
-      pageToHashMap
+      pageToHashMap,
     )
   } finally {
     if (!process.env.DEBUG) {
       fs.rmSync(siteConfig.tempDir, {
         recursive: true,
         force: true,
-        maxRetries: 10
+        maxRetries: 10,
       })
     }
   }
@@ -200,13 +200,13 @@ export async function build(
   clearPageCache()
 
   siteConfig.logger.info(
-    `build complete in ${((Date.now() - start) / 1000).toFixed(2)}s.`
+    `build complete in ${((Date.now() - start) / 1000).toFixed(2)}s.`,
   )
 }
 
 function generateMetadataScript(
   pageToHashMap: Record<string, string>,
-  config: SiteConfig
+  config: SiteConfig,
 ) {
   if (config.mpa) {
     return { html: '', inHead: false }
@@ -218,7 +218,7 @@ function generateMetadataScript(
   // it's faster than embedding as JS object literal.
   const hashMapString = JSON.stringify(JSON.stringify(pageToHashMap))
   const siteDataString = JSON.stringify(
-    JSON.stringify(serializeFunctions({ ...config.site, head: [] }))
+    JSON.stringify(serializeFunctions({ ...config.site, head: [] })),
   )
 
   const metadataContent = `window.__VP_HASH_MAP__=JSON.parse(${hashMapString});${
@@ -237,7 +237,7 @@ function generateMetadataScript(
     `metadata.${createHash('sha256')
       .update(metadataContent)
       .digest('hex')
-      .slice(0, 8)}.js`
+      .slice(0, 8)}.js`,
   )
 
   const resolvedMetadataFile = path.join(config.outDir, metadataFile)
@@ -248,6 +248,6 @@ function generateMetadataScript(
 
   return {
     html: `<script type="module" src="${metadataFileURL}"></script>`,
-    inHead: true
+    inHead: true,
   }
 }

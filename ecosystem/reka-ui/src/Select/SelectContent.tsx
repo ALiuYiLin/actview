@@ -1,10 +1,4 @@
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { useDismissableLayer } from '../internal/dismissableLayer'
 import { focusElement, getActiveElement } from '../internal/dom'
@@ -16,21 +10,14 @@ import { usePresence } from '../internal/presence'
 import { PopperContent } from '../internal/popper'
 import type { PopperContentProps } from '../internal/popper'
 import { getNextTypeaheadMatch } from '../internal/typeahead'
-import {
-  SelectContentContext,
-  useSelectRootContext,
-} from './context'
-import type {
-  SelectContentContextValue,
-  SelectPosition,
-} from './context'
+import { SelectContentContext, useSelectRootContext } from './context'
+import type { SelectContentContextValue, SelectPosition } from './context'
 import { CONTENT_MARGIN, valueComparator } from './utils'
 
-export interface SelectContentProps
-  extends Omit<
-    PopperContentProps,
-    'present' | 'onPlaced' | 'contentElementRef' | 'role' | 'children'
-  > {
+export interface SelectContentProps extends Omit<
+  PopperContentProps,
+  'present' | 'onPlaced' | 'contentElementRef' | 'role' | 'children'
+> {
   forceMount?: boolean
   /** `item-aligned` (default) or `popper` positioning. */
   position?: SelectPosition
@@ -46,9 +33,7 @@ export interface SelectContentProps
 }
 
 function wrapArray<T>(array: T[], startIndex: number): T[] {
-  return array.map(
-    (_, index) => array[(startIndex + index) % array.length],
-  )
+  return array.map((_, index) => array[(startIndex + index) % array.length])
 }
 
 export function SelectContent(props: SelectContentProps) {
@@ -169,8 +154,7 @@ export function SelectContent(props: SelectContentProps) {
   useDismissableLayer({
     element: contentElement,
     present: () => root.open.value,
-    disableOutsidePointerEvents: () =>
-      disableOutsidePointerEvents !== false,
+    disableOutsidePointerEvents: () => disableOutsidePointerEvents !== false,
     trackFocusOutside: () => true,
     onEscapeKeyDown: (event) => {
       onEscapeKeyDown?.(event)
@@ -213,11 +197,7 @@ export function SelectContent(props: SelectContentProps) {
   })
 
   watch(
-    [
-      () => root.open.value,
-      contentElement,
-      () => bodyLock !== false,
-    ],
+    [() => root.open.value, contentElement, () => bodyLock !== false],
     ([open, element, lock], _old, onCleanup) => {
       if (!open || !element || !lock) return
       const release = acquireBodyScrollLock(element.ownerDocument)
@@ -256,27 +236,20 @@ export function SelectContent(props: SelectContentProps) {
       const active = getActiveElement()
       const current = items.find((item) => item.element() === active)
       const search = pushSearch(event.key)
-      const match = getNextTypeaheadMatch(
-        items,
-        search,
-        current,
-        (item) => item.textContent(),
+      const match = getNextTypeaheadMatch(items, search, current, (item) =>
+        item.textContent(),
       )
       const element = match?.element()
       if (element) element.focus()
     }
-    if (
-      ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
-    ) {
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
       const collection = enabledOptions()
         .map((item) => item.element())
         .filter((element): element is HTMLElement => !!element)
       let candidates = [...collection]
       if (['ArrowUp', 'End'].includes(event.key)) candidates.reverse()
       if (['ArrowUp', 'ArrowDown'].includes(event.key)) {
-        const currentIndex = candidates.indexOf(
-          event.target as HTMLElement,
-        )
+        const currentIndex = candidates.indexOf(event.target as HTMLElement)
         candidates = loop
           ? wrapArray(candidates, currentIndex + 1)
           : candidates.slice(currentIndex + 1)
@@ -309,9 +282,7 @@ export function SelectContent(props: SelectContentProps) {
     hidden: false,
   }
 
-  const present = computed(
-    () => forceMount === true || root.open.value,
-  )
+  const present = computed(() => forceMount === true || root.open.value)
   const shouldRenderContent = computed(
     () => present.value || presence.mounted.value,
   )

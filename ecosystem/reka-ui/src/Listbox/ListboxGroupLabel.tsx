@@ -1,8 +1,4 @@
-import {
-  computed,
-  useId,
-  watch,
-} from 'actview'
+import { computed, useId, watch } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { useListboxGroupContext } from './context'
@@ -12,18 +8,10 @@ export interface ListboxGroupLabelProps extends PrimitiveProps {
 }
 
 export function ListboxGroupLabel(props: ListboxGroupLabelProps) {
-  const {
-    as = 'div',
-    asChild = false,
-    id,
-    children,
-    ...rest
-  } = props
+  const { as = 'div', asChild = false, id, children, ...rest } = props
   const group = useListboxGroupContext()
   const generatedId = useId()
-  const resolvedId = computed(
-    () => id ?? group?.id.value ?? generatedId,
-  )
+  const resolvedId = computed(() => id ?? group?.id.value ?? generatedId)
   watch(
     resolvedId,
     (id) => {
@@ -33,12 +21,7 @@ export function ListboxGroupLabel(props: ListboxGroupLabelProps) {
   )
 
   return (
-    <Primitive
-      {...rest}
-      as={as}
-      asChild={asChild}
-      id={resolvedId.value}
-    >
+    <Primitive {...rest} as={as} asChild={asChild} id={resolvedId.value}>
       {children}
     </Primitive>
   )

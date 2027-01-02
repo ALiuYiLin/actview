@@ -1,8 +1,4 @@
-import {
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { onBeforeUnmount, ref, watch } from 'actview'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -73,9 +69,7 @@ function useScrollButton(side: ScrollSide, content: SelectContentContextValue) {
 export interface SelectScrollUpButtonProps extends PrimitiveProps {}
 export interface SelectScrollDownButtonProps extends PrimitiveProps {}
 
-export function SelectScrollUpButton(
-  props: SelectScrollUpButtonProps,
-) {
+export function SelectScrollUpButton(props: SelectScrollUpButtonProps) {
   const {
     as = 'div',
     asChild = false,
@@ -117,9 +111,7 @@ export function SelectScrollUpButton(
   )
 }
 
-export function SelectScrollDownButton(
-  props: SelectScrollDownButtonProps,
-) {
+export function SelectScrollDownButton(props: SelectScrollDownButtonProps) {
   const {
     as = 'div',
     asChild = false,
@@ -131,10 +123,7 @@ export function SelectScrollDownButton(
     ...rest
   } = props
   const content = useSelectContentContext()
-  const scroll = useScrollButton(
-    'down',
-    content as SelectContentContextValue,
-  )
+  const scroll = useScrollButton('down', content as SelectContentContextValue)
   return (
     <>
       {scroll.canScroll.value ? (

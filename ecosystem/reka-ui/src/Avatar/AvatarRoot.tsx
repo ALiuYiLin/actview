@@ -2,10 +2,7 @@ import { ref } from 'actview'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
 import { AvatarContext } from './context'
-import type {
-  AvatarContextValue,
-  ImageLoadingStatus,
-} from './context'
+import type { AvatarContextValue, ImageLoadingStatus } from './context'
 
 export interface AvatarRootProps extends PrimitiveProps {}
 

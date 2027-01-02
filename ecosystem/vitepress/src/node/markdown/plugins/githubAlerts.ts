@@ -1,14 +1,11 @@
 import type { MarkdownItAsync } from 'markdown-it-async'
-import {
-  resolveContainerTitles,
-  type ContainerOptions
-} from './containers'
+import { resolveContainerTitles, type ContainerOptions } from './containers'
 
 const markerRE = /^\[!([\w-]+)\]([^\n\r]*)/
 
 export const gitHubAlertsPlugin = (
   md: MarkdownItAsync,
-  options?: ContainerOptions
+  options?: ContainerOptions,
 ) => {
   const titles = resolveContainerTitles(options)
 
@@ -45,7 +42,7 @@ export const gitHubAlertsPlugin = (
         open.tag = 'div'
         open.meta = {
           title,
-          type
+          type,
         }
         close.type = 'github_alert_close'
         close.tag = 'div'

@@ -1,16 +1,16 @@
 import {
   frontmatterPlugin,
-  type FrontmatterPluginOptions
+  type FrontmatterPluginOptions,
 } from '@mdit-vue/plugin-frontmatter'
 import { componentPlugin } from '@mdit-vue/plugin-component'
 import { footnote as footnotePlugin } from '@mdit/plugin-footnote'
 import {
   tasklist as tasklistPlugin,
-  type MarkdownItTaskListOptions
+  type MarkdownItTaskListOptions,
 } from '@mdit/plugin-tasklist'
 import {
   headersPlugin,
-  type HeadersPluginOptions
+  type HeadersPluginOptions,
 } from '@mdit-vue/plugin-headers'
 import { titlePlugin } from '@mdit-vue/plugin-title'
 import { tocPlugin, type TocPluginOptions } from '@mdit-vue/plugin-toc'
@@ -20,7 +20,7 @@ import type {
   CodeToHastOptions,
   LanguageInput,
   ShikiTransformer,
-  ThemeRegistrationAny
+  ThemeRegistrationAny,
 } from '@shikijs/types'
 import anchorPlugin from 'markdown-it-anchor'
 import { MarkdownItAsync, type MarkdownItAsyncOptions } from 'markdown-it-async'
@@ -262,7 +262,7 @@ export async function createMarkdownRenderer(
   srcDir: string,
   options: MarkdownOptions = {},
   base = '/',
-  logger: Pick<Logger, 'warn'> = console
+  logger: Pick<Logger, 'warn'> = console,
 ): Promise<MarkdownRenderer> {
   if (md) return md
 
@@ -289,7 +289,7 @@ export async function createMarkdownRenderer(
   // custom plugins
   preWrapperPlugin(md, {
     codeCopyButtonTitle,
-    languageLabel: options.languageLabel
+    languageLabel: options.languageLabel,
   })
   snippetPlugin(md, srcDir)
   containerPlugin(md, options.container)
@@ -298,7 +298,7 @@ export async function createMarkdownRenderer(
     md,
     { target: '_blank', rel: 'noreferrer', ...options.externalLinks },
     base,
-    slugify
+    slugify,
   )
   lineNumberPlugin(md, options.lineNumbers)
 
@@ -323,7 +323,7 @@ export async function createMarkdownRenderer(
   if (options.tasklist !== false) {
     tasklistPlugin(
       md,
-      typeof options.tasklist === 'object' ? options.tasklist : undefined
+      typeof options.tasklist === 'object' ? options.tasklist : undefined,
     )
   }
   if (options.footnote !== false) {
@@ -352,19 +352,19 @@ export async function createMarkdownRenderer(
           attrs: [
             ['class', 'header-anchor'],
             ['href', `#${slug}`],
-            ['aria-label', `Permalink to “${title}”`]
-          ]
+            ['aria-label', `Permalink to “${title}”`],
+          ],
         }),
         Object.assign(new state.Token('html_inline', '', 0), {
           content: '&#8203;',
-          meta: { isPermalinkSymbol: true }
+          meta: { isPermalinkSymbol: true },
         }),
-        new state.Token('link_close', 'a', -1)
+        new state.Token('link_close', 'a', -1),
       ]
 
       state.tokens[idx + 1].children?.push(...linkTokens)
     },
-    ...options.anchor
+    ...options.anchor,
   })
 
   // Component boundaries first: unknown tags become block-level component
@@ -377,7 +377,7 @@ export async function createMarkdownRenderer(
     headersPlugin(md, {
       level: [2, 3, 4, 5, 6],
       slugify,
-      ...(typeof options.headers === 'boolean' ? undefined : options.headers)
+      ...(typeof options.headers === 'boolean' ? undefined : options.headers),
     })
   }
 
@@ -393,14 +393,14 @@ export async function createMarkdownRenderer(
     format: (s) => {
       const title = s.replaceAll('&amp;', '&') // encoded twice because of restoreEntities
       return options.toc?.format?.(title) ?? title
-    }
+    },
   })
 
   if (options.math) {
     try {
       const mathPlugin = await import('markdown-it-mathjax3')
       ;(mathPlugin.default ?? mathPlugin)(md, {
-        ...(typeof options.math === 'boolean' ? {} : options.math)
+        ...(typeof options.math === 'boolean' ? {} : options.math),
       })
       const origMathInline = md.renderer.rules.math_inline!
       md.renderer.rules.math_inline = function (...args) {
@@ -416,7 +416,7 @@ export async function createMarkdownRenderer(
       }
     } catch (error) {
       throw new Error(
-        'You need to install `markdown-it-mathjax3@^4` to use math support.'
+        'You need to install `markdown-it-mathjax3@^4` to use math support.',
       )
     }
   }

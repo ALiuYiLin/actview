@@ -1,8 +1,4 @@
-import {
-  computed,
-  ref,
-  useId,
-} from 'actview'
+import { computed, ref, useId } from 'actview'
 import type { VNodeChildren } from '@actview/jsx'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -21,7 +17,9 @@ export interface TabsRootScope<T extends TabsValue = TabsValue> {
   modelValue: T | undefined
 }
 
-export interface TabsRootProps<T extends TabsValue = TabsValue> extends PrimitiveProps {
+export interface TabsRootProps<
+  T extends TabsValue = TabsValue,
+> extends PrimitiveProps {
   /** Controlled active tab. */
   modelValue?: T
   /** Initially active tab. */
@@ -61,8 +59,12 @@ export function TabsRoot(props: TabsRootProps<TabsValue>) {
       if (value !== undefined) props.onUpdateModelValue?.(value)
     },
   })
-  const orientation = computed<TabsOrientation>(() => props.orientation ?? 'horizontal')
-  const activationMode = computed<TabsActivationMode>(() => props.activationMode ?? 'automatic')
+  const orientation = computed<TabsOrientation>(
+    () => props.orientation ?? 'horizontal',
+  )
+  const activationMode = computed<TabsActivationMode>(
+    () => props.activationMode ?? 'automatic',
+  )
   const dir = computed<TabsDirection>(() => props.dir ?? 'ltr')
   const unmountOnHide = computed(() => props.unmountOnHide !== false)
   const baseId = useId()
@@ -82,7 +84,9 @@ export function TabsRoot(props: TabsRootProps<TabsValue>) {
     triggerItems.value = [...triggerItems.value, item]
   }
   const unregisterTrigger = (item: TabsTriggerRecord): void => {
-    triggerItems.value = triggerItems.value.filter((current) => current !== item)
+    triggerItems.value = triggerItems.value.filter(
+      (current) => current !== item,
+    )
   }
   const registerTriggerId = (value: TabsValue, id: string): void => {
     const next = new Map(triggerIds.value)

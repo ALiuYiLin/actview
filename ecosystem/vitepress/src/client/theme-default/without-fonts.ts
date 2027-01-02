@@ -34,7 +34,7 @@ export { VPTeamPageTitle } from './components/VPTeamPageTitle'
 export { useLayout } from './composables/layout'
 
 const theme: Theme = {
-  Layout
+  Layout,
   // enhanceApp 的全局组件注册（app.component）随 Vue 移除；
   // md 内 <Badge> 等组件标签的解析通道在 C 阶段实现
 }

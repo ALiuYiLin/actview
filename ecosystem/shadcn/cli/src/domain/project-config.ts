@@ -19,7 +19,5 @@ export type CompleteProjectConfig = ThemeConfig & {
 }
 
 export function deriveUiAlias(components: string): string {
-  return components.endsWith('/')
-    ? `${components}ui`
-    : `${components}/ui`
+  return components.endsWith('/') ? `${components}ui` : `${components}/ui`
 }

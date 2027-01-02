@@ -27,8 +27,9 @@ export type ActviewFlush = 'pre' | 'post' | 'sync'
  * ActView watch 选项：在 Vue reactivity watch 选项基础上增加 flush。
  * 显式传入 scheduler 时优先使用 scheduler，flush 被忽略。
  */
-export interface WatchOptions<Immediate = boolean>
-  extends VueWatchOptions<Immediate> {
+export interface WatchOptions<
+  Immediate = boolean,
+> extends VueWatchOptions<Immediate> {
   flush?: ActviewFlush
 }
 

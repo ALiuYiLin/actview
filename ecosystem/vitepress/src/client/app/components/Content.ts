@@ -28,17 +28,17 @@ export const Content = defineComponent(function (props: any) {
   return function () {
     const as = props.as ?? 'div'
     const contentProps = site.value.contentProps ?? {
-      style: { position: 'relative' }
+      style: { position: 'relative' },
     }
     return createElement(
       as,
       {
         ...contentProps,
-        class: [contentProps.class, props.class].filter(Boolean).join(' ')
+        class: [contentProps.class, props.class].filter(Boolean).join(' '),
       },
       route.component
         ? createElement(route.component, null)
-        : '404 Page Not Found'
+        : '404 Page Not Found',
     )
   }
 })

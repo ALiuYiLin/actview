@@ -38,7 +38,11 @@ describe('调度器异常隔离', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     function Bad() {
-      return <span class="bad">{state.boom ? throwBoom('update boom') : state.n}</span>
+      return (
+        <span class="bad">
+          {state.boom ? throwBoom('update boom') : state.n}
+        </span>
+      )
     }
     function Good() {
       return <span class="good">{state.n}</span>
@@ -61,7 +65,9 @@ describe('调度器异常隔离', () => {
     // handleError 已记录一次；调度器不应重复记录
     expect(spy).toHaveBeenCalledTimes(1)
     expect(String(spy.mock.calls[0][0])).toContain('组件渲染错误')
-    expect(spy.mock.calls.some((args) => String(args[0]).includes('调度器'))).toBe(false)
+    expect(
+      spy.mock.calls.some((args) => String(args[0]).includes('调度器')),
+    ).toBe(false)
   })
 
   it('onUpdated 抛错不阻断其他组件的 onUpdated', async () => {
@@ -95,7 +101,9 @@ describe('调度器异常隔离', () => {
     expect(log).toEqual(['good-updated'])
     expect(spy).toHaveBeenCalledTimes(1)
     expect(String(spy.mock.calls[0][0])).toContain('hook:updated')
-    expect(spy.mock.calls.some((args) => String(args[0]).includes('调度器'))).toBe(false)
+    expect(
+      spy.mock.calls.some((args) => String(args[0]).includes('调度器')),
+    ).toBe(false)
   })
 
   it('ErrorBoundary 捕获的错误不会在调度器层重复上报', async () => {

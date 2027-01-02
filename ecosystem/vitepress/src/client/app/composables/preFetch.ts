@@ -80,7 +80,7 @@ export function usePrefetch() {
             link.href instanceof SVGAnimatedString
               ? link.href.animVal
               : link.href,
-            link.baseURI
+            link.baseURI,
           )
           const extMatch = pathname.match(/\.\w+$/)
           if (extMatch && extMatch[0] !== '.html') {

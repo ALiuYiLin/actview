@@ -11,8 +11,8 @@ const repoRoot = path.resolve(pkgRoot, '../..')
 const dist = path.join(pkgRoot, 'dist')
 
 const entries = {
-  "index": "src/index.ts",
-  "vite/index": "src/vite/index.ts"
+  index: 'src/index.ts',
+  'vite/index': 'src/vite/index.ts',
 }
 
 const external = (id) =>
@@ -23,7 +23,10 @@ function tsJsResolve() {
   return {
     name: 'actview-ts-js-resolve',
     resolveId(source, importer) {
-      if (!importer || (!source.startsWith('./') && !source.startsWith('../'))) {
+      if (
+        !importer ||
+        (!source.startsWith('./') && !source.startsWith('../'))
+      ) {
         return null
       }
       if (!source.endsWith('.js') && !source.endsWith('.jsx')) return null
@@ -98,4 +101,3 @@ try {
 }
 
 console.log('[build] compiler done')
-

@@ -1,10 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'actview'
 import { mergeEventHandlers, mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'
@@ -80,9 +74,7 @@ export function SliderThumb(props: SliderThumbProps) {
     const element = elementRef.value
     if (!element) return
     const size =
-      info.value.size === 'width'
-        ? element.offsetWidth
-        : element.offsetHeight
+      info.value.size === 'width' ? element.offsetWidth : element.offsetHeight
     if (size !== measuredSize.value) measuredSize.value = size
   }
   const thumbInBoundsOffset = computed(() => {
@@ -118,19 +110,18 @@ export function SliderThumb(props: SliderThumbProps) {
   const valueText = computed(() => {
     const explicitValueText = props['aria-valuetext']
     const current = currentValue.value
-    return explicitValueText ??
+    return (
+      explicitValueText ??
       (current === undefined
         ? undefined
-        : context.getValueText?.(
-            current,
-            Math.max(index.value, 0),
-          ) ?? String(current))
+        : (context.getValueText?.(current, Math.max(index.value, 0)) ??
+          String(current)))
+    )
   })
   const ariaLabel = computed(() => {
     const explicitLabel = props['aria-label']
     const labelledBy = props['aria-labelledby']
-    return explicitLabel ??
-      (labelledBy === undefined ? label.value : undefined)
+    return explicitLabel ?? (labelledBy === undefined ? label.value : undefined)
   })
 
   return (
@@ -153,7 +144,8 @@ export function SliderThumb(props: SliderThumbProps) {
       style={mergeStyle(style, {
         position: 'absolute',
         transform: 'var(--reka-slider-thumb-transform)',
-        [info.value.startEdge]: `calc(${percent.value}% + ${thumbInBoundsOffset.value}px)`,
+        [info.value.startEdge]:
+          `calc(${percent.value}% + ${thumbInBoundsOffset.value}px)`,
         display: currentValue.value === undefined ? 'none' : undefined,
       })}
       onFocus={mergeEventHandlers(onFocus, () => {

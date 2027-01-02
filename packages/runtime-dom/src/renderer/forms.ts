@@ -85,7 +85,9 @@ export function setSelectValue(el: HTMLSelectElement, value: any) {
     multiple && Array.isArray(value) ? value.map((v) => String(v)) : null
   let matched = false
   for (const opt of Array.from(el.options)) {
-    const sel = multiple ? values!.includes(opt.value) : String(value) === opt.value
+    const sel = multiple
+      ? values!.includes(opt.value)
+      : String(value) === opt.value
     if (sel) matched = true
     opt.selected = sel
   }

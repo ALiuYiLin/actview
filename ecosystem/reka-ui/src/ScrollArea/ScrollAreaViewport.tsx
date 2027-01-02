@@ -47,11 +47,11 @@ export function ScrollAreaViewport(props: ScrollAreaViewportProps) {
   }
 
   const tabIndex = computed(() =>
-      'tabindex' in props
-        ? props.tabindex
-        : 'tabIndex' in props
-          ? props.tabIndex
-          : 0,
+    'tabindex' in props
+      ? props.tabindex
+      : 'tabIndex' in props
+        ? props.tabIndex
+        : 0,
   )
   const viewportStyle = computed(() =>
     mergeStyle(style, {

@@ -13,14 +13,14 @@ const containerLabels = [
   ['details', 'detailsLabel', 'Details'],
   ['note', 'noteLabel', 'NOTE'],
   ['important', 'importantLabel', 'IMPORTANT'],
-  ['caution', 'cautionLabel', 'CAUTION']
+  ['caution', 'cautionLabel', 'CAUTION'],
 ] as const
 
 const RESERVED_CONTAINER_NAMES = new Set([
   'v-pre',
   'raw',
   'code-group',
-  'actview'
+  'actview',
 ])
 
 /**
@@ -29,19 +29,17 @@ const RESERVED_CONTAINER_NAMES = new Set([
  * container participates in both syntaxes with the same title.
  */
 export function resolveContainerTitles(
-  options?: ContainerOptions
+  options?: ContainerOptions,
 ): Record<string, string> {
   const titles: Record<string, string> = {}
   for (const [name, key, defaultTitle] of containerLabels) {
     titles[name] = options?.[key] || defaultTitle
   }
-  for (const [name, title] of Object.entries(
-    options?.customContainers ?? {}
-  )) {
+  for (const [name, title] of Object.entries(options?.customContainers ?? {})) {
     if (!/^[a-z0-9_-]+$/.test(name) || RESERVED_CONTAINER_NAMES.has(name)) {
       throw new Error(
         `Invalid custom container name: "${name}". Names must be lowercase ` +
-          `([a-z0-9_-]) and cannot be "v-pre", "raw", "code-group", or "actview".`
+          `([a-z0-9_-]) and cannot be "v-pre", "raw", "code-group", or "actview".`,
       )
     }
     titles[name] = title
@@ -51,18 +49,18 @@ export function resolveContainerTitles(
 
 export const containerPlugin = (
   md: MarkdownItAsync,
-  options?: ContainerOptions
+  options?: ContainerOptions,
 ) => {
   const register = md as any
   register
     // explicitly escape Vue syntax
     .use(container, 'v-pre', {
       render: (tokens: Token[], idx: number) =>
-        tokens[idx].nesting === 1 ? `<div v-pre>\n` : `</div>\n`
+        tokens[idx].nesting === 1 ? `<div v-pre>\n` : `</div>\n`,
     })
     .use(container, 'raw', {
       render: (tokens: Token[], idx: number) =>
-        tokens[idx].nesting === 1 ? `<div class="vp-raw">\n` : `</div>\n`
+        tokens[idx].nesting === 1 ? `<div class="vp-raw">\n` : `</div>\n`,
     })
     .use(...createCodeGroup(md))
 
@@ -77,7 +75,7 @@ type ContainerArgs = [typeof container, string, { render: RenderRule }]
 function createContainer(
   klass: string,
   defaultTitle: string,
-  md: MarkdownItAsync
+  md: MarkdownItAsync,
 ): ContainerArgs {
   return [
     container,
@@ -96,7 +94,7 @@ function createContainer(
           if (noTitle) return `<div ${attrs}>\n`
           const info = token.info.trim().slice(klass.length).trim()
           const title = md.renderInline(info || defaultTitle, {
-            references: env.references
+            references: env.references,
           })
           const titleClass =
             'custom-block-title' + (info ? '' : ' custom-block-title-default')
@@ -104,8 +102,8 @@ function createContainer(
             return `<details ${attrs}><summary>${title}</summary>\n`
           return `<div ${attrs}><p class="${titleClass}">${title}</p>\n`
         } else return klass === 'details' ? `</details>\n` : `</div>\n`
-      }
-    }
+      },
+    },
   ]
 }
 
@@ -141,7 +139,7 @@ function createCodeGroup(md: MarkdownItAsync): ContainerArgs {
             ) {
               const title = extractTitle(
                 isHtml ? tokens[i].content : tokens[i].info,
-                isHtml
+                isHtml,
               )
 
               if (title) {
@@ -156,8 +154,8 @@ function createCodeGroup(md: MarkdownItAsync): ContainerArgs {
           return `<div class="vp-code-group"><div class="tabs">${tabs}</div><div class="blocks">\n`
         }
         return `</div></div>\n`
-      }
-    }
+      },
+    },
   ]
 }
 

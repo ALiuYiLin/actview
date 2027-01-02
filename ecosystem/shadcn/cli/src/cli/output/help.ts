@@ -1,8 +1,5 @@
 import pc from 'picocolors'
-import {
-  DEFAULT_STYLE,
-  listComponentNames,
-} from '../../domain/index.ts'
+import { DEFAULT_STYLE, listComponentNames } from '../../domain/index.ts'
 import type { HelpTopic } from '../parser/index.ts'
 
 export function formatVersion(version: string): string {

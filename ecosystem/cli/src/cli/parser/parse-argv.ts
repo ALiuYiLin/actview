@@ -1,9 +1,7 @@
 import { isPackageManager } from '../../domain/index.ts'
 import type { PackageManager } from '../../domain/index.ts'
 import { CliError } from '../../shared/index.ts'
-import {
-  INIT_OPTION_SCHEMA,
-} from './option-schema.ts'
+import { INIT_OPTION_SCHEMA } from './option-schema.ts'
 import type {
   BooleanInitOption,
   InitOptionDefinition,
@@ -76,7 +74,8 @@ function parseInitOptions(args: readonly string[]): InitOptions {
 
     const equalsIndex = token.indexOf('=')
     const flag = equalsIndex === -1 ? token : token.slice(0, equalsIndex)
-    const definition: InitOptionDefinition | undefined = INIT_OPTION_SCHEMA[flag]
+    const definition: InitOptionDefinition | undefined =
+      INIT_OPTION_SCHEMA[flag]
     if (!definition) {
       throw new CliError(`未知选项：${flag}`, {
         code: 'UNKNOWN_OPTION',

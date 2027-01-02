@@ -22,7 +22,7 @@ const SVG_ATTR_ALIASES: Record<string, string> = {
   fontWeight: 'font-weight',
   textAnchor: 'text-anchor',
   xlinkHref: 'xlink:href',
-};
+}
 
 /**
  * Return a new props object with camelCase SVG props translated to the
@@ -31,12 +31,12 @@ const SVG_ATTR_ALIASES: Record<string, string> = {
 export function normalizeSvgProps(
   props: Record<string, any>,
 ): Record<string, any> {
-  const normalized: Record<string, any> = {};
+  const normalized: Record<string, any> = {}
 
   for (const [key, value] of Object.entries(props)) {
-    if (key === 'key') continue;
-    normalized[SVG_ATTR_ALIASES[key] ?? key] = value;
+    if (key === 'key') continue
+    normalized[SVG_ATTR_ALIASES[key] ?? key] = value
   }
 
-  return normalized;
+  return normalized
 }

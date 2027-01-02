@@ -4,7 +4,15 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { reactive, ref, computed, watch, nextTick, effectScope, onScopeDispose } from '@actview/reactivity'
+import {
+  reactive,
+  ref,
+  computed,
+  watch,
+  nextTick,
+  effectScope,
+  onScopeDispose,
+} from '@actview/reactivity'
 import { createApp } from 'actview'
 import { runEffect } from '@actview/reactivity'
 
@@ -33,7 +41,10 @@ describe('场景 21：EffectScope 自动停止', () => {
     const log: string[] = []
     const ui = reactive({ on: true })
     function Child() {
-      watch(() => state.n, (v) => log.push(`child:${v}`))
+      watch(
+        () => state.n,
+        (v) => log.push(`child:${v}`),
+      )
       return <span>child</span>
     }
     function App() {
@@ -57,7 +68,10 @@ describe('场景 21：EffectScope 自动停止', () => {
     let computedRuns = 0
     const externalWatchLog: number[] = []
     // 组件外 watch：不绑定任何 scope，手动管理
-    const stopExternal = watch(() => state.n, (v) => externalWatchLog.push(v))
+    const stopExternal = watch(
+      () => state.n,
+      (v) => externalWatchLog.push(v),
+    )
 
     function Child() {
       const double = computed(() => {

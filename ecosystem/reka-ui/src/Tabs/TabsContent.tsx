@@ -1,8 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, watch } from 'actview'
 import { mergeStyle } from '../internal/merge'
 import { Primitive } from '../internal/primitive'
 import type { PrimitiveProps } from '../internal/primitive'

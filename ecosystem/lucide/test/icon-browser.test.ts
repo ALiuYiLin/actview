@@ -53,9 +53,7 @@ describe('docs icon browser', () => {
     const container = mountBrowser()
 
     expect(cardNames(container)).toHaveLength(96)
-    expect(
-      container.querySelectorAll('.lucide-browser__chip'),
-    ).toHaveLength(43)
+    expect(container.querySelectorAll('.lucide-browser__chip')).toHaveLength(43)
     expect(container.querySelector('input[type="search"]')).not.toBeNull()
   })
 
@@ -118,7 +116,8 @@ describe('docs icon browser', () => {
 
       if (!card) throw new Error('Missing icon card')
 
-      const name = card.querySelector('.lucide-browser__name')?.textContent ?? ''
+      const name =
+        card.querySelector('.lucide-browser__name')?.textContent ?? ''
       card.click()
 
       await new Promise((resolve) => setTimeout(resolve, 0))

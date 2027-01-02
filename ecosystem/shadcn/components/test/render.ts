@@ -8,9 +8,10 @@ interface MountedApp {
 const mounted: MountedApp[] = []
 let hostSequence = 0
 
-export function mountView(
-  view: () => any,
-): { host: HTMLElement; app: ReturnType<typeof createApp> } {
+export function mountView(view: () => any): {
+  host: HTMLElement
+  app: ReturnType<typeof createApp>
+} {
   const host = document.createElement('div')
   host.id = `shadcn-test-host-${hostSequence++}`
   document.body.appendChild(host)

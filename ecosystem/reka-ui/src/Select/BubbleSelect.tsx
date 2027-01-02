@@ -1,9 +1,4 @@
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'actview'
+import { computed, onBeforeUnmount, ref, watch } from 'actview'
 import { VISUALLY_HIDDEN_STYLE } from '../internal/visuallyHidden'
 import { shouldShowPlaceholder, valueComparator } from './utils'
 import { useSelectRootContext } from './context'
@@ -22,14 +17,8 @@ export interface BubbleSelectProps {
  * Its options mirror the registered SelectItem descriptors.
  */
 export function BubbleSelect(props: BubbleSelectProps) {
-  const {
-    name,
-    autocomplete,
-    disabled,
-    multiple,
-    required,
-    nullableValue,
-  } = props
+  const { name, autocomplete, disabled, multiple, required, nullableValue } =
+    props
   const root = useSelectRootContext('BubbleSelect')
   const selectElement = ref<HTMLSelectElement | null>(null)
   let lastValue: unknown = root.modelValue.value
@@ -64,22 +53,16 @@ export function BubbleSelect(props: BubbleSelectProps) {
     return String(value)
   })
 
-  const optionList = computed(() =>
-    {
-      // Reading the text version keeps labels fresh after item text mounts.
-      root.textVersion.value
-      return root.options.value.map((option) => ({
+  const optionList = computed(() => {
+    // Reading the text version keeps labels fresh after item text mounts.
+    root.textVersion.value
+    return root.options.value.map((option) => ({
       value: String(option.value),
       disabled: option.disabled(),
-      selected: valueComparator(
-        root.modelValue.value,
-        option.value,
-        root.by,
-      ),
+      selected: valueComparator(root.modelValue.value, option.value, root.by),
       text: option.textContent(),
     }))
-    },
-  )
+  })
 
   onBeforeUnmount(() => {
     selectElement.value = null
@@ -90,11 +73,7 @@ export function BubbleSelect(props: BubbleSelectProps) {
   )
 
   return (
-    <span
-      aria-hidden="true"
-      data-hidden=""
-      style={VISUALLY_HIDDEN_STYLE}
-    >
+    <span aria-hidden="true" data-hidden="" style={VISUALLY_HIDDEN_STYLE}>
       <select
         ref={selectElement}
         name={name}
@@ -109,18 +88,13 @@ export function BubbleSelect(props: BubbleSelectProps) {
         onInput={handleInput}
       >
         {showNullable.value ? (
-          <option
-            value={nullableValue ?? ''}
-            selected
-          />
+          <option value={nullableValue ?? ''} selected />
         ) : null}
         {optionList.value.map((option) => (
           <option
             value={option.value}
             disabled={option.disabled || undefined}
-            selected={
-              multiple ? option.selected || undefined : undefined
-            }
+            selected={multiple ? option.selected || undefined : undefined}
           >
             {option.text}
           </option>

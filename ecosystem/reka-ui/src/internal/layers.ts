@@ -18,7 +18,8 @@ export function registerLayer(ownerDocument: Document): ActiveLayer {
   return {
     isTop() {
       for (let index = layers.length - 1; index >= 0; index--) {
-        if (layers[index].doc === ownerDocument) return layers[index].token === token
+        if (layers[index].doc === ownerDocument)
+          return layers[index].token === token
       }
       return false
     },
@@ -197,7 +198,9 @@ export function acquireBodyScrollLock(doc: Document | undefined): () => void {
   })
 }
 
-export function acquireBodyPointerEventsLock(doc: Document | undefined): () => void {
+export function acquireBodyPointerEventsLock(
+  doc: Document | undefined,
+): () => void {
   const body = doc?.body
   if (!doc || !body) return () => {}
   const state = lockState(doc)

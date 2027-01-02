@@ -6,7 +6,7 @@ import {
   createServer,
   disposeMdItInstance,
   resolveConfig,
-  serve
+  serve,
 } from '.'
 import { version } from '../../package.json'
 import { init } from './init/init'
@@ -29,7 +29,7 @@ Object.keys(argv).forEach((key) => {
 
 const logVersion = (logger: Logger) => {
   logger.info(`\n  ${c.green(`${c.bold('vitepress')} v${version}`)}\n`, {
-    clear: !logger.hasWarned
+    clear: !logger.hasWarned,
   })
 }
 
@@ -48,7 +48,7 @@ if (!command || command === 'dev') {
   }
 
   let config = await resolveConfig(root, argv).catch(
-    logErrorAndExit.bind(null, `failed to resolve config. error:`)
+    logErrorAndExit.bind(null, `failed to resolve config. error:`),
   )
   const createDevServer = async (isRestart = true) => {
     const server = await createServer(root, argv, restartServer, config)
@@ -77,7 +77,7 @@ if (!command || command === 'dev') {
     bindShortcuts(server, restartServer)
   }
   createDevServer(false).catch(
-    logErrorAndExit.bind(null, `failed to start server. error:`)
+    logErrorAndExit.bind(null, `failed to start server. error:`),
   )
 } else if (command === 'init') {
   createLogger().info('', { clear: true })
@@ -88,11 +88,11 @@ if (!command || command === 'dev') {
       ...argv,
       onAfterConfigResolve(siteConfig) {
         logVersion(siteConfig.logger)
-      }
+      },
     }).catch(logErrorAndExit.bind(null, `build error:`))
   } else if (command === 'serve' || command === 'preview') {
     serve(argv).catch(
-      logErrorAndExit.bind(null, `failed to start server. error:`)
+      logErrorAndExit.bind(null, `failed to start server. error:`),
     )
   } else {
     logErrorAndExit(`unknown command "${command}".`)
@@ -110,9 +110,9 @@ function logError(message: string, err?: any) {
     [
       c.red(message),
       err && 'message' in err && err.message,
-      err && 'stack' in err && err.stack
+      err && 'stack' in err && err.stack,
     ]
       .filter(Boolean)
-      .join('\n')
+      .join('\n'),
   )
 }

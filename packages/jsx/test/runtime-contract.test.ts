@@ -36,10 +36,7 @@ describe('JSX automatic runtime 契约', () => {
     expect(keyInProps.props).toEqual({ id: 'y' })
 
     const multi = jsxs('ul', {
-      children: [
-        jsx('li', { children: 'a' }),
-        jsx('li', { children: 'b' }),
-      ],
+      children: [jsx('li', { children: 'a' }), jsx('li', { children: 'b' })],
     })
     expect(multi.props?.children).toHaveLength(2)
   })
@@ -56,7 +53,12 @@ describe('JSX automatic runtime 契约', () => {
     expect(dev.key).toBe('dk')
     expect(isValidElement(dev)).toBe(true)
 
-    const fromDevEntry = devJsxDEV('span', { children: 'entry' }, undefined, false)
+    const fromDevEntry = devJsxDEV(
+      'span',
+      { children: 'entry' },
+      undefined,
+      false,
+    )
     expect(fromDevEntry.type).toBe('span')
     expect(DevFragment).toBe(Fragment)
 

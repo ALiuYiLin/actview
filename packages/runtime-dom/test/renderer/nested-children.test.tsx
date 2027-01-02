@@ -23,7 +23,11 @@ describe('嵌套 children 数组', () => {
       return () => (
         <div class="items">
           <p class="title">{lang.value}</p>
-          {[<a key="lnk" href="#">{lang.value}</a>]}
+          {[
+            <a key="lnk" href="#">
+              {lang.value}
+            </a>,
+          ]}
         </div>
       )
     })
@@ -48,7 +52,11 @@ describe('嵌套 children 数组', () => {
       return () => (
         <div class="items">
           <p class="title">{lang.value}</p>
-          {links.value.map((l) => <a key={l.key} href="#">{l.text}</a>)}
+          {links.value.map((l) => (
+            <a key={l.key} href="#">
+              {l.text}
+            </a>
+          ))}
         </div>
       )
     })

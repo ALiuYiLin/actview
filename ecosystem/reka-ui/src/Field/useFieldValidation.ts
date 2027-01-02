@@ -23,7 +23,7 @@ const VALIDITY_KEYS = [
   'valueMissing',
 ] as const
 
-type ValidityKey = typeof VALIDITY_KEYS[number]
+type ValidityKey = (typeof VALIDITY_KEYS)[number]
 
 /**
  * A field's constraint-validation state. Mirrors the native `ValidityState`,
@@ -34,9 +34,10 @@ export type FieldValidityState = Record<ValidityKey, boolean> & {
 }
 
 export const DEFAULT_VALIDITY_STATE: FieldValidityState = {
-  ...(Object.fromEntries(
-    VALIDITY_KEYS.map((key) => [key, false]),
-  ) as Record<ValidityKey, boolean>),
+  ...(Object.fromEntries(VALIDITY_KEYS.map((key) => [key, false])) as Record<
+    ValidityKey,
+    boolean
+  >),
   valid: null,
 }
 
@@ -66,10 +67,7 @@ export function isFilledValue(value: unknown): boolean {
   return value !== undefined && value !== null && value !== ''
 }
 
-type NativeControl =
-  | HTMLInputElement
-  | HTMLTextAreaElement
-  | HTMLSelectElement
+type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
 /** Where the field's constraint-validation state comes from. */
 export interface FieldValiditySource {
@@ -131,8 +129,7 @@ export function useFieldValidation(options: UseFieldValidationOptions) {
   let commitId = 0
   // The custom message Base UI-style validation installed, and the one it displaced.
   let installedCustomValidity:
-    | [element: NativeControl, message: string, displaced: string]
-    | undefined
+    [element: NativeControl, message: string, displaced: string] | undefined
 
   function cancelPending() {
     clearTimeout(debounceTimer)

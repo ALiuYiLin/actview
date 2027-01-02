@@ -41,8 +41,11 @@ function getToast(): HTMLElement | null {
 }
 
 function getToastByText(text: string): HTMLElement | null {
-  return Array.from(document.querySelectorAll<HTMLElement>('[data-swipe-direction]'))
-    .find(element => element.textContent?.includes(text)) ?? null
+  return (
+    Array.from(
+      document.querySelectorAll<HTMLElement>('[data-swipe-direction]'),
+    ).find((element) => element.textContent?.includes(text)) ?? null
+  )
 }
 
 function Basic(props: {
@@ -102,15 +105,22 @@ describe('Toast basics', () => {
     expect(toast.textContent).toContain('Your changes are stored.')
 
     // The close button is focusable and marked as excluded from the announcement.
-    const closeButton = Array.from(toast.querySelectorAll<HTMLButtonElement>('button'))
-      .find(button => button.textContent === 'Close')!
+    const closeButton = Array.from(
+      toast.querySelectorAll<HTMLButtonElement>('button'),
+    ).find((button) => button.textContent === 'Close')!
     expect(closeButton.getAttribute('type')).toBe('button')
-    expect(closeButton.hasAttribute('data-reka-toast-announce-exclude')).toBe(true)
+    expect(closeButton.hasAttribute('data-reka-toast-announce-exclude')).toBe(
+      true,
+    )
 
     // The live region is rendered after two animation frames / one second.
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
     await flush()
-    const live = document.querySelector<HTMLElement>('[role="alert"][aria-live]')!
+    const live = document.querySelector<HTMLElement>(
+      '[role="alert"][aria-live]',
+    )!
     expect(live).toBeTruthy()
     expect(live.getAttribute('aria-live')).toBe('assertive')
     expect(live.closest('[aria-hidden="true"]')).toBeNull()
@@ -129,9 +139,13 @@ describe('Toast basics', () => {
   it('uses polite announcements for background toasts', async () => {
     mountView(() => <Basic type="background" />)
     await flush()
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
     await flush()
-    const live = document.querySelector<HTMLElement>('[role="alert"][aria-live]')!
+    const live = document.querySelector<HTMLElement>(
+      '[role="alert"][aria-live]',
+    )!
     expect(live.getAttribute('aria-live')).toBe('polite')
   }, 10000)
 
@@ -141,8 +155,9 @@ describe('Toast basics', () => {
     const updates = vi.fn()
     mountView(() => <Basic onOpenChange={updates} />)
     await flush()
-    const closeButton = Array.from(getToast()!.querySelectorAll('button'))
-      .find(button => button.textContent === 'Close')!
+    const closeButton = Array.from(getToast()!.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Close',
+    )!
     await user.click(closeButton)
     await flush()
     expect(updates).toHaveBeenCalledWith(false)
@@ -175,8 +190,9 @@ describe('Toast basics', () => {
     await flush()
     expect(getToast()!.getAttribute('data-state')).toBe('open')
 
-    const closeButton = Array.from(getToast()!.querySelectorAll('button'))
-      .find(button => button.textContent === 'Close')!
+    const closeButton = Array.from(getToast()!.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Close',
+    )!
     await user.click(closeButton)
     await flush()
     expect(updates).toHaveBeenCalledWith(false)
@@ -220,14 +236,17 @@ describe('Toast basics', () => {
     mountView(() => <Basic onOpenChange={updates} />)
     await flush()
     const toast = getToast()!
-    const closeButton = Array.from(toast.querySelectorAll('button'))
-      .find(button => button.textContent === 'Close')!
+    const closeButton = Array.from(toast.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Close',
+    )!
     closeButton.focus()
     await user.keyboard('{Escape}')
     await flush()
     expect(updates).toHaveBeenCalledWith(false)
     expect(getToast()).toBeNull()
-    expect(document.activeElement).toBe(document.querySelector('ol[tabindex="-1"]'))
+    expect(document.activeElement).toBe(
+      document.querySelector('ol[tabindex="-1"]'),
+    )
   })
 
   it('does not close on Escape when onEscapeKeyDown prevents the default', async () => {
@@ -250,7 +269,9 @@ describe('Toast duration and timers', () => {
   it('dismisses after the duration and stays open for 0/Infinity', async () => {
     useShortFakeTimers()
     const updates = vi.fn()
-    let mounted = mountView(() => <Basic duration={1000} onOpenChange={updates} />)
+    let mounted = mountView(() => (
+      <Basic duration={1000} onOpenChange={updates} />
+    ))
     await settle()
     expect(getToast()).not.toBeNull()
 
@@ -276,7 +297,9 @@ describe('Toast duration and timers', () => {
 
     // Infinity is persistent as well
     cleanupMounted()
-    mountView(() => <Basic duration={Number.POSITIVE_INFINITY} onOpenChange={updates} />)
+    mountView(() => (
+      <Basic duration={Number.POSITIVE_INFINITY} onOpenChange={updates} />
+    ))
     await settle()
     await vi.advanceTimersByTimeAsync(20000)
     await settle()
@@ -287,7 +310,9 @@ describe('Toast duration and timers', () => {
   it('lets ToastRoot duration override the provider duration', async () => {
     useShortFakeTimers()
     const updates = vi.fn()
-    mountView(() => <Basic duration={400} providerDuration={5000} onOpenChange={updates} />)
+    mountView(() => (
+      <Basic duration={400} providerDuration={5000} onOpenChange={updates} />
+    ))
     await settle()
     await vi.advanceTimersByTimeAsync(400)
     await settle()
@@ -323,13 +348,11 @@ describe('Toast duration and timers', () => {
       show = visible
       return () => (
         <ToastProvider>
-          {visible.value
-            ? (
-                <ToastRoot duration={1000} onOpenChange={updates}>
-                  <ToastTitle>Timed</ToastTitle>
-                </ToastRoot>
-              )
-            : null}
+          {visible.value ? (
+            <ToastRoot duration={1000} onOpenChange={updates}>
+              <ToastTitle>Timed</ToastTitle>
+            </ToastRoot>
+          ) : null}
           <ToastViewport />
         </ToastProvider>
       )
@@ -349,7 +372,14 @@ describe('Toast duration and timers', () => {
     const updates = vi.fn()
     const pause = vi.fn()
     const resume = vi.fn()
-    mountView(() => <Basic duration={1000} onOpenChange={updates} onPause={pause} onResume={resume} />)
+    mountView(() => (
+      <Basic
+        duration={1000}
+        onOpenChange={updates}
+        onPause={pause}
+        onResume={resume}
+      />
+    ))
     await settle()
     const viewport = document.querySelector<HTMLElement>('ol')!
 
@@ -504,8 +534,11 @@ describe('ToastProvider ordering and limit', () => {
     expect(first.hasAttribute('inert')).toBe(true)
 
     // Closing the newest one promotes the older toast out of the limit.
-    await user.click(Array.from(second.querySelectorAll('button'))
-      .find(button => button.textContent === 'Close second')!)
+    await user.click(
+      Array.from(second.querySelectorAll('button')).find(
+        (button) => button.textContent === 'Close second',
+      )!,
+    )
     await flush()
     expect(getToastByText('Second')).toBeNull()
     const firstAfter = getToastByText('First')!
@@ -522,7 +555,7 @@ describe('ToastProvider ordering and limit', () => {
       api = toastApi
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastRoot key={toast.id} toast={toast}>
               <ToastTitle />
             </ToastRoot>
@@ -545,22 +578,34 @@ describe('ToastProvider ordering and limit', () => {
     await flush()
     manager.add({ id: 'beta', title: 'Beta', duration: 0 })
     await flush()
-    expect(api!.toasts.value.map(toast => toast.id)).toEqual(['beta', 'alpha'])
-    expect(getToastByText('Alpha')!.style.getPropertyValue('--reka-toast-index')).toBe('1')
-    expect(getToastByText('Beta')!.style.getPropertyValue('--reka-toast-index')).toBe('0')
+    expect(api!.toasts.value.map((toast) => toast.id)).toEqual([
+      'beta',
+      'alpha',
+    ])
+    expect(
+      getToastByText('Alpha')!.style.getPropertyValue('--reka-toast-index'),
+    ).toBe('1')
+    expect(
+      getToastByText('Beta')!.style.getPropertyValue('--reka-toast-index'),
+    ).toBe('0')
 
     // Adding with an existing id updates in place instead of adding another toast;
     // the updated toast keeps its place in the list.
     manager.add({ id: 'alpha', title: 'Alpha updated', duration: 0 })
     await flush()
-    expect(api!.toasts.value.map(toast => toast.id)).toEqual(['beta', 'alpha'])
-    expect(api!.toasts.value.find(toast => toast.id === 'alpha')!.title).toBe('Alpha updated')
+    expect(api!.toasts.value.map((toast) => toast.id)).toEqual([
+      'beta',
+      'alpha',
+    ])
+    expect(api!.toasts.value.find((toast) => toast.id === 'alpha')!.title).toBe(
+      'Alpha updated',
+    )
     expect(document.querySelectorAll('[data-swipe-direction]')).toHaveLength(2)
     expect(getToastByText('Alpha updated')).not.toBeNull()
 
     manager.close('alpha')
     await flush()
-    expect(api!.toasts.value.map(toast => toast.id)).toEqual(['beta'])
+    expect(api!.toasts.value.map((toast) => toast.id)).toEqual(['beta'])
     expect(getToastByText('Alpha updated')).toBeNull()
   })
 
@@ -573,7 +618,7 @@ describe('ToastProvider ordering and limit', () => {
       api = toastApi
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastRoot key={toast.id} toast={toast}>
               <ToastTitle />
             </ToastRoot>
@@ -591,7 +636,7 @@ describe('ToastProvider ordering and limit', () => {
     })
     mount(Root)
     await flush()
-    expect(api!.toasts.value.map(toast => toast.id)).toEqual(['early'])
+    expect(api!.toasts.value.map((toast) => toast.id)).toEqual(['early'])
     expect(getToastByText('Early bird')).not.toBeNull()
   })
 
@@ -603,7 +648,7 @@ describe('ToastProvider ordering and limit', () => {
       const toastApi = useToastManager()
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastRoot key={toast.id} toast={toast}>
               <ToastTitle />
             </ToastRoot>
@@ -637,7 +682,7 @@ describe('ToastProvider ordering and limit', () => {
       const toastApi = useToastManager()
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastRoot key={toast.id} toast={toast}>
               <ToastTitle />
               <ToastDescription />
@@ -663,7 +708,7 @@ describe('ToastProvider ordering and limit', () => {
     })
     const result = manager.promise(promise, {
       loading: { title: 'Saving' },
-      success: value => ({ title: 'Saved', description: value }),
+      success: (value) => ({ title: 'Saved', description: value }),
       error: 'Failed',
     })
     await flush()
@@ -688,8 +733,9 @@ describe('ToastAction and ToastClose', () => {
     const action = vi.fn()
     mountView(() => <Basic onOpenChange={updates} onActionClick={action} />)
     await flush()
-    const undo = Array.from(getToast()!.querySelectorAll('button'))
-      .find(button => button.textContent === 'Undo')!
+    const undo = Array.from(getToast()!.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Undo',
+    )!
     await user.click(undo)
     await flush()
     expect(action).toHaveBeenCalledTimes(1)
@@ -699,10 +745,17 @@ describe('ToastAction and ToastClose', () => {
     cleanupMounted()
     updates.mockClear()
     action.mockClear()
-    mountView(() => <Basic onOpenChange={updates} onActionClick={action} closeOnClick={false} />)
+    mountView(() => (
+      <Basic
+        onOpenChange={updates}
+        onActionClick={action}
+        closeOnClick={false}
+      />
+    ))
     await flush()
-    const undo2 = Array.from(getToast()!.querySelectorAll('button'))
-      .find(button => button.textContent === 'Undo')!
+    const undo2 = Array.from(getToast()!.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Undo',
+    )!
     await user.click(undo2)
     await flush()
     expect(action).toHaveBeenCalledTimes(1)
@@ -719,7 +772,7 @@ describe('ToastAction and ToastClose', () => {
       const toastApi = useToastManager()
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastRoot key={toast.id} toast={toast}>
               <ToastTitle />
               <ToastDescription />
@@ -744,15 +797,22 @@ describe('ToastAction and ToastClose', () => {
       title: 'Managed title',
       description: 'Managed description',
       duration: 0,
-      actionProps: { label: 'Managed action', altText: 'Run the managed action', onClick: onAction },
+      actionProps: {
+        label: 'Managed action',
+        altText: 'Run the managed action',
+        onClick: onAction,
+      },
     })
     await flush()
     const toast = getToast()!
     expect(toast.textContent).toContain('Managed title')
     expect(toast.textContent).toContain('Managed description')
-    const action = Array.from(toast.querySelectorAll('button'))
-      .find(button => button.textContent === 'Managed action')!
-    expect(action.getAttribute('data-reka-toast-announce-alt')).toBe('Run the managed action')
+    const action = Array.from(toast.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Managed action',
+    )!
+    expect(action.getAttribute('data-reka-toast-announce-alt')).toBe(
+      'Run the managed action',
+    )
     await user.click(action)
     await flush()
     expect(onAction).toHaveBeenCalledTimes(1)
@@ -777,12 +837,18 @@ describe('Toast swipe, hotkey and portal', () => {
     await flush()
     const viewport = document.querySelector<HTMLElement>('ol')!
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8', code: 'F8' }))
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F8', code: 'F8' }),
+    )
     expect(document.activeElement).not.toBe(viewport)
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 't', code: 'KeyT' }))
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 't', code: 'KeyT' }),
+    )
     expect(document.activeElement).not.toBe(viewport)
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 't', code: 'KeyT', altKey: true }))
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 't', code: 'KeyT', altKey: true }),
+    )
     expect(document.activeElement).toBe(viewport)
   })
 
@@ -791,11 +857,14 @@ describe('Toast swipe, hotkey and portal', () => {
     mountView(() => <Basic />)
     await flush()
     const viewport = document.querySelector<HTMLElement>('ol')!
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8', code: 'F8' }))
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F8', code: 'F8' }),
+    )
     expect(document.activeElement).toBe(viewport)
 
-    const proxies = Array.from(document.querySelectorAll<HTMLElement>('[tabindex="0"]'))
-      .filter(element => element.style.position === 'fixed')
+    const proxies = Array.from(
+      document.querySelectorAll<HTMLElement>('[tabindex="0"]'),
+    ).filter((element) => element.style.position === 'fixed')
     expect(proxies).toHaveLength(2)
     for (const proxy of proxies)
       expect(proxy.getAttribute('aria-hidden')).toBeNull()
@@ -824,15 +893,16 @@ describe('Toast swipe, hotkey and portal', () => {
     await flush()
     const toast = getToast()!
 
-    const pointerEvent = (type: string, clientX: number) => new PointerEvent(type, {
-      bubbles: true,
-      cancelable: true,
-      button: 0,
-      pointerId: 1,
-      pointerType: 'mouse',
-      clientX,
-      clientY: 0,
-    })
+    const pointerEvent = (type: string, clientX: number) =>
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX,
+        clientY: 0,
+      })
 
     toast.dispatchEvent(pointerEvent('pointerdown', 0))
     toast.dispatchEvent(pointerEvent('pointermove', 80))
@@ -844,7 +914,9 @@ describe('Toast swipe, hotkey and portal', () => {
     await flush()
     expect(swipeMove).toHaveBeenCalledTimes(1)
     expect(toast.getAttribute('data-swipe')).toBe('move')
-    expect(toast.style.getPropertyValue('--reka-toast-swipe-move-x')).toBe('90px')
+    expect(toast.style.getPropertyValue('--reka-toast-swipe-move-x')).toBe(
+      '90px',
+    )
 
     toast.dispatchEvent(pointerEvent('pointerup', 90))
     await flush()
@@ -866,8 +938,23 @@ describe('Toast swipe, hotkey and portal', () => {
     ))
     await flush()
     const toast = getToast()!
-    toast.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 0, clientY: 0, pointerId: 1 }))
-    toast.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 100, clientY: 0, pointerId: 1 }))
+    toast.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        clientX: 0,
+        clientY: 0,
+        pointerId: 1,
+      }),
+    )
+    toast.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        clientX: 100,
+        clientY: 0,
+        pointerId: 1,
+      }),
+    )
     await flush()
     expect(swipeStart).not.toHaveBeenCalled()
     expect(toast.hasAttribute('data-swipe')).toBe(false)
@@ -891,8 +978,12 @@ describe('Toast swipe, hotkey and portal', () => {
       </ToastProvider>
     ))
     await flush()
-    expect(target.querySelector('[data-testid="portaled-provider-content"]')).not.toBeNull()
-    expect(host.querySelector('[data-testid="portaled-provider-content"]')).toBeNull()
+    expect(
+      target.querySelector('[data-testid="portaled-provider-content"]'),
+    ).not.toBeNull()
+    expect(
+      host.querySelector('[data-testid="portaled-provider-content"]'),
+    ).toBeNull()
     expect(getToast()!.textContent).toContain('Portaled')
     expect(getToast()!.closest('#toast-portal-target')).toBe(target)
   })
@@ -907,7 +998,7 @@ describe('Toast swipe, hotkey and portal', () => {
       const toastApi = useToastManager()
       return () => (
         <>
-          {toastApi.toasts.value.map(toast => (
+          {toastApi.toasts.value.map((toast) => (
             <ToastPositioner key={toast.id} toast={toast} sideOffset={8}>
               <ToastRoot toast={toast} as="div">
                 <ToastTitle />

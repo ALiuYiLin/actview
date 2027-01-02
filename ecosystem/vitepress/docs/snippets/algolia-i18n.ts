@@ -13,7 +13,7 @@ export default defineConfig({
             translations: {
               button: {
                 buttonText: '搜索',
-                buttonAriaLabel: '搜索'
+                buttonAriaLabel: '搜索',
               },
               modal: {
                 searchBox: {
@@ -31,12 +31,12 @@ export default defineConfig({
                   conversationHistoryTitle: '我的对话历史',
                   startNewConversationText: '开始新的对话',
                   viewConversationHistoryText: '对话历史',
-                  threadDepthErrorPlaceholder: '对话已达上限'
+                  threadDepthErrorPlaceholder: '对话已达上限',
                 },
                 newConversation: {
                   newConversationTitle: '我今天能帮你什么？',
                   newConversationDescription:
-                    '我会搜索你的文档，快速帮你找到设置指南、功能细节和故障排除提示。'
+                    '我会搜索你的文档，快速帮你找到设置指南、功能细节和故障排除提示。',
                 },
                 footer: {
                   selectText: '选择',
@@ -48,11 +48,11 @@ export default defineConfig({
                   closeText: '关闭',
                   backToSearchText: '返回搜索',
                   closeKeyAriaLabel: 'Esc 键',
-                  poweredByText: '由…提供支持'
+                  poweredByText: '由…提供支持',
                 },
                 errorScreen: {
                   titleText: '无法获取结果',
-                  helpText: '你可能需要检查网络连接。'
+                  helpText: '你可能需要检查网络连接。',
                 },
                 startScreen: {
                   recentSearchesTitle: '最近',
@@ -62,17 +62,17 @@ export default defineConfig({
                   favoriteSearchesTitle: '收藏',
                   removeFavoriteSearchButtonTitle: '从收藏中移除此搜索',
                   recentConversationsTitle: '最近对话',
-                  removeRecentConversationButtonTitle: '从历史记录中移除此对话'
+                  removeRecentConversationButtonTitle: '从历史记录中移除此对话',
                 },
                 noResultsScreen: {
                   noResultsText: '未找到相关结果',
                   suggestedQueryText: '尝试搜索',
                   reportMissingResultsText: '认为此查询应该有结果？',
-                  reportMissingResultsLinkText: '告诉我们。'
+                  reportMissingResultsLinkText: '告诉我们。',
                 },
                 resultsScreen: {
                   askAiPlaceholder: '询问 AI：',
-                  noResultsAskAiPlaceholder: '文档里没找到？让 Ask AI 帮忙：'
+                  noResultsAskAiPlaceholder: '文档里没找到？让 Ask AI 帮忙：',
                 },
                 askAiScreen: {
                   disclaimerText: '回答由 AI 生成，可能会出错。请核实。',
@@ -89,17 +89,17 @@ export default defineConfig({
                   afterToolCallText: '已搜索',
                   stoppedStreamingText: '你已停止此回复',
                   errorTitleText: '聊天错误',
-                  startNewConversationButtonText: '开始新的对话'
-                }
-              }
+                  startNewConversationButtonText: '开始新的对话',
+                },
+              },
             },
             askAi: {
               sidePanel: {
                 button: {
                   translations: {
                     buttonText: '询问 AI',
-                    buttonAriaLabel: '询问 AI'
-                  }
+                    buttonAriaLabel: '询问 AI',
+                  },
                 },
                 panel: {
                   translations: {
@@ -107,7 +107,7 @@ export default defineConfig({
                       title: '询问 AI',
                       conversationHistoryTitle: '我的对话历史',
                       newConversationText: '开始新的对话',
-                      viewConversationHistoryText: '对话历史'
+                      viewConversationHistoryText: '对话历史',
                     },
                     promptForm: {
                       promptPlaceholderText: '提问',
@@ -115,7 +115,7 @@ export default defineConfig({
                       promptAskAnotherQuestionText: '再问一个问题',
                       promptDisclaimerText: '回答由 AI 生成，可能会出错。',
                       promptLabelText: '按回车发送，Shift+回车换行。',
-                      promptAriaLabelText: '问题输入'
+                      promptAriaLabelText: '问题输入',
                     },
                     conversationScreen: {
                       preToolCallText: '搜索中...',
@@ -132,23 +132,23 @@ export default defineConfig({
                       likeButtonTitle: '喜欢',
                       dislikeButtonTitle: '不喜欢',
                       thanksForFeedbackText: '感谢你的反馈！',
-                      errorTitleText: '聊天错误'
+                      errorTitleText: '聊天错误',
                     },
                     newConversationScreen: {
                       titleText: '我今天能帮你什么？',
                       introductionText:
-                        '我会搜索你的文档，快速帮你找到设置指南、功能细节和故障排除提示。'
+                        '我会搜索你的文档，快速帮你找到设置指南、功能细节和故障排除提示。',
                     },
                     logo: {
-                      poweredByText: '由…提供支持'
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+                      poweredByText: '由…提供支持',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 })

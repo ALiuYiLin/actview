@@ -11,8 +11,10 @@ export function resolveDependencies(
   features: FeatureSelection,
 ): ResolvedDependencies {
   const dependencies: Record<string, string> = { ...manifest.dependencies }
-  if (features.router) Object.assign(dependencies, manifest.featureDependencies.router)
-  if (features.store) Object.assign(dependencies, manifest.featureDependencies.store)
+  if (features.router)
+    Object.assign(dependencies, manifest.featureDependencies.router)
+  if (features.store)
+    Object.assign(dependencies, manifest.featureDependencies.store)
 
   return {
     dependencies,

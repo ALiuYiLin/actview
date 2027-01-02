@@ -6,7 +6,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findDevOnlyPages } from '../../scripts/docs/dev-only.ts'
 
-const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const docsRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+)
 const isDev = process.env.NODE_ENV !== 'production'
 const devOnlyPages = findDevOnlyPages(docsRoot)
 
@@ -70,7 +73,13 @@ export default defineConfig({
         ],
       },
       ...(isDev
-        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        ? [
+            {
+              text: '开发',
+              link: '/development/',
+              activeMatch: '/development/',
+            },
+          ]
         : []),
     ],
 
@@ -79,7 +88,12 @@ export default defineConfig({
       '/api/': { base: '/api/', items: sidebarApi() },
       '/examples/': { base: '/examples/', items: sidebarExamples() },
       ...(isDev
-        ? { '/development/': { base: '/development/', items: sidebarDevelopment() } }
+        ? {
+            '/development/': {
+              base: '/development/',
+              items: sidebarDevelopment(),
+            },
+          }
         : {}),
     },
 

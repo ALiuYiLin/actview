@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import {
-  CheckboxGroupRoot,
-  CheckboxRoot,
-} from '@actview/reka-ui/checkbox'
+import { CheckboxGroupRoot, CheckboxRoot } from '@actview/reka-ui/checkbox'
 import { cleanupMounted, flush, mount, mountView } from './render'
 
 afterEach(() => {
@@ -52,20 +49,10 @@ function CheckboxGroupExample(props: {
               )}
             </CheckboxRoot>
           ) : null}
-          <CheckboxRoot
-            value="a"
-            id="cb-a"
-            data-testid="cb-a"
-            aria-label="A"
-          >
+          <CheckboxRoot value="a" id="cb-a" data-testid="cb-a" aria-label="A">
             A
           </CheckboxRoot>
-          <CheckboxRoot
-            value="b"
-            id="cb-b"
-            data-testid="cb-b"
-            aria-label="B"
-          >
+          <CheckboxRoot value="b" id="cb-b" data-testid="cb-b" aria-label="B">
             B
           </CheckboxRoot>
           <CheckboxRoot
@@ -98,7 +85,9 @@ describe('CheckboxGroup', () => {
     const a = host.querySelector<HTMLButtonElement>('[data-testid="cb-a"]')!
     const b = host.querySelector<HTMLButtonElement>('[data-testid="cb-b"]')!
     const c = host.querySelector<HTMLButtonElement>('[data-testid="cb-c"]')!
-    const root = host.querySelector<HTMLElement>('[data-orientation="horizontal"]')!
+    const root = host.querySelector<HTMLElement>(
+      '[data-orientation="horizontal"]',
+    )!
 
     expect(root.getAttribute('dir')).toBe('ltr')
     expect(a.getAttribute('aria-checked')).toBe('false')
@@ -173,15 +162,17 @@ describe('CheckboxGroup', () => {
       />
     ))
     await flush()
-    const parent = host.querySelector<HTMLButtonElement>('[data-testid="parent"]')!
+    const parent = host.querySelector<HTMLButtonElement>(
+      '[data-testid="parent"]',
+    )!
     const a = host.querySelector<HTMLButtonElement>('[data-testid="cb-a"]')!
     const b = host.querySelector<HTMLButtonElement>('[data-testid="cb-b"]')!
     const c = host.querySelector<HTMLButtonElement>('[data-testid="cb-c"]')!
 
     expect(parent.getAttribute('aria-checked')).toBe('mixed')
-    expect(host.querySelector('[data-testid="parent-state"]')?.textContent).toBe(
-      'indeterminate',
-    )
+    expect(
+      host.querySelector('[data-testid="parent-state"]')?.textContent,
+    ).toBe('indeterminate')
     expect(parent.getAttribute('aria-controls')).toBe('cb-a cb-b cb-c')
     expect(c.disabled).toBe(true)
     expect(c.getAttribute('aria-checked')).toBe('true')
@@ -190,9 +181,9 @@ describe('CheckboxGroup', () => {
     await flush()
     expect(changes).toHaveBeenLastCalledWith(['c', 'a', 'b'])
     expect(parent.getAttribute('aria-checked')).toBe('true')
-    expect(host.querySelector('[data-testid="parent-state"]')?.textContent).toBe(
-      'true',
-    )
+    expect(
+      host.querySelector('[data-testid="parent-state"]')?.textContent,
+    ).toBe('true')
 
     await user.click(parent)
     await flush()
@@ -217,7 +208,9 @@ describe('CheckboxGroup', () => {
       />
     ))
     await flush()
-    const parent = host.querySelector<HTMLButtonElement>('[data-testid="parent"]')!
+    const parent = host.querySelector<HTMLButtonElement>(
+      '[data-testid="parent"]',
+    )!
     const a = host.querySelector<HTMLButtonElement>('[data-testid="cb-a"]')!
     const b = host.querySelector<HTMLButtonElement>('[data-testid="cb-b"]')!
 
@@ -297,14 +290,8 @@ describe('CheckboxGroup', () => {
               ]}
               orientation="vertical"
             >
-              <CheckboxRoot
-                value={1}
-                aria-label="First person"
-              />
-              <CheckboxRoot
-                value={2}
-                aria-label="Second person"
-              />
+              <CheckboxRoot value={1} aria-label="First person" />
+              <CheckboxRoot value={2} aria-label="Second person" />
             </CheckboxGroupRoot>
           </form>
         </div>
@@ -312,14 +299,16 @@ describe('CheckboxGroup', () => {
     }
     const { host } = mount(Forms)
     await flush()
-    const scalars = host.querySelector<HTMLFormElement>('[data-testid="scalars"]')!
-    const objects = host.querySelector<HTMLFormElement>('[data-testid="objects"]')!
-    const scalarInputs = scalars.querySelectorAll<HTMLInputElement>(
-      'input[type="text"]',
-    )
-    const objectInputs = objects.querySelectorAll<HTMLInputElement>(
-      'input[type="text"]',
-    )
+    const scalars = host.querySelector<HTMLFormElement>(
+      '[data-testid="scalars"]',
+    )!
+    const objects = host.querySelector<HTMLFormElement>(
+      '[data-testid="objects"]',
+    )!
+    const scalarInputs =
+      scalars.querySelectorAll<HTMLInputElement>('input[type="text"]')
+    const objectInputs =
+      objects.querySelectorAll<HTMLInputElement>('input[type="text"]')
 
     expect([...new FormData(scalars)]).toEqual([
       ['tags[0]', 'a'],
@@ -347,7 +336,11 @@ describe('CheckboxGroup', () => {
       return (
         <div>
           <form data-testid="required">
-            <CheckboxGroupRoot name="requiredTags" required orientation="vertical">
+            <CheckboxGroupRoot
+              name="requiredTags"
+              required
+              orientation="vertical"
+            >
               <CheckboxRoot value="a" aria-label="A" />
             </CheckboxGroupRoot>
           </form>
@@ -371,24 +364,26 @@ describe('CheckboxGroup', () => {
     }
     const { host } = mount(Forms)
     await flush()
-    const required = host.querySelector<HTMLFormElement>('[data-testid="required"]')!
+    const required = host.querySelector<HTMLFormElement>(
+      '[data-testid="required"]',
+    )!
     const requiredNoName = host.querySelector<HTMLFormElement>(
       '[data-testid="required-no-name"]',
     )!
-    const disabled = host.querySelector<HTMLFormElement>('[data-testid="disabled"]')!
-
-    const requiredInput = required.querySelector<HTMLInputElement>(
-      'input[type="text"]',
+    const disabled = host.querySelector<HTMLFormElement>(
+      '[data-testid="disabled"]',
     )!
+
+    const requiredInput =
+      required.querySelector<HTMLInputElement>('input[type="text"]')!
     expect(requiredInput.name).toBe('requiredTags')
     expect(requiredInput.value).toBe('')
     expect(requiredInput.required).toBe(true)
     expect(requiredInput.disabled).toBe(false)
     expect([...new FormData(required)]).toEqual([['requiredTags', '']])
 
-    const unnamed = requiredNoName.querySelector<HTMLInputElement>(
-      'input[type="text"]',
-    )!
+    const unnamed =
+      requiredNoName.querySelector<HTMLInputElement>('input[type="text"]')!
     expect(unnamed.getAttribute('name')).toBe('')
     expect(unnamed.required).toBe(true)
 
@@ -407,7 +402,9 @@ describe('CheckboxGroup', () => {
         <CheckboxGroupRoot defaultValue={['a']} orientation="vertical">
           {({ modelValue }) => (
             <>
-              <span data-testid="scope-group">{JSON.stringify(modelValue)}</span>
+              <span data-testid="scope-group">
+                {JSON.stringify(modelValue)}
+              </span>
               <CheckboxRoot value="a" id="scoped-a">
                 {({ state, modelValue }) => (
                   <span data-testid="scope-a">

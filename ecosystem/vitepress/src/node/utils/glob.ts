@@ -12,27 +12,27 @@ export interface GlobOptions {
 
 export function normalizeGlob(
   patterns: string[] | string | undefined,
-  base: string
+  base: string,
 ): string[] {
   if (!patterns) return []
   if (typeof patterns === 'string') patterns = [patterns]
   return patterns.map((p) =>
     p[0] === '!'
       ? '!' + normalizePath(path.resolve(base, p.slice(1)))
-      : normalizePath(path.resolve(base, p))
+      : normalizePath(path.resolve(base, p)),
   )
 }
 
 export async function glob(
   patterns: string[] | undefined,
-  options?: GlobOptions
+  options?: GlobOptions,
 ): Promise<string[]> {
   if (!patterns?.length) return []
   return (
     await _glob(patterns, {
       expandDirectories: false,
       ...options,
-      ignore: ['**/node_modules/**', '**/dist/**', ...(options?.ignore || [])]
+      ignore: ['**/node_modules/**', '**/dist/**', ...(options?.ignore || [])],
     })
   ).sort()
 }

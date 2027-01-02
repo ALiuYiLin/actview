@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import {
-  ToggleGroupItem,
-  ToggleGroupRoot,
-} from '@actview/reka-ui/toggle-group'
+import { ToggleGroupItem, ToggleGroupRoot } from '@actview/reka-ui/toggle-group'
 import {
   ToolbarButton,
   ToolbarLink,
@@ -67,7 +64,9 @@ describe('ToggleGroup', () => {
     const items = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
     expect(group.getAttribute('data-orientation')).toBe('horizontal')
     expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1])
-    expect(items.every((item) => item.getAttribute('aria-pressed') === 'false')).toBe(true)
+    expect(
+      items.every((item) => item.getAttribute('aria-pressed') === 'false'),
+    ).toBe(true)
 
     await user.click(items[1])
     await flush()
@@ -83,7 +82,9 @@ describe('ToggleGroup', () => {
     await user.click(items[1])
     await flush()
     expect(changes).toHaveBeenLastCalledWith(undefined)
-    expect(items.every((item) => item.getAttribute('aria-pressed') === 'false')).toBe(true)
+    expect(
+      items.every((item) => item.getAttribute('aria-pressed') === 'false'),
+    ).toBe(true)
   })
 
   it('adds and removes values in multiple mode', async () => {
@@ -114,10 +115,7 @@ describe('ToggleGroup', () => {
 
   it('uses the first pressed item as the initial tab stop in multiple mode', async () => {
     const { host } = mountView(() => (
-      <ToggleGroupExample
-        type="multiple"
-        defaultValue={['center', 'right']}
-      />
+      <ToggleGroupExample type="multiple" defaultValue={['center', 'right']} />
     ))
     await flush()
     const items = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
@@ -221,9 +219,15 @@ describe('ToggleGroup', () => {
     }
     const { host } = mount(Forms)
     await flush()
-    const singleForm = host.querySelector<HTMLFormElement>('[data-testid="single"]')!
-    const multipleForm = host.querySelector<HTMLFormElement>('[data-testid="multiple"]')!
-    const disabledForm = host.querySelector<HTMLFormElement>('[data-testid="disabled"]')!
+    const singleForm = host.querySelector<HTMLFormElement>(
+      '[data-testid="single"]',
+    )!
+    const multipleForm = host.querySelector<HTMLFormElement>(
+      '[data-testid="multiple"]',
+    )!
+    const disabledForm = host.querySelector<HTMLFormElement>(
+      '[data-testid="disabled"]',
+    )!
 
     expect([...new FormData(singleForm)]).toEqual([['align', 'center']])
     expect([...new FormData(multipleForm)]).toEqual([
@@ -231,7 +235,8 @@ describe('ToggleGroup', () => {
       ['styles[1]', 'right'],
     ])
     expect([...new FormData(disabledForm)]).toEqual([])
-    const hidden = singleForm.querySelector<HTMLInputElement>('input[type="text"]')!
+    const hidden =
+      singleForm.querySelector<HTMLInputElement>('input[type="text"]')!
     expect(hidden.required).toBe(true)
     expect(hidden.getAttribute('aria-hidden')).toBe('true')
     expect(hidden.tabIndex).toBe(-1)
@@ -256,11 +261,7 @@ function ToolbarExample(props: {
       <ToolbarButton data-testid="redo" disabled>
         Redo
       </ToolbarButton>
-      <ToolbarLink
-        data-testid="docs"
-        href="#docs"
-        onClick={props.onLinkClick}
-      >
+      <ToolbarLink data-testid="docs" href="#docs" onClick={props.onLinkClick}>
         Docs
       </ToolbarLink>
       <ToolbarSeparator data-testid="separator" />
@@ -292,7 +293,9 @@ describe('Toolbar', () => {
     const docs = host.querySelector<HTMLAnchorElement>('[data-testid="docs"]')!
     const left = host.querySelector<HTMLElement>('[data-testid="left"]')!
     const center = host.querySelector<HTMLElement>('[data-testid="center"]')!
-    const separator = host.querySelector<HTMLElement>('[data-testid="separator"]')!
+    const separator = host.querySelector<HTMLElement>(
+      '[data-testid="separator"]',
+    )!
     const toggleGroup = host.querySelector<HTMLElement>('[role="group"]')!
 
     expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal')
@@ -342,9 +345,14 @@ describe('Toolbar', () => {
     const wrapped = mountView(() => (
       <ToolbarExample orientation="vertical" loop />
     ))
-    const vertical = wrapped.host.querySelector<HTMLElement>('[role="toolbar"]')!
-    const undo = wrapped.host.querySelector<HTMLElement>('[data-testid="undo"]')!
-    const right = wrapped.host.querySelector<HTMLElement>('[data-testid="right"]')!
+    const vertical =
+      wrapped.host.querySelector<HTMLElement>('[role="toolbar"]')!
+    const undo = wrapped.host.querySelector<HTMLElement>(
+      '[data-testid="undo"]',
+    )!
+    const right = wrapped.host.querySelector<HTMLElement>(
+      '[data-testid="right"]',
+    )!
     expect(vertical.getAttribute('aria-orientation')).toBe('vertical')
     undo.focus()
     await user.keyboard('{ArrowUp}')
@@ -428,10 +436,10 @@ describe('Toolbar', () => {
   })
 
   it('orients ToolbarSeparator with a vertical toolbar', async () => {
-    const { host } = mountView(() => (
-      <ToolbarExample orientation="vertical" />
-    ))
-    const separator = host.querySelector<HTMLElement>('[data-testid="separator"]')!
+    const { host } = mountView(() => <ToolbarExample orientation="vertical" />)
+    const separator = host.querySelector<HTMLElement>(
+      '[data-testid="separator"]',
+    )!
     expect(separator.getAttribute('data-orientation')).toBe('vertical')
     expect(separator.getAttribute('aria-orientation')).toBe('vertical')
   })

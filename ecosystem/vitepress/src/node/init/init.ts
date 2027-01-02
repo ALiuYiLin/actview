@@ -5,7 +5,7 @@ import {
   intro,
   outro,
   select,
-  text
+  text,
 } from '@clack/prompts'
 import fs from 'fs-extra'
 import template from 'lodash.template'
@@ -17,7 +17,7 @@ import { slash } from '../shared'
 export enum ScaffoldThemeType {
   Default = 'default theme',
   DefaultCustom = 'default theme + customization',
-  Custom = 'custom theme'
+  Custom = 'custom theme',
 }
 
 export interface ScaffoldOptions {
@@ -52,7 +52,7 @@ export async function init(root?: string) {
           validate() {
             // TODO make sure directory is inside
             return undefined
-          }
+          },
         })
       },
 
@@ -60,7 +60,7 @@ export async function init(root?: string) {
         return text({
           message: 'Where should VitePress look for your markdown files?',
           initialValue: results.root,
-          defaultValue: results.root
+          defaultValue: results.root,
         })
       },
 
@@ -68,7 +68,7 @@ export async function init(root?: string) {
         return text({
           message: 'Site title:',
           placeholder: 'My Awesome Project',
-          defaultValue: 'My Awesome Project'
+          defaultValue: 'My Awesome Project',
         })
       },
 
@@ -76,7 +76,7 @@ export async function init(root?: string) {
         return text({
           message: 'Site description:',
           placeholder: 'A VitePress Site',
-          defaultValue: 'A VitePress Site'
+          defaultValue: 'A VitePress Site',
         })
       },
 
@@ -87,31 +87,31 @@ export async function init(root?: string) {
             {
               value: ScaffoldThemeType.Default,
               label: 'Default Theme',
-              hint: 'Out of the box, good-looking docs'
+              hint: 'Out of the box, good-looking docs',
             },
             {
               value: ScaffoldThemeType.DefaultCustom,
               label: 'Default Theme + Customization',
-              hint: 'Add custom CSS and layout slots'
+              hint: 'Add custom CSS and layout slots',
             },
             {
               value: ScaffoldThemeType.Custom,
               label: 'Custom Theme',
-              hint: 'Build your own or use external'
-            }
-          ]
+              hint: 'Build your own or use external',
+            },
+          ],
         })
       },
 
       useTs: async () => {
         return confirm({
-          message: 'Use TypeScript for config and theme files?'
+          message: 'Use TypeScript for config and theme files?',
         })
       },
 
       injectNpmScripts: async () => {
         return confirm({
-          message: 'Add VitePress npm scripts to package.json?'
+          message: 'Add VitePress npm scripts to package.json?',
         })
       },
 
@@ -119,7 +119,7 @@ export async function init(root?: string) {
         if (!results.injectNpmScripts) return false
 
         return confirm({
-          message: 'Add a prefix for VitePress npm scripts?'
+          message: 'Add a prefix for VitePress npm scripts?',
         })
       },
 
@@ -129,16 +129,16 @@ export async function init(root?: string) {
         return text({
           message: 'Prefix for VitePress npm scripts:',
           placeholder: 'docs',
-          defaultValue: 'docs'
+          defaultValue: 'docs',
         })
-      }
+      },
     },
     {
       onCancel: () => {
         cancel('Cancelled.')
         process.exit(0)
-      }
-    }
+      },
+    },
   )
 
   outro(scaffold(options))
@@ -153,7 +153,7 @@ export function scaffold({
   useTs = true,
   injectNpmScripts = true,
   addNpmScriptsPrefix = true,
-  npmScriptsPrefix = 'docs'
+  npmScriptsPrefix = 'docs',
 }: ScaffoldOptions) {
   const resolvedRoot = path.resolve(root_)
   const root = path.relative(process.cwd(), resolvedRoot)
@@ -163,13 +163,13 @@ export function scaffold({
 
   const builtTemplateDir = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '../../template'
+    '../../template',
   )
   const templateDir = fs.existsSync(builtTemplateDir)
     ? builtTemplateDir
     : path.resolve(
         path.dirname(fileURLToPath(import.meta.url)),
-        '../../../template'
+        '../../../template',
       )
 
   const data = {
@@ -179,7 +179,7 @@ export function scaffold({
     useTs,
     defaultTheme:
       theme === ScaffoldThemeType.Default ||
-      theme === ScaffoldThemeType.DefaultCustom
+      theme === ScaffoldThemeType.DefaultCustom,
   }
 
   const pkgPath = path.resolve('package.json')
@@ -215,19 +215,19 @@ export function scaffold({
     'index.md',
     'api-examples.md',
     'markdown-examples.md',
-    '.vitepress/config.js'
+    '.vitepress/config.js',
   ]
 
   if (theme === ScaffoldThemeType.DefaultCustom) {
     filesToScaffold.push(
       '.vitepress/theme/index.js',
-      '.vitepress/theme/style.css'
+      '.vitepress/theme/style.css',
     )
   } else if (theme === ScaffoldThemeType.Custom) {
     filesToScaffold.push(
       '.vitepress/theme/index.js',
       '.vitepress/theme/style.css',
-      '.vitepress/theme/Layout.tsx'
+      '.vitepress/theme/Layout.tsx',
     )
   }
 
@@ -240,7 +240,7 @@ export function scaffold({
   const gitignorePrefix = root ? `${slash(root)}/.vitepress` : '.vitepress'
   if (fs.existsSync('.git')) {
     tips.push(
-      `Make sure to add ${c.cyan(`${gitignorePrefix}/dist`)} and ${c.cyan(`${gitignorePrefix}/cache`)} to your ${c.cyan(`.gitignore`)} file.`
+      `Make sure to add ${c.cyan(`${gitignorePrefix}/dist`)} and ${c.cyan(`${gitignorePrefix}/cache`)} to your ${c.cyan(`.gitignore`)} file.`,
     )
   }
 
@@ -250,7 +250,7 @@ export function scaffold({
     !userPkg.devDependencies?.['actview']
   ) {
     tips.push(
-      `Since you've chosen to customize the theme, you should also explicitly install ${c.cyan(`actview`)} as a dev dependency.`
+      `Since you've chosen to customize the theme, you should also explicitly install ${c.cyan(`actview`)} as a dev dependency.`,
     )
   }
 

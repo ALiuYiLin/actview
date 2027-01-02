@@ -48,7 +48,7 @@ export async function serve(options: ServeOptions = {}) {
         // are not fingerprinted
         res.setHeader('cache-control', 'no-cache')
       }
-    }
+    },
   })
 
   if (base) {
@@ -56,7 +56,7 @@ export async function serve(options: ServeOptions = {}) {
       .use(base, compress, serve)
       .listen(port, () => {
         config.logger.info(
-          `Built site served at http://localhost:${port}/${base}/`
+          `Built site served at http://localhost:${port}/${base}/`,
         )
       })
   } else {

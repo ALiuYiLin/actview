@@ -11,7 +11,9 @@ const tempDirs: string[] = []
 
 afterEach(async () => {
   await Promise.all(
-    tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })),
+    tempDirs
+      .splice(0)
+      .map((dir) => fs.rm(dir, { recursive: true, force: true })),
   )
 })
 
@@ -119,7 +121,9 @@ describe('resolvePackageRoot', () => {
     }
 
     expect(manifest.exports['./package.json']).toBe('./package.json')
-    expect(manifest.publishConfig.exports['./package.json']).toBe('./package.json')
+    expect(manifest.publishConfig.exports['./package.json']).toBe(
+      './package.json',
+    )
   })
 
   it('publishes the components.json schema referenced by generated config', async () => {

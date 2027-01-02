@@ -61,7 +61,11 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
   }
   const handleOwnKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || disabled.value) return
-    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') {
+    if (
+      event.key !== 'Enter' &&
+      event.key !== ' ' &&
+      event.key !== 'Spacebar'
+    ) {
       return
     }
     const target = event.target as HTMLElement | null

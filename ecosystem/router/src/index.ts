@@ -54,26 +54,13 @@ export {
   START_LOCATION,
 } from './router'
 
-export {
-  RouterLink,
-  RouterView,
-} from './components'
+export { RouterLink, RouterView } from './components'
 
-export {
-  useLink,
-  useRoute,
-  useRouter,
-} from './composables'
+export { useLink, useRoute, useRouter } from './composables'
 
-export {
-  routeContext,
-  routerContext,
-  viewDepthContext,
-} from './context'
+export { routeContext, routerContext, viewDepthContext } from './context'
 
-export {
-  createRouterMatcher,
-} from './matcher'
+export { createRouterMatcher } from './matcher'
 export type {
   MatcherLocation,
   MatcherLocationRaw,
@@ -81,7 +68,4 @@ export type {
   RouterMatcher,
 } from './matcher'
 
-export {
-  parseQuery,
-  stringifyQuery,
-} from './query'
+export { parseQuery, stringifyQuery } from './query'

@@ -10,7 +10,9 @@ export interface PackageLayout {
   versionsManifestPath: string
 }
 
-export function resolvePackageLayout(moduleUrl: string = import.meta.url): PackageLayout {
+export function resolvePackageLayout(
+  moduleUrl: string = import.meta.url,
+): PackageLayout {
   const modulePath = fileURLToPath(moduleUrl)
   let currentDir = dirname(modulePath)
   let rootDir: string | undefined

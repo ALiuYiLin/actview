@@ -17,7 +17,8 @@ export default function CollapsibleBasic() {
       </div>
       <CollapsibleContent>
         <p class="sd-docs-demo-muted">
-          可以在这里开启审计日志、自定义域名和 Webhook 回调。关闭时内容不会被渲染。
+          可以在这里开启审计日志、自定义域名和 Webhook
+          回调。关闭时内容不会被渲染。
         </p>
       </CollapsibleContent>
     </Collapsible>

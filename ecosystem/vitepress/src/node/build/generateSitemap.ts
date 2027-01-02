@@ -6,7 +6,7 @@ import {
   type EnumChangefreq,
   type Img,
   type LinkItem,
-  type NewsItem
+  type NewsItem,
 } from 'sitemap'
 import type { SiteConfig } from '../config'
 import { slash } from '../shared'
@@ -36,13 +36,13 @@ export async function generateSitemap(siteConfig: SiteConfig) {
   await task('generating sitemap', async () => {
     const locales = siteConfig.userConfig.locales || {}
     const filteredLocales = Object.keys(locales).filter(
-      (locale) => locales[locale].lang && locale !== 'root'
+      (locale) => locales[locale].lang && locale !== 'root',
     )
     const defaultLang =
       locales?.root?.lang || siteConfig.userConfig.lang || 'en-US'
 
     const pages = siteConfig.pages.map(
-      (page) => siteConfig.rewrites.map[page] || page
+      (page) => siteConfig.rewrites.map[page] || page,
     )
 
     const groupedPages: Record<string, { lang: string; url: string }[]> = {}
@@ -66,9 +66,9 @@ export async function generateSitemap(siteConfig: SiteConfig) {
         return await Promise.all(
           pages.map(async ({ url }) => {
             return { url, lastmod: await getLastmod(url), links: pages }
-          })
+          }),
         )
-      })
+      }),
     )
 
     let items: SitemapItem[] = _items.flat()

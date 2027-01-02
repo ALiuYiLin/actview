@@ -14,8 +14,12 @@ describe('package layout', () => {
 
     expect(pkg.name).toBe('@actview/cli')
     expect(layout.version).toBe(pkg.version)
-    expect((await readFile(join(layout.templatesDir, 'base/package.json.hbs'), 'utf8')))
-      .toContain('{{packageName}}')
+    expect(
+      await readFile(
+        join(layout.templatesDir, 'base/package.json.hbs'),
+        'utf8',
+      ),
+    ).toContain('{{packageName}}')
     expect(
       new BundledVersionProvider(layout.versionsManifestPath).getManifest()
         .dependencies.actview,

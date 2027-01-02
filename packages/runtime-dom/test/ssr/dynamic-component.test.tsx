@@ -94,9 +94,7 @@ describe('SSR <component is>', () => {
       return <span class="target">Target</span>
     }
 
-    const html = renderToString(
-      <component is={Target} data-x="1" />,
-    )
+    const html = renderToString(<component is={Target} data-x="1" />)
 
     expect(html).toBe('<span class="target">Target</span>')
     expect(captured['data-x']).toBe('1')

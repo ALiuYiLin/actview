@@ -42,13 +42,19 @@ export function DialogRoot(props: DialogRootProps) {
   const triggerElement = ref<HTMLElement | null>(null)
   const contentElement = ref<HTMLElement | null>(null)
   const previouslyFocused = ref<HTMLElement | null>(null)
-  const closeReason = ref<DialogContextValue['closeReason']['value']>('programmatic')
+  const closeReason =
+    ref<DialogContextValue['closeReason']['value']>('programmatic')
 
-  const setOpen = (value: boolean, reason: DialogContextValue['closeReason']['value'] = 'programmatic'): void => {
+  const setOpen = (
+    value: boolean,
+    reason: DialogContextValue['closeReason']['value'] = 'programmatic',
+  ): void => {
     if (!value) closeReason.value = reason
     open.value = value
   }
-  const close = (reason: DialogContextValue['closeReason']['value'] = 'programmatic'): void => {
+  const close = (
+    reason: DialogContextValue['closeReason']['value'] = 'programmatic',
+  ): void => {
     setOpen(false, reason)
   }
 

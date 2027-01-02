@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules
+**/dist/**
+**/.vitepress/cache/**
+**/.vitepress/dist/**
+**/coverage/**
+
+# 锁文件
+pnpm-lock.yaml
+
+# 生成文件，不要手工编辑
+**/lucide/src/icons/**
+**/lucide/src/aliases/**
+**/lucide/docs/data/icon-metadata.ts
+**/CHANGELOG.md
+**/__snapshots__/**
+
+# 模板含 Handlebars / EJS 占位符，不能按普通源码解析
+**/cli/templates/**
+**/vitepress/template/**
+
+# 本地文件
+*.local
+
+# 不格式化 Markdown（由人工维护）
+**/*.md

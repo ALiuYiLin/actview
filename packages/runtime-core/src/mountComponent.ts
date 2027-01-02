@@ -9,7 +9,12 @@
 // 全局白名单属性额外镜像合并到唯一根节点，props 原值保留。
 // ============================================================
 
-import { shallowReactive, pauseTracking, resetTracking, EffectScope } from '@actview/reactivity'
+import {
+  shallowReactive,
+  pauseTracking,
+  resetTracking,
+  EffectScope,
+} from '@actview/reactivity'
 import { runEffect, queueJob } from '@actview/reactivity'
 import {
   setCurrentRenderingInstance,
@@ -23,10 +28,7 @@ import {
   runComponentSetup,
   runComponentRender,
 } from './componentSetup'
-import {
-  applyInheritAttrsToRoot,
-  resolveInheritAttrs,
-} from './inheritAttrs'
+import { applyInheritAttrsToRoot, resolveInheritAttrs } from './inheritAttrs'
 import type { InternalVNode } from './vnode'
 import type {
   InternalComponentInstance,
@@ -57,7 +59,7 @@ export interface RendererDeps {
     container: any,
     index?: number,
     parent?: InternalComponentInstance | null,
-    anchor?: any
+    anchor?: any,
   ) => void
   /** 模板引用回调（ref 指向组件实例） */
   applyRef: (ref: any, value: any) => void
@@ -78,11 +80,7 @@ export interface RendererDeps {
     parent: InternalComponentInstance | null,
   ) => any
   /** 子树卸载入口（由 renderer 注入，保证 unmounted 在子树卸载之后入队） */
-  unmount?: (
-    vnode: InternalVNode,
-    container?: any,
-    index?: number,
-  ) => void
+  unmount?: (vnode: InternalVNode, container?: any, index?: number) => void
 }
 
 /**
@@ -119,7 +117,7 @@ export function mountComponent(
   vnode: InternalVNode,
   container: any,
   parentInstance: InternalComponentInstance | null | undefined,
-  deps: RendererDeps
+  deps: RendererDeps,
 ) {
   const options = vnode.type as MountingComponentType
   // 组件 setup：{ __setup } 对象，或裸函数（未经 Babel 转换的运行时兜底——
@@ -137,8 +135,7 @@ export function mountComponent(
   // 父组件 patchComponent → updateProps 写代理触发依赖，自动重算重渲染。
   // 手动 instance.update() 保留为双保险（jobQueue Set 去重，不双渲染）。
   const props = shallowReactive(createComponentProps(vnode.props))
-  const appContext =
-    vnode.appContext ?? parentInstance?.appContext ?? null
+  const appContext = vnode.appContext ?? parentInstance?.appContext ?? null
   const base = createComponentSetupState({
     id: ++uid,
     name: options.name || 'Anonymous',
@@ -191,7 +188,9 @@ export function mountComponent(
         (typeof options === 'function'
           ? '裸函数组件需经 Babel 插件转换（最后 return JSX），或手动返回 () => JSX。收到：' +
             typeof setupResult
-          : 'defineComponent 的 setup 需返回 () => JSX（收到 ' + typeof setupResult + '）'),
+          : 'defineComponent 的 setup 需返回 () => JSX（收到 ' +
+            typeof setupResult +
+            '）'),
     )
   }
 
@@ -207,7 +206,9 @@ export function mountComponent(
         invokeHooks(instance.beforeUpdate)
       }
       try {
-        const renderResult = runComponentRender(instance, () => instance.render())
+        const renderResult = runComponentRender(instance, () =>
+          instance.render(),
+        )
         // 组件渲染返回数组（多 children 数组，如 <Provider>{props.children}</Provider>
         // 且 children 为多个子元素）时包装为 Fragment——否则 mountVNode(数组) 会把数组
         // 当元素类型渲染出 <undefined> 占位（对齐 React：组件返回数组等价于 Fragment）
@@ -217,7 +218,7 @@ export function mountComponent(
               type: Symbol.for('actview.fragment'),
               key: null,
               ref: null,
-              props: {children: renderResult},
+              props: { children: renderResult },
             }
           : renderResult
         // 全局白名单属性仍保留在 instance.props；这里只在渲染结果根节点上做镜像合并。
@@ -235,7 +236,7 @@ export function mountComponent(
             newSubTree,
             deps.hydrate!.container,
             deps.hydrate!.cursor,
-            instance
+            instance,
           )
         } else {
           // 组件子树挂载锚点（对齐 Vue 组件更新 :1544-1554）：
@@ -245,7 +246,7 @@ export function mountComponent(
           //    （子树结束后的兄弟——替换/变位场景锚点正确）
           const anchor =
             oldSubTree == null
-              ? deps.anchor ?? null
+              ? (deps.anchor ?? null)
               : deps.getNextHostNode
                 ? deps.getNextHostNode(oldSubTree)
                 : null
@@ -255,7 +256,7 @@ export function mountComponent(
             container as any,
             undefined,
             instance,
-            anchor
+            anchor,
           )
         }
         // 刷新组件 VNode 的 el（子树根可能因条件渲染而改变）
@@ -285,7 +286,7 @@ export function mountComponent(
   // 新建 scope 必然处于 active 状态；EffectScope.run 的返回类型带 undefined
   // （Vue 语义：inactive scope 不执行 fn），这里断言非空。
   const effect = instance.scope.run(() =>
-    runEffect(update, { scheduler: queueJob, instance, allowRecurse: true })
+    runEffect(update, { scheduler: queueJob, instance, allowRecurse: true }),
   )!
 
   // onMounted 已在上面的首次 update 中进入 post-render 队列：

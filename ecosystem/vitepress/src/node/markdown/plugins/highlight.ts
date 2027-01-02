@@ -3,7 +3,7 @@ import {
   transformerNotationDiff,
   transformerNotationErrorLevel,
   transformerNotationFocus,
-  transformerNotationHighlight
+  transformerNotationHighlight,
 } from '@shikijs/transformers'
 import { customAlphabet } from 'nanoid'
 import c from 'picocolors'
@@ -45,25 +45,25 @@ function transformerDisableShellSymbolSelect(): ShikiTransformer {
         tokens[0].htmlStyle['-webkit-user-select'] = 'none'
         tokens[1].content = tokens[1].content.slice(1)
       }
-    }
+    },
   }
 }
 
 export async function highlight(
   theme: ThemeOptions,
   options: MarkdownOptions,
-  logger: Pick<Logger, 'warn'> = console
+  logger: Pick<Logger, 'warn'> = console,
 ): Promise<
   [(str: string, lang: string, attrs: string) => Promise<string>, () => void]
 > {
   const {
     defaultHighlightLang: defaultLang = 'txt',
-    codeTransformers: userTransformers = []
+    codeTransformers: userTransformers = [],
   } = options
 
   const langAlias = Object.fromEntries(
     Object.entries(options.languageAlias || {}) //
-      .map(([k, v]) => [k.toLowerCase(), v])
+      .map(([k, v]) => [k.toLowerCase(), v]),
   )
 
   const highlighter = await createHighlighter({
@@ -72,7 +72,7 @@ export async function highlight(
         ? [theme.light, theme.dark]
         : [theme],
     langs: [...(options.languages || []), ...Object.values(langAlias)],
-    langAlias
+    langAlias,
   })
 
   await options?.shikiSetup?.(highlighter)
@@ -82,7 +82,7 @@ export async function highlight(
     transformerNotationDiff(),
     transformerNotationFocus({
       classActiveLine: 'has-focus',
-      classActivePre: 'has-focused-lines'
+      classActivePre: 'has-focused-lines',
     }),
     transformerNotationHighlight(),
     transformerNotationErrorLevel(),
@@ -91,8 +91,8 @@ export async function highlight(
       name: 'vitepress:add-dir',
       pre(node) {
         node.properties.dir = 'ltr'
-      }
-    }
+      },
+    },
   ]
 
   // keep in sync with ./preWrapper.ts#extractLang
@@ -125,8 +125,8 @@ export async function highlight(
       } catch {
         logger.warn(
           c.yellow(
-            `\nThe language '${lang}' is not loaded, falling back to '${defaultLang}' for syntax highlighting.`
-          )
+            `\nThe language '${lang}' is not loaded, falling back to '${defaultLang}' for syntax highlighting.`,
+          ),
         )
         lang = defaultLang
       }
@@ -165,7 +165,7 @@ export async function highlight(
             name: 'vitepress:v-pre',
             pre(node) {
               if (vPre) node.properties['v-pre'] = ''
-            }
+            },
           },
           {
             name: 'vitepress:empty-line',
@@ -182,13 +182,13 @@ export async function highlight(
                     type: 'element',
                     tagName: 'wbr',
                     properties: {},
-                    children: []
+                    children: [],
                   })
                 }
               })
-            }
+            },
           },
-          ...userTransformers
+          ...userTransformers,
         ],
         meta: { __raw: attrs },
         ...(typeof theme === 'object' && 'light' in theme && 'dark' in theme
@@ -206,20 +206,20 @@ export async function highlight(
             '#6a737d': '#62687b',
             '#1b7c83': '#06747a',
             '#0366d6': '#0663d0',
-            '#cb2431': '#c82430'
+            '#cb2431': '#c82430',
           },
           'github-dark': {
             '#586069': '#5b93a3',
             '#6a737d': '#818e99',
             '#ea4a5a': '#ef5564',
-            '#2188ff': '#268bf9'
+            '#2188ff': '#268bf9',
           },
-          ...options.colorReplacements
-        }
+          ...options.colorReplacements,
+        },
       })
 
       return restoreMustache(highlighted)
     },
-    highlighter.dispose
+    highlighter.dispose,
   ]
 }

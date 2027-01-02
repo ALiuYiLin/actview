@@ -8,7 +8,9 @@ import { actviewPlugin } from '@actview/compiler/vite'
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
-const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
+const pkg = JSON.parse(
+  fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'),
+)
 const dist = path.join(pkgRoot, 'dist')
 const srcRoot = path.join(pkgRoot, 'src')
 const esmOut = path.join(dist, 'esm')
@@ -21,10 +23,12 @@ const runtimeDependencies = [
 ]
 
 const external = (id) =>
-  id === 'actview'
-  || id === '@actview/jsx'
-  || id.startsWith('@actview/jsx/')
-  || runtimeDependencies.some((dependency) => id === dependency || id.startsWith(`${dependency}/`))
+  id === 'actview' ||
+  id === '@actview/jsx' ||
+  id.startsWith('@actview/jsx/') ||
+  runtimeDependencies.some(
+    (dependency) => id === dependency || id.startsWith(`${dependency}/`),
+  )
 
 fs.rmSync(dist, { recursive: true, force: true })
 

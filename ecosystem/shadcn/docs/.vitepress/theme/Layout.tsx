@@ -5,9 +5,6 @@ const DefaultLayout = DefaultTheme.Layout
 
 export function Layout(props: Record<string, any> = {}) {
   return (
-    <DefaultLayout
-      {...props}
-      navBarContentAfter={<DocsPresetSettings />}
-    />
+    <DefaultLayout {...props} navBarContentAfter={<DocsPresetSettings />} />
   )
 }

@@ -66,7 +66,10 @@ describe('P2-4：watch 双层队列时序', () => {
       return <span>{state.n}</span>
     }
     const host = mount(App)
-    watch(() => state.n, () => log.push('watch-pre'))
+    watch(
+      () => state.n,
+      () => log.push('watch-pre'),
+    )
     log.length = 0
     state.n++
     await flush()
@@ -97,7 +100,10 @@ describe('P2-4：watch 双层队列时序', () => {
   it('多次触发去重：同轮仅执行一次', async () => {
     const calls: number[] = []
     const state = reactive({ n: 0, m: 0 })
-    watch(() => state.n + state.m, (v) => calls.push(v))
+    watch(
+      () => state.n + state.m,
+      (v) => calls.push(v),
+    )
     state.n++
     state.m++
     await flush()

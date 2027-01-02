@@ -54,7 +54,9 @@ function FruitListbox(props: {
             data-testid={fruit.toLowerCase()}
           >
             {fruit}
-            <ListboxItemIndicator data-testid={`${fruit.toLowerCase()}-indicator`}>
+            <ListboxItemIndicator
+              data-testid={`${fruit.toLowerCase()}-indicator`}
+            >
               ✓
             </ListboxItemIndicator>
           </ListboxItem>
@@ -94,7 +96,9 @@ describe('Listbox', () => {
     expect(content.getAttribute('tabindex')).toBe('-1')
     expect(highlights).toHaveBeenCalledWith({ ref: apple, value: 'Apple' })
     expect(
-      host.querySelector('[data-testid="apple-indicator"]')?.getAttribute('data-state'),
+      host
+        .querySelector('[data-testid="apple-indicator"]')
+        ?.getAttribute('data-state'),
     ).toBe('checked')
 
     await user.click(apple)
@@ -174,11 +178,7 @@ describe('Listbox', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => (
-      <FruitListbox
-        orientation="horizontal"
-        dir="rtl"
-        onUpdate={updates}
-      />
+      <FruitListbox orientation="horizontal" dir="rtl" onUpdate={updates} />
     ))
     const content = host.querySelector<HTMLElement>('[data-testid="content"]')!
     const apple = host.querySelector<HTMLElement>('[data-testid="apple"]')!
@@ -192,7 +192,9 @@ describe('Listbox', () => {
     await user.keyboard('{ArrowLeft}')
     await flush()
     expect(
-      host.querySelector('[data-testid="banana"]')?.getAttribute('data-highlighted'),
+      host
+        .querySelector('[data-testid="banana"]')
+        ?.getAttribute('data-highlighted'),
     ).toBe('')
     await user.keyboard('{ArrowRight}')
     await flush()
@@ -211,30 +213,32 @@ describe('Listbox', () => {
     expect(updates).toHaveBeenCalledWith('Apple')
 
     cleanupMounted()
-    const { host: host2 } = mountView(() => (
-      <FruitListbox loop />
-    ))
-    const content2 = host2.querySelector<HTMLElement>('[data-testid="content"]')!
+    const { host: host2 } = mountView(() => <FruitListbox loop />)
+    const content2 = host2.querySelector<HTMLElement>(
+      '[data-testid="content"]',
+    )!
     content2.focus()
     await flush()
     await user.keyboard('{ArrowUp}')
     await flush()
     expect(
-      host2.querySelector('[data-testid="cherry"]')?.getAttribute('data-highlighted'),
+      host2
+        .querySelector('[data-testid="cherry"]')
+        ?.getAttribute('data-highlighted'),
     ).toBe('')
     await user.keyboard('{ArrowDown}')
     await flush()
     expect(
-      host2.querySelector('[data-testid="apple"]')?.getAttribute('data-highlighted'),
+      host2
+        .querySelector('[data-testid="apple"]')
+        ?.getAttribute('data-highlighted'),
     ).toBe('')
   })
 
   it('supports Home/End, typeahead and Space selection', async () => {
     const user = userEvent.setup()
     const updates = vi.fn()
-    const { host } = mountView(() => (
-      <FruitListbox onUpdate={updates} />
-    ))
+    const { host } = mountView(() => <FruitListbox onUpdate={updates} />)
     const content = host.querySelector<HTMLElement>('[data-testid="content"]')!
     content.focus()
     await flush()
@@ -280,9 +284,7 @@ describe('Listbox', () => {
     cleanupMounted()
     const cancelled = vi.fn()
     const { host: host2 } = mountView(() => (
-      <ListboxRoot
-        onUpdateModelValue={cancelled}
-      >
+      <ListboxRoot onUpdateModelValue={cancelled}>
         <ListboxContent>
           <ListboxItem
             value="x"
@@ -319,7 +321,9 @@ describe('Listbox', () => {
         </ListboxContent>
       </ListboxRoot>
     ))
-    const filter = host.querySelector<HTMLInputElement>('[data-testid="filter"]')!
+    const filter = host.querySelector<HTMLInputElement>(
+      '[data-testid="filter"]',
+    )!
     const content = host.querySelector<HTMLElement>('[data-testid="content"]')!
     const apple = host.querySelector<HTMLElement>('[data-testid="apple"]')!
 
@@ -350,9 +354,7 @@ describe('Listbox', () => {
       <ListboxRoot name="fruit" defaultValue="Apple">
         <ListboxContent>
           <ListboxGroup data-testid="group">
-            <ListboxGroupLabel data-testid="label">
-              Fruits
-            </ListboxGroupLabel>
+            <ListboxGroupLabel data-testid="label">Fruits</ListboxGroupLabel>
             <ListboxItem value="Apple">Apple</ListboxItem>
           </ListboxGroup>
         </ListboxContent>
@@ -373,11 +375,7 @@ describe('Listbox', () => {
     const user = userEvent.setup()
     const updates = vi.fn()
     const { host } = mountView(() => (
-      <ListboxRoot
-        modelValue={{ id: 1 }}
-        by="id"
-        onUpdateModelValue={updates}
-      >
+      <ListboxRoot modelValue={{ id: 1 }} by="id" onUpdateModelValue={updates}>
         <ListboxContent>
           <ListboxItem value={{ id: 1 }} data-testid="one">
             One

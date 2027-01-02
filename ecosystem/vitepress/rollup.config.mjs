@@ -10,7 +10,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url)))
 const externalPackages = new Set([
   ...Object.keys(pkg.dependencies || {}),
   ...Object.keys(pkg.peerDependencies || {}),
-  'markdown-it-mathjax3'
+  'markdown-it-mathjax3',
 ])
 
 const external = (id) =>
@@ -23,24 +23,24 @@ export default defineConfig({
   input: {
     index: 'src/node/index.ts',
     cli: 'src/node/cli.ts',
-    markdown: 'src/node/markdown/index.ts'
+    markdown: 'src/node/markdown/index.ts',
   },
   output: {
     format: 'esm',
     dir: 'dist/node',
     entryFileNames: '[name].js',
-    chunkFileNames: 'chunk-[hash].js'
+    chunkFileNames: 'chunk-[hash].js',
   },
   external,
   plugins: [
     nodeResolve({
       extensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
-      preferBuiltins: true
+      preferBuiltins: true,
     }),
     esbuild({ target: 'node20' }),
-    json()
+    json(),
   ],
   onwarn(warning, warn) {
     if (warning.code !== 'EVAL') warn(warning)
-  }
+  },
 })

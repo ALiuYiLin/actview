@@ -6,7 +6,7 @@ import { ensureStartingSlash } from '../support/utils'
 import { useData } from './data'
 
 export function useLangs({
-  correspondingLink = false
+  correspondingLink = false,
 }: { correspondingLink?: boolean } = {}): {
   localeLinks: Ref<
     Array<{
@@ -24,7 +24,7 @@ export function useLangs({
     label: site.value.locales[localeIndex.value]?.label,
     link:
       site.value.locales[localeIndex.value]?.link ||
-      (localeIndex.value === 'root' ? '/' : `/${localeIndex.value}/`)
+      (localeIndex.value === 'root' ? '/' : `/${localeIndex.value}/`),
   }))
 
   const localeLinks = computed(() =>
@@ -38,12 +38,12 @@ export function useLangs({
               key,
               value.link || (key === 'root' ? '/' : `/${key}/`),
               currentLang.value.link,
-              correspondingLink
+              correspondingLink,
             ),
             lang: value.lang,
-            dir: value.dir
-          }
-    )
+            dir: value.dir,
+          },
+    ),
   )
 
   return { localeLinks, currentLang }
@@ -54,7 +54,7 @@ export function resolveLocaleLink(
   targetLocale: string,
   targetLink: string,
   currentLink: string,
-  correspondingLink: boolean
+  correspondingLink: boolean,
 ) {
   const { site, page, theme, hash } = data
   const i18nRouting = theme.value.i18nRouting
@@ -68,7 +68,7 @@ export function resolveLocaleLink(
       targetLink,
       i18nRouting !== false && correspondingLink,
       page.value.relativePath.slice(currentLink.length - 1),
-      !site.value.cleanUrls
+      !site.value.cleanUrls,
     ) + hash.value
   )
 }
@@ -77,14 +77,14 @@ function normalizeLink(
   link: string,
   addPath: boolean,
   path: string,
-  addExt: boolean
+  addExt: boolean,
 ) {
   return addPath
     ? link.replace(/\/$/, '') +
         ensureStartingSlash(
           path
             .replace(/(^|\/)index\.md$/, '$1')
-            .replace(/\.md$/, addExt ? '.html' : '')
+            .replace(/\.md$/, addExt ? '.html' : ''),
         )
     : link
 }
