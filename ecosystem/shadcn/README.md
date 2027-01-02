@@ -2,7 +2,7 @@
 
 本目录是 shadcn 风格组件的 ActView 原生实现，采用“组件源码可复制、样式由主题按组件提供”的结构。
 
-首版 37 个组件已全部实现，覆盖 Button、Dialog、Accordion、Alert、AlertDialog、AspectRatio、Avatar、Badge、Breadcrumb、Card、Checkbox、Collapsible、Combobox、Command、ContextMenu、DropdownMenu、HoverCard、Input、Label、Menubar、PinInput、Popover、Progress、RadioGroup、ScrollArea、Select、Separator、Sheet、Skeleton、Slider、Switch、Table、Tabs、Textarea、Toggle、ToggleGroup、Tooltip。尚未支持的能力记录在 [`docs/guide/limitations.md`](docs/guide/limitations.md)。
+首版 37 个组件已全部实现，覆盖 Button、Dialog、Accordion、Alert、AlertDialog、AspectRatio、Avatar、Badge、Breadcrumb、Card、Checkbox、Collapsible、Combobox、Command、ContextMenu、DropdownMenu、HoverCard、Input、Label、Menubar、PinInput、Popover、Progress、RadioGroup、ScrollArea、Select、Separator、Sheet、Skeleton、Slider、Switch、Table、Tabs、Textarea、Toggle、ToggleGroup、Tooltip。尚未支持的能力记录在 [`docs/development/limitations.md`](docs/development/limitations.md)。
 
 ## 目录
 

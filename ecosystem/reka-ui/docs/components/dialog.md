@@ -99,7 +99,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `disabled` | `boolean` | - | 禁止交互 |
 | `children` | 节点或函数 | - | 叶子部件的函数 children 接收属性对象与 `ref` |
 
@@ -124,7 +124,7 @@ SSR 中 Teleport 内联输出，水合后移动到目标容器。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 关闭时仍挂载，由消费方控制可见性 |
 
 设置 `data-state="open|closed"`。在 `unmountOnHide={false}` 且关闭时保留节点并隐藏。
@@ -136,7 +136,7 @@ SSR 中 Teleport 内联输出，水合后移动到目标容器。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'div'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 关闭时仍挂载，由消费方控制可见性 |
 | `trapFocus` | `boolean` | 模态时为 `true` | 是否启用 Tab / 编程焦点陷阱 |
 | `disableOutsidePointerEvents` | `boolean` | 模态时为 `true` | 打开期间禁用页面 pointer-events |
@@ -258,11 +258,3 @@ async function save() {
   </DialogPortal>
 </DialogRoot>
 ```
-
-## 当前限制
-
-- 不提供 `onFocusOutside` 与 focusOutside 自动关闭。
-- 不输出 Reka 的 `data-nested-dialog-open` 与 `--nested-dialogs` CSS 变量；嵌套行为支持，但样式变量需自行维护。
-- 省略 `DialogTitle` 或 `DialogDescription` 时不会发出开发期警告；请保证 ARIA 引用有目标元素。
-
-更多键盘细节与无障碍说明见[可访问性](/guide/accessibility)。API 与 Reka 的通用差异见[与 Reka UI 的差异](/guide/differences)。

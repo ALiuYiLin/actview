@@ -483,7 +483,3 @@ const viewDepthContext: Context<number | Ref<number>>
 | `parseQuery(search)` / `stringifyQuery(query)` | 默认 query 解析 / 序列化 |
 | `createRouterMatcher(routes, options?)` | 底层匹配器；返回 `addRoute` / `removeRoute` / `resolve` / `getRoutes` / `getRecordMatcher` / `clearRoutes` 等能力，`resolve` 返回的 params 尚未解码 |
 | `RouterLink` / `RouterView` / `useRouter` / `useRoute` / `useLink` | 组件与组合式函数 |
-
-## 当前范围
-
-不包含 `onBeforeRouteLeave` / `onBeforeRouteUpdate` / `beforeRouteEnter`、`scrollBehavior`、路由 `alias`、typed routes、DevTools 与内置测试工具；守卫不会等待异步路由组件加载，懒加载由 `Suspense` 负责。

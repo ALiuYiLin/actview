@@ -267,7 +267,5 @@ const App = defineComponent(function App() {
 
 ## 下一步
 
-- [指南：渲染函数与 JSX](/guide/in-depth/render-function)：JSX 与渲染函数的写法
-- [指南：编译器与构建](/guide/in-depth/compiler)：组件自动包装规则
 - [API：渲染函数与 JSX](./render-function)：`@actview/jsx` 与底层渲染 API
 - [API：服务端渲染](./ssr)：内置组件的 SSR 与客户端水合行为

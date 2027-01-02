@@ -129,9 +129,3 @@ Toolbar 始终提供单一的组内 tab stop；`ToolbarToggleGroup` 自身不会
 - 不要只靠颜色表现 on/off；为 `:focus-visible` 和 `[aria-pressed="true"]` 提供高对比样式。
 
 另导出 `useToggleGroupContext` 供自定义部件组合。完整的 ARIA 与键盘约定见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- 不提供独立的 `ToggleGroupIndicator`；按下状态由 `aria-pressed` 与 `data-state` 暴露。
-- `ToggleGroupRoot` 的隐藏表单输入始终是 text 输入；它不是一组原生 radio/checkbox 控件。
-- 不提供 Field 集成或 Reka 的 agent 注册 API。

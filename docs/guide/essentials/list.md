@@ -146,4 +146,3 @@ export function FilteredList() {
 
 - [条件渲染](/guide/essentials/conditional)：`&&`、三元表达式与分支
 - [事件处理](/guide/essentials/event-handling)：为列表项绑定交互
-- [渲染机制](/guide/in-depth/rendering-mechanism)：keyed diff 的实现原理

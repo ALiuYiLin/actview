@@ -33,7 +33,7 @@ const COMPONENT_REGISTRY = {
     file: 'Alert.tsx',
     sourceDir: 'alert',
     css: 'alert.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   'alert-dialog': {
     files: [
@@ -58,7 +58,7 @@ const COMPONENT_REGISTRY = {
     file: 'AspectRatio.tsx',
     sourceDir: 'aspect-ratio',
     css: 'aspect-ratio.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   avatar: {
     files: [
@@ -75,25 +75,25 @@ const COMPONENT_REGISTRY = {
     file: 'Badge.tsx',
     sourceDir: 'badge',
     css: 'badge.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   breadcrumb: {
     file: 'Breadcrumb.tsx',
     sourceDir: 'breadcrumb',
     css: 'breadcrumb.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   button: {
     file: 'Button.tsx',
     sourceDir: 'button',
     css: 'button.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   card: {
     file: 'Card.tsx',
     sourceDir: 'card',
     css: 'card.css',
-    dependencies: HTML_DEPENDENCIES,
+    dependencies: REKA_DEPENDENCIES,
   },
   checkbox: {
     files: [

@@ -38,7 +38,7 @@ skeleton, slider, switch, table, tabs, textarea, toggle, toggle-group,
 tooltip
 ```
 
-根入口同样导出全部组件。无法完整支持的能力（主要是 `asChild` 与自定义组件组合、Accordion/Collapsible 高度动画、Command 空分组隐藏依赖 `:has()` 等）记录在[能力限制与后续事项](../docs/guide/limitations.md)。
+根入口同样导出全部组件。尚未完整支持的能力（如 Accordion/Collapsible 高度动画、Command 空分组隐藏依赖 `:has()`、部分基础部件没有 `asChild` 等）记录在[能力限制与后续事项](../docs/development/limitations.md)。
 
 ## 样式与主题
 

@@ -46,9 +46,3 @@ import {
 - `SliderRoot`：值、范围、方向、禁用、`getValueText`、`name`、`required`。
 - `SliderTrack` / `SliderRange`：视觉轨道与选区（`data-orientation`、`data-disabled`）。
 - `SliderThumb`：`role="slider"`，支持 `aria-label` / `aria-labelledby` / `aria-valuetext` 覆盖；消费方需提供宽度/高度与定位样式。
-
-## 限制
-
-- 未实现 `ConfigProvider` 全局方向继承。
-- 多 thumb 自动标签使用上游英文默认文案（Minimum/Maximum、Value i of n）；请按需传 `aria-label` / `getValueText`。
-- `contain` 对齐依赖 thumb 的实际尺寸（ResizeObserver/客户端尺寸）；无布局环境偏移为 0，不影响值换算。

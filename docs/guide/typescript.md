@@ -75,7 +75,7 @@ export function Greeting(props: { name: string; disabled?: boolean }) {
 在源码层面，`Greeting` 是普通的 `ComponentFunction<{ name: string; disabled?: boolean }>`；构建时编译器会把它转换为返回 `Component` 视图的 `defineComponent` 调用。JSX 中两种视图都可以作为标签使用，props 检查使用组件声明的类型。
 
 ::: warning 自动包装有严格形态要求
-编译器只包装首字母大写、非 async / generator 的函数声明（`function Greeting()`、`export function Greeting()`、`export default function Greeting()`）和本文件内的 `const Greeting = function () {}`（不支持 `export const` 形式）。函数体必须只有一个末尾 `return`，且返回参数直接是 JSX 元素或 Fragment；不能用箭头函数组件，不能把 `return () => <JSX />` 当作自动组件，也不能在 return 中使用三元表达式或变量（条件应写在 JSX 内部）。需要自定义 setup 时使用 `defineComponent`。详见 [编译器与构建](/guide/in-depth/compiler)。
+编译器只包装首字母大写、非 async / generator 的函数声明（`function Greeting()`、`export function Greeting()`、`export default function Greeting()`）和本文件内的 `const Greeting = function () {}`（不支持 `export const` 形式）。函数体必须只有一个末尾 `return`，且返回参数直接是 JSX 元素或 Fragment；不能用箭头函数组件，不能把 `return () => <JSX />` 当作自动组件，也不能在 return 中使用三元表达式或变量（条件应写在 JSX 内部）。需要自定义 setup 时使用 `defineComponent`。详情见 [编译器 API](/api/compiler)。
 :::
 
 使用组件时，props 检查规则是 **声明类型 `P` 加 `Omit<HTMLAttributes, keyof P>`**：
@@ -233,4 +233,4 @@ CSS 变量使用带 `--` 的字符串键即可，无需类型断言；把样式�
 - [快速上手](/guide/quick-start)：完整工程配置与第一个组件
 - [Props](/guide/components/props)：props 的响应式语义与类型
 - [表单绑定](/guide/essentials/forms)：`FormEvent` 在表单控件中的用法
-- [编译器与构建](/guide/in-depth/compiler)：自动包装的完整规则
+- [编译器 API](/api/compiler)：转换规则与插件选项

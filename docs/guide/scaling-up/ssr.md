@@ -63,7 +63,7 @@ createApp(App).mount('#app', { hydrate: true })
 - **文本与属性**：文本会进行 HTML 转义；`class` / `className`、`style` 对象、布尔属性和 void 元素的处理与客户端渲染共用规范化规则。
 - **Fragment**：拼接所有子节点，不产生额外的包裹元素。
 - **相邻文本节点**：同一 DOM 父级下相邻的文本 VNode 之间会输出内部注释分隔符（形如 `<!-- -->`），避免浏览器解析 HTML 时把多个文本节点合并成一个；hydration 会识别并移除这些注释。文本节点与元素节点相邻时不会插入分隔符。
-- **根节点属性透传**：默认开启，SSR 与客户端使用同一套透传逻辑；白名单中的 `class`、`style`、`data-v-*` 会镜像合并到组件唯一根节点，同时仍保留在组件的 props 中。参见[根节点属性透传](/guide/components/attrs-fallthrough)。
+- **根节点属性透传**：默认开启，SSR 与客户端使用同一套透传逻辑；白名单中的 `class`、`style`、`data-v-*` 会镜像合并到组件唯一根节点，同时仍保留在组件的 props 中。普通的 `renderToString(<App />)` 不接收 App 实例，应用级 `app.setConfig` 的配置不会自动带入。参见[根节点属性透传](/guide/components/attrs-fallthrough)。
 - **一次性快照**：SSR 只输出调用时刻的状态；之后对响应式数据的修改不会改变已经生成的字符串。
 
 例如：
@@ -104,6 +104,7 @@ export function App() {
 - `onServerPrefetch` 在服务端 setup 期间注册，并在组件渲染前执行；客户端不会调用它。
 - `renderToStringAsync` 会等待所有 `onServerPrefetch` 钩子，包括返回同步值的钩子；多个钩子会并行等待。钩子抛错或返回的 Promise 被拒绝时，整个 `renderToStringAsync` 也会拒绝，请在调用处 `try/catch`。
 - `renderToString` 同样会调用这些钩子，但无法等待 Promise；需要等待异步数据时请使用 `renderToStringAsync`。
+- 服务端入口不会等待异步 `setup` 返回的 Promise；异步 `setup` 只用于客户端 `Suspense`，服务端数据预取请使用 `onServerPrefetch`。
 - 客户端状态需要从与服务端相同的初始值开始，否则首屏会和 SSR HTML 不一致。框架当前不内置状态序列化；可以把数据写入 HTML 中的内联脚本，再在客户端初始化 App、props 或 Provider，保证两端的首次渲染一致。
 
 ## 客户端水合
@@ -176,19 +177,9 @@ Context 的 Provider 会作为普通组件参与 SSR 序列化，`useContext` �
 
 `renderToString` 不会自动等待导航守卫。路由守卫、鉴权重定向和需要在首屏出现的数据预取，应在创建 VNode 之前完成。
 
-## 当前限制
-
-- **KeepAlive**：当前 setup 会调用 `document.createElement` 创建隐藏容器，不适合在无 `document` 的纯 Node SSR 中使用；应在服务端避免渲染它。
-- **ErrorBoundary**：SSR 序列化不会使用 ErrorBoundary 的 fallback，组件在服务端渲染时抛出的错误需要由服务端调用处的 `try/catch` 处理。
-- **异步 setup**：`renderToString` / `renderToStringAsync` 不等待 `setup` 返回的 `Promise<render>`，该组件在服务端输出为空。需要服务端数据时请使用 `onServerPrefetch`。
-- **lazy**：服务端不等待动态导入，`fallback` 也不会被序列化；客户端水合后才会完成加载。
-- **事件**：HTML 中不包含事件监听器，必须在客户端水合后才有交互。
-- **应用级配置**：`renderToString` / `renderToStringAsync` 只接收 VNode，没有 App 实例；普通的 `renderToString(<App />)` 不会自动带入 `app.setConfig({ inheritAttrs })` 的配置，未提供应用上下文时使用默认透传白名单。`app.setContext` 同理，详见上文 Context 一节。
-
 ## 下一步
 
 - [API：服务端渲染](/api/ssr)：`renderToString` 与 `renderToStringAsync` 的接口速查
-- [渲染机制](/guide/in-depth/rendering-mechanism)：VNode、patch 与水合的关系
 - [路由](/guide/scaling-up/routing)：路由守卫、Context 与 SSR 注意事项
 - [状态管理](/guide/scaling-up/state-management)：SSR 中的 Provider 与请求隔离
 - [测试](/guide/scaling-up/testing)：SSR 快照与水合测试

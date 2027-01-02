@@ -486,17 +486,6 @@ export async function render(url: string) {
 - SSR 下懒加载路由组件不会完成加载，`Suspense` 的 fallback 也不会输出；需要服务端直出的页面不要使用懒加载路由组件。
 - 路由守卫应当确定性地完成；推荐在渲染前完成鉴权重定向，避免服务端输出与客户端首次导航不一致。
 
-## 当前范围
-
-`@actview/router` 当前不包含：
-
-- 组件内的 `onBeforeRouteLeave` / `onBeforeRouteUpdate` 与 `beforeRouteEnter`；
-- `scrollBehavior`、滚动位置恢复；
-- 路由 `alias` 与 typed routes；
-- 内置的测试工具或 DevTools 集成。
-
-核心的 history、匹配、命名路由、嵌套视图、守卫、重定向、导航失败、动态路由与命名视图均已提供。路由测试可使用 `createMemoryHistory()`；由于 `renderToString` 不自动等待导航，SSR 应在渲染前 `await router.isReady()`。
-
 ## 下一步
 
 - [API：路由](/api/router)：Router、history、守卫、RouterLink / RouterView 与类型

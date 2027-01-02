@@ -2,7 +2,7 @@
 
 ActView 原生无障碍 UI 基础组件，移植自 [Reka UI](https://github.com/unovue/reka-ui)。
 
-当前版本 **0.5.0** 包含 P1 核心切片、Wave 1 与 Wave 2：Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput），以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。组件不包含样式。完整移植范围与阶段见仓库中的 `docs/plans/reka-ui-port.md`。
+当前版本包含 Dialog、AlertDialog、Popover、HoverCard、Tooltip、Tabs（含 TabsIndicator）、Checkbox（含 CheckboxGroupRoot）、RadioGroup、ToggleGroup、Toolbar、Collapsible、Accordion、Switch、Toggle、Label、AspectRatio、Avatar、Progress、Separator、VisuallyHidden（含 VisuallyHiddenInput），以及 Listbox、Select、Combobox、Autocomplete、Field、Form、PinInput、Slider、ScrollArea、Toast、DropdownMenu、ContextMenu、Menubar。组件不包含样式。完整移植范围与阶段见仓库中的 [`docs/development/plans/reka-ui-port.md`](../../docs/development/plans/reka-ui-port.md)，已知限制见 [`docs/development/limitations.md`](docs/development/limitations.md)。
 
 ## 安装
 
@@ -309,7 +309,7 @@ ActView 没有 Vue 的具名插槽、emit、attrs fallthrough 和组件 expose�
 
 - 默认插槽使用 `children`；Reka 的 scoped slot 使用函数 children。
 - 具名插槽使用显式 render props（后续组件族按需提供）；事件使用回调 props。
-- `asChild` 只支持**单个原生元素**。自定义组件请使用函数 children 显式接收属性，不要依赖 attrs 自动透传。
+- `asChild` 支持**单个原生元素或自定义组件**。自定义组件会收到合并后的 props，需要由组件透传到根元素；组件内部提供的 `ref` 会解析到其渲染出的第一个 DOM 元素，子组件自己的 `ref` 仍收到组件实例。函数 children 仍可用于显式接收属性。
 - `DialogRoot` 的函数 children 接收 `{ open, close }`，`AlertDialogRoot` 与 `PopoverRoot` 同样提供 `{ open, close }`；`HoverCardRoot` 与 `TooltipRoot` 接收 `{ open }`。`TabsRoot` 接收 `{ modelValue }`，`CheckboxRoot` 接收 `{ modelValue, state }`；`CheckboxGroupRoot`、`RadioGroupRoot`、`ToggleGroupRoot`、`AccordionRoot` 接收各自的根作用域，`RadioGroupItem`、`ToggleGroupItem`、`AccordionItem`、`CollapsibleRoot` 与 `ToolbarToggleItem` 也提供对应作用域。`Toggle`、`SwitchRoot`、`ProgressRoot`、`AspectRatio` 沿用已有作用域。叶子部件（如 `DialogTrigger`）的函数 children 接收应绑定到目标元素的属性对象，包含内部提供的 `ref`。
 - 不承诺 Reka 的组件 ref 形状。需要 DOM 时由函数 children 返回；内部焦点、定位与登记通过 Context 与显式 ref 完成。
 - `onPointerDownOutside` / `onInteractOutside` 接收原生 `PointerEvent` / `FocusEvent`，不是 Vue 的事件包装对象；共享的 `onEscapeKeyDown` / `onOpenAutoFocus` / `onCloseAutoFocus` 也接收原生事件或可取消 `Event`。
@@ -336,7 +336,7 @@ pnpm --filter @actview/reka-ui docs:build
 ## 限制
 
 - 仅支持 ActView JSX，不提供 Vue 兼容层。
-- 当前 0.5.0 只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族与虚拟化选项尚未实现。
+- 当前版本只覆盖上述组件族中列出的部件和回调，不是 Reka UI 全部 API 的完整实现；日期/时间/日历、颜色、Carousel、Tree、Drawer、NavigationMenu、NumberField 等专业族与虚拟化选项尚未实现。
 - 无样式、无图标；消费方负责视觉样式。独立文档站位于 `ecosystem/reka-ui/docs`。
 - 初始 SSR 标记与 ARIA 关联已覆盖；带自定义部件 `id` 的首次服务端输出可能与客户端校准值不同，涉及自定义 ID 的场景应在水合后确认关联属性。
 - `TabsIndicator` 依赖客户端布局，SSR 与首次客户端渲染不输出；Collapsible / Accordion 不提供自动内容高度 CSS 变量或 `beforematch` / `until-found` 模式；`CheckboxGroupRoot` 不自动创建 `role="group"`。

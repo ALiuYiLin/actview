@@ -304,4 +304,3 @@ await nextTick()
 - [API：响应式核心](./reactivity-core)：`ref`、`reactive`、`computed`、`watch` 与 `watchEffect`
 - [API：组合式 API](./composition-api)：组件 `setup` 与生命周期钩子
 - [API：类型参考](./utility-types)：`ComponentInstance`、`AppConfig` 等类型
-- [指南：响应式原理](/guide/in-depth/reactivity-in-depth)：依赖收集、触发与调度机制

@@ -1,16 +1,27 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2023", "DOM"],
     "types": ["node", "vite/client"],
     "strict": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@actview/jsx",
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "vitepress-actview": ["./.vitepress/types/vitepress.d.ts"],
+      "vitepress-actview/theme": ["./.vitepress/types/theme.d.ts"]
+    }
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.tsx", "examples/**/*.tsx", "env.d.ts"]
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.tsx",
+    "examples/**/*.tsx",
+    "env.d.ts",
+    "../packages/reactivity/src/env.d.ts"
+  ]
 }

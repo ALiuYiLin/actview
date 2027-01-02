@@ -84,9 +84,3 @@ import {
 - `ListboxContent`：默认 `<div role="listbox" aria-orientation aria-multiselectable>`，处理方向键、Enter、typeahead。
 - `ListboxGroup` / `ListboxGroupLabel`：分组与标签 ARIA 关联。
 - `ListboxItemIndicator`：默认 `<span aria-hidden="true">`，根据选中状态挂载。
-
-## 限制
-
-- 未移植上游 `ListboxVirtualizer`；本包不包含虚拟滚动。大数据列表请等待后续专门方案。
-- `ListboxFilter` 只维护输入值与高亮转发，不自动过滤 `ListboxItem`；请由消费方根据输入值渲染过滤后的项。
-- `onHighlight` 的 payload 为 `{ ref, value }` 或 `undefined`；组件不承诺实例方法，需要程序化高亮时请使用 Item 的选中状态与键盘/指针交互。

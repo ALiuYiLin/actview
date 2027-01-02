@@ -89,7 +89,7 @@ Item 设置 `data-state`、`data-disabled` 与 `data-orientation`。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'h3'` | 标题标签名，可按页面层级调整 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 
 设置 `data-state`、`data-disabled` 与 `data-orientation`。
 
@@ -154,9 +154,3 @@ const open = ref<string | undefined>('shipping')
 - 若移除、替换 Trigger，请确保每项有唯一 `value` 与 `id`；自定义 id 在 SSR 首次输出后需要水合校准关联。
 
 另导出 `useAccordionRootContext` 与 `useAccordionItemContext` 供自定义部件组合。完整的焦点与 ARIA 约定见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- 不提供 Reka 的自动高度/宽度 CSS 变量、`data-nested` 嵌套标记、Collapsible 查找展开（`beforematch`）或外部 `onOpenChange` 项级事件。
-- Item 的 `value` 需为字符串，`type` 推断与受控拒绝更新行为遵循当前内部共享状态实现。
-- 不支持 Field 集成或 Reka 的 agent 注册 API。

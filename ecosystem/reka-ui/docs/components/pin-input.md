@@ -45,9 +45,3 @@ import { PinInputInput, PinInputRoot } from '@actview/reka-ui/pin-input'
 ### PinInputInput
 
 `index` 必填，用于把输入框与模型下标绑定；支持 `as` / `asChild` 与原生输入属性。
-
-## 限制
-
-- 当前固定上游导出版本只包含 `PinInputRoot` 与 `PinInputInput`，没有 `PinInputSeparator`。
-- 隐藏提交输入的值在客户端挂载后同步；SSR 输出逐格输入值但不保证隐藏输入已拼接。
-- 未实现 `ConfigProvider` 全局 `dir` 继承。

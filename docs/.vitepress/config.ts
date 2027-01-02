@@ -2,6 +2,13 @@ import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { markmapPlugin } from '@actview/vitepress-plugin-markmap'
 import { mermaidPlugin } from '@actview/vitepress-plugin-mermaid'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findDevOnlyPages } from '../../scripts/docs/dev-only.ts'
+
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const isDev = process.env.NODE_ENV !== 'production'
+const devOnlyPages = findDevOnlyPages(docsRoot)
 
 export default defineConfig({
   title: 'ActView',
@@ -10,7 +17,7 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   // 仓库说明文档不是站点页面。
-  srcExclude: ['README.md'],
+  srcExclude: ['README.md', ...(isDev ? [] : devOnlyPages)],
 
   markdown: {
     headers: true,
@@ -45,12 +52,35 @@ export default defineConfig({
       { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
       { text: '示例', link: '/examples/', activeMatch: '/examples/' },
       { text: 'API 参考', link: '/api/application', activeMatch: '/api/' },
+      {
+        text: '生态',
+        items: [
+          {
+            text: 'Reka UI',
+            link: 'https://reka-ui.actview.10coding.com/',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          {
+            text: 'shadcn',
+            link: 'https://shadcn.actview.10coding.com/',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+        ],
+      },
+      ...(isDev
+        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        : []),
     ],
 
     sidebar: {
       '/guide/': { base: '/guide/', items: sidebarGuide() },
       '/api/': { base: '/api/', items: sidebarApi() },
       '/examples/': { base: '/examples/', items: sidebarExamples() },
+      ...(isDev
+        ? { '/development/': { base: '/development/', items: sidebarDevelopment() } }
+        : {}),
     },
 
     editLink: {
@@ -122,6 +152,7 @@ function sidebarGuide() {
       items: [
         { text: '什么是 ActView？', link: 'introduction' },
         { text: '快速上手', link: 'quick-start' },
+        { text: '命令行工具', link: 'cli' },
       ],
     },
     {
@@ -169,16 +200,6 @@ function sidebarGuide() {
         { text: '路由', link: 'scaling-up/routing' },
         { text: '状态管理', link: 'scaling-up/state-management' },
         { text: '服务端渲染', link: 'scaling-up/ssr' },
-      ],
-    },
-    {
-      text: '深入',
-      collapsed: false,
-      items: [
-        { text: '渲染机制', link: 'in-depth/rendering-mechanism' },
-        { text: '响应式原理', link: 'in-depth/reactivity-in-depth' },
-        { text: '渲染函数与 JSX', link: 'in-depth/render-function' },
-        { text: '编译器与构建', link: 'in-depth/compiler' },
       ],
     },
     {
@@ -252,6 +273,25 @@ function sidebarExamples() {
       text: '组件与状态',
       collapsed: false,
       items: [{ text: '主题 Context', link: 'theme-context' }],
+    },
+  ]
+}
+
+function sidebarDevelopment() {
+  return [
+    {
+      text: '开发文档',
+      collapsed: false,
+      items: [
+        { text: '文档首页', link: 'index' },
+        { text: '架构与包结构', link: 'architecture' },
+        { text: '渲染机制', link: 'rendering-mechanism' },
+        { text: '响应式原理', link: 'reactivity-in-depth' },
+        { text: '编译器与构建', link: 'compiler' },
+        { text: '渲染函数与 JSX', link: 'render-function' },
+        { text: '已知限制与后续方向', link: 'limitations' },
+        { text: 'Reka UI 移植方案', link: 'plans/reka-ui-port' },
+      ],
     },
   ]
 }

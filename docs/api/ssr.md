@@ -1,5 +1,5 @@
 ---
-description: 服务端渲染 API：renderToString、renderToStringAsync、客户端水合与当前限制。
+description: 服务端渲染 API：renderToString、renderToStringAsync 与客户端水合。
 ---
 
 # 服务端渲染 {#ssr}
@@ -127,18 +127,9 @@ createApp(App).mount(container, { hydrate: true })
 | `Transition` | SSR 输出子节点；水合时复用对应 DOM，并跳过 `appear` 的进入动画。后续的正常更新仍按离开过渡卸载 |
 | `Suspense` / `lazy` | `lazy` 的 loader 不会被 SSR 等待，SSR 只渲染该组件当前的占位内容，不会输出 loader 的结果；客户端水合后 loader 完成再渲染真实组件。需要等待的 SSR 数据预取应使用 `onServerPrefetch` |
 
-## 当前限制
-
-- 服务端渲染器没有 App 抽象，也没有 `createSSRApp` 之类的入口；`renderToString` / `renderToStringAsync` 只接收 VNode 树（`VNode` / `VNodeChild`），不接受 App 实例或配置对象。
-- 服务端渲染没有第二个 `config` 参数，当前也没有流式渲染 API；只有整棵树的字符串输出。
-- 服务端渲染默认使用根属性透传白名单 `['class', 'style', 'data-v-*']`。只有传入的**根 VNode 自身携带 `appContext`** 时，才会读取其中的 `inheritAttrs` 配置（这是运行时内部形态，不是公共参数）；普通的 `renderToString(<App />)` 不会自动带上 `app.setConfig(...)` 的配置。
-- 异步 `setup` 用于客户端 `Suspense` 场景，不是 SSR 的数据预取机制；SSR 中请使用上面的 `onServerPrefetch`。
-- `@actview/router` 的守卫与 `@actview/store` 的 store 创建都依赖组件运行上下文。服务端使用 VNode 入口时，应通过 `routerContext` / `routeContext` 与 `piniaContext` Provider 显式提供实例；路由需在渲染前等待 `router.isReady()`。
-
 ## 下一步
 
 - [指南：服务端渲染](/guide/scaling-up/ssr)：完整的 SSR 示例与构建流程
 - [API：应用实例](./application)：`createApp`、`App.mount` 与挂载选项
-- [指南：渲染函数与 JSX](/guide/in-depth/render-function)：渲染函数与 VNode 的写法
 - [API：内置组件](./built-in-components)：各内置组件的 props 与行为
 - [API：路由](./router) / [API：状态管理](./store)：生态包在 SSR 中的 Context 接入

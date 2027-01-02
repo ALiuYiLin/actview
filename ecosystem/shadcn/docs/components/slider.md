@@ -31,4 +31,4 @@ npx @actview/shadcn-cli add slider
 
 使用 `defaultValue` 或 `modelValue` 提供数值数组；支持键盘方向键。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。

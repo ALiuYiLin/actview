@@ -562,4 +562,3 @@ enum ReactiveFlags {
 - [API：响应式进阶](./reactivity-advanced)：`EffectScope`、`effect`、`nextTick`、调度与批处理
 - [API：组合式 API](./composition-api)：`useProps`、生命周期与 Context
 - [指南：响应式基础](/guide/essentials/reactivity)：在组件中使用响应式状态
-- [指南：响应式原理](/guide/in-depth/reactivity-in-depth)：依赖收集与触发过程

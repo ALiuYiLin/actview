@@ -187,10 +187,3 @@ Content 的定位由 `position: fixed|absolute`、`left`、`top` 与 `data-side`
 - 外部点击通常立即关闭，非模态 Popover 不承诺恢复焦点；键盘用户仍可用 Escape 或关闭按钮返回。
 
 另导出 `usePopoverContext` 供自定义部件组合。完整键盘与焦点约定见[可访问性](/guide/accessibility)。
-
-## 当前限制
-
-- Popper 只实现了核心定位 props；未实现 Reka 的 `sideFlip`、`fallbackAxisSideDirection`、`alignFlip`、`prioritizePosition`、`disableUpdateOnLayoutShift` 与 `memoDependencies`。当前 flip 覆盖主轴与交叉轴的基本碰撞翻转，但不支持垂直于首选轴的 fallback side 顺序。
-- 模态 Popover 的页面锁、`aria-hidden` 与他页隐藏按关闭请求立即释放，不会像 Dialog 一样保持到退出动画结束；如果需要在退出动画期间保持锁，请使用受控状态或外部遮罩。
-- 没有指向 Trigger 的 `onPointerDownOutside` 回调；Trigger 点击由 Trigger 自己处理。
-- 不提供 Field 集成或 Reka 的 agent 注册 API。

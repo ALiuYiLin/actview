@@ -31,4 +31,6 @@ npx @actview/shadcn-cli add badge
 
 通过 `variant` 切换样式：`default`、`secondary`、`outline`、`destructive`、`ghost`、`link`。
 
-组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。`asChild`、自定义触发器组合等能力限制统一记录在[限制说明](/guide/limitations)。
+支持 `asChild`（合并到单个原生元素或自定义组件子节点）和 `as`（默认渲染 `<span>`）；自定义组件需要把收到的 props 透传到根元素。
+
+组件不提供 Tailwind 类名，也不需要 Vue；外观全部来自主题包的 `sd-*` 样式。

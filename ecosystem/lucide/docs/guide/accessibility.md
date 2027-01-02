@@ -84,22 +84,9 @@ function CameraIcon() {
 
 传入 children 后图标不会自动设置 `aria-hidden`。
 
-## SVG title 的当前限制
-
-当前 ActView 的 SVG 标签白名单**不包含 `title`**，因此：
-
-```tsx
-<Camera>
-  <title>Camera</title>
-</Camera>
-```
-
-中的 `title` 不会按 SVG 命名空间创建，不推荐依赖它提供可访问名称。请优先使用：
-
-- 图标上的 `aria-label`；
-- 关联其他元素的 `aria-labelledby`；
-- `<desc>` children；
-- 外层交互元素（按钮、链接）自身的文字或 `aria-label`。
+::: tip 为图标提供可访问名称
+请使用图标上的 `aria-label`、关联其他元素的 `aria-labelledby`、`<desc>` children，或外层交互元素（按钮、链接）自身的文字。不要依赖 SVG `<title>`，它不在当前 SVG 标签白名单中。
+:::
 
 ## 与 Provider 一起使用
 

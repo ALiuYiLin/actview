@@ -33,6 +33,7 @@ docs/
 │  └─ components/           文档站自定义组件（图标浏览器）
 ├─ data/                    图标名称、标签与分类数据（生成文件）
 ├─ guide/                   安装、Provider、可访问性、SSR
+├─ development/             仅开发环境可见：限制与开发说明
 ├─ api/                     API 参考
 ├─ icons/                   图标浏览器页面
 ├─ examples/                图标实验室页面
@@ -52,6 +53,10 @@ docs/
 - 可交互示例通过 `:::demo` 引用 `examples/demo` 中的 TSX 文件。
 - 组件样式使用同目录的 `*.scoped.css` 与 `@10coding/jsx-scoped`，不要在 JSX 或 Markdown 中写内联样式。
 - 文档站依赖 `@actview/lucide` 的公开导出，根依赖由仓库主 `package.json` 提供。
+
+## 开发文档
+
+`development/` 下的页面在 frontmatter 中标记 `env: dev`，只在开发环境显示在顶部导航与侧边栏中，生产构建会自动排除。开发文档记录 SVG 标签等实现限制和图标快照生成说明；面向用户的 `guide/`、`api/`、`icons/` 与 `examples/` 只保留使用方式与 API。新增开发文档时，在 `.vitepress/config.ts` 的开发侧边栏中登记。
 
 ## 图标浏览器数据
 

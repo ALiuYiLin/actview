@@ -1,16 +1,15 @@
 import type { HTMLAttributes } from '@actview/jsx'
-
-function withScope<T extends Record<string, any>>(props: T): Record<string, any> {
-  const { scopedId, ...rest } = props as T & { scopedId?: string }
-  return scopedId ? { ...rest, [scopedId]: '' } : rest
-}
+import { Primitive } from '@actview/reka-ui'
 
 export type AlertVariant = 'default' | 'destructive'
 
 export interface AlertProps extends HTMLAttributes {
   variant?: AlertVariant
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function Alert(props: AlertProps) {
@@ -18,49 +17,79 @@ export function Alert(props: AlertProps) {
     variant = 'default',
     class: className,
     children,
+    as = 'div',
+    asChild = false,
     ...rest
   } = props
   return (
-    <div
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       role={rest.role ?? 'alert'}
       data-slot="alert"
       data-variant={variant}
       class={['sd-alert', className]}
     >
       {children}
-    </div>
+    </Primitive>
   )
 }
 
 export interface AlertTitleProps extends HTMLAttributes {
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function AlertTitle(props: AlertTitleProps) {
-  const { class: className, children, ...rest } = props
+  const {
+    class: className,
+    children,
+    as = 'div',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <div {...withScope(rest)} data-slot="alert-title" class={['sd-alert-title', className]}>
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
+      data-slot="alert-title"
+      class={['sd-alert-title', className]}
+    >
       {children}
-    </div>
+    </Primitive>
   )
 }
 
 export interface AlertDescriptionProps extends HTMLAttributes {
   class?: any
+  as?: string
+  asChild?: boolean
   scopedId?: string
+  [key: string]: any
 }
 
 export function AlertDescription(props: AlertDescriptionProps) {
-  const { class: className, children, ...rest } = props
+  const {
+    class: className,
+    children,
+    as = 'div',
+    asChild = false,
+    ...rest
+  } = props
   return (
-    <div
-      {...withScope(rest)}
+    <Primitive
+      {...rest}
+      as={as}
+      asChild={asChild}
       data-slot="alert-description"
       class={['sd-alert-description', className]}
     >
       {children}
-    </div>
+    </Primitive>
   )
 }

@@ -31,7 +31,7 @@ import { Separator } from '@actview/reka-ui/separator'
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 视觉方向；非 `vertical` 时回退为水平 |
 | `decorative` | `boolean` | `false` | 装饰性分隔线：`role="none"`，不输出 `aria-orientation` |
 | `as` | `string` | `'div'` | 原生标签名，例如 `hr` |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | 节点 | - | 可选内容 |
 
 ### 语义与属性

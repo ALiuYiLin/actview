@@ -18,7 +18,7 @@ demo/checkbox/basic
 - Space 切换，Enter 不切换；`asChild` 非按钮目标会补充键盘处理。
 - `disabled`、`required`、`name`、`value` 与原生表单提交。
 - `CheckboxGroupRoot`：值数组、`allValues` 父子汇总、`max` 上限、roving focus 与结构化表单字段。
-- 原生按钮默认 `type="button"`，`asChild` 合并单个原生元素。
+- 原生按钮默认 `type="button"`，`asChild` 合并单个子元素或自定义组件。
 
 ## 安装与导入
 
@@ -85,7 +85,7 @@ import {
 | `value` | `unknown` | `'on'` | 独立使用时提交值；组内表示该项的值 |
 | `id` | `string` | 自动生成 | 可见控件的 id |
 | `as` | `string` | `'button'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `children` | `VNodeChildren \| (scope) => any` | - | 普通内容或 `{ modelValue, state }` 函数 children；组内 `modelValue` 跟随组状态 |
 
 设置 `role="checkbox"`、`aria-checked`（不确定时为 `"mixed"`）、`aria-required`、`aria-disabled`、`data-state`、`data-disabled` 与 `disabled`（若为原生表单标签）。非表单标签和 `asChild` 非控件会把禁用转换为 `aria-disabled`。
@@ -138,7 +138,7 @@ import {
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `as` | `string` | `'span'` | 原生标签名 |
-| `asChild` | `boolean` | `false` | 合并到单个原生子元素 |
+| `asChild` | `boolean` | `false` | 合并到单个子元素或自定义组件 |
 | `forceMount` | `boolean` | `false` | 未选中时也保留节点（可见性由消费方控制） |
 
 设置 `data-state`、`data-disabled` 与 `pointer-events: none`。默认情况下关闭时先把 `data-state` 变为 `unchecked`，等待 CSS 退出动画后再卸载。
@@ -245,11 +245,3 @@ demo/checkbox/group
 - 达到 `max` 的未选中项使用 `aria-disabled="true"` 但仍可聚焦，避免键盘用户无法发现剩余选项；不要只靠禁用颜色表达。
 
 完整的焦点与键盘说明见[可访问性](/guide/accessibility)；与 Reka UI 的 API 差异见[与 Reka UI 的差异](/guide/differences)。
-
-## 当前限制
-
-- 不提供 `CheckboxGroup` 的默认子项渲染封装；需要显式编写 CheckboxRoot，并放置在同一 `CheckboxGroupRoot` 内。
-- `CheckboxGroupRoot` 不自动设置 `role="group"`，也不提供 Field / agent 集成。
-- 组内单项的 `modelValue` / `trueValue` / `falseValue` 与 `onUpdateModelValue` 不参与组状态；请只通过组值读写。
-- `allValues` 需要消费方显式提供；父级复选框不会从子项自动推导全部值。
-- `required` 只提供原生表单校验用的隐藏输入；不会为每个子项自动设置 `aria-required`。

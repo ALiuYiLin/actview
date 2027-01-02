@@ -17,6 +17,15 @@
     color 150ms ease;
 }
 
+.extra + .sd-docs-preset-trigger::before {
+  width: 1px;
+  height: 24px;
+  margin-right: 8px;
+  margin-left: 8px;
+  background-color: var(--vp-c-divider);
+  content: '';
+}
+
 .sd-docs-preset-trigger:hover,
 .sd-docs-preset-trigger[data-state='open'] {
   border-color: var(--vp-c-divider);

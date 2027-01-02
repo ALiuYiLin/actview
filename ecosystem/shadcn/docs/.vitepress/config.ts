@@ -1,17 +1,23 @@
 import { defineConfig } from 'vitepress-actview'
 import { demoPlugin } from '@actview/vitepress-plugin-demo'
 import { loadPresetCatalog, loadThemeBundle } from './preset-catalog.ts'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findDevOnlyPages } from '../../../../scripts/docs/dev-only.ts'
 
 const presetCatalog = loadPresetCatalog()
 const defaultPresetCss = loadThemeBundle('luma')
+const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const isDev = process.env.NODE_ENV !== 'production'
+const devOnlyPages = findDevOnlyPages(docsRoot)
 
 export default defineConfig({
   title: 'ActView shadcn',
-  description: 'ActView 原生 shadcn 风格组件的最小验证',
+  description: 'ActView 原生 shadcn 风格组件与主题文档',
   lang: 'zh-Hans',
   lastUpdated: true,
   cleanUrls: true,
-  srcExclude: ['README.md'],
+  srcExclude: ['README.md', ...(isDev ? [] : devOnlyPages)],
   head: [
     ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
     ['style', { id: 'sd-docs-preset-style' }, defaultPresetCss],
@@ -32,16 +38,23 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
-      { text: '限制说明', link: '/guide/limitations' },
+      ...(isDev
+        ? [{ text: '开发', link: '/development/', activeMatch: '/development/' }]
+        : []),
     ],
     sidebar: {
       '/guide/': [
         {
-          text: '指南',
+          text: '开始',
           items: [
-            { text: '最小验证', link: '/guide/' },
+            { text: '快速开始', link: '/guide/' },
+            { text: '使用组件', link: '/guide/usage' },
+          ],
+        },
+        {
+          text: '主题',
+          items: [
             { text: '主题与样式', link: '/guide/themes' },
-            { text: '能力限制与后续事项', link: '/guide/limitations' },
           ],
         },
       ],
@@ -114,6 +127,19 @@ export default defineConfig({
           ],
         },
       ],
+      ...(isDev
+        ? {
+            '/development/': [
+              {
+                text: '开发文档',
+                items: [
+                  { text: '文档首页', link: '/development/' },
+                  { text: '能力限制与后续事项', link: '/development/limitations' },
+                ],
+              },
+            ],
+          }
+        : {}),
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/actview/actview' },
@@ -122,7 +148,7 @@ export default defineConfig({
     docFooter: { prev: '上一页', next: '下一页' },
     lastUpdated: { text: '最后更新于' },
     footer: {
-      message: 'MIT 许可 · 最小验证包',
+      message: 'MIT 许可 · ActView shadcn',
       copyright: 'Copyright © 2026 ActView Contributors',
     },
   },

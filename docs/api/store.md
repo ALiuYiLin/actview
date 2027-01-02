@@ -342,7 +342,3 @@ pinia.use(({ store, options, app }) => {
 - `StoreOnActionListener`、`StoreOnActionListenerContext`
 
 可通过声明合并扩展 `PiniaCustomProperties` 与 `PiniaCustomStateProperties`。
-
-## 当前范围
-
-不包含 Options API 的 `mapState` / `mapActions` / `mapGetters` / `mapStores`、DevTools 集成与 HMR `acceptHMRUpdate`；安装 setup store 的 `$reset()` 不会自动生成。
